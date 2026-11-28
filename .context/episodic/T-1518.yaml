@@ -1,0 +1,112 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1518: Focus mode: the Fit whole diagram button cannot be clicked normally (AEF had to click it from script) — AEF T-1516 answer
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-11-28T12:05:05Z
+# ============================================================================
+
+task_id: T-1518
+task_name: "Focus mode: the Fit whole diagram button cannot be clicked normally (AEF had to click it from script) — AEF T-1516 answer"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-25T09:20:21Z
+completed: 2026-11-28T12:04:48Z
+duration_days: 3
+updates_count: 3
+first_commit: 2026-11-28T12:33:29+01:00
+last_commit: 2026-11-28T12:36:24+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  Focus mode keeps Fit whole diagram — a floating bar with '⤢ Fit' beside 'Exit focus' (the header and its Fit were display:none there, reachable only by script); the advisory dock starts below the bar; browser leg test_t1518_focus_fit (F1-F2 at 3 widths; 0.53.0 fails). reviewer verdict. Focus mode's bar is opaque, only its text dimmed (review 1 amber: the diagram showed through the dimmed controls at 1440/1920); shots retaken
+
+# Key outcomes
+outcomes:
+  - 'Measured: in Focus mode, what is at the Fit button''s centre (1024/1440/1920), and why. Nothing: `body.vc-focus'
+  - 'In Focus mode the Fit button is the element at its own centre and a real mouse click fits the diagram, at three'
+  - 'A browser leg asserts it (teeth: 0.53.0 fails F1, F2 at every width); round green at 20d004510 (browser 1351 s,'
+  - 'Focus mode''s floating Fit and Exit focus read as one small, opaque bar that nothing runs through'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1518/AC1-judge-t-1518-r3-c299b139373f.md'
+  - '.context/reviews/evidence/T-1518/AC1-judge-t-1518-r3-c6672ded4ed1.md'
+  - '.context/reviews/evidence/T-1518/crop-1024-judge-t-1518-r3-c299b139373f.png'
+  - '.context/reviews/evidence/T-1518/crop-1024-judge-t-1518-r3-c6672ded4ed1.png'
+  - '.context/reviews/evidence/T-1518/crop-1440-judge-t-1518-r3-c299b139373f.png'
+  - '.context/reviews/evidence/T-1518/crop-1440-judge-t-1518-r3-c6672ded4ed1.png'
+  - '.context/reviews/evidence/T-1518/crop-1920-judge-t-1518-r3-c299b139373f.png'
+  - '.context/reviews/evidence/T-1518/crop-1920-judge-t-1518-r3-c6672ded4ed1.png'
+  - '.context/reviews/evidence/T-1518/focus-1024-judge-t-1518-r3-c299b139373f.png'
+  - '.context/reviews/evidence/T-1518/focus-1024-judge-t-1518-r3-c6672ded4ed1.png'
+  - '.context/reviews/evidence/T-1518/focus-1440-judge-t-1518-r3-c299b139373f.png'
+  - '.context/reviews/evidence/T-1518/focus-1440-judge-t-1518-r3-c6672ded4ed1.png'
+  - '.context/reviews/evidence/T-1518/focus-1920-judge-t-1518-r3-c299b139373f.png'
+  - '.context/reviews/evidence/T-1518/focus-1920-judge-t-1518-r3-c6672ded4ed1.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1518-focus-mode-the-fit-whole-diagram-button-.md'
+  - 'docs/reports/T-1518-shots/focus-1024.png'
+  - 'docs/reports/T-1518-shots/focus-1440.png'
+  - 'docs/reports/T-1518-shots/focus-1920.png'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1518-focus-fit-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-28T12:33:29'
+    action: 'T-1518: Focus mode keeps Fit whole diagram — a floating bar with ''⤢ Fit'' beside ''Exit focus'' (the header and its Fit were display:none there, reachable only by script); the advisory dock starts below the bar; browser leg test_t1518_focus_fit (F1-F2 at 3 widths; 0.53.0 fails)'
+  - time: '2026-11-28T12:34:32'
+    action: 'T-1518: reviewer verdict'
+  - time: '2026-11-28T12:35:23'
+    action: 'T-1518: Focus mode''s bar is opaque, only its text dimmed (review 1 amber: the diagram showed through the dimmed controls at 1440/1920); shots retaken'
+  - time: '2026-11-28T12:36:24'
+    action: 'T-1518: reviewer verdict'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 4 commit(s), 4484 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [designer, focus-mode, bug, aef]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 4484
+  commits: 5
+  files_changed: 33
+  lines_added: 577
+  lines_removed: 49
+  footprint_refreshed_at: '2026-11-28T12:05:07Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1518-focus-mode-the-fit-whole-diagram-button-.md
+generated_by: context-agent-hybrid

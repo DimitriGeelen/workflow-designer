@@ -1,0 +1,97 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1517: Export names the file after v1 when another version was loaded (aef-github-pr-intake.v1@2x.png for v3) — AEF T-1516 answer
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-11-28T12:04:25Z
+# ============================================================================
+
+task_id: T-1517
+task_name: "Export names the file after v1 when another version was loaded (aef-github-pr-intake.v1@2x.png for v3) — AEF T-1516 answer"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-25T09:20:20Z
+completed: 2026-11-28T12:04:05Z
+duration_days: 3
+updates_count: 3
+first_commit: 2026-11-28T12:28:40+01:00
+last_commit: 2026-11-28T12:29:36+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  an export is named after the open saved revision (m.v3.svg for revision 3, v4 after a save), as the UI's vN means; a deep link to a revision records it (badge, export); browser leg test_t1517_export_name_version (E1-E4; 0.53.0 fails E1, E3). reviewer verdict
+
+# Key outcomes
+outcomes:
+  - 'A map opened from `/api/version?id=M&v=3` (deep link) exports as `M.v3.svg` / `M.v3@2x.png` (the name the'
+  - 'After a save that creates revision 4, the export is `M.v4…`; a new map or an imported file keeps today''s name'
+  - 'A browser leg asserts the above against a project API serving revisions 1-3 (teeth: 0.53.0 fails E1, E3); round'
+  - 'A map opened by a link to one saved revision shows which revision it is'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1517/AC1-judge-t-1517-r3-1790748ebf51.md'
+  - '.context/reviews/evidence/T-1517/deeplink-v3-1024-judge-t-1517-r3-1790748ebf51.png'
+  - '.context/reviews/evidence/T-1517/deeplink-v3-1440-judge-t-1517-r3-1790748ebf51.png'
+  - '.context/reviews/evidence/T-1517/deeplink-v3-1920-judge-t-1517-r3-1790748ebf51.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1517-export-names-the-file-after-v1-when-anot.md'
+  - 'docs/reports/T-1517-shots/deeplink-v3-1024.png'
+  - 'docs/reports/T-1517-shots/deeplink-v3-1440.png'
+  - 'docs/reports/T-1517-shots/deeplink-v3-1920.png'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1517-export-name-version-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-28T12:28:40'
+    action: 'T-1517: an export is named after the open saved revision (m.v3.svg for revision 3, v4 after a save), as the UI''s vN means; a deep link to a revision records it (badge, export); browser leg test_t1517_export_name_version (E1-E4; 0.53.0 fails E1, E3)'
+  - time: '2026-11-28T12:29:36'
+    action: 'T-1517: reviewer verdict'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 4483 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [designer, export, bug, aef]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 4483
+  commits: 3
+  files_changed: 22
+  lines_added: 550
+  lines_removed: 36
+  footprint_refreshed_at: '2026-11-28T12:05:07Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1517-export-names-the-file-after-v1-when-anot.md
+generated_by: context-agent-hybrid

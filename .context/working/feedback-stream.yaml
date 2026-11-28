@@ -24609,3 +24609,39 @@ scan_id: R-36c749e3
 task_id: T-1507
 payload:
   task_file: .tasks/active/T-1507-data-loss-a-lanes-other-tool-attributes-.md
+---
+kind: scan_emitted
+timestamp: '2026-11-28T12:04:17Z'
+scan_id: R-36a35ef3
+task_id: T-1517
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-11-28T12:04:17Z'
+scan_id: R-36a35ef3
+task_id: T-1517
+payload:
+  task_file: .tasks/active/T-1517-export-names-the-file-after-v1-when-anot.md
+---
+kind: scan_emitted
+timestamp: '2026-11-28T12:04:58Z'
+scan_id: R-c2e8a711
+task_id: T-1518
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-11-28T12:04:58Z'
+scan_id: R-c2e8a711
+task_id: T-1518
+payload:
+  task_file: .tasks/active/T-1518-focus-mode-the-fit-whole-diagram-button-.md

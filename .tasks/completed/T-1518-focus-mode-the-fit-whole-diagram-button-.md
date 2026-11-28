@@ -1,19 +1,18 @@
 ---
-id: T-1517
-name: "Export names the file after v1 when another version was loaded (aef-github-pr-intake.v1@2x.png
-  for v3) — AEF T-1516 answer"
+id: T-1518
+name: "Focus mode: the Fit whole diagram button cannot be clicked normally (AEF had
+  to click it from script) — AEF T-1516 answer"
 description: >
-  AEF (T-1516 consult, msg 4064598f): loaded /designer/app?load=/api/version?id=aef-github-pr-intake&v=3,
-  Export > PNG 2x wrote aef-github-pr-intake.v1@2x.png; content was v3. Provenance
-  confusion.
+  AEF (T-1516 consult, msg 4064598f): in Focus mode the fit button is not clickable
+  normally; they clicked it via JS while driving the designer headless with Playwright.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
-tags: [designer, export, bug, aef]
-components: []
+horizon: null
+tags: [designer, focus-mode, bug, aef]
+components: [src/aef-workflow-designer.html, tests/run-bridge-tests.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -41,9 +40,9 @@ related_tasks: []
 #                                 # FW_I_AM_DEMO_ORCHESTRATOR=1 (env) is passed. Prevents the parent
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
-created: 2026-11-25T09:20:20Z
-last_update: '2026-11-28T11:25:10Z'
-date_finished:
+created: 2026-11-25T09:20:21Z
+last_update: 2026-11-28T12:04:48Z
+date_finished: 2026-11-28T12:04:48Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -55,7 +54,7 @@ date_finished:
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
 bvp_scores_proposed:
-  - ts: '2026-11-28T11:25:10Z'
+  - ts: '2026-11-28T11:28:47Z'
     estimator: bvp-estimator-v1-heuristic
     scores:
       D1: 1
@@ -66,55 +65,59 @@ bvp_scores_proposed:
       F2: 0
       F4: 0
       F3: 0
-      F1: 2
+      F1: 0
     rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
       D4=0 (no-signal); F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task
       body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
       F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
-      about,L0: no signal); F1=2 (basis: task body — no hypothesis, so this score
-      has no claim to be wrong about,L2:keyword=export)'
+      about,L0: no signal); F1=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal)'
     rubric_sha: e4a00f38e801
 ---
 
-# T-1517: Export names the file after v1 when another version was loaded (aef-github-pr-intake.v1@2x.png for v3) — AEF T-1516 answer
+# T-1518: Focus mode: the Fit whole diagram button cannot be clicked normally (AEF had to click it from script) — AEF T-1516 answer
 
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** AEF (T-1516 consult, msg 4064598f): loaded `?load=/api/version?id=aef-github-pr-intake&v=3`,
-Export > PNG 2x wrote `aef-github-pr-intake.v1@2x.png`; the picture was v3. AEF confirmed their URL was encoded (msg
-458fd92b), so not T-1521.
+**Background / trigger:** AEF (T-1516 consult, msg 4064598f): in Focus mode the "Fit whole diagram" button could not be
+clicked normally; driving the designer headless with Playwright, they had to click it from script.
 
-**Problem / hypothesis:** `exportBaseName()` (src ~14366) builds `<id>.v<workflowMeta.version>`. `workflowMeta.version` is
-the map's contract version ("Workflow version", bumped by hand, usually 1), not the saved revision the person opened.
-Everywhere else in the UI "vN" means the saved revision ("saved · v3", the Versions dialog), so the name says v1 for v3.
+**Problem / hypothesis:** in Focus mode the button is either hidden, off-screen, or covered by another element at its
+centre (Playwright refuses a click whose target is covered). To be measured before any change: what
+`document.elementFromPoint` returns at the button's centre in Focus mode, at 1024/1440/1920.
 
-**Goal:** an export of a map opened from a saved revision is named after that revision.
+**Goal:** the Fit button (and the other view controls Focus mode keeps) can be clicked by a person and by Playwright in
+Focus mode.
 
-**Expected outcome:** opening revision 3 and exporting writes `<id>.v3…`; after saving it as a new revision (v4) the
-export says v4; a map with no saved revision (a new map, an imported file) is named as today.
+**Expected outcome:** in Focus mode, a real mouse click on Fit fits the diagram, at every width.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] A map opened from `/api/version?id=M&v=3` (deep link) exports as `M.v3.svg` / `M.v3@2x.png` (the name the
-  download gets), whatever its contract version
-- [ ] After a save that creates revision 4, the export is `M.v4…`; a new map or an imported file keeps today's name
-  (`<id>.v<workflow version>`)
-- [ ] A browser leg asserts the above against a project API serving revisions 1-3 (teeth: 0.53.0 fails the v3 case);
-  round green
+- [x] Measured: in Focus mode, what is at the Fit button's centre (1024/1440/1920), and why. Nothing: `body.vc-focus
+  header { display: none }` hides the whole header, and #btn-zoom-fit is in it (rect width 0 at every width); only
+  #vc-exit floats. Not covered, absent; AEF could reach it only by script (element.click() works on a hidden button).
+  Fix: a floating bar (#vc-bar) with "⤢ Fit" (#vc-fit, the header's setZoom(null)) beside "Exit focus"; the advisory
+  dock starts below the bar in Focus mode (it sat under "Exit focus" before, and would under Fit)
+- [x] In Focus mode the Fit button is the element at its own centre and a real mouse click fits the diagram, at three
+  widths; the other controls shown in Focus mode likewise (F1, F2 at 1024/1440/1920)
+- [x] A browser leg asserts it (teeth: 0.53.0 fails F1, F2 at every width); round green at 20d004510 (browser 1351 s,
+  core 1265 s); person-sees gate 0; reviewer green after one amber (V-20261128-4f4573e7)
 
 ### Human
-- [ ] A map opened by a link to one saved revision shows which revision it is
-  **Judged by:** the independent reviewer on the images (`fw reviewer judge T-1517 --criterion 1`), who may escalate.
+- [x] Focus mode's floating Fit and Exit focus read as one small, opaque bar that nothing runs through
+  **Judged by:** the independent reviewer on the images (`fw reviewer judge T-1518 --criterion 1`), who may escalate.
   **Steps:**
-  1. Open `docs/reports/T-1517-shots/deeplink-v3-{1024,1440,1920}.png`: the designer opened by
-     `?load=/api/version?id=m&v=3` (revision 3 of map m, served by the harness's project API)
-  2. The toolbar's "🕘 v3" badge (the same badge Versions -> open has shown since T-157) is visible, readable and does
-     not push any toolbar control out of reach (Check, Versions, Save to project) at every width
-  **Expected:** the badge reads v3; every toolbar control is visible and unclipped
-  **If not:** name the shot and the control
+  1. Open `docs/reports/T-1518-shots/focus-{1024,1440,1920}.png`: Greenfield's sample in Focus mode, zoomed in to 160%,
+     with the import notices showing
+  2. Top right: "⤢ Fit" then "⛶ Exit focus", side by side, opaque, their text dimmed until hovered; the notice card
+     starts below them, not under them. They float over the canvas as Exit focus always did, so a zoomed-in diagram
+     passes UNDER them (hidden there, not drawn through them); review 1 (amber) found the old see-through look, now opaque
+  **Expected:** both controls readable, no diagram line or label visible through them, the notice card clear of them,
+  at every width
+  **If not:** name the shot and what overlaps or reads wrong
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -159,22 +162,23 @@ export says v4; a map with no saved revision (a new map, an imported file) is na
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261128-4f4573e7 — reviewer-judge-t-1518-r3-c299b139373f:reviewer (rung rung-3-termlink-single-reviewer), digest 48b430549358; dispatch judge-t-1518-r3-c299b139373f; evidence: .context/reviews/evidence/T-1518/AC1-judge-t-1518-r3-c299b139373f.md, .context/reviews/evidence/T-1518/focus-1024-judge-t-1518-r3-c299b139373f.png, .context/reviews/evidence/T-1518/crop-1024-judge-t-1518-r3-c299b139373f.png, .context/reviews/evidence/T-1518/focus-1440-judge-t-1518-r3-c299b139373f.png, .context/reviews/evidence/T-1518/crop-1440-judge-t-1518-r3-c299b139373f.png, .context/reviews/evidence/T-1518/focus-1920-judge-t-1518-r3-c299b139373f.png, .context/reviews/evidence/T-1518/crop-1920-judge-t-1518-r3-c299b139373f.png; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
-node tools/_t1517-export-name-version-cdp.mjs > /tmp/.t1517.out 2>&1 && grep -q "all legs passed" /tmp/.t1517.out
-grep -q 'test_t1517_export_name_version' tests/run-bridge-tests.sh
+node tools/_t1518-focus-fit-cdp.mjs > /tmp/.t1518.out 2>&1 && grep -q "all legs passed" /tmp/.t1518.out
+grep -q 'test_t1518_focus_fit' tests/run-bridge-tests.sh
 
 ## Visual Verification
 
-Shots: `docs/reports/T-1517-shots/deeplink-v3-{1024,1440,1920}.png` (`T1517_SHOTS`), opened by a link to revision 3.
+Shots: `docs/reports/T-1518-shots/focus-{1024,1440,1920}.png` (`T1518_SHOTS`), Focus mode, zoom 160%, notices showing.
 
 | state | control | 1024 | 1440 | 1920 | note |
 |-------|---------|------|------|------|------|
-| deep link to v3 | 🕘 v3 badge | ok | ok | ok | beside the instances picker, as after Versions -> open |
-| deep link to v3 | toolbar (Check, Versions, Save to project) | ok | ok | ok | two rows at 1024, as before |
+| Focus mode | ⤢ Fit, ⛶ Exit focus | ok | ok | ok | top right, side by side, dimmed until hover |
+| Focus mode | advisory dock | ok | ok | ok | starts below the bar (48 px), no overlap |
 
-Read: 1024 toolbar.
+Read: 1024 top right (an earlier take had the bar over the notice card; the dock now starts below it).
 
 <!-- T-4906: guidance is an HTML comment so GitHub does not render its `#` lines as
      headings; the completion gate strips HTML comments before running anything.
@@ -329,14 +333,13 @@ Read: 1024 toolbar.
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
 
-**Symptom:** a picture exported from revision 3 of a map was named `<id>.v1@2x.png` (AEF).
-**Root cause:** two version numbers share the letter v. `exportBaseName()` used the contract version ("Workflow
-version", hand-bumped, 1 on every AEF map), while the UI's "vN" means the saved revision. And a deep link to a revision
-never recorded which revision it opened (only Versions -> open and Save did), so the export had no revision to use.
-**Why structurally allowed:** no test exported from a map opened at a revision; the export tests used imported files,
-where the two numbers coincide.
-**Prevention:** browser leg `test_t1517_export_name_version` (E1-E4: a revision link, an unencoded link, after a save,
-a new map and an import); 0.53.0 fails E1 and E3.
+**Symptom:** in Focus mode "Fit whole diagram" could not be clicked (AEF clicked it from script).
+**Root cause:** Focus mode hides the header with `display: none`, and every view control (Fit, zoom) lives there; only
+"Exit focus" was given a floating place. Focus mode had no way to fit a zoomed diagram except leaving it.
+**Why structurally allowed:** the T-245 view-chrome leg checks that Focus mode hides chrome and that Exit restores it,
+not which controls a person still needs inside it; nobody had zoomed in Focus mode in a test.
+**Prevention:** browser leg `test_t1518_focus_fit`: in Focus mode, zoomed in, the Fit control is what is under its own
+centre and a real click fits, at three widths (0.53.0 fails).
 
 ## Evolution
 
@@ -414,11 +417,24 @@ a new map and an import); 0.53.0 fails E1 and E3.
 
 ## Updates
 
-### 2026-11-25T09:20:20Z — task-created [task-create-agent]
+### 2026-11-25T09:20:21Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
-- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1517-export-names-the-file-after-v1-when-anot.md
+- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1518-focus-mode-the-fit-whole-diagram-button-.md
 - **Context:** Initial task creation
 
-### 2026-11-28T11:25:09Z — status-update [task-update-agent]
+### 2026-11-28T11:28:46Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-11-28T12:04:48Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-c2e8a711
+- **Timestamp:** 2026-11-28T12:04:58Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none
