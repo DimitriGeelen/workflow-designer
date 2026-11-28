@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-25T09:17:18Z
-last_update: 2026-11-25T09:43:31Z
+last_update: 2026-11-28T12:25:12Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -78,15 +78,16 @@ not repeat the mistakes listed in the skill.
 ## Acceptance Criteria
 
 ### Agent
-- [ ] The peer agents that use the designer (AEF, Greenfield, and any other found in the threads) are asked, over
+- [x] The peer agents that use the designer (AEF, Greenfield, and any other found in the threads) are asked, over
   TermLink, for their experience; each answer (or no answer by the draft's review) is recorded in
-  `docs/reports/T-1516-designer-skill.md` with what the skill took from it
-- [ ] 832's own history is mined (learnings, patterns, episodic summaries, the designer's tasks) and the lessons used
+  `docs/reports/T-1516-designer-skill.md` with what the skill took from it (AEF, 055 msg 8b24c16f, Greenfield msg
+  7f5e92b3: all answered)
+- [x] 832's own history is mined (learnings, patterns, episodic summaries, the designer's tasks) and the lessons used
   are listed with their source ids in the same report
-- [ ] `skills/workflow-designer/SKILL.md` exists with frontmatter (name, description), complements and links the kit's
+- [x] `skills/workflow-designer/SKILL.md` exists with frontmatter (name, description), complements and links the kit's
   SKILL.md/AUTHORING.md without repeating them, and every instruction in it names the lesson or source behind it
-- [ ] The draft is sent for external review (the peers who answered, and the independent reviewer); each finding is
-  answered (applied, or why not) in the report before close
+- [x] The draft is sent for external review (the peers who answered, and the independent reviewer); each finding is
+  answered (applied, or why not) in the report before close (reviewer gap 4 closed with Greenfield's answer)
 
 ### Human
 - [ ] The skill helps an agent new to the designer produce a good map with fewer rounds, and says nothing wrong about
@@ -94,7 +95,7 @@ not repeat the mistakes listed in the skill.
   **Judged by:** the independent reviewer (`fw reviewer judge T-1516 --criterion 1`), who may escalate.
   **Steps:**
   1. Read `skills/workflow-designer/SKILL.md`, then `docs/reports/T-1516-designer-skill.md` (sources: AEF's answer,
-     832's history), and the kit's `dist/aef-authoring-kit-0.49.0/SKILL.md` it complements
+     832's history, Greenfield's and 055's answers), and the kit's `dist/aef-authoring-kit-0.53.0/SKILL.md` it complements
   2. Spot-check claims about controls and behaviour against `src/aef-workflow-designer.html` (e.g. Export formats at
      `IO_FORMATS`, the step-list columns at `CSV_HEAD`/`stepRowsToModel`, `btn-zoom-fit`, `btn-save`/`btn-save-project`)
   3. Judge: is each instruction actionable, correctly sourced, not a repeat of the kit, and free of anything the peers
