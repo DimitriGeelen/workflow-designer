@@ -106,14 +106,16 @@ Focus mode.
 - [ ] A browser leg asserts it (teeth: 0.53.0 fails F1, F2 at every width); round green; person-sees gate 0
 
 ### Human
-- [ ] Focus mode's floating Fit and Exit focus read as one small bar and cover nothing
+- [ ] Focus mode's floating Fit and Exit focus read as one small, opaque bar that nothing runs through
   **Judged by:** the independent reviewer on the images (`fw reviewer judge T-1518 --criterion 1`), who may escalate.
   **Steps:**
   1. Open `docs/reports/T-1518-shots/focus-{1024,1440,1920}.png`: Greenfield's sample in Focus mode, zoomed in to 160%,
      with the import notices showing
-  2. Top right: "⤢ Fit" then "⛶ Exit focus", side by side, dimmed until hovered (as Exit focus was); the notice card
-     starts below them, not under them
-  **Expected:** both controls readable, nothing overlapping them, at every width
+  2. Top right: "⤢ Fit" then "⛶ Exit focus", side by side, opaque, their text dimmed until hovered; the notice card
+     starts below them, not under them. They float over the canvas as Exit focus always did, so a zoomed-in diagram
+     passes UNDER them (hidden there, not drawn through them); review 1 (amber) found the old see-through look, now opaque
+  **Expected:** both controls readable, no diagram line or label visible through them, the notice card clear of them,
+  at every width
   **If not:** name the shot and what overlaps or reads wrong
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.

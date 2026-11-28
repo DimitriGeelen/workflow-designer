@@ -435,8 +435,10 @@ font-family: 'Outfit';
     z-index: 900;
     gap: 6px;
   }
-  #vc-bar .btn { opacity: 0.55; transition: opacity 0.15s ease; }
-  #vc-bar .btn:hover, #vc-bar .btn:focus-visible { opacity: 1; }
+  /* T-1518 review: the controls are opaque (the diagram must not show through them); only their text is dimmed until
+     hover, which keeps Exit focus's quiet look without lines running through it. */
+  #vc-bar .btn { background: var(--surface-2); color: var(--text-dim); transition: color 0.15s ease; }
+  #vc-bar .btn:hover, #vc-bar .btn:focus-visible { color: var(--text); }
   body.vc-focus #vc-bar { display: inline-flex; }
   .btn-icon[aria-pressed="true"] {
     background: var(--accent-soft);
