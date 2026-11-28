@@ -2614,6 +2614,19 @@ else
 fi
 }
 leg browser "test_t1507_lane_kept" _leg_t1507
+_leg_t1517() {
+
+# ── T-1517 (AEF): an export is named after the saved revision that is open (a link to revision 3 exports as m.v3.svg and
+# m.v3@2x.png, after a save as v4); a new map or an imported file keeps <id>.v<workflow version>. 0.53.0 fails E1, E3. ~15 s.
+if node "$ROOT/tools/_t1517-export-name-version-cdp.mjs" > "$TMP/leg-_t1517.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "An export is no longer named after the open saved revision (_t1517-export-name-version-cdp.mjs; T-1517)"
+  show_output "$TMP/leg-_t1517.out" "_t1517-export-name-version-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "test_t1517_export_name_version" _leg_t1517
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried

@@ -1,13 +1,17 @@
 ---
 id: T-1517
-name: "Export names the file after v1 when another version was loaded (aef-github-pr-intake.v1@2x.png for v3) — AEF T-1516 answer"
+name: "Export names the file after v1 when another version was loaded (aef-github-pr-intake.v1@2x.png
+  for v3) — AEF T-1516 answer"
 description: >
-  AEF (T-1516 consult, msg 4064598f): loaded /designer/app?load=/api/version?id=aef-github-pr-intake&v=3, Export > PNG 2x wrote aef-github-pr-intake.v1@2x.png; content was v3. Provenance confusion.
+  AEF (T-1516 consult, msg 4064598f): loaded /designer/app?load=/api/version?id=aef-github-pr-intake&v=3,
+  Export > PNG 2x wrote aef-github-pr-intake.v1@2x.png; content was v3. Provenance
+  confusion.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [designer, export, bug, aef]
 components: []
 related_tasks: []
@@ -38,8 +42,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-25T09:20:20Z
-last_update: 2026-11-25T09:20:20Z
-date_finished: null
+last_update: '2026-11-28T11:25:10Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +54,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-11-28T11:25:10Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 2
+    rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
+      D4=0 (no-signal); F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=2 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L2:keyword=export)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1517: Export names the file after v1 when another version was loaded (aef-github-pr-intake.v1@2x.png for v3) — AEF T-1516 answer
@@ -57,22 +81,40 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF (T-1516 consult, msg 4064598f): loaded `?load=/api/version?id=aef-github-pr-intake&v=3`,
+Export > PNG 2x wrote `aef-github-pr-intake.v1@2x.png`; the picture was v3. AEF confirmed their URL was encoded (msg
+458fd92b), so not T-1521.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** `exportBaseName()` (src ~14366) builds `<id>.v<workflowMeta.version>`. `workflowMeta.version` is
+the map's contract version ("Workflow version", bumped by hand, usually 1), not the saved revision the person opened.
+Everywhere else in the UI "vN" means the saved revision ("saved · v3", the Versions dialog), so the name says v1 for v3.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** an export of a map opened from a saved revision is named after that revision.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** opening revision 3 and exporting writes `<id>.v3…`; after saving it as a new revision (v4) the
+export says v4; a map with no saved revision (a new map, an imported file) is named as today.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] A map opened from `/api/version?id=M&v=3` (deep link) exports as `M.v3.svg` / `M.v3@2x.png` (the name the
+  download gets), whatever its contract version
+- [ ] After a save that creates revision 4, the export is `M.v4…`; a new map or an imported file keeps today's name
+  (`<id>.v<workflow version>`)
+- [ ] A browser leg asserts the above against a project API serving revisions 1-3 (teeth: 0.53.0 fails the v3 case);
+  round green
 
 ### Human
+- [ ] A map opened by a link to one saved revision shows which revision it is
+  **Judged by:** the independent reviewer on the images (`fw reviewer judge T-1517 --criterion 1`), who may escalate.
+  **Steps:**
+  1. Open `docs/reports/T-1517-shots/deeplink-v3-{1024,1440,1920}.png`: the designer opened by
+     `?load=/api/version?id=m&v=3` (revision 3 of map m, served by the harness's project API)
+  2. The toolbar's "🕘 v3" badge (the same badge Versions -> open has shown since T-157) is visible, readable and does
+     not push any toolbar control out of reach (Check, Versions, Save to project) at every width
+  **Expected:** the badge reads v3; every toolbar control is visible and unclipped
+  **If not:** name the shot and the control
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -119,6 +161,20 @@ date_finished: null
 -->
 
 ## Verification
+
+node tools/_t1517-export-name-version-cdp.mjs > /tmp/.t1517.out 2>&1 && grep -q "all legs passed" /tmp/.t1517.out
+grep -q 'test_t1517_export_name_version' tests/run-bridge-tests.sh
+
+## Visual Verification
+
+Shots: `docs/reports/T-1517-shots/deeplink-v3-{1024,1440,1920}.png` (`T1517_SHOTS`), opened by a link to revision 3.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| deep link to v3 | 🕘 v3 badge | ok | ok | ok | beside the instances picker, as after Versions -> open |
+| deep link to v3 | toolbar (Check, Versions, Save to project) | ok | ok | ok | two rows at 1024, as before |
+
+Read: 1024 toolbar.
 
 <!-- T-4906: guidance is an HTML comment so GitHub does not render its `#` lines as
      headings; the completion gate strips HTML comments before running anything.
@@ -273,6 +329,15 @@ date_finished: null
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
 
+**Symptom:** a picture exported from revision 3 of a map was named `<id>.v1@2x.png` (AEF).
+**Root cause:** two version numbers share the letter v. `exportBaseName()` used the contract version ("Workflow
+version", hand-bumped, 1 on every AEF map), while the UI's "vN" means the saved revision. And a deep link to a revision
+never recorded which revision it opened (only Versions -> open and Save did), so the export had no revision to use.
+**Why structurally allowed:** no test exported from a map opened at a revision; the export tests used imported files,
+where the two numbers coincide.
+**Prevention:** browser leg `test_t1517_export_name_version` (E1-E4: a revision link, an unencoded link, after a save,
+a new map and an import); 0.53.0 fails E1 and E3.
+
 ## Evolution
 
 <!-- REQUIRED for arc-tagged build tasks (tags include arc:*). Captures how
@@ -353,3 +418,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1517-export-names-the-file-after-v1-when-anot.md
 - **Context:** Initial task creation
+
+### 2026-11-28T11:25:09Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

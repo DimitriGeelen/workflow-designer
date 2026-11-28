@@ -14362,8 +14362,13 @@ function buildExportSvg() {
   }
 }
 
+// T-1517 (AEF, msg 4064598f): "vN" everywhere else in the UI is the saved revision that is open (the 🕘 badge, the
+// Versions dialog, "saved · vN"), so an export of revision 3 is named v3. Before, the name used the hand-bumped contract
+// version ("Workflow version", usually 1) and said v1 for a picture of v3. A map with no saved revision open (a new map,
+// an imported file) is named after its workflow version, as before.
 function exportBaseName() {
-  return `${state.workflowMeta.id}.v${state.workflowMeta.version || '1'}`;
+  const v = _loadedSavedVersion != null ? _loadedSavedVersion : (state.workflowMeta.version || '1');
+  return `${state.workflowMeta.id}.v${v}`;
 }
 
 function downloadBlob(blob, name) {
@@ -14956,6 +14961,10 @@ function projectIdFromLoadSrc(src) {
     if (typeof _suppressDeepLink !== 'undefined' && _suppressDeepLink) { loadInstanceSnapshot(); settled = 'suppressed'; return; }
     const projectId = projectIdFromLoadSrc(src);   // T-1109
     adoptImportedXml(await res.text(), projectId ? { userImport: true, projectId } : { userImport: true });
+    // T-1517: a link to one saved revision (?load=/api/version?id=X&v=N) opens that revision, as Versions -> open does,
+    // so it shows the 🕘 vN badge and exports as vN. Without a v (the latest) the number is not known here: no badge.
+    if (projectId) { try { const lv = new URL(src, location.href).searchParams.get('v'); if (lv) setLoadedSavedVersion(lv); }
+      catch (e) { aefRecordFault('deeplink-version', e); } }
     openingZoom();             // T-1256: open readable
     _loadSrcKey = activeKey;   // T-234: remember which map identity this ?load adopted
     loadInstanceSnapshot();    // T-884: the overlay follows the loaded template
