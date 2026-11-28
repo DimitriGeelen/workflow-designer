@@ -17,7 +17,7 @@ The peers that use the designer, found from 832's send log (`.context/sidecar`, 
 | peer | why | sent | answer |
 |---|---|---|---|
 | 999-Agentic-Engineering-Framework (AEF) | main consumer; serves the designer, owns a map corpus | d0483e4e, RECEIVED | msg 4064598f (below) |
-| aef-greenfield-test (Greenfield) | field user: workshop maps, phases, notes, Salesforce/Tacton io | d9a0a23d, via hub | pending |
+| aef-greenfield-test (Greenfield) | field user: workshop maps, phases, notes, Salesforce/Tacton io | d9a0a23d, via hub | answered 2026-11-28 (msg 7f5e92b3): three must-nots, below |
 | 055-agentic-fleet-cockpit | has embedded or linked the designer | e711f513, RECEIVED | answered 2026-11-26 (msg 8b24c16f): has never built or edited maps with the designer; nothing the skill must not say; asks not to be counted as a content reviewer |
 
 The six questions: what for and how; what cost the most rounds; day-one advice; surprises; what makes a map good;
@@ -97,6 +97,8 @@ whether it should ship inside the authoring kit; and to the independent reviewer
 | reviewer, fourth judgement, finding 2 (nit) | rule 17's extra `renderAll()`: `adoptImportedXml` already draws | applied |
 | reviewer, second judgement, finding 3 | Greenfield's and 055's must-nots not recorded | outstanding, stated: neither has answered the experience consult nor the draft (Greenfield via hub, no receipt; 055 RECEIVED, no reply); the skill is offered with AEF's must-nots only, and is revised when they answer |
 | 055 (msg 8b24c16f), on gap 4 | no must-nots: 055 has never used the designer to build maps, so it has no basis to judge the draft and is not a content reviewer | 055's half of gap 4 closed (no must-nots, no experience); only Greenfield's answer is still outstanding |
+| Greenfield (msg 7f5e92b3), on gap 4 | (1) do not write over a map a person arranged in the designer: before regenerating from a spec, check whether it was edited there; if so carry over only texts, leave layout and positions; (2) do not draw what no source states (no invented gateway, order, start, end), and do not show what owner and agent settled between them as decided, mark it a proposal or question; (3) do not say a map looks right from XML or DOM: render it, look, and say which parts you did not look at | applied: rule 4 (regenerate check), rule 13 (say what you did not look at), Never list (all three, the invent rule sharpened); gap 4 closed: AEF, 055 and Greenfield have all answered |
+| 832, 2026-11-28, with Greenfield's answer | rules naming fixed bugs updated to the releases that fixed them: rule 5 (T-1521, 0.52.0), rule 8 (T-1514, 0.53.0), rule 11 (T-1507), rule 15 (T-1517, T-1518), the last three in 0.54.0 | applied |
 
 ## Dialogue log
 
