@@ -1,0 +1,79 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1532: Re-pin the validator-refusal mapping to AEF's c839ceb9 (validator 0.53.0 named) when their be-tag after be.74 lands
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-11-28T12:06:19Z
+# ============================================================================
+
+task_id: T-1532
+task_name: "Re-pin the validator-refusal mapping to AEF's c839ceb9 (validator 0.53.0 named) when their be-tag after be.74 lands"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-28T10:34:19Z
+completed: 2026-11-28T12:06:10Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-11-28T13:06:09+01:00
+last_commit: 2026-11-28T13:06:09+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  the refusal mapping is AEF's be.75 file byte-for-byte (c839ceb9; only the named validator moved to 0.53.0)
+
+# Key outcomes
+outcomes:
+  - 'AEF''s be.75 file (public tag v1.8.16-be.75) copied byte-for-byte; sha256 c839ceb9…'
+  - '`MAPPING_SHA256` re-pinned with its reason; `--mapping` (82 codes, 18 reason_codes) and `--check` pass; core'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1532-re-pin-the-validator-refusal-mapping-to-.md'
+  - 'docs/contracts/aef-v2/validator-refusal-mapping.yaml'
+  - 'tools/_t1425-shared-contracts.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-28T13:06:09'
+    action: 'T-1532: the refusal mapping is AEF''s be.75 file byte-for-byte (c839ceb9; only the named validator moved to 0.53.0)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 91 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 91
+  commits: 2
+  files_changed: 6
+  lines_added: 511
+  lines_removed: 8
+  footprint_refreshed_at: '2026-11-28T12:06:21Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1532-re-pin-the-validator-refusal-mapping-to-.md
+generated_by: context-agent-hybrid
