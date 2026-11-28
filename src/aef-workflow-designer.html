@@ -425,17 +425,19 @@ font-family: 'Outfit';
   body.vc-focus header { display: none; }
   body.vc-focus main { grid-template-columns: 1fr; padding: 0; }
   body.vc-focus .palette, body.vc-focus .properties { display: none; }
-  #vc-exit {
+  /* T-1518: Focus mode's floating bar, top right: Fit whole diagram, then Exit focus (the header and its view controls
+     are hidden there). */
+  #vc-bar {
     display: none;
     position: fixed;
     top: 10px;
     right: 10px;
     z-index: 900;
-    opacity: 0.55;
-    transition: opacity 0.15s ease;
+    gap: 6px;
   }
-  #vc-exit:hover { opacity: 1; }
-  body.vc-focus #vc-exit { display: inline-flex; }
+  #vc-bar .btn { opacity: 0.55; transition: opacity 0.15s ease; }
+  #vc-bar .btn:hover, #vc-bar .btn:focus-visible { opacity: 1; }
+  body.vc-focus #vc-bar { display: inline-flex; }
   .btn-icon[aria-pressed="true"] {
     background: var(--accent-soft);
     color: var(--accent);
@@ -1986,7 +1988,9 @@ font-family: 'Outfit';
 
   <!-- T-245: the only visible chrome in focus mode — floating, semi-transparent
        until hovered so it never fights the diagram in a presentation. -->
-  <button class="btn" id="vc-exit" title="Exit focus mode (Esc)" type="button">⛶ Exit focus</button>
+  <!-- T-1518 (AEF): Focus mode hides the header, and with it every view control; Fit whole diagram could then only be
+       reached from script. The floating bar keeps Fit beside Exit focus. -->
+  <div id="vc-bar"><button class="btn" id="vc-fit" title="Fit whole diagram" type="button">⤢ Fit</button><button class="btn" id="vc-exit" title="Exit focus mode (Esc)" type="button">⛶ Exit focus</button></div>
 
   <!-- ============ T-962 (T-309 slice 3): validator findings ============ -->
   <!-- Every finding the validator returned, whether or not it could be placed on the map.
@@ -3614,6 +3618,9 @@ window.addEventListener('resize', () => applyPanelWidths());
 function setFocusMode(on) {
   focusMode = !!on;
   applyViewChrome();
+  // T-1518: the advisory dock moves below Focus mode's floating bar (and back). Here, not in applyViewChrome, which also
+  // runs while the page starts, before the dock's own state exists.
+  try { syncAdvisoryDock(); } catch (e) { aefRecordFault('focus-dock', e); }
   if (focusMode) {
     const el = document.documentElement;
     if (el.requestFullscreen) { try { el.requestFullscreen().catch(() => {}); } catch (_) {} }
@@ -3625,7 +3632,7 @@ function setFocusMode(on) {
 // fullscreen) must also restore the chrome, or the operator is left in a
 // windowed page with everything still hidden and no visible way back.
 document.addEventListener('fullscreenchange', () => {
-  if (!document.fullscreenElement && focusMode) { focusMode = false; applyViewChrome(); }
+  if (!document.fullscreenElement && focusMode) setFocusMode(false);   // T-1518: through setFocusMode, so the dock moves back too
 });
 // T-245: a hidden properties panel must not strand node editing — an explicit
 // click-selection un-hides it (persisted, so the reveal survives reload). NOT
@@ -10334,6 +10341,7 @@ $('btn-toggle-palette').onclick = () => setViewPref('paletteHidden', !viewPrefs.
 $('btn-toggle-props').onclick = () => setViewPref('propsHidden', !viewPrefs.propsHidden);
 $('btn-focus-mode').onclick = () => setFocusMode(true);
 $('vc-exit').onclick = () => setFocusMode(false);
+$('vc-fit').onclick = () => setZoom(null);   // T-1518: the header's Fit whole diagram, in Focus mode
 // T-1177: the panel tabs fold/unfold the same state as ◧ ◨; dragging a panel's inner edge sets its width (live while
 // dragging, persisted on release), double-click restores the default.
 $('tab-palette').onclick = () => setViewPref('paletteHidden', !viewPrefs.paletteHidden);
@@ -11777,7 +11785,9 @@ function syncAdvisoryDock() {
   const w = Math.ceil(shown.reduce((m, e) => Math.max(m, e.getBoundingClientRect().width), 0));
   for (const e of shown) { const s = w + 'px'; if (e.style.width !== s) e.style.width = s; }
   for (const e of all) if (!shown.includes(e) && e.style.width) e.style.width = '';
-  let y = 12;
+  // T-1518: in Focus mode the floating bar (Fit, Exit focus; top 10px, ~29px tall) holds the top right, so the dock
+  // starts below it instead of under it
+  let y = focusMode ? 48 : 12;
   for (const e of shown) {
     const top = y + 'px';
     if (e.style.top !== top) e.style.top = top;

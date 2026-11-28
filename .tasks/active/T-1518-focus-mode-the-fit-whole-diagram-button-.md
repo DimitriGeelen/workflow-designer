@@ -1,13 +1,16 @@
 ---
 id: T-1518
-name: "Focus mode: the Fit whole diagram button cannot be clicked normally (AEF had to click it from script) — AEF T-1516 answer"
+name: "Focus mode: the Fit whole diagram button cannot be clicked normally (AEF had
+  to click it from script) — AEF T-1516 answer"
 description: >
-  AEF (T-1516 consult, msg 4064598f): in Focus mode the fit button is not clickable normally; they clicked it via JS while driving the designer headless with Playwright.
+  AEF (T-1516 consult, msg 4064598f): in Focus mode the fit button is not clickable
+  normally; they clicked it via JS while driving the designer headless with Playwright.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [designer, focus-mode, bug, aef]
 components: []
 related_tasks: []
@@ -38,8 +41,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-25T09:20:21Z
-last_update: 2026-11-25T09:20:21Z
-date_finished: null
+last_update: '2026-11-28T11:28:47Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +53,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-11-28T11:28:47Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
+      D4=0 (no-signal); F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1518: Focus mode: the Fit whole diagram button cannot be clicked normally (AEF had to click it from script) — AEF T-1516 answer
@@ -57,22 +80,41 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF (T-1516 consult, msg 4064598f): in Focus mode the "Fit whole diagram" button could not be
+clicked normally; driving the designer headless with Playwright, they had to click it from script.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** in Focus mode the button is either hidden, off-screen, or covered by another element at its
+centre (Playwright refuses a click whose target is covered). To be measured before any change: what
+`document.elementFromPoint` returns at the button's centre in Focus mode, at 1024/1440/1920.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** the Fit button (and the other view controls Focus mode keeps) can be clicked by a person and by Playwright in
+Focus mode.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** in Focus mode, a real mouse click on Fit fits the diagram, at every width.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Measured: in Focus mode, what is at the Fit button's centre (1024/1440/1920), and why. Nothing: `body.vc-focus
+  header { display: none }` hides the whole header, and #btn-zoom-fit is in it (rect width 0 at every width); only
+  #vc-exit floats. Not covered, absent; AEF could reach it only by script (element.click() works on a hidden button).
+  Fix: a floating bar (#vc-bar) with "⤢ Fit" (#vc-fit, the header's setZoom(null)) beside "Exit focus"; the advisory
+  dock starts below the bar in Focus mode (it sat under "Exit focus" before, and would under Fit)
+- [ ] In Focus mode the Fit button is the element at its own centre and a real mouse click fits the diagram, at three
+  widths; the other controls shown in Focus mode likewise (done: F1, F2 at 1024/1440/1920; round pending)
+- [ ] A browser leg asserts it (teeth: 0.53.0 fails F1, F2 at every width); round green; person-sees gate 0
 
 ### Human
+- [ ] Focus mode's floating Fit and Exit focus read as one small bar and cover nothing
+  **Judged by:** the independent reviewer on the images (`fw reviewer judge T-1518 --criterion 1`), who may escalate.
+  **Steps:**
+  1. Open `docs/reports/T-1518-shots/focus-{1024,1440,1920}.png`: Greenfield's sample in Focus mode, zoomed in to 160%,
+     with the import notices showing
+  2. Top right: "⤢ Fit" then "⛶ Exit focus", side by side, dimmed until hovered (as Exit focus was); the notice card
+     starts below them, not under them
+  **Expected:** both controls readable, nothing overlapping them, at every width
+  **If not:** name the shot and what overlaps or reads wrong
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -119,6 +161,20 @@ date_finished: null
 -->
 
 ## Verification
+
+node tools/_t1518-focus-fit-cdp.mjs > /tmp/.t1518.out 2>&1 && grep -q "all legs passed" /tmp/.t1518.out
+grep -q 'test_t1518_focus_fit' tests/run-bridge-tests.sh
+
+## Visual Verification
+
+Shots: `docs/reports/T-1518-shots/focus-{1024,1440,1920}.png` (`T1518_SHOTS`), Focus mode, zoom 160%, notices showing.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| Focus mode | ⤢ Fit, ⛶ Exit focus | ok | ok | ok | top right, side by side, dimmed until hover |
+| Focus mode | advisory dock | ok | ok | ok | starts below the bar (48 px), no overlap |
+
+Read: 1024 top right (an earlier take had the bar over the notice card; the dock now starts below it).
 
 <!-- T-4906: guidance is an HTML comment so GitHub does not render its `#` lines as
      headings; the completion gate strips HTML comments before running anything.
@@ -353,3 +409,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1518-focus-mode-the-fit-whole-diagram-button-.md
 - **Context:** Initial task creation
+
+### 2026-11-28T11:28:46Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

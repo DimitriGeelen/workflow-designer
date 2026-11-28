@@ -2627,6 +2627,19 @@ else
 fi
 }
 leg browser "test_t1517_export_name_version" _leg_t1517
+_leg_t1518() {
+
+# ── T-1518 (AEF): in Focus mode "Fit whole diagram" can be clicked: a floating "⤢ Fit" beside "Exit focus" is the element
+# at its own centre and a real click fits; Exit focus likewise; they do not overlap (1024/1440/1920). 0.53.0 fails. ~20 s.
+if node "$ROOT/tools/_t1518-focus-fit-cdp.mjs" > "$TMP/leg-_t1518.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "In Focus mode Fit whole diagram can no longer be clicked, or Exit focus is covered (_t1518-focus-fit-cdp.mjs; T-1518)"
+  show_output "$TMP/leg-_t1518.out" "_t1518-focus-fit-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "test_t1518_focus_fit" _leg_t1518
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried
