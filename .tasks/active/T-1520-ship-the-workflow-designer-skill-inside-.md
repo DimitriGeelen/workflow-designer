@@ -1,13 +1,18 @@
 ---
 id: T-1520
-name: "Ship the workflow-designer skill inside the authoring kit, next to workflow-map-authoring (AEF's review of T-1516: yes)"
+name: "Ship the workflow-designer skill inside the authoring kit, next to workflow-map-authoring
+  (AEF's review of T-1516: yes)"
 description: >
-  AEF review of T-1516 (msg b5d90d48): ship skills/workflow-designer/SKILL.md inside the authoring kit so agents get the content rules and the tool rules together. Needs tools/build-authoring-kit.py to copy it (e.g. as DESIGNER.md or designer/SKILL.md, one SKILL.md per directory), SHA256SUMS, the kit's own legs, and a release.
+  AEF review of T-1516 (msg b5d90d48): ship skills/workflow-designer/SKILL.md inside
+  the authoring kit so agents get the content rules and the tool rules together. Needs
+  tools/build-authoring-kit.py to copy it (e.g. as DESIGNER.md or designer/SKILL.md,
+  one SKILL.md per directory), SHA256SUMS, the kit's own legs, and a release.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [authoring-kit, skill, aef]
 components: []
 related_tasks: []
@@ -38,8 +43,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-25T09:29:47Z
-last_update: 2026-11-25T09:29:47Z
-date_finished: null
+last_update: '2026-11-29T08:27:50Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +55,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-11-29T08:27:50Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1520: Ship the workflow-designer skill inside the authoring kit, next to workflow-map-authoring (AEF's review of T-1516: yes)
@@ -57,20 +82,27 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF's review of T-1516 (msg b5d90d48): ship the workflow-designer skill inside the authoring
+kit, so an agent gets the content rules (kit SKILL.md/AUTHORING.md) and the tool rules together. T-1516 closed
+2026-11-29 (reviewer green, V-20261129-17bb11e2).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the skill lives only in 832's repository (`skills/workflow-designer/SKILL.md`); a vendor that
+takes the kit does not get it.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** the kit builder ships it as `designer/SKILL.md` (one SKILL.md per directory, so a runtime can load both), and
+the kit's own SKILL.md points to it.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** the next kit carries `designer/SKILL.md`, byte-identical to the skill, covered by SHA256SUMS.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] `tools/build-authoring-kit.py` copies `skills/workflow-designer/SKILL.md` to `designer/SKILL.md` in the kit
+  (byte-identical; listed in SHA256SUMS; docstring CONTENTS updated); two builds stay byte-identical
+- [ ] The kit's SKILL.md (`docs/authoring-kit/SKILL.md`) points to `designer/SKILL.md` for driving the designer
+- [ ] The kit's own legs and the release's checks pass (kit build, SHA256SUMS verify; core green); the next release
+  carries it (its release job checks `designer/SKILL.md` exists)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -119,6 +151,10 @@ date_finished: null
 -->
 
 ## Verification
+
+python3 tests/test_t974_authoring_kit.py > /tmp/.t1520.out 2>&1 && grep -q "passed" /tmp/.t1520.out && ! grep -q "^FAIL" /tmp/.t1520.out
+grep -q "designer/SKILL.md" docs/authoring-kit/SKILL.md
+grep -q "DESIGNER_SKILL" tools/build-authoring-kit.py
 
 <!-- T-4906: guidance is an HTML comment so GitHub does not render its `#` lines as
      headings; the completion gate strips HTML comments before running anything.
@@ -353,3 +389,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1520-ship-the-workflow-designer-skill-inside-.md
 - **Context:** Initial task creation
+
+### 2026-11-29T08:27:49Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

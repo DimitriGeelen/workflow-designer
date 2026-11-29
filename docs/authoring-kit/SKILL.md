@@ -11,6 +11,8 @@ guide once before your first map; come back to the section a step names when you
 The one rule above all others: **write what the source says, and declare the rest open** (AUTHORING.md section 4).
 A finding the source cannot answer stays; making something up to clear it is the worst defect a map can have.
 
+To drive the designer itself (open, edit, export, script it), the second skill in this kit is `designer/SKILL.md`.
+
 ## Draft a map
 
 1. **Collect the sources** and keep them beside the map. Every element you write traces to one of them: a document,

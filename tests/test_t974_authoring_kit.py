@@ -164,6 +164,7 @@ def main():
                         'REVIEW.md', 'RUBRIC.md', 'SHA256SUMS', 'SKILL.md',
                         'calibration/SOURCE.md', 'calibration/clean.bpmn',
                         'calibration/expected.json', 'calibration/planted.bpmn',
+                        'designer/SKILL.md',   # T-1520: the workflow-designer skill
                         'exemplar.bpmn', 'loop.sh', 'validate-workflow.py',
                         'verify-findings.py'], str(names))   # T-1290: map-evidence checker ships in the kit
         sums = dict(reversed(l.split('  ', 1)) for l in
@@ -227,6 +228,14 @@ def main():
               and s_named <= all_rule_ids(),
               'keys %s; sections cited %s not in %s; unknown rules %s'
               % (sorted(keys), sorted(cited - heads), sorted(heads), sorted(s_named - all_rule_ids())))
+
+        # T-1520: the designer skill ships verbatim, with the frontmatter a runtime loads it by
+        dsk = open(os.path.join(k1, 'designer', 'SKILL.md'), 'rb').read()
+        dfront = re.match(r'---\n(.*?)\n---\n', dsk.decode('utf-8'), re.S)
+        dkeys = dict(l.split(':', 1) for l in dfront.group(1).splitlines() if ':' in l) if dfront else {}
+        check('4g. designer/SKILL.md is skills/workflow-designer/SKILL.md byte for byte, with name and description',
+              dsk == open(os.path.join(ROOT, 'skills', 'workflow-designer', 'SKILL.md'), 'rb').read()
+              and dkeys.get('name', '').strip() and dkeys.get('description', '').strip(), str(sorted(dkeys)))
 
         lone = os.path.join(tmp, 'elsewhere', 'kit')
         shutil.copytree(k1, lone)
