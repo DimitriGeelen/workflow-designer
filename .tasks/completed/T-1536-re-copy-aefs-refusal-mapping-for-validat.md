@@ -4,10 +4,11 @@ name: "Re-copy AEF's refusal mapping for validator 0.54.0 (T-5451)"
 description: >
   Re-copy AEF's refusal mapping for validator 0.54.0 (T-5451)
 
-status: started-work
+status: work-completed
 workflow_type: build
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T09:32:17Z
-last_update: 2026-11-29T09:33:32Z
-date_finished: null
+last_update: 2026-11-29T09:54:57Z
+date_finished: 2026-11-29T09:54:57Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -72,8 +73,8 @@ says so with a reason line, and the shared-contracts check passes.
 ## Acceptance Criteria
 
 ### Agent
-- [ ] `docs/contracts/aef-v2/validator-refusal-mapping.yaml` is AEF's bleeding-edge file byte for byte (sha256 3e24a33b655323b9e12fd40d284e94079776cccef2ac9bc752fa2814bb083246)
-- [ ] `tools/_t1425-shared-contracts.py` pins that sha with a reason comment, and the check exits 0
+- [x] `docs/contracts/aef-v2/validator-refusal-mapping.yaml` is AEF's bleeding-edge file byte for byte (sha256 3e24a33b655323b9e12fd40d284e94079776cccef2ac9bc752fa2814bb083246)
+- [x] `tools/_t1425-shared-contracts.py` pins that sha with a reason comment, and the check exits 0
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -359,3 +360,21 @@ python3 tools/_t1425-shared-contracts.py > /tmp/.t1536.out 2>&1
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1536-re-copy-aefs-refusal-mapping-for-validat.md
 - **Context:** Initial task creation
+
+### 2026-11-29T09:54:57Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-b870a566
+- **Timestamp:** 2026-11-29T09:54:59Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Verification-level findings:**
+
+  1. **l387-sigpipe-risk** (partial, heuristic) @ Verification:line 138
+     - evidence: `sha256sum docs/contracts/aef-v2/validator-refusal-mapping.yaml | grep -q '^3e24a33b655323b9e12fd40d284e94079776cccef2ac9bc752fa2814bb083246 '`

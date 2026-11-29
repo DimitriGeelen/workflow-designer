@@ -1,0 +1,79 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1536: Re-copy AEF's refusal mapping for validator 0.54.0 (T-5451)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-11-29T09:55:06Z
+# ============================================================================
+
+task_id: T-1536
+task_name: "Re-copy AEF's refusal mapping for validator 0.54.0 (T-5451)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-29T09:32:17Z
+completed: 2026-11-29T09:54:57Z
+duration_days: 0
+updates_count: 2
+first_commit: 2026-11-29T10:33:32+01:00
+last_commit: 2026-11-29T10:33:32+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  re-copy AEF's refusal mapping (validator 0.54.0, their T-5451, msg 545858e0): byte-for-byte, sha 3e24a33b pinned; only the validator path and version lines changed
+
+# Key outcomes
+outcomes:
+  - '`docs/contracts/aef-v2/validator-refusal-mapping.yaml` is AEF''s bleeding-edge file byte for byte (sha256 3e24a33b655323b9e12fd40d284e94079776cccef2ac9bc752fa2814bb083246)'
+  - '`tools/_t1425-shared-contracts.py` pins that sha with a reason comment, and the check exits 0'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1536-re-copy-aefs-refusal-mapping-for-validat.md'
+  - 'docs/contracts/aef-v2/validator-refusal-mapping.yaml'
+  - 'tools/_t1425-shared-contracts.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-29T10:33:32'
+    action: 'T-1536: re-copy AEF''s refusal mapping (validator 0.54.0, their T-5451, msg 545858e0): byte-for-byte, sha 3e24a33b pinned; only the validator path and version lines changed'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 22 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 22
+  commits: 2
+  files_changed: 6
+  lines_added: 488
+  lines_removed: 9
+  footprint_refreshed_at: '2026-11-29T09:55:22Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1536-re-copy-aefs-refusal-mapping-for-validat.md
+generated_by: context-agent-hybrid

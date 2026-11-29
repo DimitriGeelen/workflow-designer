@@ -24699,3 +24699,21 @@ scan_id: R-b1906b2f
 task_id: T-1516
 payload:
   task_file: .tasks/active/T-1516-skill-authoring-good-workflows-with-the-.md
+---
+kind: scan_emitted
+timestamp: '2026-11-29T09:54:59Z'
+scan_id: R-b870a566
+task_id: T-1536
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-11-29T09:54:59Z'
+scan_id: R-b870a566
+task_id: T-1536
+payload:
+  task_file: .tasks/active/T-1536-re-copy-aefs-refusal-mapping-for-validat.md
