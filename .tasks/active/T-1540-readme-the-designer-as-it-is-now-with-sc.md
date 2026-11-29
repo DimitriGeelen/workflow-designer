@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T13:44:11Z
-last_update: 2026-11-29T15:29:06Z
+last_update: 2026-11-29T15:31:36Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -301,7 +301,7 @@ names a real company and stays out.
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
 bash -c 'cd /opt/832-Workflow-designer && for p in $(grep -oE "\]\(([^)]+)\)" README.md | sed -E "s/^\]\(//; s/\)$//" | grep -v "^https\?://"); do [ -e "$p" ] || { echo "missing $p"; exit 1; }; done'
-test -s docs/images/designer-editor.png && test -s docs/images/map-inception-lifecycle.png && test -s docs/images/map-cross-host-dispatch.png
+test -s docs/images/designer-editor.png && test -s docs/images/map-task-lifecycle.png && test -s docs/images/map-cross-host-dispatch.png
 ! grep -qiE "nooteboom|greenfield|workshop" README.md
 
 ## Visual Verification
@@ -309,19 +309,22 @@ test -s docs/images/designer-editor.png && test -s docs/images/map-inception-lif
 Pictures (`node tools/_t1540-readme-shots.mjs`, designer 0.54.0, AEF's maps from `examples/aef-processes/rendered/`):
 - `docs/images/designer-editor.png`: the editor, 1440x900 at 2x, task-lifecycle at the opening zoom (100%), notices closed
   with their ✕, the first task selected;
-- `docs/images/map-inception-lifecycle.png`, `docs/images/map-cross-host-dispatch.png`: Export > PNG picture 2x
+- `docs/images/map-task-lifecycle.png`, `docs/images/map-cross-host-dispatch.png`: Export > PNG picture 2x
   (`renderPng(2)`, the bytes a download holds).
 
 Round 1 (judge-t-1540-r1-38913c3c2920, amber): (1) the README said the kit ships the designer skill and is "in each
 release": false for every released kit (T-1520 adds `designer/SKILL.md` from the next release); now says so, and the
 kit as "released with the designer since 0.15.0" (45 kits in dist/). (2) release-pipeline's third lane name was cut
 ("Remotes + Git…"): replaced by inception-lifecycle, whose lane names all fit.
+Round 2 (judge-t-1540-r1-e461bc504b5e, amber): inception-lifecycle half covered two ids (frw_5/6_complete); "about 190
+checks" low (201 legs in the core plan). Four more AEF maps exported and read (verification-gate overlaps labels;
+task-lifecycle whole): the whole task lifecycle replaces it (the editor picture's map); "about 200 checks".
 
 | picture | control / content | note |
 |---|---|---|
 | editor | toolbar, palette, properties panel, Mode badge | whole, readable; three authority lanes named; the selected step's AEF fields shown |
 | editor | the map | readable at 100%; the pool ends above the window's bottom (empty canvas below, as it is) |
-| inception lifecycle | all steps, gateways, labels, lane names | sharp at 2x; three authority lanes, names whole; the ids under the first two of the three stacked "Complete …" steps (frw_5_complete, frw_6_complete) are half covered by the step below (the designer's spacing, as exported) |
+| task lifecycle (export) | all steps, gateways, labels, ids, lane names | sharp at 2x, whole; every name, label and id readable and uncovered; the "Finalize" step's text is set smaller to fit its box (the designer's fit) |
 | cross-host dispatch | all steps, gateways, labels, ids | sharp; the "ERROR — cannot connect to host" label touches the SSH line (the designer's routing, as exported) |
 | all | client or personal data | none: AEF's own process maps only (Greenfield's workshop map names a real company and is left out) |
 

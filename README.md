@@ -29,10 +29,9 @@ are drawn with it.
 
 ## Maps made with it
 
-AEF's inception lifecycle (explore a question, then a person decides go or no-go), exported with
-**Export › PNG picture 2x**:
+AEF's task lifecycle, the map in the picture above, whole, as **Export › PNG picture 2x** makes it:
 
-![AEF inception lifecycle](docs/images/map-inception-lifecycle.png)
+![AEF task lifecycle](docs/images/map-task-lifecycle.png)
 
 AEF's cross-host dispatch (an agent sends work to another machine; the framework checks it; the remote host runs it):
 
@@ -59,7 +58,7 @@ from the next release on.
 
 - **Every change is a task**, under the Agentic Engineering Framework's governance (`CLAUDE.md`): nothing gets done
   without one, and each task records its criteria, its evidence and its decisions.
-- **Every push runs the core test suite** (about 190 checks). A change to the designer or the validator also runs the
+- **Every push runs the core test suite** (about 200 checks). A change to the designer or the validator also runs the
   **browser tier**: real Chrome sessions that drive the designer and compare saved files byte for byte. Both run on a
   pool of machines, and high-risk changes run on two machines side by side.
 - **What a person sees is checked too.** A gate measures cut names, overlaps, contrast and reachability at three widths,
