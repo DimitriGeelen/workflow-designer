@@ -15,7 +15,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2026-12-06
 created: 2026-11-29T13:43:46Z
-last_update: 2026-11-29T15:57:59Z
+last_update: 2026-11-29T16:24:11Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -119,8 +119,8 @@ branch on GitHub.
 We believe that cutting designer builds on bleeding-edge as designer-vX.Y.(Z+1)-be.N and promoting a version to stable
 (designer-vX.Y.Z, master fast-forwarded, a GitHub Release) only on field evidence from AEF or Greenfield,
 we will achieve a GitHub default page and a "latest release" that always show a designer version proven in the field.
-We will know that we are successful when we see GitHub's master equal to the latest stable tag's commit, `gh release list`
-showing no -be tag, and `_t1187-aef-pin-lag.sh` reading CURRENT while be-tags exist.
+We will know that we are successful when we see 0 -be tags in `gh release list`, 0 commits between GitHub's master and
+the latest stable designer tag, and `_t1187-aef-pin-lag.sh` reading CURRENT while be-tags exist.
 
 ## Assumptions
 
