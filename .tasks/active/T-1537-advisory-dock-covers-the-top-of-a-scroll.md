@@ -108,13 +108,14 @@ anchoring and the sticky lane labels account for the strip.
 - [ ] The person-sees gate green; the browser tier and core green (`tools/pool/round.sh`) before the push
 
 ### Human
-- [ ] [REVIEW] With the canvas scrolled down, the dock covers no part of the map, and unscrolled the canvas looks as before
+- [x] [REVIEW] With the canvas scrolled down, the dock covers no part of the map, and unscrolled the canvas looks as before
   **Judged by:** the independent reviewer (`fw reviewer judge T-1537 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
   1. Open each screenshot in `## Visual Verification` (scrolled and unscrolled, 1024/1440/1920)
   2. Check that no step, phase label or boundary lies under a dock card, and that the dock and canvas edges look right
   **Expected:** nothing of the map under the dock in any shot; the unscrolled view as before
   **If not:** name the screenshot and what is covered
+  **Reviewer verdict:** green V-20261129-2e629a1f — reviewer-judge-t-1537-r1-f6d4713c15cf:reviewer (rung rung-1-same-vendor-independent), digest 89e23f540373; dispatch judge-t-1537-r1-f6d4713c15cf; evidence: .context/reviews/evidence/T-1537/AC1-judge-t-1537-r1-f6d4713c15cf.md, .context/reviews/evidence/T-1537/notice-1024-judge-t-1537-r1-f6d4713c15cf.png, .context/reviews/evidence/T-1537/notice-1440-judge-t-1537-r1-f6d4713c15cf.png, .context/reviews/evidence/T-1537/notice-1920-judge-t-1537-r1-f6d4713c15cf.png, .context/reviews/evidence/T-1537/notice-scrolled-1024-judge-t-1537-r1-f6d4713c15cf.png, .context/reviews/evidence/T-1537/notice-scrolled-1440-judge-t-1537-r1-f6d4713c15cf.png, .context/reviews/evidence/T-1537/notice-scrolled-1920-judge-t-1537-r1-f6d4713c15cf.png; ledger .context/reviews/verdicts.jsonl
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.

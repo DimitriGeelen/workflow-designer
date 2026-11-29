@@ -1,0 +1,84 @@
+{
+  "ok": true,
+  "measuredOk": true,
+  "src": "/opt/832-Workflow-designer/src/aef-workflow-designer.html",
+  "errs": [],
+  "legs": {
+    "1024": [
+      {
+        "control": "io req",
+        "color": "rgb(139, 145, 163)",
+        "ratio": 5.58,
+        "need": 4.5,
+        "w": 37,
+        "h": 14.5,
+        "miss": []
+      },
+      {
+        "control": "io ×",
+        "color": "rgb(139, 145, 163)",
+        "ratio": 5.58,
+        "need": 3,
+        "w": 15.6,
+        "h": 14,
+        "miss": []
+      },
+      {
+        "control": "field req",
+        "color": "rgb(139, 145, 163)",
+        "ratio": 5.58,
+        "need": 4.5,
+        "w": 37,
+        "h": 14.5,
+        "miss": []
+      },
+      {
+        "control": "field ×",
+        "color": "rgb(139, 145, 163)",
+        "ratio": 5.58,
+        "need": 3,
+        "w": 15.6,
+        "h": 14,
+        "miss": []
+      }
+    ],
+    "1440": [
+      {
+        "control": "io req",
+        "color": "rgb(139, 145, 163)",
+        "ratio": 5.58,
+        "need": 4.5,
+        "w": 37,
+        "h": 14.5,
+        "miss": []
+      },
+      {
+        "control": "io ×",
+        "color": "rgb(139, 145, 163)",
+        "ratio": 5.58,
+        "need": 3,
+        "w": 15.6,
+        "h": 14,
+        "miss": []
+      },
+      {
+        "control": "field req",
+        "color": "rgb(139, 145, 163)",
+        "ratio": 5.58,
+        "need": 4.5,
+        "w": 37,
+        "h": 14.5,
+        "miss": []
+      },
+      {
+        "control": "field ×",
+        "color": "rgb(139, 145, 163)",
+        "ratio": 5.58,
+        "need": 3,
+        "w": 15.6,
+        "h": 14,
+        "miss": []
+      }
+    ]
+  }
+}

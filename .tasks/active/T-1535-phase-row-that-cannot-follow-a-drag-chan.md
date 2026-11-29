@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T08:43:06Z
-last_update: 2026-11-29T13:11:28Z
+last_update: 2026-11-29T14:42:41Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -106,11 +106,11 @@ else changes (T-1514's legs, a map nobody edits).
 - [x] A row that cannot follow an edit (steps out of phase order, or a result that would overlap or leave a phase under 20 px) gives a notice naming the row and the reason; a row that was already so before the edit, or that the edit did not touch, gives none
   (the notice is a card in the advisory dock, closed by its ✕, gone after an undo or an edit every row follows: G2, G4)
 - [x] Teeth: dist 0.54.0 fails the Greenfield-case and notice legs (G1, G2, G4; G3 too, as it reads the notice record)
-- [ ] Screenshots of the notice at 1024/1440/1920 read control by control, the person-sees gate green, and an independent reviewer judges them (criterion below)
+- [x] Screenshots of the notice at 1024/1440/1920 read control by control, the person-sees gate green, and an independent reviewer judges them (criterion below)
 - [ ] The browser tier and core are green (`tools/pool/round.sh`) before the push
 
 ### Human
-- [ ] [REVIEW] The notice for a phase row that did not follow is clear, readable and covers nothing needed
+- [x] [REVIEW] The notice for a phase row that did not follow is clear, readable and covers nothing needed
   **Judged by:** the independent reviewer (`fw reviewer judge T-1535 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
   1. Open each screenshot in `## Visual Verification`
@@ -118,6 +118,7 @@ else changes (T-1514's legs, a map nobody edits).
   3. Check that it covers no control and no part of the map the person needs at that moment, at each width
   **Expected:** the notice is readable at all three widths, names the row and the reason, and covers nothing needed
   **If not:** name the screenshot and what is wrong
+  **Reviewer verdict:** green V-20261129-d1addfda — reviewer-judge-t-1535-r1-5bf20fa37c68:reviewer (rung rung-1-same-vendor-independent), digest f9253c5f9395; dispatch judge-t-1535-r1-5bf20fa37c68; evidence: .context/reviews/evidence/T-1535/AC1-judge-t-1535-r1-5bf20fa37c68.md, .context/reviews/evidence/T-1535/notice-1024-judge-t-1535-r1-5bf20fa37c68.png, .context/reviews/evidence/T-1535/notice-1440-judge-t-1535-r1-5bf20fa37c68.png, .context/reviews/evidence/T-1535/notice-1920-judge-t-1535-r1-5bf20fa37c68.png, .context/reviews/evidence/T-1535/notice-scrolled-1024-judge-t-1535-r1-5bf20fa37c68.png, .context/reviews/evidence/T-1535/notice-scrolled-1440-judge-t-1535-r1-5bf20fa37c68.png, .context/reviews/evidence/T-1535/notice-scrolled-1920-judge-t-1535-r1-5bf20fa37c68.png; ledger .context/reviews/verdicts.jsonl
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
