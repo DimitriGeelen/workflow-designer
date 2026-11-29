@@ -2,10 +2,15 @@
 id: T-1534
 name: "Clean layout then undo changes phase group heights"
 description: >
-  Greenfield msg cc100dca finding A, on 0.54.0: load a map whose phase groups end a few px above the drawn pool bottom; x0=buildBpmnXml(state); cleanLayout(); undo(); the save differs: all 11 phase group shapes height 689 where the file had 680. Likely the T-1513 stretch firing when undo makes the pool taller again. An undone edit must leave the save byte-identical.
+  Greenfield msg cc100dca finding A, on 0.54.0: load a map whose phase groups end
+  a few px above the drawn pool bottom; x0=buildBpmnXml(state); cleanLayout(); undo();
+  the save differs: all 11 phase group shapes height 689 where the file had 680. Likely
+  the T-1513 stretch firing when undo makes the pool taller again. An undone edit
+  must leave the save byte-identical.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [designer, bug, greenfield]
@@ -38,8 +43,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T08:43:05Z
-last_update: 2026-11-29T08:43:23Z
-date_finished: null
+last_update: 2026-11-29T11:22:34Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +55,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-11-29T11:15:29Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 2
+      F3: 0
+      F1: 0
+    rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
+      D4=0 (no-signal); F-RECALL=0 (no-signal); F2=0 (no-signal); F4=2 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L1:keyword=pool);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1534: Clean layout then undo changes phase group heights
@@ -57,20 +82,30 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** Greenfield msg cc100dca (2026-11-29), on 0.54.0, headless on their workshop map (two phase
+rows, 11 groups): `x0 = buildBpmnXml(state); cleanLayout(); undo();` gives a save in which all 11 phase group shapes
+are 689 high where the file had 680 (their groups end a few px above the drawn pool bottom).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** `_phasesFollowPool` (T-1513) stretches every phase that reached the pool bottom it saw at the
+last render when the pool grows by more than 2 px. Clean layout shrinks the pool (the seen bottom drops); an undo that
+restores the lane heights IN PLACE (`undoTidy`, the path `undo()` takes when the history stack is empty, which is what
+a direct `cleanLayout()` call leaves) makes the pool grow back, so the stretch fires as if an edit had grown it. The
+toolbar button commits a full snapshot instead, whose undo re-parses (the seen bottom starts fresh) — to be measured,
+not assumed.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** an undone edit leaves the save as it was, byte for byte, on every undo path.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** Clean layout then one undo (button path and direct-call path) gives the bytes from before; a
+real edit that grows the pool still stretches the phases (T-1513 unchanged).
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] A browser harness reproduces Greenfield's case on a fixture whose phase groups end a few px above the pool bottom: before the fix, the direct-call path (`cleanLayout(); undo()`) changes the save (teeth against dist 0.54.0); the button path is measured and its result recorded
+  (0.54.0: C1 FAIL, groups 513 -> 529; C5 FAIL; the button path C2/C3 PASS on 0.54.0 — the history undo re-parses)
+- [x] After the fix both paths give the pre-Clean save byte for byte, and redo then undo again too (redo exists on the button path only; the direct call records no redo step, by design)
+- [x] T-1513's own harness still passes (a lane added below still stretches the phases), and T-1514's (phases follow steps) too
+- [ ] The browser tier and core are green (`tools/pool/round.sh`) before the push
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -256,8 +291,30 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+out=$(timeout 400 node tools/_t1534-clean-undo-phases-cdp.mjs 2>&1); grep -q "all legs passed" <<<"$out"
+out=$(timeout 400 node tools/_t1513-phases-follow-pool-cdp.mjs 2>&1); grep -q "all legs passed" <<<"$out"
+out=$(timeout 400 node tools/_t1514-phases-follow-steps-cdp.mjs 2>&1); grep -q "all legs passed" <<<"$out"
+grep -q 'test_t1534_clean_undo_phases' tests/run-bridge-tests.sh
 
 ## RCA
+
+**Symptom:** on Greenfield's map (phase groups ending 9 px above the drawn pool), `cleanLayout(); undo()` left every
+phase group 9 px taller in the save (680 -> 689). Reproduced on their sample reshaped the same way (513 -> 529).
+
+**Root cause:** two undo paths. The toolbar button commits a full snapshot and its undo re-parses the map, so the pool
+bottom the T-1513 stretch compares against starts fresh: no defect (C2, C3 pass on 0.54.0). A direct `cleanLayout()`
+records only the legacy in-place record (`lastTidy`), and `undo()` with an empty history stack takes `undoTidy`, which
+puts back positions and lane heights in the SAME state: the pool grew back from the cleaned height, `_phasesFollowPool`
+saw growth > 2 px and stretched every phase that had reached the cleaned bottom. The same path also never put back a
+phase boundary that T-1514 moved during the Clean (C5, an injected sideways move: on 0.54.0 the boundary stayed moved).
+
+**Why structurally allowed:** T-1513 and T-1514 were tested on the history undo (a real Ctrl+Z after a real gesture),
+which re-parses. The in-place revert, a second undo path kept for scripts and older Tidy steps, was not in either
+harness, and T-1513's rule ("a map nobody edits is not changed") was checked only for re-renders, not for an undo.
+
+**Prevention:** `_t1534-clean-undo-phases-cdp.mjs` in the browser tier covers both undo paths, Ctrl+Y, and a Clean that
+moves a boundary, each byte for byte; teeth: 0.54.0 fails C1 and C5. The fix makes Clean's in-place record carry the
+phases' shapes (put back on undo) and reset the seen pool bottom, as the re-parse does.
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
@@ -353,3 +410,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1534-clean-layout-then-undo-changes-phase-gro.md
 - **Context:** Initial task creation
+
+### 2026-11-29T11:15:28Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

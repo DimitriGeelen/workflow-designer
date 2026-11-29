@@ -2640,6 +2640,20 @@ else
 fi
 }
 leg browser "test_t1518_focus_fit" _leg_t1518
+_leg_t1534() {
+
+# ── T-1534 (Greenfield msg cc100dca): Clean layout then one undo gives the save from before, byte for byte, on Greenfield's
+# sample with its phases ending above the drawn pool: the direct call (cleanLayout(); undo(), the in-place revert), the
+# toolbar click and Ctrl+Z/Ctrl+Y, and a Clean that moves a phase boundary sideways. 0.54.0 fails C1, C5. ~20 s.
+if node "$ROOT/tools/_t1534-clean-undo-phases-cdp.mjs" > "$TMP/leg-_t1534.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "Clean layout then undo no longer gives the save from before (_t1534-clean-undo-phases-cdp.mjs; T-1534)"
+  show_output "$TMP/leg-_t1534.out" "_t1534-clean-undo-phases-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "test_t1534_clean_undo_phases" _leg_t1534
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried

@@ -11251,6 +11251,14 @@ function undoTidy() {
       if (lane) lane.height = lh.height;
     }
   }
+  // T-1534 (Greenfield msg cc100dca): Clean layout's record also holds the phases' shapes from before. Put them back,
+  // and forget the pool bottom seen since: the pool this undo grows back is a restore, not an edit, so the render that
+  // follows only records it (as on a re-parse after a history undo) and stretches nothing.
+  const ph = lastTidy.phases;
+  if (ph && state.procKept === ph.pk) {
+    ph.pk.di = ph.di; ph.pk.poolBand = ph.poolBand; ph.pk._poolSeenBottom = null;
+    _phasesChanged(ph.pk);
+  }
   lastTidy = null;
   renderAll();
   return true;
@@ -11543,6 +11551,11 @@ function compactLanesFit() {
 
 function cleanLayout() {
   const phaseBefore = phaseMembership();   // T-1514: the phases' steps before the layout moves them
+  // T-1534: the phases' shapes as they were, for the in-place undo (undoTidy): it puts back positions and lane heights,
+  // and must put back what the layout did to the phases too (T-1514's follow), and not let the pool it grows back count
+  // as an edit that stretches them (T-1513).
+  const pk0 = state.procKept;
+  const phaseKeep = pk0 && (pk0.categories || []).length ? { pk: pk0, di: (pk0.di || []).slice(), poolBand: pk0.poolBand } : null;   // the follows replace entries in place, so a copy
   const beforeY = new Map(state.nodes.map(n => [n.id, n.y]));
   const beforeH = new Map(state.lanes.map(l => [l.id, l.height]));
   for (const l of state.lanes) {
@@ -11568,7 +11581,7 @@ function cleanLayout() {
     if (l.height !== beforeH.get(l.id)) laneHeights.push({ id: l.id, height: beforeH.get(l.id) });
   }
   if (positions.length || laneHeights.length) {
-    lastTidy = { laneId: null, positions, laneHeights };
+    lastTidy = { laneId: null, positions, laneHeights, phases: phaseKeep };
   } else {
     lastTidy = null; // nothing changed — don't leave a stale per-lane record from the inner calls
   }
