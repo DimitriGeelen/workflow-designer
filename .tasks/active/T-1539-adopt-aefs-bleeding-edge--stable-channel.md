@@ -15,7 +15,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2026-12-06
 created: 2026-11-29T13:43:46Z
-last_update: 2026-11-29T14:57:07Z
+last_update: 2026-11-29T14:57:48Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -116,9 +116,11 @@ branch on GitHub.
      correction is sticky — set `hypothesis_source: human` in the frontmatter and no
      automatic pass will ever overwrite it. -->
 
-We believe that <change>,
-we will achieve <outcome>.
-We will know that we are successful when we see <measurable signal>.
+We believe that cutting designer builds on bleeding-edge as designer-vX.Y.(Z+1)-be.N and promoting a version to stable
+(designer-vX.Y.Z, master fast-forwarded, a GitHub Release) only on field evidence from AEF or Greenfield,
+we will achieve a GitHub default page and a "latest release" that always show a designer version proven in the field.
+We will know that we are successful when we see GitHub's master equal to the latest stable tag's commit, `gh release list`
+showing no -be tag, and `_t1187-aef-pin-lag.sh` reading CURRENT while be-tags exist.
 
 ## Assumptions
 
@@ -154,18 +156,18 @@ We will know that we are successful when we see <measurable signal>.
 
 - **IW-3: What promotes a designer bleeding-edge version to stable: AEF serving it for N days, a consumer's field report (Greenfield), no open bug against it, the operator's word?**
   confidence: 2
-  disposition: (open)
-  rationale: AEF's rule (msg 04217cda): every fix verified in the field (a positive test from another project, recorded in a field-evidence report) or the operator's yes/no after the dry-run; for the designer the field is AEF and Greenfield (e.g. Greenfield's 0.53/0.54 test report). To decide: adopt as is
+  disposition: answered
+  rationale: adopt AEF's rule (msg 04217cda) as is: every fix verified in the field by another project (AEF, Greenfield), recorded in the release's field-evidence report, or the operator's yes/no after the dry-run; plus browser tier and core green and release notes committed. Precedent: Greenfield's 0.53/0.54 report (msg cc100dca) is such evidence
 
 - **IW-4: Tag names and the existing designer-vX.Y.Z tags: keep designer-vX.Y.Z as bleeding-edge cuts and add a stable marker, or move to vX.Y.Z-be.N like AEF?**
   confidence: 2
-  disposition: (open)
-  rationale: AEF's scheme is vX.Y.(Z+1)-be.N; for us designer-vX.Y.(Z+1)-be.N keeps the prefix. Measured (report §3): five readers of designer-v*; _t1187 and pool/submit.sh would take a be-tag as "latest" (GNU sort -V puts -be.N after the release), so every reader must exclude *-be.* via one shared helper first
+  disposition: answered
+  rationale: existing designer-vX.Y.Z tags stay (0.54.0 and earlier are released); new cuts on bleeding-edge are designer-vX.Y.(Z+1)-be.N, a stable is designer-vX.Y.Z. AEF's scheme is vX.Y.(Z+1)-be.N; for us designer-vX.Y.(Z+1)-be.N keeps the prefix. Measured (report §3): five readers of designer-v*; _t1187 and pool/submit.sh would take a be-tag as "latest" (GNU sort -V puts -be.N after the release), so every reader must exclude *-be.* via one shared helper first
 
 - **IW-5: How does master move: fast-forward to each stable tag (master is an ancestor of designer-v0.54.0, measured), by which job, under which gate?**
   confidence: 2
-  disposition: (open)
-  rationale: git merge-base --is-ancestor origin/master designer-v0.54.0 is true (2026-11-29)
+  disposition: answered
+  rationale: as AEF's tag-and-release: the stable release job fast-forwards master to the stable tag's commit (refuses if it cannot), pushes, publishes the GitHub Release; nothing commits on master directly. git merge-base --is-ancestor origin/master designer-v0.54.0 is true (2026-11-29), so 0.54.0 can be the first stable
 
 ## Exploration Plan
 
@@ -227,13 +229,27 @@ We will know that we are successful when we see <measurable signal>.
 
 ## Recommendation
 
-**Recommendation:** EXPLORING
+**Recommendation:** GO
 
-**Rationale:**
-
-Operator 2026-11-29: 'we should start adopting the bleeding edge and stable structure we also have for TermLink and AEF'. Today every designer release is one channel: a designer-vX tag on bleeding-edge; GitHub's default page (master) is from 2026-11-04, 3072 commits behind. AEF: bleeding-edge with vX-be.N tags, stable vX GitHub Releases on master (its default).
+**Rationale:** adopt AEF's release-train model for the designer, as AEF wrote it down (msg 04217cda), with the one
+change our tools need first:
+1. **Bleeding-edge cuts:** `designer-vX.Y.(Z+1)-be.N`, annotated tags on `bleeding-edge`, no GitHub Release; announced
+   to AEF and Greenfield as today (a pin may take one for an urgent fix).
+2. **Stable:** `designer-vX.Y.Z` only on field evidence: every fix in it verified by another project (AEF, Greenfield),
+   recorded in a field-evidence report, or the operator's yes/no after the dry-run; browser tier and core green; release
+   notes committed. The stable job fast-forwards `master` to the tag's commit (refuses otherwise), pushes, publishes the
+   GitHub Release with the HTML, kit and SHA256SUMS. Nothing commits on `master` directly.
+3. **First stable: 0.54.0.** AEF serves it (CURRENT, be.78 to its field projects) and Greenfield tested it (msg
+   cc100dca); T-1538 publishes its Release; one job then fast-forwards `master` to it.
+4. **Before the first be-tag:** one shared "latest stable designer tag" helper excluding `*-be.*`, used by the five
+   readers (report §3); MANIFEST, kit SHA256SUMS and the pull-at-tag layout identical on both channels (AEF's one
+   requirement). The next cut (T-1534, T-1535, T-1537, T-1520) becomes `designer-v0.55.0-be.1`.
+Build tasks after GO: (a) the helper and the five readers; (b) the be-cut job and the stable job; (c) master to 0.54.0.
 
 **Evidence:**
+- AEF's rules and sources: docs/reports/T-1539-release-channels.md §2 (msg 04217cda)
+- GitHub state: AEF master behind bleeding-edge by 3175, ahead 0; designer master 3072 behind, an ancestor of designer-v0.54.0
+- Blast radius: report §3 (five readers; two would take a be-tag as latest)
 
 <!-- Add evidence bullets as exploration progresses (file paths,
      commit hashes, test results). The filing-time recommendation
