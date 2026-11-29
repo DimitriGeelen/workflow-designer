@@ -2,10 +2,15 @@
 id: T-1535
 name: "Phase row that cannot follow a drag changes silently"
 description: >
-  Greenfield msg cc100dca finding B, on 0.54.0 (T-1514): a second phase row with 6 px gaps has no shared edges; after a drag the step sticks out 40 px past its phase in that row and the row stays as it was (by rule: the result would overlap). Consistent, but the person gets no sign one row followed and the other did not. Options: a notice naming the row, or treat a gap up to N px as a shared edge.
+  Greenfield msg cc100dca finding B, on 0.54.0 (T-1514): a second phase row with 6
+  px gaps has no shared edges; after a drag the step sticks out 40 px past its phase
+  in that row and the row stays as it was (by rule: the result would overlap). Consistent,
+  but the person gets no sign one row followed and the other did not. Options: a notice
+  naming the row, or treat a gap up to N px as a shared edge.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [designer, ux, greenfield]
@@ -38,8 +43,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T08:43:06Z
-last_update: 2026-11-29T08:43:06Z
-date_finished: null
+last_update: 2026-11-29T13:05:32Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +55,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-11-29T12:56:01Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1535: Phase row that cannot follow a drag changes silently
@@ -57,20 +82,41 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** Greenfield msg cc100dca (2026-11-29), finding B, on 0.54.0: their second phase row ('Fase in
+Salesforce') has 6 px between phases, so T-1514 counts its edges as not shared; after a drag the step stuck out 40 px
+past its phase in that row and the row stayed as it was (the result would overlap), with no sign to the person.
+The sample in `tests/fixtures/greenfield/` has the same row: gaps of 6 px (s1-s2, s2-s3, s3-s4, s5-s6) and one of 45 px
+(s4-s5).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** T-1514's shared-edge rule takes 2 px; an authored row with small gaps never follows a step
+past a boundary, and a row that is left alone is left silently.
 
-**Goal:** <what we are trying to achieve>
+**Goal (operator's choice, option 1, 2026-11-29):** a gap up to 10 px between two phases of a row moves as one edge
+(the gap keeps its width); a row that still cannot follow tells the person, naming the row and why.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** Greenfield's drag makes both rows follow; a row that is left as it was gives a notice; nothing
+else changes (T-1514's legs, a map nobody edits).
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] Two phases of a row whose gap is at most 10 px (PHASE_GAP_JOIN) move together as one edge on a drag or Clean layout, the gap keeping its width; a gap over 10 px keeps T-1514's rule; edges that touch (within 2 px) behave exactly as in T-1514 (its harness passes unchanged)
+- [x] Greenfield's case on the sample: the leftmost step of 'Offerte & onderhandeling' dragged right — at 30 px (out of s2 by 2 px) both rows follow, the dragged step inside its phase in both rows (G1); at Greenfield's 80 px the 'Fase' boundary follows and 'Fase in Salesforce' cannot (the step then overlaps the next phase's first step: no boundary fits), so it stays and says so (G2); one undo gives the save from before in both
+  (amended 2026-11-29 after measuring: the criterion first said the Salesforce row follows at 80 px too; it cannot without cutting a step, see RCA note)
+- [ ] A row that cannot follow an edit (steps out of phase order, or a result that would overlap or leave a phase under 20 px) gives a notice naming the row and the reason; a row that was already so before the edit, or that the edit did not touch, gives none
+- [ ] Teeth: dist 0.54.0 fails the Greenfield-case and notice legs
+- [ ] Screenshots of the notice at 1024/1440/1920 read control by control, the person-sees gate green, and an independent reviewer judges them (criterion below)
+- [ ] The browser tier and core are green (`tools/pool/round.sh`) before the push
+
+### Human
+- [ ] [REVIEW] The notice for a phase row that did not follow is clear, readable and covers nothing needed
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1535 --criterion 1`), on the screenshots listed in `## Visual Verification`
+  **Steps:**
+  1. Open each screenshot in `## Visual Verification`
+  2. Read the notice: does it name the row and say why it did not follow, in plain words?
+  3. Check that it covers no control and no part of the map the person needs at that moment, at each width
+  **Expected:** the notice is readable at all three widths, names the row and the reason, and covers nothing needed
+  **If not:** name the screenshot and what is wrong
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -256,8 +302,42 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+out=$(timeout 400 node tools/_t1535-phase-gap-notice-cdp.mjs 2>&1); grep -q "all legs passed" <<<"$out"
+out=$(timeout 500 node tools/_t1514-phases-follow-steps-cdp.mjs 2>&1); grep -q "all legs passed" <<<"$out"
+grep -q 'test_t1535_phase_gap_notice' tests/run-bridge-tests.sh
+test -s docs/reports/T-1535-shots/notice-1024.png && test -s docs/reports/T-1535-shots/notice-1440.png && test -s docs/reports/T-1535-shots/notice-1920.png
+
+## Visual Verification
+
+Shots: `docs/reports/T-1535-shots/notice-{1024,1440,1920}.png` (`T1535_SHOTS`, the whole window at 2x), taken right
+after leg G2's drag (Greenfield's 80 px drag, the 'Fase in Salesforce' row cannot follow).
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| after the drag | the notice (toast) | ok | ok | ok | bottom centre, three lines at 1024, two at 1440 and 1920; names the row and why |
+| after the drag | toolbar, palette, panel | ok | ok | ok | untouched |
+| after the drag | Mode badge, recently-opened card | overlap | ok | ok | at 1024 the notice lies over the read-only Mode badge and the card's lower half for its 9 s: the place every designer toast takes (showToast), not new here |
+
+Read: each shot control by control; the notice text is whole at each width, nothing actionable covered at 1440/1920.
 
 ## RCA
+
+**Symptom:** on Greenfield's map a drag made one phase row follow and left the other ('Fase in Salesforce', 6 px between
+phases) as it was, the step sticking out of its phase, with nothing said.
+
+**Root cause:** T-1514 joined two phases' edges only when they touched (2 px); an authored row with small gaps had only
+"not shared" edges, each following its own steps, so a step past a boundary made the result overlap and the row was
+left alone. And T-1514's "nothing is guessed" had no voice: a row left alone was not reported.
+
+**Why structurally allowed:** T-1514's fixture rows were the sample's touching 'Fase' row and a Clean layout that moved
+steps only within their phases; no leg dragged a step across a small gap.
+
+**Prevention:** `_t1535-phase-gap-notice-cdp.mjs` in the browser tier (real drags on Greenfield's sample: a gap moved as
+one edge, the notice for a row that cannot follow, no notice for a row already so); teeth: 0.54.0 fails G1, G2.
+
+**Note on Greenfield's own drag (80 px):** measured, the dragged step then overlaps the next phase's first step in the
+Salesforce row (1259-1369 vs 1331-1441), so no boundary can keep both inside their phases. That row correctly stays,
+now with the notice. A smaller drag (30 px, out by 2 px) is the case the joined gap fixes (G1).
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
@@ -353,3 +433,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1535-phase-row-that-cannot-follow-a-drag-chan.md
 - **Context:** Initial task creation
+
+### 2026-11-29T12:56:01Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

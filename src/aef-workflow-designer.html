@@ -17325,6 +17325,11 @@ function phaseBoundaryMove(leftId, rightId, x) {
 //   under 20 px, is left as it was, and so is a phase with no steps (and the edges it shares).
 // Only `dc:Bounds` x/width of the group shapes change, inside the edit's own undo step. Called only by the edits, never
 // by a render, so a map nobody edits is not changed.
+// T-1535 (Greenfield msg cc100dca, operator's option 1): two phases with a gap of at most PHASE_GAP_JOIN px between them
+// move as one edge (authored rows have such gaps: Greenfield's 'Fase in Salesforce', 6 px); the gap keeps its width. And a
+// row that is left as it was says so (a notice naming the row and why), unless it was already so before the edit.
+const PHASE_GAP_JOIN = 10;
+let _phasesStuck = [];   // T-1535: the rows the last edit left as they were (what the notice said), for tests
 function phaseMembership() {
   const pk = phaseKept(); if (!pk || !(pk.categories || []).length || !state) return null;
   const rows = phasesParse(pk); if (!rows.length) return null;
@@ -17354,8 +17359,11 @@ function _phasesFollowSteps(before, dragged) {
     return xml.slice(0, m.index) + tag + xml.slice(m.index + m[0].length);
   };
   let changed = false;
-  for (const r of phasesParse(pk)) {
+  const stuck = [];   // T-1535: rows left as they were by this edit, with why
+  const rowsNow = phasesParse(pk);
+  for (const r of rowsNow) {
     const was = before.byRow.get(r.id); if (!was) continue;
+    const rowName = (r.name || '').trim() || `phase row ${rowsNow.indexOf(r) + 1}`;
     const P = r.phases;   // sorted by x
     // old extremes: the phase's steps before the edit, where they were; new: its steps after, where they are
     const ext = P.map(() => ({ oldL: Infinity, oldR: -Infinity, newL: Infinity, newR: -Infinity, n: 0, o: 0 }));
@@ -17372,18 +17380,38 @@ function _phasesFollowSteps(before, dragged) {
     }
     // the steps must still be in phase order (only phases that hold steps are compared)
     const held = P.map((p, i) => i).filter(i => ext[i].n);
-    if (held.some((i, k) => k > 0 && ext[held[k - 1]].newR > ext[i].newL)) continue;
+    if (held.some((i, k) => k > 0 && ext[held[k - 1]].newR > ext[i].newL)) {
+      const heldO = P.map((p, i) => i).filter(i => ext[i].o);
+      if (!heldO.some((i, k) => k > 0 && ext[heldO[k - 1]].oldR > ext[i].oldL)) stuck.push(`"${rowName}" did not follow: a step of one phase now overlaps a step of the next, so no boundary fits between them`);
+      continue;
+    }
     const L = P.map(p => p.x), R = P.map(p => p.x + p.w);
+    let noRoom = false;
+    // the gap between phase i-1 and phase i: within TOL they touch (T-1514); up to PHASE_GAP_JOIN they are joined (T-1535)
+    const gapAt = i => P[i].x - (P[i - 1].x + P[i - 1].w);
+    const joined = i => i > 0 && i < P.length && gapAt(i) >= -TOL && gapAt(i) <= PHASE_GAP_JOIN;
     for (let i = 0; i < P.length; i++) {
       const e = ext[i]; if (!e.n || !e.o) continue;
-      const sharedL = i > 0 && Math.abs(P[i - 1].x + P[i - 1].w - P[i].x) <= TOL;
-      const sharedR = i < P.length - 1 && Math.abs(P[i].x + P[i].w - P[i + 1].x) <= TOL;
+      const sharedL = joined(i);
+      const sharedR = joined(i + 1);
       if (sharedL) {
         const a = ext[i - 1];
         if (a.n && a.o) {
-          const g0 = e.oldL - a.oldR, t = g0 > 0.5 ? (P[i].x - a.oldR) / g0 : 0.5;
-          const at = a.newR + Math.min(1, Math.max(0, t)) * (e.newL - a.newR);
-          L[i] = at; R[i - 1] = at;
+          const g = gapAt(i), touch = Math.abs(g) <= TOL;
+          // a touching edge keeps its place relative to the steps' gap (T-1514); a joined pair places the left phase's
+          // right edge so, and the right phase starts the same gap after it
+          if (touch) {
+            const g0 = e.oldL - a.oldR, t = g0 > 0.5 ? (P[i].x - a.oldR) / g0 : 0.5;
+            const at = a.newR + Math.min(1, Math.max(0, t)) * (e.newL - a.newR);
+            L[i] = at; R[i - 1] = at;
+          } else {
+            // the gap (width g) keeps its relative place in the room the steps leave around it; no room: the row stays
+            const room0 = e.oldL - a.oldR - g, room = e.newL - a.newR - g;
+            const t = room0 > 0.5 ? (P[i - 1].x + P[i - 1].w - a.oldR) / room0 : 0.5;
+            const at = a.newR + Math.min(1, Math.max(0, t)) * Math.max(0, room);
+            R[i - 1] = at; L[i] = at + g;
+            if (room < -0.05) noRoom = true;
+          }
         }
       }
       else if (P[i].x > rect.left + TOL) {   // at the pool's left edge (or the lane headers) it stays there
@@ -17391,12 +17419,18 @@ function _phasesFollowSteps(before, dragged) {
       }
       if (!sharedR && P[i].x + P[i].w < rect.right - TOL) R[i] = Math.min(rect.right, e.newR + (P[i].x + P[i].w - e.oldR));
     }
-    let ok = true;
+    let narrow = false, overlap = false;
     for (let i = 0; i < P.length; i++) {
-      if (R[i] - L[i] < 20) ok = false;
-      if (i > 0 && L[i] < R[i - 1] - 0.05) ok = false;
+      if (R[i] - L[i] < 20) narrow = true;
+      if (i > 0 && L[i] < R[i - 1] - 0.05) overlap = true;
     }
-    if (!ok) continue;
+    if (narrow || overlap || noRoom) {
+      // T-1535: say so, unless the row was already so before the edit (nothing this edit did)
+      const was0 = P.some((p, i) => p.w < 20 || (i > 0 && p.x < P[i - 1].x + P[i - 1].w - TOL));
+      if (!was0) stuck.push(`"${rowName}" did not follow: ` + (noRoom ? 'the gap between two of its phases no longer fits between their steps'
+        : overlap ? 'following would make two of its phases overlap' : 'following would leave a phase narrower than 20 px'));
+      continue;
+    }
     for (let i = 0; i < P.length; i++) {
       if (Math.abs(L[i] - P[i].x) < 0.05 && Math.abs(R[i] - (P[i].x + P[i].w)) < 0.05) continue;
       const k = (pk.di || []).findIndex(d => d.ref === P[i].id); if (k < 0) continue;
@@ -17406,6 +17440,10 @@ function _phasesFollowSteps(before, dragged) {
     }
   }
   if (changed) { _phasesChanged(pk); if (typeof scheduleAutosave === 'function') scheduleAutosave(); }
+  _phasesStuck = stuck;
+  if (stuck.length && typeof showToast === 'function') {
+    showToast(`Phase row ${stuck.join('; row ')}. Its boundaries stay where they were: drag them if they should move.`, { timeout: 9000 });
+  }
   return changed;
 }
 let phaseBoundaryDrag = null;   // { left, right, from } while a boundary is dragged

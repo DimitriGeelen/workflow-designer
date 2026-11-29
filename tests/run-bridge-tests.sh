@@ -2654,6 +2654,20 @@ else
 fi
 }
 leg browser "test_t1534_clean_undo_phases" _leg_t1534
+_leg_t1535() {
+
+# ── T-1535 (Greenfield msg cc100dca): phases with a gap up to 10 px move as one edge (Greenfield's 'Fase in Salesforce',
+# 6 px), the gap keeping its width; a row that cannot follow a drag stays as it was and a notice names it and why; no
+# notice for a row that was already so. Real drags on Greenfield's sample. 0.54.0 fails G1, G2. ~25 s.
+if node "$ROOT/tools/_t1535-phase-gap-notice-cdp.mjs" > "$TMP/leg-_t1535.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "Phases with a small gap no longer move as one edge, or a row that cannot follow is silent (_t1535-phase-gap-notice-cdp.mjs; T-1535)"
+  show_output "$TMP/leg-_t1535.out" "_t1535-phase-gap-notice-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "test_t1535_phase_gap_notice" _leg_t1535
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried
