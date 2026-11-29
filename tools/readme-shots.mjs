@@ -5,7 +5,8 @@
 //   docs/images/map-<id>.png               maps exactly as Export > PNG picture 2x makes them (the designer's own
 //                                          renderPng(2), the bytes a download would hold)
 //
-// Usage: node tools/_t1540-readme-shots.mjs [--designer <html>] [--out <dir>]
+// Usage: node tools/readme-shots.mjs [--designer <html>] [--out <dir>] [--maps a,b]
+// (A tool, not a guard: named without the _t prefix so the unwired-guard census does not count it.)
 //   default designer: the latest released dist/aef-workflow-designer-<VERSION>.html; default out: docs/images
 // Each run writes the same files again; nothing else is touched. Opened in a fresh profile with empty storage, so no
 // earlier draft is restored (skill rule: script the designer in a fresh browser profile).

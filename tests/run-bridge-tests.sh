@@ -3128,6 +3128,19 @@ else
 fi
 }
 leg core "test_t974_authoring_kit" _leg_095
+_leg_t1540() {
+
+# ── T-1540: the README (GitHub's front page) keeps its links and pictures whole, and tools/readme-shots.mjs (which makes
+# the pictures from AEF's maps) still parses and finds its maps. No browser. ~1 s.
+if python3 "$ROOT/tests/test_t1540_readme.py" > "$TMP/leg-_t1540.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "a README link or picture is broken, or tools/readme-shots.mjs no longer parses or finds its maps (T-1540 — run 'python3 tests/test_t1540_readme.py')"
+  show_output "$TMP/leg-_t1540.out" "test_t1540_readme.py"
+  fail=$((fail + 1))
+fi
+}
+leg core "test_t1540_readme" _leg_t1540
 _leg_096() {
 
 echo
