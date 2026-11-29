@@ -14,8 +14,12 @@
 //      the Salesforce row stays as it was and the notice names it and why; one undo gives the save from before
 //   G3 no notice for what the edit did not cause: the same row with s5 already narrower than 20 px; G1's drag leaves the
 //      row as it was and gives no notice
-// Teeth: T1535_EDITOR=<dist 0.54.0> fails G1 and G2 (and G3, which reads the notice record 0.54.0 does not have).
-// T1535_SHOTS=<dir>: the G2 notice at 1024/1440/1920 (notice-<w>.png, the whole window, 2x).
+//   G4 the notice's ✕ closes it; a later edit after which every row follows shows none
+// The notice is a card in the advisory dock (T-1078: the canvas shrinks under it); G2 checks no dock card covers the
+// pool, a node, a data shape or a phase label (T-1384's D2 rule plus the labels), at three widths when T1535_SHOTS is
+// set, with the canvas at its top (a canvas scrolled down puts any dock card over the top of the view: recorded, not judged).
+// Teeth: T1535_EDITOR=<dist 0.54.0> fails G1, G2 and G4 (and G3, which reads the notice record 0.54.0 does not have).
+// T1535_SHOTS=<dir>: the G2 notice at 1024/1440/1920 (notice-<w>.png, the canvas at its top; notice-scrolled-<w>.png, as the drag left it; the whole window, 2x).
 import { readFileSync, mkdtempSync, copyFileSync, existsSync, readdirSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { tmpdir, homedir } from 'node:os';
@@ -86,7 +90,12 @@ try {
   const outside = (s, m) => s.rows.flatMap(r => s.nodes.filter(n => { const pid = m[r.id][n.id]; if (!pid) return false;
     const p = r.phases.find(p => p.id === pid); return !p || n.x < p.x - 0.6 || n.r > p.r + 0.6; }).map(n => r.id + ':' + n.id));
   const gaps = (s, rid) => { const P = s.rows.find(r => r.id === rid).phases; return P.slice(1).map((p, i) => Math.round((p.x - P[i].r) * 10) / 10); };
-  const toast = () => ev(`(function(){ var t = document.getElementById('app-toast'); return t ? t.textContent : null; })()`);
+  // the notice: the dock card (T-1078's dock, so the canvas shrinks under it); null while hidden
+  const toast = () => ev(`(function(){ var t = document.getElementById('phase-follow-notice'); return t && t.style.display !== 'none' ? t.querySelector('.clean-nudge-msg').textContent : null; })()`);
+  // no dock card over the pool, a node or a data shape (T-1384's D2 rule, with this card)
+  const covers = () => ev(`(function(){ var rects = ['lane-fix-notice', 'clean-nudge', 'authority-summary', 'phase-follow-notice'].map(function(id){ var e = document.getElementById(id); return e && e.style.display !== 'none' ? e.getBoundingClientRect() : null; }).filter(Boolean);
+    var shapes = Array.from(document.querySelectorAll('#g-pool rect, #g-nodes > g, #g-data > *, #g-phases text')).map(function(e){ return e.getBoundingClientRect(); }).filter(function(r){ return r.width && r.height; });
+    return rects.some(function(a){ return shapes.some(function(b){ return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }); }); })()`);
   const stuck = () => ev(`typeof _phasesStuck === 'undefined' ? null : _phasesStuck.slice()`);
   const dragNode = async (id, dx) => {
     const p = await ev(`(function(){ var n = findNode(${JSON.stringify(id)}), d = dims(n), sc = svg.parentElement;
@@ -108,8 +117,9 @@ try {
   // drag a step, then read: the snapshot, what the notice says, the save after one undo
   const tryDrag = async (id, dx) => {
     await dragNode(id, dx);
-    const S = await snap(), st = await stuck(), t = await toast();
-    return { S, st, t };
+    await sleep(150);   // the dock's resize observer settles
+    const S = await snap(), st = await stuck(), t = await toast(), cov = await covers();
+    return { S, st, t, cov };
   };
   await open(xml);
   const S0 = await snap(), x0 = await save(), M0 = members(S0);
@@ -139,23 +149,44 @@ try {
   const f3moved2 = PHS(r2.S, 'Category_fase', 'Group_f3').x !== PHS(S0, 'Category_fase', 'Group_f3').x;
   const sfSame = JSON.stringify(r2.S.rows.find(r => r.id === SF)) === JSON.stringify(S0.rows.find(r => r.id === SF));
   const faseInside = inside({ rows: r2.S.rows.filter(r => r.id === 'Category_fase'), nodes: r2.S.nodes }, M2);
+  const shotCov = {};
   if (process.env.T1535_SHOTS) {
     const D = process.env.T1535_SHOTS; mkdirSync(D, { recursive: true });
     for (const W of [1024, 1440, 1920]) {
       if (W !== 1440) { await ev(`undo()`); await frames(); await size(W, 2); await sleep(200); await dragNode(first3.id, 80); }
       else { await size(W, 2); await frames(); }
-      await sleep(400);   // the notice fades in
-      const shot = await cl.cmd('Page.captureScreenshot', { format: 'png' });
+      await sleep(400);
+      // as the drag left the view (scrolled to the step), then scrolled back to the top
+      const scrolled = { notice: !!(await toast()), covers: await covers() };
+      let shot = await cl.cmd('Page.captureScreenshot', { format: 'png' });
+      writeFileSync(join(D, `notice-scrolled-${W}.png`), Buffer.from(shot.data, 'base64'));
+      await ev(`(function(){ svg.parentElement.scrollTop = 0; return true; })()`); await frames(); await sleep(200);
+      shotCov[W] = { notice: !!(await toast()), covers: await covers(), scrolledCovers: scrolled.covers };
+      shot = await cl.cmd('Page.captureScreenshot', { format: 'png' });
       writeFileSync(join(D, `notice-${W}.png`), Buffer.from(shot.data, 'base64'));
     }
     await size(1440);
   }
   await ev(`undo()`); await frames();
-  const u2 = await save();
+  const u2 = await save(), afterUndo = await toast();
   const named = !!r2.t && /Fase in Salesforce/.test(r2.t) && /overlaps a step/.test(r2.t) && !/"Fase" did not/.test(r2.t);
-  leg(f3moved2 && faseInside && sfSame && Array.isArray(r2.st) && r2.st.length === 1 && named && u2 === x0,
-    `G2 Greenfield's drag (80 px): 'Fase' follows; 'Fase in Salesforce' (the step now overlaps s3's first step) stays as it was and the notice names it and why; one undo gives the save from before`,
-    JSON.stringify({ f3moved: f3moved2, faseInside, sfSame, stuck: r2.st, toast: r2.t, undone: u2 === x0 }).slice(0, 600));
+  const covOk = !r2.cov && Object.values(shotCov).every(c => c.notice && !c.covers);
+  leg(f3moved2 && faseInside && sfSame && Array.isArray(r2.st) && r2.st.length === 1 && named && covOk && afterUndo === null && u2 === x0,
+    `G2 Greenfield's drag (80 px): 'Fase' follows; 'Fase in Salesforce' (the step now overlaps s3's first step) stays as it was; the dock notice names it and why and covers no part of the map${Object.keys(shotCov).length ? ' (1024/1440/1920)' : ''}; one undo gives the save from before and takes the notice away`,
+    JSON.stringify({ f3moved: f3moved2, faseInside, sfSame, stuck: r2.st, notice: r2.t, covers: r2.cov, shotCov, afterUndo, undone: u2 === x0 }).slice(0, 700));
+  // G4 the notice's ✕ closes it; a later edit after which every row follows does not bring it back
+  await dragNode(first3.id, 80); await sleep(150);
+  const before4 = await toast();
+  const x4 = await ev(`(function(){ var b = document.getElementById('phase-follow-dismiss'); if (!b) return null; var r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  if (x4) { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cl.cmd('Input.dispatchMouseEvent', { type, x: x4.x, y: x4.y, button: 'left', clickCount: 1 }); await frames(); }
+  const closed4 = await toast();
+  await ev(`undo()`); await frames();
+  await dragNode(first3.id, 30); await sleep(150);
+  const later4 = await toast();
+  await ev(`undo()`); await frames();
+  leg(!!before4 && !!x4 && closed4 === null && later4 === null,
+    "G4 the notice's ✕ (a real click) closes it; a later edit after which every row follows shows none",
+    JSON.stringify({ before: !!before4, closed: closed4, later: later4 }));
 
   // G3 a row already so before the edit: s5 narrower than 20 px; G1's drag leaves that row as it was, with no notice
   await open(narrowS5);

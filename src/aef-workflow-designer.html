@@ -1971,6 +1971,13 @@ font-family: 'Outfit';
         <button class="dock-more" type="button" hidden></button>
         <button class="clean-nudge-x" id="authority-summary-dismiss" type="button" title="Dismiss">✕</button>
       </div>
+      <!-- T-1535: a phase row the last edit could not make follow its steps says so here (a toast covered controls at
+           1024, reviewer V-20261129-326dbbde). Same dock: the canvas shrinks under it, so it covers no step. -->
+      <div class="clean-nudge" id="phase-follow-notice" style="display:none">
+        <span class="clean-nudge-msg" id="phase-follow-msg"></span>
+        <button class="dock-more" type="button" hidden></button>
+        <button class="clean-nudge-x" id="phase-follow-dismiss" type="button" title="Dismiss">✕</button>
+      </div>
     </div>
 
     <!-- ============ Properties panel ============ -->
@@ -3791,7 +3798,7 @@ function syncOverlayPin() {
   const dx = canvasWrap.scrollLeft, dy = canvasWrap.scrollTop;
   const o = document.querySelector('.canvas-overlay');
   if (o) o.style.transform = (dx || dy) ? `translate(${dx}px, ${dy}px)` : '';
-  for (const id of ['clean-nudge', 'lane-fix-notice', 'authority-summary']) {   // T-310: advisories pin (T-1092: three)
+  for (const id of ['clean-nudge', 'lane-fix-notice', 'authority-summary', 'phase-follow-notice']) {   // T-310: advisories pin (T-1092: three; T-1535: four)
     const n = $(id);
     if (n) n.style.transform = (dx || dy) ? `translate(calc(-50% + ${dx}px), ${dy}px)` : '';
   }
@@ -11259,6 +11266,7 @@ function undoTidy() {
     ph.pk.di = ph.di; ph.pk.poolBand = ph.poolBand; ph.pk._poolSeenBottom = null;
     _phasesChanged(ph.pk);
   }
+  { const pfn = $('phase-follow-notice'); if (pfn) pfn.style.display = 'none'; }   // T-1535: it spoke of the undone Clean
   lastTidy = null;
   renderAll();
   return true;
@@ -11771,7 +11779,7 @@ function maybeShowLaneFixNotice() {
 function syncAdvisoryDock() {
   const wrap = document.querySelector('.canvas-wrap');
   if (!wrap) return;
-  const all = [$('lane-fix-notice'), $('clean-nudge'), $('authority-summary')].filter(Boolean);
+  const all = [$('lane-fix-notice'), $('clean-nudge'), $('authority-summary'), $('phase-follow-notice')].filter(Boolean);
   const shown = all.filter(e => e.style.display !== 'none');
   // T-1384: on a narrow canvas a notice with more than one part shows its first part and a control naming how many
   // parts it hides; the person can open it (and close it again). A wide canvas shows every part, as before.
@@ -12759,6 +12767,7 @@ $('clean-nudge-apply').onclick = () => {
 };
 $('clean-nudge-dismiss').onclick = () => { $('clean-nudge').style.display = 'none'; };
 // T-1092: dismissed for THIS map only (keyed by its identity); loading another map shows it again.
+$('phase-follow-dismiss').onclick = () => { $('phase-follow-notice').style.display = 'none'; };   // T-1535
 $('authority-summary-dismiss').onclick = () => { _authSummaryDismissed = authSummaryKey(); $('authority-summary').style.display = 'none'; };
 // T-310: dismissing the lane-fix notice returns the Clean nudge to the top slot.
 $('lane-fix-dismiss').onclick = () => {
@@ -12770,7 +12779,7 @@ $('lane-fix-dismiss').onclick = () => {
 {
   const mo = new MutationObserver(() => syncAdvisoryDock());
   _dockObserver = mo;   // T-1384: syncAdvisoryDock drops the records its own writes caused
-  for (const id of ['lane-fix-notice', 'clean-nudge', 'lane-fix-msg', 'authority-summary', 'authority-summary-msg']) {
+  for (const id of ['lane-fix-notice', 'clean-nudge', 'lane-fix-msg', 'authority-summary', 'authority-summary-msg', 'phase-follow-notice', 'phase-follow-msg']) {
     const e = $(id);
     if (e) mo.observe(e, { attributes: true, attributeFilter: ['style', 'class'], childList: true, characterData: true, subtree: true });
   }
@@ -16972,6 +16981,9 @@ function _phasesFollowPool(pk, poolBottom) {
 }
 function renderPhases() {
   const g = $('g-phases'); if (!g) return;
+  // T-1535: the phase-follow notice speaks of one map's last edit; once that map's phase data is gone, so is the notice
+  const pfn = $('phase-follow-notice');
+  if (pfn && pfn.style.display !== 'none' && pfn._pk !== (state && state.procKept)) pfn.style.display = 'none';
   g.innerHTML = '';
   const pk = state && state.procKept;
   if (!pk || !(pk.categories || []).length) return;
@@ -17441,10 +17453,27 @@ function _phasesFollowSteps(before, dragged) {
   }
   if (changed) { _phasesChanged(pk); if (typeof scheduleAutosave === 'function') scheduleAutosave(); }
   _phasesStuck = stuck;
-  if (stuck.length && typeof showToast === 'function') {
-    showToast(`Phase row ${stuck.join('; row ')}. Its boundaries stay where they were: drag them if they should move.`, { timeout: 9000 });
-  }
+  _phaseFollowNotice(stuck);
   return changed;
+}
+// T-1535: the dock card for the rows the last edit left as they were (one part per row); an edit after which every row
+// followed takes it away, so it always speaks of the last edit. Dismissed with its ✕.
+function _phaseFollowNotice(stuck) {
+  const el = $('phase-follow-notice'), msg = $('phase-follow-msg');
+  if (!el || !msg) return;
+  if (!stuck.length) { if (el.style.display !== 'none') el.style.display = 'none'; return; }
+  delete el.dataset.expanded;
+  msg.textContent = '';
+  stuck.forEach((s, i) => {
+    const line = document.createElement('span');
+    line.className = 'notice-part';
+    if (i) { const sep = document.createElement('span'); sep.className = 'notice-sep'; sep.textContent = '; '; line.appendChild(sep); }
+    line.appendChild(document.createTextNode((i ? 'Phase row ' : '⚠ Phase row ') + s
+      + (i === stuck.length - 1 ? '. Its boundaries stay where they were: drag them if they should move.' : '')));
+    msg.appendChild(line);
+  });
+  el._pk = phaseKept();   // the map's phase data it speaks of: an undo, another map or an import replaces it (renderPhases)
+  el.style.display = '';
 }
 let phaseBoundaryDrag = null;   // { left, right, from } while a boundary is dragged
 function _phaseBoundaryPreview(x) {

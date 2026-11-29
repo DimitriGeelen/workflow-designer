@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T08:43:06Z
-last_update: 2026-11-29T13:05:32Z
+last_update: 2026-11-29T13:11:28Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -100,11 +100,12 @@ else changes (T-1514's legs, a map nobody edits).
 ## Acceptance Criteria
 
 ### Agent
-- [ ] Two phases of a row whose gap is at most 10 px (PHASE_GAP_JOIN) move together as one edge on a drag or Clean layout, the gap keeping its width; a gap over 10 px keeps T-1514's rule; edges that touch (within 2 px) behave exactly as in T-1514 (its harness passes unchanged)
+- [x] Two phases of a row whose gap is at most 10 px (PHASE_GAP_JOIN) move together as one edge on a drag or Clean layout, the gap keeping its width; a gap over 10 px keeps T-1514's rule; edges that touch (within 2 px) behave exactly as in T-1514 (its harness passes unchanged)
 - [x] Greenfield's case on the sample: the leftmost step of 'Offerte & onderhandeling' dragged right — at 30 px (out of s2 by 2 px) both rows follow, the dragged step inside its phase in both rows (G1); at Greenfield's 80 px the 'Fase' boundary follows and 'Fase in Salesforce' cannot (the step then overlaps the next phase's first step: no boundary fits), so it stays and says so (G2); one undo gives the save from before in both
   (amended 2026-11-29 after measuring: the criterion first said the Salesforce row follows at 80 px too; it cannot without cutting a step, see RCA note)
-- [ ] A row that cannot follow an edit (steps out of phase order, or a result that would overlap or leave a phase under 20 px) gives a notice naming the row and the reason; a row that was already so before the edit, or that the edit did not touch, gives none
-- [ ] Teeth: dist 0.54.0 fails the Greenfield-case and notice legs
+- [x] A row that cannot follow an edit (steps out of phase order, or a result that would overlap or leave a phase under 20 px) gives a notice naming the row and the reason; a row that was already so before the edit, or that the edit did not touch, gives none
+  (the notice is a card in the advisory dock, closed by its ✕, gone after an undo or an edit every row follows: G2, G4)
+- [x] Teeth: dist 0.54.0 fails the Greenfield-case and notice legs (G1, G2, G4; G3 too, as it reads the notice record)
 - [ ] Screenshots of the notice at 1024/1440/1920 read control by control, the person-sees gate green, and an independent reviewer judges them (criterion below)
 - [ ] The browser tier and core are green (`tools/pool/round.sh`) before the push
 
@@ -309,16 +310,23 @@ test -s docs/reports/T-1535-shots/notice-1024.png && test -s docs/reports/T-1535
 
 ## Visual Verification
 
-Shots: `docs/reports/T-1535-shots/notice-{1024,1440,1920}.png` (`T1535_SHOTS`, the whole window at 2x), taken right
-after leg G2's drag (Greenfield's 80 px drag, the 'Fase in Salesforce' row cannot follow).
+Shots (`T1535_SHOTS`, the whole window at 2x), right after leg G2's drag (Greenfield's 80 px drag, the 'Fase in
+Salesforce' row cannot follow):
+- `docs/reports/T-1535-shots/notice-{1024,1440,1920}.png`: the canvas at its top (the view the person had);
+- `docs/reports/T-1535-shots/notice-scrolled-{1024,1440,1920}.png`: as the harness's drag left it (scrolled to the step).
+
+Round 1 (reviewer V-20261129-326dbbde, amber): the notice was a toast; at 1024 it covered the "+ Add another lane"
+strip, the Mode badge and part of the recently-opened card. Changed: the notice is now a card in the advisory dock
+(T-1078: the canvas is padded below the dock, so it covers no step), with its own ✕.
 
 | state | control | 1024 | 1440 | 1920 | note |
 |-------|---------|------|------|------|------|
-| after the drag | the notice (toast) | ok | ok | ok | bottom centre, three lines at 1024, two at 1440 and 1920; names the row and why |
-| after the drag | toolbar, palette, panel | ok | ok | ok | untouched |
-| after the drag | Mode badge, recently-opened card | overlap | ok | ok | at 1024 the notice lies over the read-only Mode badge and the card's lower half for its 9 s: the place every designer toast takes (showToast), not new here |
+| after the drag, canvas at top | the notice (4th dock card) | ok | ok | ok | names the row and why; 3 lines at 1024, 2 at 1440/1920; ✕ at right |
+| after the drag, canvas at top | pool, steps, phase labels | ok | ok | ok | measured: no dock card intersects the pool, a node, a data shape or a phase label (G2 shotCov) |
+| after the drag, canvas at top | toolbar, palette, panel, Mode badge, Add another lane | ok | ok | ok | untouched |
+| after the drag, scrolled | phase-row labels at the view's top | overlap | ok | ok | any dock card does this on a canvas scrolled down (since T-1078, not new here; a 4th card makes the dock taller); filed as **T-1537** |
 
-Read: each shot control by control; the notice text is whole at each width, nothing actionable covered at 1440/1920.
+Read: each shot control by control.
 
 ## RCA
 
