@@ -1,0 +1,109 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1540: README: the designer as it is now, with screenshots of real maps
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-11-29T15:34:38Z
+# ============================================================================
+
+task_id: T-1540
+task_name: "README: the designer as it is now, with screenshots of real maps"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-29T13:44:11Z
+completed: 2026-11-29T15:34:25Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-11-29T16:26:10+01:00
+last_commit: 2026-11-29T16:33:08+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  README rewritten — what the designer is now, how to get it, the authoring kit and skill, how it is developed, layout, license; pictures from AEF's maps by tools/_t1540-readme-shots.mjs (editor view; release-pipeline and cross-host-dispatch via Export PNG 2x). reviewer verdict. review round 1 — the kit carries the designer skill only from the next release (said so); inception-lifecycle replaces release-pipeline (its third lane name was cut). review round 2 — the whole task lifecycle replaces inception-lifecycle (two ids half covered); about 200 checks
+
+# Key outcomes
+outcomes:
+  - 'Every claim in the README checked against the source or a command (formats from IO_FORMATS, release count from tags, the server from tools/gallery-serve.py), no feature described that the designer lacks'
+  - 'Pictures made by `tools/_t1540-readme-shots.mjs` from the released designer and AEF maps in `examples/aef-processes/rendered/`: one editor view, map pictures through the designer''s own PNG export (2x); no client or personal data in any picture'
+  - 'Every link and image path in the README resolves in the repo'
+  - 'The pictures read control by control and judged by the independent reviewer (criterion below)'
+  - '[REVIEW] The README describes the designer truthfully and the pictures show it well'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/evidence/T-1540/AC1-judge-t-1540-r1-38913c3c2920.md'
+  - '.context/reviews/evidence/T-1540/AC1-judge-t-1540-r1-d7011809515d.md'
+  - '.context/reviews/evidence/T-1540/AC1-judge-t-1540-r1-e461bc504b5e.md'
+  - '.context/reviews/evidence/T-1540/cross-host-label-judge-t-1540-r1-e461bc504b5e.png'
+  - '.context/reviews/evidence/T-1540/inception-cut-labels-judge-t-1540-r1-e461bc504b5e.png'
+  - '.context/reviews/evidence/T-1540/map-release-pipeline-judge-t-1540-r1-38913c3c2920.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1540-readme-the-designer-as-it-is-now-with-sc.md'
+  - 'README.md'
+  - 'docs/images/designer-editor.png'
+  - 'docs/images/map-cross-host-dispatch.png'
+  - 'docs/images/map-inception-lifecycle.png'
+  - 'docs/images/map-release-pipeline.png'
+  - 'docs/images/map-task-lifecycle.png'
+  - 'tools/_t1540-readme-shots.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-29T16:26:10'
+    action: 'T-1540: README rewritten — what the designer is now, how to get it, the authoring kit and skill, how it is developed, layout, license; pictures from AEF''s maps by tools/_t1540-readme-shots.mjs (editor view; release-pipeline and cross-host-dispatch via Export PNG 2x)'
+  - time: '2026-11-29T16:27:52'
+    action: 'T-1540: reviewer verdict'
+  - time: '2026-11-29T16:29:06'
+    action: 'T-1540: review round 1 — the kit carries the designer skill only from the next release (said so); inception-lifecycle replaces release-pipeline (its third lane name was cut)'
+  - time: '2026-11-29T16:30:30'
+    action: 'T-1540: reviewer verdict'
+  - time: '2026-11-29T16:31:36'
+    action: 'T-1540: review round 2 — the whole task lifecycle replaces inception-lifecycle (two ids half covered); about 200 checks'
+  - time: '2026-11-29T16:33:08'
+    action: 'T-1540: reviewer verdict'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 6 commit(s), 110 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [docs, readme, github]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 110
+  commits: 7
+  files_changed: 23
+  lines_added: 873
+  lines_removed: 80
+  footprint_refreshed_at: '2026-11-29T15:34:43Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1540-readme-the-designer-as-it-is-now-with-sc.md
+generated_by: context-agent-hybrid

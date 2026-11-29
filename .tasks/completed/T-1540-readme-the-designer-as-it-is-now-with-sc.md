@@ -8,11 +8,11 @@ description: >
   a page screenshot with editor chrome for the map itself; the editor shown once for
   what it looks like. A visual change: shots at widths, independent reviewer.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [docs, readme, github]
 components: []
 related_tasks: []
@@ -43,8 +43,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T13:44:11Z
-last_update: 2026-11-29T15:31:36Z
-date_finished:
+last_update: 2026-11-29T15:34:25Z
+date_finished: 2026-11-29T15:34:25Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -101,13 +101,13 @@ names a real company and stays out.
 ## Acceptance Criteria
 
 ### Agent
-- [ ] Every claim in the README checked against the source or a command (formats from IO_FORMATS, release count from tags, the server from tools/gallery-serve.py), no feature described that the designer lacks
-- [ ] Pictures made by `tools/_t1540-readme-shots.mjs` from the released designer and AEF maps in `examples/aef-processes/rendered/`: one editor view, map pictures through the designer's own PNG export (2x); no client or personal data in any picture
-- [ ] Every link and image path in the README resolves in the repo
-- [ ] The pictures read control by control and judged by the independent reviewer (criterion below)
+- [x] Every claim in the README checked against the source or a command (formats from IO_FORMATS, release count from tags, the server from tools/gallery-serve.py), no feature described that the designer lacks
+- [x] Pictures made by `tools/_t1540-readme-shots.mjs` from the released designer and AEF maps in `examples/aef-processes/rendered/`: one editor view, map pictures through the designer's own PNG export (2x); no client or personal data in any picture
+- [x] Every link and image path in the README resolves in the repo
+- [x] The pictures read control by control and judged by the independent reviewer (criterion below)
 
 ### Human
-- [ ] [REVIEW] The README describes the designer truthfully and the pictures show it well
+- [x] [REVIEW] The README describes the designer truthfully and the pictures show it well
   **Judged by:** the independent reviewer (`fw reviewer judge T-1540 --criterion 1`), on README.md and the pictures in `docs/images/`
   **Steps:**
   1. Read README.md as a first-time visitor (person or agent)
@@ -115,6 +115,7 @@ names a real company and stays out.
   3. Check a sample of claims against the source
   **Expected:** accurate, readable, pictures sharp and whole, no client or personal data
   **If not:** name the claim or picture and what is wrong
+  **Reviewer verdict:** green V-20261129-f4c681b0 — reviewer-judge-t-1540-r1-d7011809515d:reviewer (rung rung-1-same-vendor-independent), digest 59386d297451; dispatch judge-t-1540-r1-d7011809515d; evidence: .context/reviews/evidence/T-1540/AC1-judge-t-1540-r1-d7011809515d.md; ledger .context/reviews/verdicts.jsonl
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -300,9 +301,9 @@ names a real company and stays out.
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
-bash -c 'cd /opt/832-Workflow-designer && for p in $(grep -oE "\]\(([^)]+)\)" README.md | sed -E "s/^\]\(//; s/\)$//" | grep -v "^https\?://"); do [ -e "$p" ] || { echo "missing $p"; exit 1; }; done'
+python3 -c "import re,os,sys; t=open('README.md').read(); p=[l for l in re.findall(r'\]\(([^)]+)\)',t) if not l.startswith('http')]; m=[l for l in p if not os.path.exists(l)]; print(len(p),'local links, missing:',m); sys.exit(0 if len(p)>=8 and not m else 1)"
 test -s docs/images/designer-editor.png && test -s docs/images/map-task-lifecycle.png && test -s docs/images/map-cross-host-dispatch.png
-! grep -qiE "nooteboom|greenfield|workshop" README.md
+python3 -c "import re,sys; t=open('README.md').read(); assert 'AEF Workflow Designer' in t and len(t)>3000, 'README not read'; bad=re.findall(r'(?i)nooteboom|greenfield|workshop',t); print('client words:',bad); sys.exit(1 if bad else 0)"
 
 ## Visual Verification
 
@@ -429,3 +430,23 @@ The two small layout flaws are shown as they are: the README shows what Export m
 
 ### 2026-11-29T15:04:36Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-11-29T15:34:25Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-ce459e9f
+- **Timestamp:** 2026-11-29T15:34:31Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — Every claim in the README checked against the source or a command (formats from IO_FORMATS, release count from tags, the server from tools/gallery-serve.py), no feature described that the designer lac
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/gallery-serve.py in: Every claim in the README checked against the source or a command (formats from IO_FORMATS, release count from tags, the server from tools/gallery-ser`
+- **AC#2 (Agent)** — Pictures made by `tools/_t1540-readme-shots.mjs` from the released designer and AEF maps in `examples/aef-processes/rendered/`: one editor view, map pictures through the designer's own PNG export (2x)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1540-readme-shots.mjs in: Pictures made by `tools/_t1540-readme-shots.mjs` from the released designer and AEF maps in `examples/aef-processes/rendered/`: one editor view, map p`
