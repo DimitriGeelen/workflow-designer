@@ -292,6 +292,14 @@ Build tasks after GO: (a) the helper and the five readers; (b) the be-cut job an
 - **Change:** status: started-work → work-completed
 - **Reason:** Inception decision: GO
 
+### 2026-11-29T17:00Z — correction [agent, T-1543]
+- **IW-5 and the Evidence line are wrong where they say master is an ancestor of designer-v0.54.0 ("measured").** It is
+  not: `git merge-base --is-ancestor 9a9cb9c05 12fe5191d` is false. master carries one commit of its own, 9a9cb9c05
+  (T-1383's LICENSE + NOTICE, made on master 2026-11-04), whose files bleeding-edge got byte-identical in 329437154.
+  The earlier check printed nothing and was read as yes. Consequence: the first move of master needs a one-time
+  reconciliation (T-1543, the operator's choice of route); from then on master only fast-forwards. The rest of the GO
+  stands. The report (docs/reports/T-1539-release-channels.md §1) is corrected.
+
 ## Reviewer Verdict (v1.5)
 
 - **Scan ID:** R-35007f5d
