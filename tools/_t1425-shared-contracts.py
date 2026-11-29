@@ -66,7 +66,9 @@ MAPPING = "docs/contracts/aef-v2/validator-refusal-mapping.yaml"
 # plus the validator it names moved to 0.52.0 (AEF T-5398/T-5408/T-5419). AEF's copy is the source; 832 pins it.
 # T-1532: 2307d836 -> c839ceb9, AEF's be.75 file byte-for-byte (msg e58de111; their T-5441): only the validator it
 # names moved, 0.52.0 -> 0.53.0 (the validator itself is byte-identical).
-MAPPING_SHA256 = "c839ceb9e99021dfffe7338dbd25c289581e7cc6280b3b8bbb3742c0cbbf9f4b"
+# T-1536: c839ceb9 -> 3e24a33b, AEF's bleeding-edge file byte-for-byte (msg 545858e0; their T-5451): only the validator
+# it names moved, 0.53.0 -> 0.54.0 (path and version lines); the codes are the same.
+MAPPING_SHA256 = "3e24a33b655323b9e12fd40d284e94079776cccef2ac9bc752fa2814bb083246"
 REFUSAL_V2 = CONTRACTS + "/v2/refusal.schema.json"
 VALIDATOR_SRC = "tools/validate-workflow.py"
 CODE_RE = re.compile(r"""["']([EWI]-[A-Z0-9]+(?:-[A-Z0-9]+)*)["']""")
