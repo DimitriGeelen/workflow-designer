@@ -1,11 +1,17 @@
 ---
 id: T-1543
-name: "Move master to designer-v0.54.0, the first stable (fast-forward), so GitHub's front page shows it"
+name: "Move master to designer-v0.54.0, the first stable (fast-forward), so GitHub's
+  front page shows it"
 description: >
-  T-1539 GO, build 3 of 3. master is at T-1383 (2026-11-04), an ancestor of designer-v0.54.0 (measured). A runme job fast-forwards master to the tag's commit 12fe5191d and pushes it (outward; the operator's run). Afterwards GitHub's default page shows 0.54.0. Note: the new README (T-1540) is after 0.54.0, so it reaches master with the next stable.
+  T-1539 GO, build 3 of 3. master is at T-1383 (2026-11-04), an ancestor of designer-v0.54.0
+  (measured). A runme job fast-forwards master to the tag's commit 12fe5191d and pushes
+  it (outward; the operator's run). Afterwards GitHub's default page shows 0.54.0.
+  Note: the new README (T-1540) is after 0.54.0, so it reaches master with the next
+  stable.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [release, channels, github]
@@ -38,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T16:31:33Z
-last_update: 2026-11-29T16:31:33Z
-date_finished: null
+last_update: 2026-11-29T16:33:24Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +56,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-11-29T16:32:12Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1543: Move master to designer-v0.54.0, the first stable (fast-forward), so GitHub's front page shows it
@@ -57,20 +83,27 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1539 GO (operator, 2026-11-29): 0.54.0 is the first stable; master is to show it.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis (measured 2026-11-29, correcting T-1539):** master CANNOT fast-forward to designer-v0.54.0.
+`git merge-base --is-ancestor 9a9cb9c05 12fe5191d` is false: master (9a9cb9c05) carries one commit of its own, T-1383's
+LICENSE + NOTICE made directly on master on 2026-11-04; bleeding-edge got byte-identical files the day before in
+329437154 (`git diff 9a9cb9c05 12fe5191d -- LICENSE NOTICE` empty). 0.54.0 is 3062 commits ahead, master 1 ahead. T-1539's
+"master is an ancestor of designer-v0.54.0, measured" was a misread check (the command printed nothing; read as yes).
 
-**Goal:** <what we are trying to achieve>
+**Goal:** GitHub's master shows designer-v0.54.0, by the route the operator chooses (reset of master, which drops only
+the duplicate LICENSE commit, or a no-op merge so later stables fast-forward), and from then on master only
+fast-forwards.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** origin master at designer-v0.54.0's commit (or the chosen equivalent), nothing lost (LICENSE and
+NOTICE identical on both sides), mirrored to GitHub; the T-1539 record corrected.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] T-1539's report and task say master is not an ancestor, with the measurement
+- [ ] A runme job (dry-run green) moves origin master by the route the operator chose; its preflight proves nothing is lost (master's only own commit adds LICENSE and NOTICE, byte-identical at the target)
+- [ ] After the operator's run: `git ls-remote origin refs/heads/master` and GitHub's master show the target commit
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -353,3 +386,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1543-move-master-to-designer-v0540-the-first-.md
 - **Context:** Initial task creation
+
+### 2026-11-29T16:32:11Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

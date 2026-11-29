@@ -10,7 +10,7 @@ tag `designer-v0.54.0`). This inception asks one question: how the designer adop
 |---|---|
 | Release path | release job cuts `designer-vX.Y.Z` on `bleeding-edge`, pushes to OneDev (origin), which mirrors to GitHub |
 | GitHub repo | `DimitriGeelen/workflow-designer`, default branch `master` |
-| `master` on GitHub | T-1383, 2026-11-04; 3072 commits behind `bleeding-edge`; an ancestor of `designer-v0.54.0` |
+| `master` on GitHub | T-1383, 2026-11-04; 3072 commits behind `bleeding-edge`. **NOT an ancestor of `designer-v0.54.0`** (corrected 2026-11-29, T-1543): master carries one commit of its own, 9a9cb9c05 (T-1383 LICENSE + NOTICE, made on master), whose files bleeding-edge got byte-identical in 329437154 the day before. The earlier "an ancestor" was a misread check (its command printed nothing, read as yes) |
 | GitHub Releases | none until T-1538 |
 | Consumers | AEF pins a designer release (`policy/designer-pin.yaml`, CURRENT at 0.54.0); Greenfield takes what is announced |
 
