@@ -1,0 +1,99 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1539: Adopt AEF's bleeding-edge / stable channels for the designer
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-11-29T16:30:37Z
+# ============================================================================
+
+task_id: T-1539
+task_name: "Adopt AEF's bleeding-edge / stable channels for the designer"
+workflow_type: inception
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-29T13:43:46Z
+completed: 2026-11-29T16:30:29Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-11-29T15:44:22+01:00
+last_commit: 2026-11-29T17:24:11+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  inception framed — problem measured on GitHub (AEF be-tags on bleeding-edge, stable Releases on master; designer master 3072 behind), IW-1..IW-5, research artifact; AEF consulted. AEF's channel rules recorded (msg 04217cda): field-evidence promotion, tag-and-release fast-forwards master, vX.Y.(Z+1)-be.N, pin recommendation; IW-1, IW-2 answered. IW-4 measured — five readers of designer-v* tags; two would take a be-tag as latest (GNU sort -V), so one shared 'latest stable' helper first. every IW disposed; hypothesis and recommendation GO (AEF's release-train model; be-tags designer-vX.Y.(Z+1)-be.N; stable on field evidence with master fast-forward; 0.54.0 first stable; shared latest-stable helper first). AEF operator's decision on the pin recorded (msg cd49a607); be cuts or stable only, asked back. job 192 — record the operator's GO (fw inception decide); dry-run green. AEF operator's final answer recorded (msg f575bf09): AEF bleeding-edge follows every designer cut incl. be; AEF stable ships only a stable designer. the go/no-go criterion says why it is the operator's (Why you: direction) — core _t1066 was red on it. success clause leads with counts (0 -be tags in gh release list, 0 commits between master and the latest stable) — job 192's decide gate read only its first line and found nothing to check
+
+# Key outcomes
+outcomes:
+  - 'Problem statement validated'
+  - 'Assumptions tested'
+  - 'Recommendation written with rationale'
+  - '[REVIEW] Review exploration findings and approve go/no-go decision'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/192-decide-t1539-go/dryrun.ok'
+  - '.context/runme/192-decide-t1539-go/job.sh'
+  - '.tasks/active/T-1539-adopt-aefs-bleeding-edge--stable-channel.md'
+  - 'docs/reports/T-1539-release-channels.md'
+  - 'tools/readme-shots.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-29T15:44:22'
+    action: 'T-1539: inception framed — problem measured on GitHub (AEF be-tags on bleeding-edge, stable Releases on master; designer master 3072 behind), IW-1..IW-5, research artifact; AEF consulted'
+  - time: '2026-11-29T15:46:09'
+    action: 'T-1539: AEF''s channel rules recorded (msg 04217cda): field-evidence promotion, tag-and-release fast-forwards master, vX.Y.(Z+1)-be.N, pin recommendation; IW-1, IW-2 answered'
+  - time: '2026-11-29T15:57:07'
+    action: 'T-1539: IW-4 measured — five readers of designer-v* tags; two would take a be-tag as latest (GNU sort -V), so one shared ''latest stable'' helper first'
+  - time: '2026-11-29T15:57:48'
+    action: 'T-1539: every IW disposed; hypothesis and recommendation GO (AEF''s release-train model; be-tags designer-vX.Y.(Z+1)-be.N; stable on field evidence with master fast-forward; 0.54.0 first stable; shared latest-stable helper first)'
+  - time: '2026-11-29T15:58:48'
+    action: 'T-1539: AEF operator''s decision on the pin recorded (msg cd49a607); be cuts or stable only, asked back'
+  - time: '2026-11-29T16:00:16'
+    action: 'T-1539: job 192 — record the operator''s GO (fw inception decide); dry-run green'
+  - time: '2026-11-29T16:05:55'
+    action: 'T-1539: AEF operator''s final answer recorded (msg f575bf09): AEF bleeding-edge follows every designer cut incl. be; AEF stable ships only a stable designer'
+  - time: '2026-11-29T16:57:59'
+    action: 'T-1539: the go/no-go criterion says why it is the operator''s (Why you: direction) — core _t1066 was red on it'
+  - time: '2026-11-29T17:24:11'
+    action: 'T-1539: success clause leads with counts (0 -be tags in gh release list, 0 commits between master and the latest stable) — job 192''s decide gate read only its first line and found nothing to check'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 9 commit(s), 166 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 166
+  commits: 10
+  files_changed: 9
+  lines_added: 611
+  lines_removed: 47
+  footprint_refreshed_at: '2026-11-29T16:30:39Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1539-adopt-aefs-bleeding-edge--stable-channel.md
+generated_by: context-agent-hybrid

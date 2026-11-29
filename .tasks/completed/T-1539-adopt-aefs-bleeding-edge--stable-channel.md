@@ -4,19 +4,19 @@ name: "Adopt AEF's bleeding-edge / stable channels for the designer"
 description: >
   Inception: Adopt AEF's bleeding-edge / stable channels for the designer
 
-status: started-work
+status: work-completed
 workflow_type: inception
-current_node: frw_1_start
+current_node: frw_end_task
 owner: human
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
 waiting_on: agent
 revisit_at: 2026-12-06
 created: 2026-11-29T13:43:46Z
-last_update: 2026-11-29T16:24:11Z
-date_finished:
+last_update: 2026-11-29T16:30:29Z
+date_finished: 2026-11-29T16:30:29Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── Inception scoring exception (T-2186 Slice 2 / T-2188). See 050-Inceptions.md §Scoring Exception. ──
@@ -189,15 +189,15 @@ the latest stable designer tag, and `_t1187-aef-pin-lag.sh` reading CURRENT whil
 
 ### Agent
 <!-- @auto-tick-on-decide -->
-- [ ] Problem statement validated
+- [x] Problem statement validated
 <!-- @auto-tick-on-decide -->
-- [ ] Assumptions tested
+- [x] Assumptions tested
 <!-- @auto-tick-on-decide -->
-- [ ] Recommendation written with rationale
+- [x] Recommendation written with rationale
 
 ### Human
 <!-- @auto-tick-on-decide -->
-- [ ] [REVIEW] Review exploration findings and approve go/no-go decision
+- [x] [REVIEW] Review exploration findings and approve go/no-go decision
   **Why you:** direction — how every designer release reaches GitHub and AEF (two channels, what promotes to stable, master moved by a job) is a release-policy change, and `fw inception decide` is the operator's
   **Steps:**
   1. Run: `fw task review T-XXX` (opens Watchtower with recommendation, assumptions, research artifacts)
@@ -269,7 +269,11 @@ Build tasks after GO: (a) the helper and the five readers; (b) the be-cut job an
 
 ## Decision
 
-<!-- Filled at completion via: fw inception decide T-XXX go|no-go --rationale "..." -->
+**Decision**: GO
+
+**Rationale**: Operator GO 2026-11-29. Adopt AEF's release-train model as AEF wrote it down (msg 04217cda; report docs/reports/T-1539-release-channels.md): bleeding-edge cuts designer-vX.Y.(Z+1)-be.N, annotated tags, no GitHub Release; stable designer-vX.Y.Z only on field evidence (every fix verified by another project and recorded, or the operator's yes after the dry-run), browser tier and core green, notes committed; the stable job fast-forwards master and publishes the GitHub Release; nothing commits on master. First stable 0.54.0 (AEF serves it, Greenfield tested it). Before the first be-tag: one shared latest-stable helper excluding *-be.* for the five tag readers; MANIFEST, kit SHA256SUMS and pull-at-tag layout identical on both channels. AEF keeps following every designer release (msg cd49a607).
+
+**Date**: 2026-11-29T16:30:28Z
 
 ## Updates
 
@@ -278,3 +282,48 @@ Build tasks after GO: (a) the helper and the five readers; (b) the be-cut job an
 
 ### 2026-11-29T14:43:49Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-11-29T16:30:28Z — inception-decision [inception-workflow]
+- **Action:** Recorded inception decision
+- **Decision:** GO
+- **Rationale:** Operator GO 2026-11-29. Adopt AEF's release-train model as AEF wrote it down (msg 04217cda; report docs/reports/T-1539-release-channels.md): bleeding-edge cuts designer-vX.Y.(Z+1)-be.N, annotated tags, no GitHub Release; stable designer-vX.Y.Z only on field evidence (every fix verified by another project and recorded, or the operator's yes after the dry-run), browser tier and core green, notes committed; the stable job fast-forwards master and publishes the GitHub Release; nothing commits on master. First stable 0.54.0 (AEF serves it, Greenfield tested it). Before the first be-tag: one shared latest-stable helper excluding *-be.* for the five tag readers; MANIFEST, kit SHA256SUMS and pull-at-tag layout identical on both channels. AEF keeps following every designer release (msg cd49a607).
+
+### 2026-11-29T16:30:29Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+- **Reason:** Inception decision: GO
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-35007f5d
+- **Timestamp:** 2026-11-29T16:30:31Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 4
+
+**Verification-level findings:**
+
+  1. **disposition-incomplete** (partial, heuristic) @ ## Open Questions: IW-2
+     - evidence: `IW-2 disposition='answered' but rationale has no evidence citation (T-NNNN, file:line, docs/reports/, G-/L-/D-id, dialogue-log, or commit hash)`
+  2. **disposition-incomplete** (partial, heuristic) @ ## Open Questions: IW-3
+     - evidence: `IW-3 disposition='answered' but rationale has no evidence citation (T-NNNN, file:line, docs/reports/, G-/L-/D-id, dialogue-log, or commit hash)`
+  3. **disposition-incomplete** (partial, heuristic) @ ## Open Questions: IW-4
+     - evidence: `IW-4 disposition='answered' but rationale has no evidence citation (T-NNNN, file:line, docs/reports/, G-/L-/D-id, dialogue-log, or commit hash)`
+  4. **disposition-incomplete** (partial, heuristic) @ ## Open Questions: IW-5
+     - evidence: `IW-5 disposition='answered' but rationale has no evidence citation (T-NNNN, file:line, docs/reports/, G-/L-/D-id, dialogue-log, or commit hash)`
+
+## Recommendation Verdict (v1.0)
+
+- **Scan ID:** RC-065a420c
+- **Timestamp:** 2026-11-29T16:30:31Z
+- **Overall:** CONFIRMED
+- **Claims:** 5
+
+| Claim | Type | Status |
+|-------|------|--------|
+| `T-1538` | task | ✓ pass |
+| `T-1534` | task | ✓ pass |
+| `T-1535` | task | ✓ pass |
+| `T-1537` | task | ✓ pass |
+| `T-1520` | task | ✓ pass |
