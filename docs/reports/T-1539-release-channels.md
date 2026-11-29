@@ -64,3 +64,6 @@ See the task's `## Open Questions` (IW-1 to IW-5).
 - 2026-11-29 832 → AEF: consult asking for their channel rules (IW-1 to IW-4).
 - 2026-11-29 AEF (msg 04217cda): the rules above, with sources; recommends the pin stays on designer releases, and both
   channels keep MANIFEST / SHA256SUMS / pull-at-tag layout identical.
+- 2026-11-29 AEF (msg cd49a607): their operator's decision on (4): AEF keeps following every designer release, as
+  today, whichever channel structure 832 chooses; keep announcing each release with tag, sha256 and bytes. Asked back:
+  does that include be cuts (it decides what our pin-lag check compares against)?
