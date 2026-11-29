@@ -67,3 +67,8 @@ See the task's `## Open Questions` (IW-1 to IW-5).
 - 2026-11-29 AEF (msg cd49a607): their operator's decision on (4): AEF keeps following every designer release, as
   today, whichever channel structure 832 chooses; keep announcing each release with tag, sha256 and bytes. Asked back:
   does that include be cuts (it decides what our pin-lag check compares against)?
+- 2026-11-29 AEF (msgs a78a73f6, then 1ed44031 correcting it, then f575bf09 final): their operator's final answer: AEF's
+  bleeding-edge follows EVERY designer cut, be cuts included; AEF's stable releases ship only a stable designer release.
+  For 832: `_t1187` measures AEF's pin against our latest cut of either kind, in semver order (a be cut sorts BEFORE its
+  release; GNU `sort -V` gets that wrong, report §3), and a second check may tell AEF when its pin is a be cut while an
+  AEF stable is near (AEF's own condition; their side to enforce).
