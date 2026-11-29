@@ -24663,3 +24663,21 @@ scan_id: R-c55dd657
 task_id: T-1532
 payload:
   task_file: .tasks/active/T-1532-re-pin-the-validator-refusal-mapping-to-.md
+---
+kind: scan_emitted
+timestamp: '2026-11-29T02:37:20Z'
+scan_id: R-fab6f8bb
+task_id: T-1533
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-11-29T02:37:20Z'
+scan_id: R-fab6f8bb
+task_id: T-1533
+payload:
+  task_file: .tasks/active/T-1533-release-designer-0540-t-1507-lane-data-k.md

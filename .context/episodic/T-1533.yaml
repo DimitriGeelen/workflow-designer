@@ -1,0 +1,113 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1533: Release designer 0.54.0 (T-1507 lane data kept, T-1517 export name, T-1518 Fit in Focus mode) and announce to AEF and Greenfield
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-11-29T02:37:32Z
+# ============================================================================
+
+task_id: T-1533
+task_name: "Release designer 0.54.0 (T-1507 lane data kept, T-1517 export name, T-1518 Fit in Focus mode) and announce to AEF and Greenfield"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-28T12:29:16Z
+completed: 2026-11-29T02:37:18Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-11-28T13:30:12+01:00
+last_commit: 2026-11-29T01:27:15+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  release notes for designer 0.54.0 (T-1507, T-1517, T-1518); shared-contracts table agrees. runme job 189 — release designer 0.54.0 (dry-run passed, sha de3bf99eab29). 0.54.0 — VERSION and APP_VERSION bumped by the release job (parity ok). job 190 finishes release 0.54.0 (job 189 stopped: GLM-5.3 calibration COULD NOT MEASURE, no REVIEW.json); the unmeasured row is voided visibly by the operator's y, GLM calibrates again; job 189 retired (dry-run passed, sha 1b5690427bc6). release designer 0.54.0 — lanes keep other tools' attributes and extensions; exports named after the open revision; Fit in Focus mode; kit calibrated on its bytes
+
+# Key outcomes
+outcomes:
+  - 'Release notes `docs/releases/RELEASE-NOTES-0.54.0.md` committed; the shared-contracts table agrees'
+  - 'Release job dry-run passed and was run by the operator to `done` rc=0; tag `designer-v0.54.0` on origin (job 189'
+  - 'AEF and Greenfield told: version, tag, sha256, bytes, what it brings, what changes in stored maps (msgs 084cdebd,'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/189-release-designer-0.54.0/dryrun.ok'
+  - '.context/runme/189-release-designer-0.54.0/job.sh'
+  - '.context/runme/189-release-designer-0.54.0/retired'
+  - '.context/runme/190-release-designer-0.54.0-resume/dryrun.ok'
+  - '.context/runme/190-release-designer-0.54.0-resume/job.sh'
+  - '.tasks/active/T-1533-release-designer-0540-t-1507-lane-data-k.md'
+  - 'VERSION'
+  - 'dist/MANIFEST.yaml'
+  - 'dist/aef-authoring-kit-0.54.0/AUTHORING.md'
+  - 'dist/aef-authoring-kit-0.54.0/CONFORMANCE.md'
+  - 'dist/aef-authoring-kit-0.54.0/CORRECT.md'
+  - 'dist/aef-authoring-kit-0.54.0/GENERATE.md'
+  - 'dist/aef-authoring-kit-0.54.0/REVIEW.md'
+  - 'dist/aef-authoring-kit-0.54.0/RUBRIC.md'
+  - 'dist/aef-authoring-kit-0.54.0/SHA256SUMS'
+  - 'dist/aef-authoring-kit-0.54.0/SKILL.md'
+  - 'dist/aef-authoring-kit-0.54.0/calibration/SOURCE.md'
+  - 'dist/aef-authoring-kit-0.54.0/calibration/clean.bpmn'
+  - 'dist/aef-authoring-kit-0.54.0/calibration/expected.json'
+  - 'dist/aef-authoring-kit-0.54.0/calibration/planted.bpmn'
+  - 'dist/aef-authoring-kit-0.54.0/exemplar.bpmn'
+  - 'dist/aef-authoring-kit-0.54.0/loop.sh'
+  - 'dist/aef-authoring-kit-0.54.0/validate-workflow.py'
+  - 'dist/aef-authoring-kit-0.54.0/verify-findings.py'
+  - 'dist/aef-workflow-designer-0.54.0.html'
+  - 'docs/authoring-kit/calibration-records/0.54.0.yaml'
+  - 'docs/releases/RELEASE-NOTES-0.54.0.md'
+  - 'src/aef-workflow-designer.html'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-28T13:30:12'
+    action: 'T-1533: release notes for designer 0.54.0 (T-1507, T-1517, T-1518); shared-contracts table agrees'
+  - time: '2026-11-28T13:30:34'
+    action: 'T-1533: runme job 189 — release designer 0.54.0 (dry-run passed, sha de3bf99eab29)'
+  - time: '2026-11-28T19:14:45'
+    action: 'T-1533: 0.54.0 — VERSION and APP_VERSION bumped by the release job (parity ok)'
+  - time: '2026-11-28T19:28:39'
+    action: 'T-1533: job 190 finishes release 0.54.0 (job 189 stopped: GLM-5.3 calibration COULD NOT MEASURE, no REVIEW.json); the unmeasured row is voided visibly by the operator''s y, GLM calibrates again; job 189 retired (dry-run passed, sha 1b5690427bc6)'
+  - time: '2026-11-29T01:27:15'
+    action: 'T-1533: release designer 0.54.0 — lanes keep other tools'' attributes and extensions; exports named after the open revision; Fit in Focus mode; kit calibrated on its bytes'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 5 commit(s), 848 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 848
+  commits: 6
+  files_changed: 32
+  lines_added: 24346
+  lines_removed: 21
+  footprint_refreshed_at: '2026-11-29T02:37:34Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1533-release-designer-0540-t-1507-lane-data-k.md
+generated_by: context-agent-hybrid

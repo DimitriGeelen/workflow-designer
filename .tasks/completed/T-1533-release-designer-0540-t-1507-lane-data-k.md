@@ -6,13 +6,13 @@ description: >
   Cut, tag and push designer 0.54.0 via a runme release job; tell AEF and Greenfield.
   Then re-judge T-1516 (the skill names 0.54.0).
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [src/aef-workflow-designer.html]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -41,8 +41,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-28T12:29:16Z
-last_update: '2026-11-28T12:29:51Z'
-date_finished:
+last_update: 2026-11-29T02:37:18Z
+date_finished: 2026-11-29T02:37:18Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -94,9 +94,12 @@ names 0.54.0 for these fixes (reviewer: true only once released).
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] Release notes `docs/releases/RELEASE-NOTES-0.54.0.md` committed; the shared-contracts table agrees
-- [ ] Release job dry-run passed and was run by the operator to `done` rc=0; tag `designer-v0.54.0` on origin
-- [ ] AEF and Greenfield told: version, tag, sha256, bytes, what it brings, what changes in stored maps
+- [x] Release notes `docs/releases/RELEASE-NOTES-0.54.0.md` committed; the shared-contracts table agrees
+- [x] Release job dry-run passed and was run by the operator to `done` rc=0; tag `designer-v0.54.0` on origin (job 189
+  stopped at step 3, GLM COULD NOT MEASURE, retired; job 190 finished it, 2026-11-29 02:36Z: the unmeasured row voided
+  visibly by the operator's y, GLM PASS on the retry; commit 12fe5191d; sha256 60f72e81…dc9e9, 1509060 bytes)
+- [x] AEF and Greenfield told: version, tag, sha256, bytes, what it brings, what changes in stored maps (msgs 084cdebd,
+  5784b751)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -145,6 +148,10 @@ names 0.54.0 for these fixes (reviewer: true only once released).
 -->
 
 ## Verification
+
+test -f .context/runme/190-release-designer-0.54.0-resume/done
+git ls-remote --exit-code --tags origin designer-v0.54.0 > /dev/null
+echo "60f72e81c5bf504de8b1e53a1458775eec2819a3c2f50733a8ef387dcf0dc9e9  dist/aef-workflow-designer-0.54.0.html" | sha256sum -c --quiet
 
 <!-- T-4906: guidance is an HTML comment so GitHub does not render its `#` lines as
      headings; the completion gate strips HTML comments before running anything.
@@ -382,3 +389,21 @@ names 0.54.0 for these fixes (reviewer: true only once released).
 
 ### 2026-11-28T12:29:50Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-11-29T02:37:18Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-fab6f8bb
+- **Timestamp:** 2026-11-29T02:37:20Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Verification-level findings:**
+
+  1. **empty-output-success** (partial, heuristic) @ Verification:line 2
+     - evidence: `git ls-remote --exit-code --tags origin designer-v0.54.0 > /dev/null`
