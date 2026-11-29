@@ -1,0 +1,32 @@
+# Calibration record for kit 0.54.0 (tools/kit-calibration-gate.py, T-1008). Bound to the
+# kit bytes by kit_sha256; any change to the kit voids it.
+version: 0.54.0
+kit_sha256: 825a3c4a40139cbf0da8a7cd6c6f77e0e39ecb6a59c54ef08a0f2c285a48dfa5
+reviewers:
+- result: PASS
+  recall: 3/3
+  false_on_clean: 0
+  false_on_unplanted: 0
+  reviewer: codex
+  vendor: openai
+  at: '2026-11-28T18:15:46Z'
+- result: PASS
+  recall: 3/3
+  false_on_clean: 0
+  false_on_unplanted: 0
+  reviewer: glm-5.3
+  vendor: zai
+  at: '2026-11-29T00:26:42Z'
+voided_runs:
+- kit_sha256: 825a3c4a40139cbf0da8a7cd6c6f77e0e39ecb6a59c54ef08a0f2c285a48dfa5
+  note: 'job 189 step 3: the GLM-5.3 reviewer read the kit and ran the validator,
+    then ended without writing REVIEW.json (COULD NOT MEASURE, not a FAIL); voided
+    by the operator''s y in job 190 step 1 and measured again in step 2 (T-1533)'
+  runs:
+  - result: COULD NOT MEASURE
+    recall: null
+    false_on_clean: null
+    false_on_unplanted: null
+    reviewer: glm-5.3
+    vendor: zai
+    at: '2026-11-28T18:26:29Z'
