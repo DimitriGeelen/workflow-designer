@@ -15,7 +15,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2026-12-06
 created: 2026-11-29T13:43:46Z
-last_update: 2026-11-29T14:46:09Z
+last_update: 2026-11-29T14:57:07Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -158,9 +158,9 @@ We will know that we are successful when we see <measurable signal>.
   rationale: AEF's rule (msg 04217cda): every fix verified in the field (a positive test from another project, recorded in a field-evidence report) or the operator's yes/no after the dry-run; for the designer the field is AEF and Greenfield (e.g. Greenfield's 0.53/0.54 test report). To decide: adopt as is
 
 - **IW-4: Tag names and the existing designer-vX.Y.Z tags: keep designer-vX.Y.Z as bleeding-edge cuts and add a stable marker, or move to vX.Y.Z-be.N like AEF?**
-  confidence: 1
+  confidence: 2
   disposition: (open)
-  rationale: AEF's scheme is vX.Y.(Z+1)-be.N (semver pre-release sorts below its release; lookups exclude *-be.*); for us designer-vX.Y.(Z+1)-be.N would keep the prefix. AEF's pin and our tools (_t1187 pin lag, _t396 tag state, release jobs) read designer-v* tags: blast radius still to measure
+  rationale: AEF's scheme is vX.Y.(Z+1)-be.N; for us designer-vX.Y.(Z+1)-be.N keeps the prefix. Measured (report §3): five readers of designer-v*; _t1187 and pool/submit.sh would take a be-tag as "latest" (GNU sort -V puts -be.N after the release), so every reader must exclude *-be.* via one shared helper first
 
 - **IW-5: How does master move: fast-forward to each stable tag (master is an ancestor of designer-v0.54.0, measured), by which job, under which gate?**
   confidence: 2

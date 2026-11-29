@@ -38,7 +38,22 @@ Written in AEF's CLAUDE.md "Release-Train Branch Model" (T-3185) and "Release Fr
 | be-tag naming | `vX.Y.(Z+1)-be.N`: semver sorts a pre-release below its release (1.8.15 < 1.8.16-be.1 < 1.8.16-be.79 < 1.8.16), so a be-tag sorts after the last stable and before the next. Annotated tags only, no GitHub Release; every "latest release" lookup excludes `*-be.*` |
 | designer pin (AEF's recommendation, their operator may override) | keep pinning designer releases as today: AEF's own train shields consumers (a pin lands on AEF bleeding-edge, reaches AEF master only inside a field-evidenced AEF release). With a designer be-channel AEF would pin a be build only when it needs a fix sooner (as T-1507), and wants a **stable** designer release in place before an AEF stable ships it. Most helpful: MANIFEST, kit SHA256SUMS and the pull-at-tag layout identical on both channels, so `fw designer sync --from-tag` works unchanged |
 
-## 3. Questions
+## 3. Blast radius of be-tags in 832 (IW-4, measured 2026-11-29)
+
+Readers of `designer-v*` tags (grep over tools/ and tests/):
+
+| reader | how | with a `designer-v0.55.0-be.1` tag |
+|---|---|---|
+| `tools/_t1187-aef-pin-lag.sh` | latest = `tag -l 'designer-v*'` + `sort -V` | **wrong**: GNU `sort -V` puts `0.55.0-be.1` AFTER `0.55.0` (semver: before), so a be-tag becomes "ours"; AEF would read BEHIND while it pins stable |
+| `tools/pool/submit.sh` | last tag by creator date | **wrong** the same way: the base of the next comparison would be a be-tag |
+| `tools/_t1425-shared-contracts.py` | `tag -l 'designer-v*'` to find the release before | likely wrong, same cause |
+| `tools/_t382-release-lag.py`, `tools/_t396-release-tag-state.sh` | build `designer-v<VERSION>` from VERSION | fine as long as VERSION holds the stable number |
+| release jobs (`.context/runme/*`) | literal tags | per job |
+
+So any be-tag needs every "latest release" reader to exclude `*-be.*` first, as AEF does (all its lookups exclude
+them). Five readers, one shared helper would do (one place that answers "latest stable designer tag").
+
+## 4. Questions
 
 See the task's `## Open Questions` (IW-1 to IW-5).
 
