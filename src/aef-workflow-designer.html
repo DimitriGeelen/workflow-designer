@@ -532,6 +532,9 @@ font-family: 'Outfit';
   }
 
   /* ============ Canvas ============ */
+  /* T-1537: the canvas's place in main's grid; it holds the canvas and the advisory dock (which does not scroll) */
+  .canvas-frame { position: relative; display: grid; min-width: 0; min-height: 0; }
+  .canvas-frame > .canvas-wrap { min-width: 0; min-height: 0; }
   .canvas-wrap {
     position: relative;
     background:
@@ -1882,6 +1885,11 @@ font-family: 'Outfit';
     </aside>
 
     <!-- ============ Canvas ============ -->
+    <!-- T-1537: the frame holds the canvas (the scroll container) and, beside it, the advisory dock. The dock's
+         cards were inside the canvas, pinned to its view while the space kept for them scrolled away: scrolled down,
+         the top of the map lay under them (T-1535 review). Now the canvas keeps a top border as high as the dock (outside
+         its scroll area) and the cards sit over that border, in the frame, which does not scroll. -->
+    <div class="canvas-frame">
     <div class="canvas-wrap">
       <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -1949,6 +1957,7 @@ font-family: 'Outfit';
       <div class="canvas-overlay" id="status">
         Mode: <span class="status-mode" id="status-mode">select</span><span id="status-selection"></span><span class="status-kind" id="status-kind" hidden></span>
       </div>
+    </div>
       <!-- T-310: shown when the imported map drew nodes outside their DECLARED lane
            and they were moved back into it. Reuses the clean-nudge chrome so advisory
            feedback keeps one house style; distinct id so the two can never clobber
@@ -3748,7 +3757,8 @@ function applyCanvasZoom() {
 function setZoom(f, anchorX, anchorY) {
   const wr = canvasWrap.getBoundingClientRect();
   const ax = anchorX != null ? anchorX : wr.left + canvasWrap.clientWidth / 2;
-  const ay = anchorY != null ? anchorY : wr.top + canvasWrap.clientHeight / 2;
+  // T-1537: the scroll area starts below the dock's border strip (clientTop)
+  const ay = anchorY != null ? anchorY : wr.top + canvasWrap.clientTop + canvasWrap.clientHeight / 2;
   const pt = clientToSvg(ax, ay);
   zoomFactor = f == null ? null : Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, f));
   _zoomFromOpen = false;   // T-1256: a zoom the person chose stays across opens
@@ -3756,7 +3766,7 @@ function setZoom(f, anchorX, anchorY) {
   if (zoomFactor != null) {
     const vb = svg.viewBox.baseVal;
     canvasWrap.scrollLeft = (pt.x - vb.x) * zoomFactor - (ax - wr.left);
-    canvasWrap.scrollTop = (pt.y - vb.y) * zoomFactor - (ay - wr.top);
+    canvasWrap.scrollTop = (pt.y - vb.y) * zoomFactor - (ay - wr.top - canvasWrap.clientTop);
   }
   syncOverlayPin();
 }
@@ -3798,9 +3808,11 @@ function syncOverlayPin() {
   const dx = canvasWrap.scrollLeft, dy = canvasWrap.scrollTop;
   const o = document.querySelector('.canvas-overlay');
   if (o) o.style.transform = (dx || dy) ? `translate(${dx}px, ${dy}px)` : '';
-  for (const id of ['clean-nudge', 'lane-fix-notice', 'authority-summary', 'phase-follow-notice']) {   // T-310: advisories pin (T-1092: three; T-1535: four)
+  // T-1537: the advisory dock no longer pins: its cards are in .canvas-frame, which does not scroll (T-310 pinned them
+  // while they lived inside the scrolling canvas). A stale transform from before is cleared.
+  for (const id of ['clean-nudge', 'lane-fix-notice', 'authority-summary', 'phase-follow-notice']) {
     const n = $(id);
-    if (n) n.style.transform = (dx || dy) ? `translate(calc(-50% + ${dx}px), ${dy}px)` : '';
+    if (n && n.style.transform) n.style.transform = '';
   }
 }
 // T-1091: sticky lane labels. Zoomed in and scrolled right, the lane header strip (in #g-pool, under the nodes)
@@ -11811,16 +11823,24 @@ function syncAdvisoryDock() {
   // T-1518: in Focus mode the floating bar (Fit, Exit focus; top 10px, ~29px tall) holds the top right, so the dock
   // starts below it instead of under it
   let y = focusMode ? 48 : 12;
+  const tops = [];
   for (const e of shown) {
-    const top = y + 'px';
-    if (e.style.top !== top) e.style.top = top;
+    tops.push(y);
     y += e.offsetHeight - 1;   // T-1384: rows share their 1px border (was + 8, a gap per box)
   }
   if (shown.length) y += 9;    // the card's bottom edge and the same 8px breathing room as before
-  const pad = shown.length ? y + 'px' : '';
-  if (wrap.style.paddingTop !== pad) wrap.style.paddingTop = pad;
+  // T-1537: the space is a transparent top BORDER of the wrap, not padding. The wrap is the scroll container, and padding
+  // scrolls with the content while the cards stayed pinned to the view: scrolled down, the top of the map lay under the
+  // dock (T-1535 review). A border is outside the scroll area, so the visible canvas always starts below the dock. The
+  // cards live in .canvas-frame beside the wrap (inside it, overflow would clip them in the border), over that strip.
+  const res = shown.length ? y : 0;
+  shown.forEach((e, i) => { const top = tops[i] + 'px'; if (e.style.top !== top) e.style.top = top; });
+  const pad = shown.length ? `${res}px solid transparent` : '';
+  if (wrap.style.borderTop !== pad) wrap.style.borderTop = pad;
   _dockObserver?.takeRecords();   // our own writes above must not re-run this (the observer watches these attributes)
 }
+// T-1537: the height the dock reserves above the canvas (0 when no card shows), for code and harnesses
+function dockReserved() { const w = document.querySelector('.canvas-wrap'); return w ? w.clientTop : 0; }
 const DOCK_NARROW_PX = 700;   // T-1384: canvas width under which the dock collapses long notices to their first part
 let _dockObserver = null;
 document.addEventListener('click', ev => {

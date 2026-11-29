@@ -8,13 +8,14 @@
 //
 // Drives the REAL editor (served copy, headless Chromium) on T-310's fixture with both
 // advisories visible, at 1280 and 1720 px, and MEASURES:
-//   O1  no advisory box intersects any node shape or node label/badge (client rects)
+//   O1  no advisory box intersects any node shape or node label/badge (client rects), and each lies inside the canvas
+//       (T-1537)
 //   O2  the lane-fix message fits inside the canvas (no horizontal overflow, box inside the wrap)
 //   O3  setup control: both advisories really are visible (else O1/O2 assert nothing)
 //   O4  dismissing both gives the canvas its space back (no permanent shrink)
 //
 // --self-test reruns on two poisoned copies, or the legs assert nothing (T-592):
-//   A  the canvas padding write removed            -> O1 must FAIL
+//   A  the canvas top space (T-1537: border) write removed            -> O1 must FAIL
 //   B  the message forced back to nowrap           -> O2 must FAIL
 // --shots DIR writes the canvas top at both widths.
 //
@@ -74,6 +75,9 @@ const MEASURE = `(function(){
   var overlaps = [];
   adv.forEach(function(a){ var ar = r(a); targets.forEach(function(t){ if (hit(ar, t.r)) overlaps.push(a.id + ' over ' + t.what); }); });
   var wrap = document.querySelector('.canvas-wrap'), wr = r(wrap);
+  // T-1537: an advisory must also be in view, inside the wrap (its border strip included): one placed above it is as
+  // unseen as one under a node is covering (the poison arm without the strip puts the cards above the wrap)
+  adv.forEach(function(a){ var ar = r(a); if (ar.y1 < wr.y1 - 0.5 || ar.y2 > wr.y2 + 0.5) overlaps.push(a.id + ' outside the canvas (y ' + Math.round(ar.y1) + '-' + Math.round(ar.y2) + ', canvas ' + Math.round(wr.y1) + '-' + Math.round(wr.y2) + ')'); });
   var msg = document.getElementById('lane-fix-msg'), lf = document.getElementById('lane-fix-notice');
   var lr = lf ? r(lf) : null;
   return { visible: adv.map(function(a){ return a.id; }), overlaps: overlaps, targets: targets.length,
@@ -111,10 +115,10 @@ async function run(editorPath, shotDir, tag) {
       await sleep(400);
       out[w] = await ev(cmd, MEASURE);
       // O4: dismissing both advisories gives the canvas its space back (no permanent shrink).
-      out[w].padShown = await ev(cmd, `document.querySelector('.canvas-wrap').style.paddingTop`);
+      out[w].padShown = await ev(cmd, `(function(){ var w = document.querySelector('.canvas-wrap'); return w.clientTop ? w.clientTop + 'px' : ''; })()`);   // T-1537: the space is the wrap's top border
       await ev(cmd, `(function(){ document.getElementById('lane-fix-dismiss').click(); document.getElementById('clean-nudge-dismiss').click(); return 1; })()`);
       await sleep(200);
-      out[w].padAfter = await ev(cmd, `document.querySelector('.canvas-wrap').style.paddingTop`);
+      out[w].padAfter = await ev(cmd, `(function(){ var w = document.querySelector('.canvas-wrap'); return w.clientTop ? w.clientTop + 'px' : ''; })()`);
       if (shotDir) {
         const box = await ev(cmd, `(function(){ var b = document.querySelector('.canvas-wrap').getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: Math.min(b.height, 360) }; })()`);
         const s = await cmd('Page.captureScreenshot', { format: 'png', clip: { x: box.x, y: box.y, width: box.w, height: box.h, scale: 1 } });
@@ -139,7 +143,7 @@ function legs(res) {
     L.push({ id: `O2@${w}`, ok: m.msgOverflow !== null && m.msgOverflow <= 1 && m.lfInside === true,
              detail: `message overflow ${m.msgOverflow}px; notice x ${m.lfBox} inside wrap x ${m.wrapBox}: ${m.lfInside}` });
     L.push({ id: `O4@${w}`, ok: m.padAfter === '',
-             detail: `canvas top padding ${m.padShown || '(none)'} while shown, '${m.padAfter}' after both dismissed` });
+             detail: `canvas top space ${m.padShown || '(none)'} while shown, '${m.padAfter}' after both dismissed` });
   }
   return L;
 }
@@ -157,11 +161,11 @@ async function main() {
   const failed = live.filter(l => !l.ok);
   if (!selfTest) { console.log(failed.length ? `FAIL — ${failed.length} leg(s)` : `PASS — ${live.length} legs`); process.exit(failed.length ? 1 : 0); }
   const src = readFileSync(EDITOR, 'utf8');
-  const PAD = '  if (wrap.style.paddingTop !== pad) wrap.style.paddingTop = pad;\n';
+  const PAD = '  if (wrap.style.borderTop !== pad) wrap.style.borderTop = pad;\n';   // T-1537: was paddingTop
   const WRAP = '  .clean-nudge .clean-nudge-msg { white-space: normal; }\n';
   if (!src.includes(PAD) || !src.includes(WRAP)) { console.log('SELF-TEST INTEGRITY FAIL — a poison target is missing from the editor source'); process.exit(2); }
   const arms = [
-    { name: 'A — canvas padding not written', must: 'O1', patched: src.replace(PAD, '') },
+    { name: 'A — canvas top space not written', must: 'O1', patched: src.replace(PAD, '') },
     { name: 'B — message back to nowrap', must: 'O2', patched: src.replace(WRAP, '  .clean-nudge .clean-nudge-msg { white-space: nowrap; }\n').replace('  .clean-nudge { max-width: calc(100% - 24px); }\n', '') },
   ];
   const dir = mkdtempSync(join(tmpdir(), 't1078-poison-'));

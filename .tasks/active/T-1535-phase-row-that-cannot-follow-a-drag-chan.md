@@ -313,18 +313,22 @@ test -s docs/reports/T-1535-shots/notice-1024.png && test -s docs/reports/T-1535
 Shots (`T1535_SHOTS`, the whole window at 2x), right after leg G2's drag (Greenfield's 80 px drag, the 'Fase in
 Salesforce' row cannot follow):
 - `docs/reports/T-1535-shots/notice-{1024,1440,1920}.png`: the canvas at its top (the view the person had);
-- `docs/reports/T-1535-shots/notice-scrolled-{1024,1440,1920}.png`: as the harness's drag left it (scrolled to the step).
+- `docs/reports/T-1535-shots/notice-scrolled-{1024,1440,1920}.png`: the canvas scrolled down (99/75/40 px).
 
 Round 1 (reviewer V-20261129-326dbbde, amber): the notice was a toast; at 1024 it covered the "+ Add another lane"
-strip, the Mode badge and part of the recently-opened card. Changed: the notice is now a card in the advisory dock
-(T-1078: the canvas is padded below the dock, so it covers no step), with its own ✕.
+strip, the Mode badge and part of the recently-opened card. Changed: the notice is now a card in the advisory dock,
+with its own ✕.
+Round 2 (judge-t-1535-r1-87648d2f1607, amber): scrolled down, at 1024 the dock covered the top phase row. Fixed in
+**T-1537** (operator's choice, 2026-11-29): the dock has its own strip above the canvas (the canvas keeps a top border
+as high as the dock, outside its scroll area; the cards sit over it in a frame that does not scroll). Shots retaken.
 
 | state | control | 1024 | 1440 | 1920 | note |
 |-------|---------|------|------|------|------|
 | after the drag, canvas at top | the notice (4th dock card) | ok | ok | ok | names the row and why; 3 lines at 1024, 2 at 1440/1920; ✕ at right |
 | after the drag, canvas at top | pool, steps, phase labels | ok | ok | ok | measured: no dock card intersects the pool, a node, a data shape or a phase label (G2 shotCov) |
 | after the drag, canvas at top | toolbar, palette, panel, Mode badge, Add another lane | ok | ok | ok | untouched |
-| after the drag, scrolled | phase-row labels at the view's top | overlap | ok | ok | any dock card does this on a canvas scrolled down (since T-1078, not new here; a 4th card makes the dock taller); filed as **T-1537** |
+| after the drag, scrolled | pool, steps, phase labels in view | ok | ok | ok | measured every run: no dock card over what the canvas shows (G2 scrolledCovers false; the source before T-1537 fails at all three widths) |
+| after the drag, scrolled | the dock strip and the canvas edge | ok | ok | ok | the canvas starts right below the dock; the pool header band whole at 1440 |
 
 Read: each shot control by control.
 

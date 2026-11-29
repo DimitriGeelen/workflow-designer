@@ -71,7 +71,7 @@ const MEASURE = `(() => {
     return { text: e.querySelector('.clean-nudge-msg').textContent, n: ps.length, shown: ps.filter(vis).length,
              more: more && vis(more) ? more.textContent : null }; };
   const apply = document.getElementById('clean-nudge-apply');
-  return { shown: ids.map(box).filter(Boolean).length, pad: parseFloat(wrap.style.paddingTop || '0'), wrapH: wrap.clientHeight,
+  return { shown: ids.map(box).filter(Boolean).length, pad: wrap.clientTop, wrapH: wrap.clientHeight + wrap.clientTop,   /* T-1537: the dock's space is the wrap's top border */
            wrapW: wrap.clientWidth, hit, notice: parts('lane-fix-notice'), auth: parts('authority-summary'),
            apply: !!(apply && vis(apply)) };
 })()`;
@@ -117,7 +117,7 @@ function legs(rs) {
     leg(`D4@${W}`, m.shown === 3 && m.notice && m.auth && m.apply, `three advisories visible (${m.shown}), Clean layout button visible`);
     const pct = 100 * m.pad / m.wrapH;
     leg(`D1@${W}`, lim.pct != null ? pct <= lim.pct : m.pad <= lim.px,
-        `dock padding ${m.pad}px of ${m.wrapH}px (${pct.toFixed(0)}%), limit ${lim.pct != null ? lim.pct + '%' : lim.px + 'px'}`);
+        `dock space ${m.pad}px of ${m.wrapH}px (${pct.toFixed(0)}%), limit ${lim.pct != null ? lim.pct + '%' : lim.px + 'px'}`);
     leg(`D2@${W}`, !m.hit, 'no advisory box over the pool, a node or a data shape');
     leg(`D3-text@${W}`, m.auth && m.auth.text === AUTH && wide && m.notice && m.notice.text === wide.notice.text
         && /not drawn/.test(m.notice.text) && /NOT kept/.test(m.notice.text), 'notice and authority text exactly as before, data-loss lines present');

@@ -15,10 +15,13 @@
 //   G3 no notice for what the edit did not cause: the same row with s5 already narrower than 20 px; G1's drag leaves the
 //      row as it was and gives no notice
 //   G4 the notice's ✕ closes it; a later edit after which every row follows shows none
-// The notice is a card in the advisory dock (T-1078: the canvas shrinks under it); G2 checks no dock card covers the
-// pool, a node, a data shape or a phase label (T-1384's D2 rule plus the labels), at three widths when T1535_SHOTS is
-// set, with the canvas at its top (a canvas scrolled down puts any dock card over the top of the view: recorded, not judged).
-// Teeth: T1535_EDITOR=<dist 0.54.0> fails G1, G2 and G4 (and G3, which reads the notice record 0.54.0 does not have).
+//   G5 (T-1537) with the dock showing, a real zoom-in click keeps the map point at the middle of the visible canvas
+//      (below the dock's strip); setZoom without T-1537's clientTop drifts ~139 map units
+// The notice is a card in the advisory dock. G2 checks, at 1024/1440/1920, at the top and scrolled down (up to 160 px,
+// two widths at least really scrolled), that no dock card lies over what the canvas shows of the pool, a node, a data
+// shape or a phase label (T-1384's D2 rule plus the labels; T-1537: the dock has its own strip above the canvas).
+// Teeth: T1535_EDITOR=<dist 0.54.0> fails G1, G2 and G4 (and G3, which reads the notice record 0.54.0 does not have);
+// the source before T-1537 (b32524406) fails G2 scrolled, at all three widths.
 // T1535_SHOTS=<dir>: the G2 notice at 1024/1440/1920 (notice-<w>.png, the canvas at its top; notice-scrolled-<w>.png, as the drag left it; the whole window, 2x).
 import { readFileSync, mkdtempSync, copyFileSync, existsSync, readdirSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -94,7 +97,13 @@ try {
   const toast = () => ev(`(function(){ var t = document.getElementById('phase-follow-notice'); return t && t.style.display !== 'none' ? t.querySelector('.clean-nudge-msg').textContent : null; })()`);
   // no dock card over the pool, a node or a data shape (T-1384's D2 rule, with this card)
   const covers = () => ev(`(function(){ var rects = ['lane-fix-notice', 'clean-nudge', 'authority-summary', 'phase-follow-notice'].map(function(id){ var e = document.getElementById(id); return e && e.style.display !== 'none' ? e.getBoundingClientRect() : null; }).filter(Boolean);
-    var shapes = Array.from(document.querySelectorAll('#g-pool rect, #g-nodes > g, #g-data > *, #g-phases text')).map(function(e){ return e.getBoundingClientRect(); }).filter(function(r){ return r.width && r.height; });
+    /* only what can be seen: each shape cut to the canvas's scroll area (below the dock's strip, T-1537); a shape
+       scrolled out of view keeps a position under the dock but is not drawn there */
+    var w = document.querySelector('.canvas-wrap'), wb = w.getBoundingClientRect();
+    var vT = wb.top + w.clientTop, vB = vT + w.clientHeight, vL = wb.left + w.clientLeft, vR = vL + w.clientWidth;
+    var shapes = Array.from(document.querySelectorAll('#g-pool rect, #g-nodes > g, #g-data > *, #g-phases text')).map(function(e){ var r = e.getBoundingClientRect();
+      return { left: Math.max(r.left, vL), right: Math.min(r.right, vR), top: Math.max(r.top, vT), bottom: Math.min(r.bottom, vB) }; })
+      .filter(function(r){ return r.right > r.left && r.bottom > r.top; });
     return rects.some(function(a){ return shapes.some(function(b){ return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }); }); })()`);
   const stuck = () => ev(`typeof _phasesStuck === 'undefined' ? null : _phasesStuck.slice()`);
   const dragNode = async (id, dx) => {
@@ -149,30 +158,31 @@ try {
   const f3moved2 = PHS(r2.S, 'Category_fase', 'Group_f3').x !== PHS(S0, 'Category_fase', 'Group_f3').x;
   const sfSame = JSON.stringify(r2.S.rows.find(r => r.id === SF)) === JSON.stringify(S0.rows.find(r => r.id === SF));
   const faseInside = inside({ rows: r2.S.rows.filter(r => r.id === 'Category_fase'), nodes: r2.S.nodes }, M2);
+  // at three widths, every run (T-1537): the notice shown, and no dock card over what the canvas shows, as the drag left
+  // the view (scrolled to the step) and scrolled back to the top; with T1535_SHOTS, a picture of each
   const shotCov = {};
-  if (process.env.T1535_SHOTS) {
-    const D = process.env.T1535_SHOTS; mkdirSync(D, { recursive: true });
-    for (const W of [1024, 1440, 1920]) {
-      if (W !== 1440) { await ev(`undo()`); await frames(); await size(W, 2); await sleep(200); await dragNode(first3.id, 80); }
-      else { await size(W, 2); await frames(); }
-      await sleep(400);
-      // as the drag left the view (scrolled to the step), then scrolled back to the top
-      const scrolled = { notice: !!(await toast()), covers: await covers() };
-      let shot = await cl.cmd('Page.captureScreenshot', { format: 'png' });
-      writeFileSync(join(D, `notice-scrolled-${W}.png`), Buffer.from(shot.data, 'base64'));
-      await ev(`(function(){ svg.parentElement.scrollTop = 0; return true; })()`); await frames(); await sleep(200);
-      shotCov[W] = { notice: !!(await toast()), covers: await covers(), scrolledCovers: scrolled.covers };
-      shot = await cl.cmd('Page.captureScreenshot', { format: 'png' });
-      writeFileSync(join(D, `notice-${W}.png`), Buffer.from(shot.data, 'base64'));
-    }
-    await size(1440);
+  const D = process.env.T1535_SHOTS || null;
+  if (D) mkdirSync(D, { recursive: true });
+  const shoot = async name => { if (!D) return; const shot = await cl.cmd('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(D, name), Buffer.from(shot.data, 'base64')); };
+  for (const W of [1024, 1440, 1920]) {
+    if (W !== 1440) { await ev(`undo()`); await frames(); await size(W, D ? 2 : 1); await sleep(200); await dragNode(first3.id, 80); }
+    else { await size(W, D ? 2 : 1); await frames(); }
+    await sleep(400);
+    // scrolled down as far as the canvas allows, up to 160 px (the drag may have left it at the top)
+    await ev(`(function(){ var sc = svg.parentElement; sc.scrollTop = Math.min(160, sc.scrollHeight - sc.clientHeight); return true; })()`); await frames(); await sleep(150);
+    const scrolled = { notice: !!(await toast()), covers: await covers(), top: await ev(`svg.parentElement.scrollTop`) };
+    await shoot(`notice-scrolled-${W}.png`);
+    await ev(`(function(){ svg.parentElement.scrollTop = 0; return true; })()`); await frames(); await sleep(200);
+    shotCov[W] = { notice: !!(await toast()), covers: await covers(), scrolledCovers: scrolled.covers, scrolledBy: scrolled.top };
+    await shoot(`notice-${W}.png`);
   }
+  await size(1440);
   await ev(`undo()`); await frames();
   const u2 = await save(), afterUndo = await toast();
   const named = !!r2.t && /Fase in Salesforce/.test(r2.t) && /overlaps a step/.test(r2.t) && !/"Fase" did not/.test(r2.t);
-  const covOk = !r2.cov && Object.values(shotCov).every(c => c.notice && !c.covers);
+  const covOk = !r2.cov && Object.keys(shotCov).length === 3 && Object.values(shotCov).every(c => c.notice && !c.covers && !c.scrolledCovers) && Object.values(shotCov).filter(c => c.scrolledBy > 0).length >= 2;   // scrolled at two widths at least, else the scrolled check measured nothing
   leg(f3moved2 && faseInside && sfSame && Array.isArray(r2.st) && r2.st.length === 1 && named && covOk && afterUndo === null && u2 === x0,
-    `G2 Greenfield's drag (80 px): 'Fase' follows; 'Fase in Salesforce' (the step now overlaps s3's first step) stays as it was; the dock notice names it and why and covers no part of the map${Object.keys(shotCov).length ? ' (1024/1440/1920)' : ''}; one undo gives the save from before and takes the notice away`,
+    `G2 Greenfield's drag (80 px): 'Fase' follows; 'Fase in Salesforce' (the step now overlaps s3's first step) stays as it was; the dock notice names it and why and covers no part of the map at 1024/1440/1920, scrolled or not; one undo gives the save from before and takes the notice away`,
     JSON.stringify({ f3moved: f3moved2, faseInside, sfSame, stuck: r2.st, notice: r2.t, covers: r2.cov, shotCov, afterUndo, undone: u2 === x0 }).slice(0, 700));
   // G4 the notice's ✕ closes it; a later edit after which every row follows does not bring it back
   await dragNode(first3.id, 80); await sleep(150);
@@ -187,6 +197,21 @@ try {
   leg(!!before4 && !!x4 && closed4 === null && later4 === null,
     "G4 the notice's ✕ (a real click) closes it; a later edit after which every row follows shows none",
     JSON.stringify({ before: !!before4, closed: closed4, later: later4 }));
+
+  // G5 (T-1537) with the dock showing, a real click on zoom-in keeps the map point at the middle of the visible canvas
+  // (below the dock's strip) where it was: setZoom anchors in the scroll area
+  await dragNode(first3.id, 80); await sleep(150);
+  const mid = `(function(){ var w = svg.parentElement, b = w.getBoundingClientRect(); var x = b.left + w.clientLeft + w.clientWidth / 2, y = b.top + w.clientTop + w.clientHeight / 2;
+    var p = clientToSvg(x, y); return { x: p.x, y: p.y, strip: w.clientTop, zoom: zoomFactor }; })()`;
+  const z0 = await ev(mid);
+  const zb = await ev(`(function(){ var b = document.getElementById('btn-zoom-in'); if (!b) return null; var r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  if (zb) { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cl.cmd('Input.dispatchMouseEvent', { type, x: zb.x, y: zb.y, button: 'left', clickCount: 1 }); await frames(); await sleep(150); }
+  const z1 = await ev(mid);
+  await ev(`undo()`); await frames();
+  const drift = Math.hypot(z1.x - z0.x, z1.y - z0.y);
+  leg(!!zb && z0.strip > 0 && z1.zoom > (z0.zoom || 0) && drift < 2,
+    `G5 with the dock showing (strip ${z0.strip}px), zoom-in keeps the map point at the middle of the visible canvas (drift ${drift.toFixed(2)} map units)`,
+    JSON.stringify({ z0, z1 }));
 
   // G3 a row already so before the edit: s5 narrower than 20 px; G1's drag leaves that row as it was, with no notice
   await open(narrowS5);

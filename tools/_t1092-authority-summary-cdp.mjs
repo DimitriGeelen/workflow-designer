@@ -50,7 +50,7 @@ const VIEW = `(() => { const b = document.getElementById('authority-summary'); c
   return { markers: document.querySelectorAll('[data-authority-marker]').length,
            missing: document.querySelectorAll('[data-authority-marker="missing"]').length,
            shown, msg: m ? m.textContent : null,
-           pad: document.querySelector('.canvas-wrap').style.paddingTop || '',
+           pad: (function(){ var w = document.querySelector('.canvas-wrap'); return w.clientTop ? w.clientTop + 'px' : ''; })(),   // T-1537: top border
            key: (typeof authSummaryKey === 'function') ? authSummaryKey() : null,
            pref: (typeof labelPrefs === 'object') ? labelPrefs.showAuthority : undefined,
            box: document.getElementById('set-show-authority') ? document.getElementById('set-show-authority').checked : null }; })()`;

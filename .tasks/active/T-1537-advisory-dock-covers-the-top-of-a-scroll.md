@@ -2,12 +2,19 @@
 id: T-1537
 name: "Advisory dock covers the top of a scrolled-down canvas"
 description: >
-  Found in T-1535's review shots (docs/reports/T-1535-shots/notice-scrolled-1024.png): T-1078 keeps the advisory dock off the diagram by padding the canvas top, but the dock is pinned to the visible top (syncOverlayPin) while the padding sits at the content's top, so a canvas scrolled down has every dock card over the top of what is in view (at 1024 the phase-row labels; measured by _t1535 shotCov.scrolledCovers). Pre-existing for all dock cards since T-1078; a fourth card (T-1535) makes the dock taller. Decide: pad the visible top, collapse the dock while scrolled, or accept.
+  Found in T-1535's review shots (docs/reports/T-1535-shots/notice-scrolled-1024.png):
+  T-1078 keeps the advisory dock off the diagram by padding the canvas top, but the
+  dock is pinned to the visible top (syncOverlayPin) while the padding sits at the
+  content's top, so a canvas scrolled down has every dock card over the top of what
+  is in view (at 1024 the phase-row labels; measured by _t1535 shotCov.scrolledCovers).
+  Pre-existing for all dock cards since T-1078; a fourth card (T-1535) makes the dock
+  taller. Decide: pad the visible top, collapse the dock while scrolled, or accept.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [designer, ux, dock]
 components: []
 related_tasks: []
@@ -38,8 +45,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T13:11:03Z
-last_update: 2026-11-29T13:11:03Z
-date_finished: null
+last_update: 2026-11-29T14:38:48Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +57,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-11-29T14:25:58Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 2
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=2 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L2:keyword=canvas)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1537: Advisory dock covers the top of a scrolled-down canvas
@@ -57,20 +84,37 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1535's second review (V for judge-t-1535-r1-87648d2f1607, amber): with the canvas scrolled
+down, at 1024 the advisory dock covers the top phase row ("3 Proposal" cut, boundary ticks clipped), the very
+boundaries the T-1535 notice tells the person to drag. Measured by `_t1535` (`shotCov.scrolledCovers`).
+Operator chose to fix it before 0.55.0 (2026-11-29, "ja, akkoord, ga door").
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** T-1078 keeps the dock off the diagram with `padding-top` on `.canvas-wrap`, the scroll
+container. Padding is part of the scrolled content, so it scrolls away, while the cards stay pinned to the visible top
+(`syncOverlayPin`): scrolled down, whatever is at the top of the view lies under the dock.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** the visible canvas starts below the dock whether scrolled or not.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** the reserved space is a transparent `border-top` of the same height (outside the scroll area),
+the cards placed in that strip; unscrolled the canvas looks as before; scrolled, nothing is under the dock; zoom
+anchoring and the sticky lane labels account for the strip.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Scrolled down, no dock card intersects the pool, a node, a data shape or a phase label at 1024/1440/1920 (`_t1535` G2 `scrolledCovers` false at every width); unscrolled as before
+- [x] The dock harnesses pass, adapted to read the reserved space (border) instead of the padding: `_t1078` (with its poison self-test), `_t1384`, `_t1092`; T-1518's focus-mode harness passes
+- [x] Zooming with the buttons keeps the view's centre (setZoom anchors in the scroll area, below the strip)
+- [ ] The person-sees gate green; the browser tier and core green (`tools/pool/round.sh`) before the push
+
+### Human
+- [ ] [REVIEW] With the canvas scrolled down, the dock covers no part of the map, and unscrolled the canvas looks as before
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1537 --criterion 1`), on the screenshots listed in `## Visual Verification`
+  **Steps:**
+  1. Open each screenshot in `## Visual Verification` (scrolled and unscrolled, 1024/1440/1920)
+  2. Check that no step, phase label or boundary lies under a dock card, and that the dock and canvas edges look right
+  **Expected:** nothing of the map under the dock in any shot; the unscrolled view as before
+  **If not:** name the screenshot and what is covered
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -256,8 +300,45 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+out=$(timeout 600 node tools/_t1535-phase-gap-notice-cdp.mjs 2>&1); grep -q "all legs passed" <<<"$out"
+out=$(timeout 900 node tools/_t1078-advisory-overlap-cdp.mjs --self-test 2>&1); grep -q "proven failable" <<<"$out"
+out=$(timeout 600 node tools/_t1384-advisory-dock-cdp.mjs 2>&1); grep -q "^PASS" <<<"$out"
+out=$(timeout 600 node tools/_t1092-authority-summary-cdp.mjs 2>&1); grep -q "11/11 legs passed" <<<"$out"
+out=$(timeout 600 node tools/_t1518-focus-fit-cdp.mjs 2>&1); grep -q "all legs passed" <<<"$out"
+
+## Visual Verification
+
+Shots: T-1535's, taken on this change (`T1535_SHOTS`), the dock with four cards after Greenfield's drag:
+- `docs/reports/T-1535-shots/notice-{1024,1440,1920}.png`: canvas at its top;
+- `docs/reports/T-1535-shots/notice-scrolled-{1024,1440,1920}.png`: canvas scrolled down 99/75/40 px.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| scrolled | pool, steps, phase labels in view | ok | ok | ok | the canvas starts below the dock strip; measured: no card over anything shown (before: covered at all three) |
+| at top | the canvas under the dock | ok | ok | ok | as before T-1537 (the strip is as high as the padding was) |
+| both | the four cards, their ✕, "▸ 1 more", Clean layout | ok | ok | ok | whole, readable, inside the canvas column |
+| both | Mode badge, Add another lane, panels, toolbar | ok | ok | ok | untouched |
+
+Read: each shot control by control. A first take (border on the canvas, cards still inside it) hid the cards entirely:
+`overflow` clips at the padding box, so cards in the border were cut away; the checks then passed because they measured
+positions, not visibility. Caught on the screenshot; the cards moved to the frame, and T-1078's O1 now also fails a card
+outside the canvas (its poison arm proves it).
 
 ## RCA
+
+**Symptom:** with the canvas scrolled down, the advisory dock lay over the top of the visible map (T-1535 review, 1024:
+the top phase row's label and boundary ticks).
+
+**Root cause:** T-1078 reserved the dock's space with `padding-top` on the scroll container. Padding scrolls with the
+content; the cards were pinned to the view (T-310's syncOverlayPin). Scrolled down, the reserved space left the view and
+the cards stayed over whatever came under them.
+
+**Why structurally allowed:** every dock harness measured the canvas at its top (T-1078 at load; T-1384 and T-1092 the
+same). No leg scrolled.
+
+**Prevention:** `_t1535` G2 measures every run, at three widths, the canvas scrolled down and at its top, that no card
+lies over what the canvas shows (the source before T-1537 fails at all three widths); `_t1078` O1 now also requires
+each card inside the canvas, proven by its poison arm (no strip written).
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
@@ -353,3 +434,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1537-advisory-dock-covers-the-top-of-a-scroll.md
 - **Context:** Initial task creation
+
+### 2026-11-29T14:25:57Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
