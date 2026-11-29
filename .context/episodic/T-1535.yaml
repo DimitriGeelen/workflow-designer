@@ -1,0 +1,124 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1535: Phase row that cannot follow a drag changes silently
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-11-29T15:24:36Z
+# ============================================================================
+
+task_id: T-1535
+task_name: "Phase row that cannot follow a drag changes silently"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-29T08:43:06Z
+completed: 2026-11-29T15:24:12Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-11-29T14:05:32+01:00
+last_commit: 2026-11-29T15:41:54+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  phases with a gap up to 10 px move as one edge (Greenfield's 'Fase in Salesforce', 6 px), the gap keeping its width; a row that cannot follow an edit stays and a notice names it and why (none for a row already so); harness G1-G3 in the browser tier, 0.54.0 fails G1, G2; notice shots at 1024/1440/1920. reviewer verdict. the phase-follow notice is a card in the advisory dock (reviewer V-20261129-326dbbde: the toast covered controls at 1024), closed by its ✕, gone after an undo or an edit every row follows; harness G2 measures no dock card over the pool, steps or phase labels, G4 the ✕; shots unscrolled and scrolled; T-1537 filed for the dock over a scrolled canvas (pre-existing)
+
+# Key outcomes
+outcomes:
+  - 'Two phases of a row whose gap is at most 10 px (PHASE_GAP_JOIN) move together as one edge on a drag or Clean layout, the gap keeping its width; a gap over 10 px keeps T-1514''s rule; edges that touch (within 2 px) behave exactly as in T-1514 (its harness passes unchanged)'
+  - 'Greenfield''s case on the sample: the leftmost step of ''Offerte & onderhandeling'' dragged right — at 30 px (out of s2 by 2 px) both rows follow, the dragged step inside its phase in both rows (G1); at Greenfield''s 80 px the ''Fase'' boundary follows and ''Fase in Salesforce'' cannot (the step then overlaps the next phase''s first step: no boundary fits), so it stays and says so (G2); one undo gives the save from before in both'
+  - 'A row that cannot follow an edit (steps out of phase order, or a result that would overlap or leave a phase under 20 px) gives a notice naming the row and the reason; a row that was already so before the edit, or that the edit did not touch, gives none'
+  - 'Teeth: dist 0.54.0 fails the Greenfield-case and notice legs (G1, G2, G4; G3 too, as it reads the notice record)'
+  - 'Screenshots of the notice at 1024/1440/1920 read control by control, the person-sees gate green, and an independent reviewer judges them (criterion below)'
+  - 'The browser tier and core are green (`tools/pool/round.sh`) before the push (round at cc97f17d4: browser pool AND local green, 2197 s; core green, 1244 s; pushed a13a92607..4c0e5b5ac)'
+  - '[REVIEW] The notice for a phase row that did not follow is clear, readable and covers nothing needed'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1535/AC1-judge-t-1535-r1-5bf20fa37c68.md'
+  - '.context/reviews/evidence/T-1535/AC1-judge-t-1535-r1-87648d2f1607.md'
+  - '.context/reviews/evidence/T-1535/AC1-judge-t-1535-r1-b687470a4198.md'
+  - '.context/reviews/evidence/T-1535/notice-1024-judge-t-1535-r1-5bf20fa37c68.png'
+  - '.context/reviews/evidence/T-1535/notice-1024-judge-t-1535-r1-87648d2f1607.png'
+  - '.context/reviews/evidence/T-1535/notice-1024-judge-t-1535-r1-b687470a4198.png'
+  - '.context/reviews/evidence/T-1535/notice-1440-judge-t-1535-r1-5bf20fa37c68.png'
+  - '.context/reviews/evidence/T-1535/notice-1440-judge-t-1535-r1-87648d2f1607.png'
+  - '.context/reviews/evidence/T-1535/notice-1440-judge-t-1535-r1-b687470a4198.png'
+  - '.context/reviews/evidence/T-1535/notice-1920-judge-t-1535-r1-5bf20fa37c68.png'
+  - '.context/reviews/evidence/T-1535/notice-1920-judge-t-1535-r1-87648d2f1607.png'
+  - '.context/reviews/evidence/T-1535/notice-1920-judge-t-1535-r1-b687470a4198.png'
+  - '.context/reviews/evidence/T-1535/notice-scrolled-1024-judge-t-1535-r1-5bf20fa37c68.png'
+  - '.context/reviews/evidence/T-1535/notice-scrolled-1024-judge-t-1535-r1-87648d2f1607.png'
+  - '.context/reviews/evidence/T-1535/notice-scrolled-1440-judge-t-1535-r1-5bf20fa37c68.png'
+  - '.context/reviews/evidence/T-1535/notice-scrolled-1920-judge-t-1535-r1-5bf20fa37c68.png'
+  - '.context/reviews/evidence/T-1535/notice-scrolled-1920-judge-t-1535-r1-87648d2f1607.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1535-phase-row-that-cannot-follow-a-drag-chan.md'
+  - '.tasks/active/T-1537-advisory-dock-covers-the-top-of-a-scroll.md'
+  - 'docs/reports/T-1535-shots/notice-1024.png'
+  - 'docs/reports/T-1535-shots/notice-1440.png'
+  - 'docs/reports/T-1535-shots/notice-1920.png'
+  - 'docs/reports/T-1535-shots/notice-scrolled-1024.png'
+  - 'docs/reports/T-1535-shots/notice-scrolled-1440.png'
+  - 'docs/reports/T-1535-shots/notice-scrolled-1920.png'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1535-phase-gap-notice-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-29T14:05:32'
+    action: 'T-1535: phases with a gap up to 10 px move as one edge (Greenfield''s ''Fase in Salesforce'', 6 px), the gap keeping its width; a row that cannot follow an edit stays and a notice names it and why (none for a row already so); harness G1-G3 in the browser tier, 0.54.0 fails G1, G2; notice shots at 1024/1440/1920'
+  - time: '2026-11-29T14:07:53'
+    action: 'T-1535: reviewer verdict'
+  - time: '2026-11-29T14:11:28'
+    action: 'T-1535: the phase-follow notice is a card in the advisory dock (reviewer V-20261129-326dbbde: the toast covered controls at 1024), closed by its ✕, gone after an undo or an edit every row follows; harness G2 measures no dock card over the pool, steps or phase labels, G4 the ✕; shots unscrolled and scrolled; T-1537 filed for the dock over a scrolled canvas (pre-existing)'
+  - time: '2026-11-29T14:17:14'
+    action: 'T-1535: reviewer verdict'
+  - time: '2026-11-29T15:41:54'
+    action: 'T-1535: reviewer verdict'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 6 commit(s), 401 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [designer, ux, greenfield]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 401
+  commits: 7
+  files_changed: 41
+  lines_added: 1897
+  lines_removed: 63
+  footprint_refreshed_at: '2026-11-29T15:24:43Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1535-phase-row-that-cannot-follow-a-drag-chan.md
+generated_by: context-agent-hybrid

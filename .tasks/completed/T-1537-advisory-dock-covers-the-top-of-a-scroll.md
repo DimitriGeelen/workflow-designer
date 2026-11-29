@@ -1,20 +1,22 @@
 ---
-id: T-1535
-name: "Phase row that cannot follow a drag changes silently"
+id: T-1537
+name: "Advisory dock covers the top of a scrolled-down canvas"
 description: >
-  Greenfield msg cc100dca finding B, on 0.54.0 (T-1514): a second phase row with 6
-  px gaps has no shared edges; after a drag the step sticks out 40 px past its phase
-  in that row and the row stays as it was (by rule: the result would overlap). Consistent,
-  but the person gets no sign one row followed and the other did not. Options: a notice
-  naming the row, or treat a gap up to N px as a shared edge.
+  Found in T-1535's review shots (docs/reports/T-1535-shots/notice-scrolled-1024.png):
+  T-1078 keeps the advisory dock off the diagram by padding the canvas top, but the
+  dock is pinned to the visible top (syncOverlayPin) while the padding sits at the
+  content's top, so a canvas scrolled down has every dock card over the top of what
+  is in view (at 1024 the phase-row labels; measured by _t1535 shotCov.scrolledCovers).
+  Pre-existing for all dock cards since T-1078; a fourth card (T-1535) makes the dock
+  taller. Decide: pad the visible top, collapse the dock while scrolled, or accept.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
-tags: [designer, ux, greenfield]
-components: []
+horizon: null
+tags: [designer, ux, dock]
+components: [src/aef-workflow-designer.html, tools/_t1384-advisory-dock-cdp.mjs]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -42,9 +44,9 @@ related_tasks: []
 #                                 # FW_I_AM_DEMO_ORCHESTRATOR=1 (env) is passed. Prevents the parent
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
-created: 2026-11-29T08:43:06Z
-last_update: 2026-11-29T14:42:41Z
-date_finished:
+created: 2026-11-29T13:11:03Z
+last_update: 2026-11-29T15:23:16Z
+date_finished: 2026-11-29T15:23:16Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -56,7 +58,7 @@ date_finished:
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
 bvp_scores_proposed:
-  - ts: '2026-11-29T12:56:01Z'
+  - ts: '2026-11-29T14:25:58Z'
     estimator: bvp-estimator-v1-heuristic
     scores:
       D1: 0
@@ -67,58 +69,53 @@ bvp_scores_proposed:
       F2: 0
       F4: 0
       F3: 0
-      F1: 0
+      F1: 2
     rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
       F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
       so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
       body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
-      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
-      about,L0: no signal)'
+      F1=2 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L2:keyword=canvas)'
     rubric_sha: e4a00f38e801
 ---
 
-# T-1535: Phase row that cannot follow a drag changes silently
+# T-1537: Advisory dock covers the top of a scrolled-down canvas
 
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** Greenfield msg cc100dca (2026-11-29), finding B, on 0.54.0: their second phase row ('Fase in
-Salesforce') has 6 px between phases, so T-1514 counts its edges as not shared; after a drag the step stuck out 40 px
-past its phase in that row and the row stayed as it was (the result would overlap), with no sign to the person.
-The sample in `tests/fixtures/greenfield/` has the same row: gaps of 6 px (s1-s2, s2-s3, s3-s4, s5-s6) and one of 45 px
-(s4-s5).
+**Background / trigger:** T-1535's second review (V for judge-t-1535-r1-87648d2f1607, amber): with the canvas scrolled
+down, at 1024 the advisory dock covers the top phase row ("3 Proposal" cut, boundary ticks clipped), the very
+boundaries the T-1535 notice tells the person to drag. Measured by `_t1535` (`shotCov.scrolledCovers`).
+Operator chose to fix it before 0.55.0 (2026-11-29, "ja, akkoord, ga door").
 
-**Problem / hypothesis:** T-1514's shared-edge rule takes 2 px; an authored row with small gaps never follows a step
-past a boundary, and a row that is left alone is left silently.
+**Problem / hypothesis:** T-1078 keeps the dock off the diagram with `padding-top` on `.canvas-wrap`, the scroll
+container. Padding is part of the scrolled content, so it scrolls away, while the cards stay pinned to the visible top
+(`syncOverlayPin`): scrolled down, whatever is at the top of the view lies under the dock.
 
-**Goal (operator's choice, option 1, 2026-11-29):** a gap up to 10 px between two phases of a row moves as one edge
-(the gap keeps its width); a row that still cannot follow tells the person, naming the row and why.
+**Goal:** the visible canvas starts below the dock whether scrolled or not.
 
-**Expected outcome:** Greenfield's drag makes both rows follow; a row that is left as it was gives a notice; nothing
-else changes (T-1514's legs, a map nobody edits).
+**Expected outcome:** the reserved space is a transparent `border-top` of the same height (outside the scroll area),
+the cards placed in that strip; unscrolled the canvas looks as before; scrolled, nothing is under the dock; zoom
+anchoring and the sticky lane labels account for the strip.
 
 ## Acceptance Criteria
 
 ### Agent
-- [x] Two phases of a row whose gap is at most 10 px (PHASE_GAP_JOIN) move together as one edge on a drag or Clean layout, the gap keeping its width; a gap over 10 px keeps T-1514's rule; edges that touch (within 2 px) behave exactly as in T-1514 (its harness passes unchanged)
-- [x] Greenfield's case on the sample: the leftmost step of 'Offerte & onderhandeling' dragged right — at 30 px (out of s2 by 2 px) both rows follow, the dragged step inside its phase in both rows (G1); at Greenfield's 80 px the 'Fase' boundary follows and 'Fase in Salesforce' cannot (the step then overlaps the next phase's first step: no boundary fits), so it stays and says so (G2); one undo gives the save from before in both
-  (amended 2026-11-29 after measuring: the criterion first said the Salesforce row follows at 80 px too; it cannot without cutting a step, see RCA note)
-- [x] A row that cannot follow an edit (steps out of phase order, or a result that would overlap or leave a phase under 20 px) gives a notice naming the row and the reason; a row that was already so before the edit, or that the edit did not touch, gives none
-  (the notice is a card in the advisory dock, closed by its ✕, gone after an undo or an edit every row follows: G2, G4)
-- [x] Teeth: dist 0.54.0 fails the Greenfield-case and notice legs (G1, G2, G4; G3 too, as it reads the notice record)
-- [x] Screenshots of the notice at 1024/1440/1920 read control by control, the person-sees gate green, and an independent reviewer judges them (criterion below)
-- [ ] The browser tier and core are green (`tools/pool/round.sh`) before the push
+- [x] Scrolled down, no dock card intersects the pool, a node, a data shape or a phase label at 1024/1440/1920 (`_t1535` G2 `scrolledCovers` false at every width); unscrolled as before
+- [x] The dock harnesses pass, adapted to read the reserved space (border) instead of the padding: `_t1078` (with its poison self-test), `_t1384`, `_t1092`; T-1518's focus-mode harness passes
+- [x] Zooming with the buttons keeps the view's centre (setZoom anchors in the scroll area, below the strip)
+- [x] The person-sees gate green; the browser tier and core green (`tools/pool/round.sh`) before the push
 
 ### Human
-- [x] [REVIEW] The notice for a phase row that did not follow is clear, readable and covers nothing needed
-  **Judged by:** the independent reviewer (`fw reviewer judge T-1535 --criterion 1`), on the screenshots listed in `## Visual Verification`
+- [x] [REVIEW] With the canvas scrolled down, the dock covers no part of the map, and unscrolled the canvas looks as before
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1537 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
-  1. Open each screenshot in `## Visual Verification`
-  2. Read the notice: does it name the row and say why it did not follow, in plain words?
-  3. Check that it covers no control and no part of the map the person needs at that moment, at each width
-  **Expected:** the notice is readable at all three widths, names the row and the reason, and covers nothing needed
-  **If not:** name the screenshot and what is wrong
-  **Reviewer verdict:** green V-20261129-d1addfda — reviewer-judge-t-1535-r1-5bf20fa37c68:reviewer (rung rung-1-same-vendor-independent), digest f9253c5f9395; dispatch judge-t-1535-r1-5bf20fa37c68; evidence: .context/reviews/evidence/T-1535/AC1-judge-t-1535-r1-5bf20fa37c68.md, .context/reviews/evidence/T-1535/notice-1024-judge-t-1535-r1-5bf20fa37c68.png, .context/reviews/evidence/T-1535/notice-1440-judge-t-1535-r1-5bf20fa37c68.png, .context/reviews/evidence/T-1535/notice-1920-judge-t-1535-r1-5bf20fa37c68.png, .context/reviews/evidence/T-1535/notice-scrolled-1024-judge-t-1535-r1-5bf20fa37c68.png, .context/reviews/evidence/T-1535/notice-scrolled-1440-judge-t-1535-r1-5bf20fa37c68.png, .context/reviews/evidence/T-1535/notice-scrolled-1920-judge-t-1535-r1-5bf20fa37c68.png; ledger .context/reviews/verdicts.jsonl
+  1. Open each screenshot in `## Visual Verification` (scrolled and unscrolled, 1024/1440/1920)
+  2. Check that no step, phase label or boundary lies under a dock card, and that the dock and canvas edges look right
+  **Expected:** nothing of the map under the dock in any shot; the unscrolled view as before
+  **If not:** name the screenshot and what is covered
+  **Reviewer verdict:** green V-20261129-2e629a1f — reviewer-judge-t-1537-r1-f6d4713c15cf:reviewer (rung rung-1-same-vendor-independent), digest 89e23f540373; dispatch judge-t-1537-r1-f6d4713c15cf; evidence: .context/reviews/evidence/T-1537/AC1-judge-t-1537-r1-f6d4713c15cf.md, .context/reviews/evidence/T-1537/notice-1024-judge-t-1537-r1-f6d4713c15cf.png, .context/reviews/evidence/T-1537/notice-1440-judge-t-1537-r1-f6d4713c15cf.png, .context/reviews/evidence/T-1537/notice-1920-judge-t-1537-r1-f6d4713c15cf.png, .context/reviews/evidence/T-1537/notice-scrolled-1024-judge-t-1537-r1-f6d4713c15cf.png, .context/reviews/evidence/T-1537/notice-scrolled-1440-judge-t-1537-r1-f6d4713c15cf.png, .context/reviews/evidence/T-1537/notice-scrolled-1920-judge-t-1537-r1-f6d4713c15cf.png; ledger .context/reviews/verdicts.jsonl
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -304,53 +301,45 @@ else changes (T-1514's legs, a map nobody edits).
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
-out=$(timeout 400 node tools/_t1535-phase-gap-notice-cdp.mjs 2>&1); grep -q "all legs passed" <<<"$out"
-out=$(timeout 500 node tools/_t1514-phases-follow-steps-cdp.mjs 2>&1); grep -q "all legs passed" <<<"$out"
-grep -q 'test_t1535_phase_gap_notice' tests/run-bridge-tests.sh
-test -s docs/reports/T-1535-shots/notice-1024.png && test -s docs/reports/T-1535-shots/notice-1440.png && test -s docs/reports/T-1535-shots/notice-1920.png
+out=$(timeout 600 node tools/_t1535-phase-gap-notice-cdp.mjs 2>&1); grep -q "all legs passed" <<<"$out"
+out=$(timeout 900 node tools/_t1078-advisory-overlap-cdp.mjs --self-test 2>&1); grep -q "proven failable" <<<"$out"
+out=$(timeout 600 node tools/_t1384-advisory-dock-cdp.mjs 2>&1); grep -q "^PASS" <<<"$out"
+out=$(timeout 600 node tools/_t1092-authority-summary-cdp.mjs 2>&1); grep -q "11/11 legs passed" <<<"$out"
+out=$(timeout 600 node tools/_t1518-focus-fit-cdp.mjs 2>&1); grep -q "all legs passed" <<<"$out"
 
 ## Visual Verification
 
-Shots (`T1535_SHOTS`, the whole window at 2x), right after leg G2's drag (Greenfield's 80 px drag, the 'Fase in
-Salesforce' row cannot follow):
-- `docs/reports/T-1535-shots/notice-{1024,1440,1920}.png`: the canvas at its top (the view the person had);
-- `docs/reports/T-1535-shots/notice-scrolled-{1024,1440,1920}.png`: the canvas scrolled down (99/75/40 px).
-
-Round 1 (reviewer V-20261129-326dbbde, amber): the notice was a toast; at 1024 it covered the "+ Add another lane"
-strip, the Mode badge and part of the recently-opened card. Changed: the notice is now a card in the advisory dock,
-with its own ✕.
-Round 2 (judge-t-1535-r1-87648d2f1607, amber): scrolled down, at 1024 the dock covered the top phase row. Fixed in
-**T-1537** (operator's choice, 2026-11-29): the dock has its own strip above the canvas (the canvas keeps a top border
-as high as the dock, outside its scroll area; the cards sit over it in a frame that does not scroll). Shots retaken.
+Shots: T-1535's, taken on this change (`T1535_SHOTS`), the dock with four cards after Greenfield's drag:
+- `docs/reports/T-1535-shots/notice-{1024,1440,1920}.png`: canvas at its top;
+- `docs/reports/T-1535-shots/notice-scrolled-{1024,1440,1920}.png`: canvas scrolled down 99/75/40 px.
 
 | state | control | 1024 | 1440 | 1920 | note |
 |-------|---------|------|------|------|------|
-| after the drag, canvas at top | the notice (4th dock card) | ok | ok | ok | names the row and why; 3 lines at 1024, 2 at 1440/1920; ✕ at right |
-| after the drag, canvas at top | pool, steps, phase labels | ok | ok | ok | measured: no dock card intersects the pool, a node, a data shape or a phase label (G2 shotCov) |
-| after the drag, canvas at top | toolbar, palette, panel, Mode badge, Add another lane | ok | ok | ok | untouched |
-| after the drag, scrolled | pool, steps, phase labels in view | ok | ok | ok | measured every run: no dock card over what the canvas shows (G2 scrolledCovers false; the source before T-1537 fails at all three widths) |
-| after the drag, scrolled | the dock strip and the canvas edge | ok | ok | ok | the canvas starts right below the dock; the pool header band whole at 1440 |
+| scrolled | pool, steps, phase labels in view | ok | ok | ok | the canvas starts below the dock strip; measured: no card over anything shown (before: covered at all three) |
+| at top | the canvas under the dock | ok | ok | ok | as before T-1537 (the strip is as high as the padding was) |
+| both | the four cards, their ✕, "▸ 1 more", Clean layout | ok | ok | ok | whole, readable, inside the canvas column |
+| both | Mode badge, Add another lane, panels, toolbar | ok | ok | ok | untouched |
 
-Read: each shot control by control.
+Read: each shot control by control. A first take (border on the canvas, cards still inside it) hid the cards entirely:
+`overflow` clips at the padding box, so cards in the border were cut away; the checks then passed because they measured
+positions, not visibility. Caught on the screenshot; the cards moved to the frame, and T-1078's O1 now also fails a card
+outside the canvas (its poison arm proves it).
 
 ## RCA
 
-**Symptom:** on Greenfield's map a drag made one phase row follow and left the other ('Fase in Salesforce', 6 px between
-phases) as it was, the step sticking out of its phase, with nothing said.
+**Symptom:** with the canvas scrolled down, the advisory dock lay over the top of the visible map (T-1535 review, 1024:
+the top phase row's label and boundary ticks).
 
-**Root cause:** T-1514 joined two phases' edges only when they touched (2 px); an authored row with small gaps had only
-"not shared" edges, each following its own steps, so a step past a boundary made the result overlap and the row was
-left alone. And T-1514's "nothing is guessed" had no voice: a row left alone was not reported.
+**Root cause:** T-1078 reserved the dock's space with `padding-top` on the scroll container. Padding scrolls with the
+content; the cards were pinned to the view (T-310's syncOverlayPin). Scrolled down, the reserved space left the view and
+the cards stayed over whatever came under them.
 
-**Why structurally allowed:** T-1514's fixture rows were the sample's touching 'Fase' row and a Clean layout that moved
-steps only within their phases; no leg dragged a step across a small gap.
+**Why structurally allowed:** every dock harness measured the canvas at its top (T-1078 at load; T-1384 and T-1092 the
+same). No leg scrolled.
 
-**Prevention:** `_t1535-phase-gap-notice-cdp.mjs` in the browser tier (real drags on Greenfield's sample: a gap moved as
-one edge, the notice for a row that cannot follow, no notice for a row already so); teeth: 0.54.0 fails G1, G2.
-
-**Note on Greenfield's own drag (80 px):** measured, the dragged step then overlaps the next phase's first step in the
-Salesforce row (1259-1369 vs 1331-1441), so no boundary can keep both inside their phases. That row correctly stays,
-now with the notice. A smaller drag (30 px, out by 2 px) is the case the joined gap fixes (G1).
+**Prevention:** `_t1535` G2 measures every run, at three widths, the canvas scrolled down and at its top, that no card
+lies over what the canvas shows (the source before T-1537 fails at all three widths); `_t1078` O1 now also requires
+each card inside the canvas, proven by its poison arm (no strip written).
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
@@ -442,10 +431,29 @@ now with the notice. A smaller drag (30 px, out by 2 px) is the case the joined 
 
 ## Updates
 
-### 2026-11-29T08:43:06Z — task-created [task-create-agent]
+### 2026-11-29T13:11:03Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
-- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1535-phase-row-that-cannot-follow-a-drag-chan.md
+- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1537-advisory-dock-covers-the-top-of-a-scroll.md
 - **Context:** Initial task creation
 
-### 2026-11-29T12:56:01Z — status-update [task-update-agent]
+### 2026-11-29T14:25:57Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
+
+### 2026-11-29T15:23:16Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-ca74e8cc
+- **Timestamp:** 2026-11-29T15:23:49Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#4 (Agent)** — The person-sees gate green; the browser tier and core green (`tools/pool/round.sh`) before the push
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: The person-sees gate green; the browser tier and core green (`tools/pool/round.sh`) before the push`

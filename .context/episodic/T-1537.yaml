@@ -1,0 +1,107 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1537: Advisory dock covers the top of a scrolled-down canvas
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-11-29T15:23:55Z
+# ============================================================================
+
+task_id: T-1537
+task_name: "Advisory dock covers the top of a scrolled-down canvas"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-29T13:11:03Z
+completed: 2026-11-29T15:23:16Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-11-29T15:38:48+01:00
+last_commit: 2026-11-29T15:40:33+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  the advisory dock has its own strip above the canvas — the canvas keeps a transparent top border as high as the dock (outside its scroll area), the cards sit over it in a new .canvas-frame that does not scroll; scrolled down, nothing of the map lies under the dock any more (T-1535 review). setZoom anchors below the strip. Harnesses: _t1535 G2 measures scrolled and unscrolled at three widths (pre-T-1537 source fails all three), G5 zoom anchor (139 units drift without the fix); _t1078 O1 also fails a card outside the canvas (poison proven); _t1384/_t1092 read the border. reviewer verdict
+
+# Key outcomes
+outcomes:
+  - 'Scrolled down, no dock card intersects the pool, a node, a data shape or a phase label at 1024/1440/1920 (`_t1535` G2 `scrolledCovers` false at every width); unscrolled as before'
+  - 'The dock harnesses pass, adapted to read the reserved space (border) instead of the padding: `_t1078` (with its poison self-test), `_t1384`, `_t1092`; T-1518''s focus-mode harness passes'
+  - 'Zooming with the buttons keeps the view''s centre (setZoom anchors in the scroll area, below the strip)'
+  - 'The person-sees gate green; the browser tier and core green (`tools/pool/round.sh`) before the push'
+  - '[REVIEW] With the canvas scrolled down, the dock covers no part of the map, and unscrolled the canvas looks as before'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'the advisory dock has its own strip above the canvas — the canvas keeps a transparent top border as high as the dock (outside its scroll area), the cards sit over it in a new .canvas-frame that does not scroll; scrolled down, nothing of the map lies under the dock any more (T-1535 review). setZoom anchors below the strip. Harnesses: _t1535 G2 measures scrolled and unscrolled at three widths (pre-T-1537 source fails all three), G5 zoom anchor (139 units drift without the fix); _t1078 O1 also fails a card outside the canvas (poison proven); _t1384/_t1092 read the border'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/evidence/T-1537/AC1-judge-t-1537-r1-f6d4713c15cf.md'
+  - '.context/reviews/evidence/T-1537/notice-1024-judge-t-1537-r1-f6d4713c15cf.png'
+  - '.context/reviews/evidence/T-1537/notice-1440-judge-t-1537-r1-f6d4713c15cf.png'
+  - '.context/reviews/evidence/T-1537/notice-1920-judge-t-1537-r1-f6d4713c15cf.png'
+  - '.context/reviews/evidence/T-1537/notice-scrolled-1024-judge-t-1537-r1-f6d4713c15cf.png'
+  - '.context/reviews/evidence/T-1537/notice-scrolled-1440-judge-t-1537-r1-f6d4713c15cf.png'
+  - '.context/reviews/evidence/T-1537/notice-scrolled-1920-judge-t-1537-r1-f6d4713c15cf.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1535-phase-row-that-cannot-follow-a-drag-chan.md'
+  - '.tasks/active/T-1537-advisory-dock-covers-the-top-of-a-scroll.md'
+  - 'docs/reports/T-1535-shots/notice-1024.png'
+  - 'docs/reports/T-1535-shots/notice-1440.png'
+  - 'docs/reports/T-1535-shots/notice-1920.png'
+  - 'docs/reports/T-1535-shots/notice-scrolled-1024.png'
+  - 'docs/reports/T-1535-shots/notice-scrolled-1440.png'
+  - 'docs/reports/T-1535-shots/notice-scrolled-1920.png'
+  - 'src/aef-workflow-designer.html'
+  - 'tools/_t1078-advisory-overlap-cdp.mjs'
+  - 'tools/_t1092-authority-summary-cdp.mjs'
+  - 'tools/_t1384-advisory-dock-cdp.mjs'
+  - 'tools/_t1535-phase-gap-notice-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-29T15:38:48'
+    action: 'T-1537: the advisory dock has its own strip above the canvas — the canvas keeps a transparent top border as high as the dock (outside its scroll area), the cards sit over it in a new .canvas-frame that does not scroll; scrolled down, nothing of the map lies under the dock any more (T-1535 review). setZoom anchors below the strip. Harnesses: _t1535 G2 measures scrolled and unscrolled at three widths (pre-T-1537 source fails all three), G5 zoom anchor (139 units drift without the fix); _t1078 O1 also fails a card outside the canvas (poison proven); _t1384/_t1092 read the border'
+  - time: '2026-11-29T15:40:33'
+    action: 'T-1537: reviewer verdict'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 3 commit(s), 132 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [designer, ux, dock]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 132
+  commits: 4
+  files_changed: 50
+  lines_added: 626
+  lines_removed: 76
+  footprint_refreshed_at: '2026-11-29T15:24:43Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1537-advisory-dock-covers-the-top-of-a-scroll.md
+generated_by: context-agent-hybrid
