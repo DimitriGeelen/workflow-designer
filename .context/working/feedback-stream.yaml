@@ -24717,3 +24717,21 @@ scan_id: R-b870a566
 task_id: T-1536
 payload:
   task_file: .tasks/active/T-1536-re-copy-aefs-refusal-mapping-for-validat.md
+---
+kind: scan_emitted
+timestamp: '2026-11-29T11:45:38Z'
+scan_id: R-b4ce6522
+task_id: T-1534
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-11-29T11:45:38Z'
+scan_id: R-b4ce6522
+task_id: T-1534
+payload:
+  task_file: .tasks/active/T-1534-clean-layout-then-undo-changes-phase-gro.md

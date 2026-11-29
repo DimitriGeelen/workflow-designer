@@ -1,0 +1,82 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1534: Clean layout then undo changes phase group heights
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-11-29T11:45:45Z
+# ============================================================================
+
+task_id: T-1534
+task_name: "Clean layout then undo changes phase group heights"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-29T08:43:05Z
+completed: 2026-11-29T11:45:20Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-11-29T12:22:35+01:00
+last_commit: 2026-11-29T12:22:35+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  Clean layout then undo gives the save from before (Greenfield msg cc100dca): Clean's in-place undo record carries the phases' shapes and resets the seen pool bottom, so the pool it grows back stretches nothing (T-1513) and a boundary Clean moved (T-1514) comes back; harness C1-C5 in the browser tier, 0.54.0 fails C1, C5
+
+# Key outcomes
+outcomes:
+  - 'A browser harness reproduces Greenfield''s case on a fixture whose phase groups end a few px above the pool bottom: before the fix, the direct-call path (`cleanLayout(); undo()`) changes the save (teeth against dist 0.54.0); the button path is measured and its result recorded'
+  - 'After the fix both paths give the pre-Clean save byte for byte, and redo then undo again too (redo exists on the button path only; the direct call records no redo step, by design)'
+  - 'T-1513''s own harness still passes (a lane added below still stretches the phases), and T-1514''s (phases follow steps) too'
+  - 'The browser tier and core are green (`tools/pool/round.sh`) before the push (round at 7e6c46f6c: browser green on the pool AND here, 1085 s, the new leg passed first time in local shard 2; core green, 1003 s; pushed 9b3f27032..7e6c46f6c)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1534-clean-layout-then-undo-changes-phase-gro.md'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1534-clean-undo-phases-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-29T12:22:35'
+    action: 'T-1534: Clean layout then undo gives the save from before (Greenfield msg cc100dca): Clean''s in-place undo record carries the phases'' shapes and resets the seen pool bottom, so the pool it grows back stretches nothing (T-1513) and a boundary Clean moved (T-1514) comes back; harness C1-C5 in the browser tier, 0.54.0 fails C1, C5'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 182 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [designer, bug, greenfield]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 182
+  commits: 2
+  files_changed: 7
+  lines_added: 402
+  lines_removed: 19
+  footprint_refreshed_at: '2026-11-29T11:45:53Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1534-clean-layout-then-undo-changes-phase-gro.md
+generated_by: context-agent-hybrid

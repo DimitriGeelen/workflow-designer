@@ -8,13 +8,13 @@ description: >
   the T-1513 stretch firing when undo makes the pool taller again. An undone edit
   must leave the save byte-identical.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [designer, bug, greenfield]
-components: []
+components: [src/aef-workflow-designer.html, tests/run-bridge-tests.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -43,8 +43,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T08:43:05Z
-last_update: 2026-11-29T11:22:34Z
-date_finished:
+last_update: 2026-11-29T11:45:20Z
+date_finished: 2026-11-29T11:45:20Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -105,7 +105,7 @@ real edit that grows the pool still stretches the phases (T-1513 unchanged).
   (0.54.0: C1 FAIL, groups 513 -> 529; C5 FAIL; the button path C2/C3 PASS on 0.54.0 — the history undo re-parses)
 - [x] After the fix both paths give the pre-Clean save byte for byte, and redo then undo again too (redo exists on the button path only; the direct call records no redo step, by design)
 - [x] T-1513's own harness still passes (a lane added below still stretches the phases), and T-1514's (phases follow steps) too
-- [ ] The browser tier and core are green (`tools/pool/round.sh`) before the push
+- [x] The browser tier and core are green (`tools/pool/round.sh`) before the push (round at 7e6c46f6c: browser green on the pool AND here, 1085 s, the new leg passed first time in local shard 2; core green, 1003 s; pushed 9b3f27032..7e6c46f6c)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -413,3 +413,21 @@ phases' shapes (put back on undo) and reset the seen pool bottom, as the re-pars
 
 ### 2026-11-29T11:15:28Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-11-29T11:45:20Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-b4ce6522
+- **Timestamp:** 2026-11-29T11:45:38Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#4 (Agent)** — The browser tier and core are green (`tools/pool/round.sh`) before the push (round at 7e6c46f6c: browser green on the pool AND here, 1085 s, the new leg passed first time in local shard 2; core green,
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: The browser tier and core are green (`tools/pool/round.sh`) before the push (round at 7e6c46f6c: browser green on the pool AND here, 1085 s, the new l`
