@@ -29,9 +29,10 @@ are drawn with it.
 
 ## Maps made with it
 
-AEF's release pipeline, exported with **Export › PNG picture 2x**:
+AEF's inception lifecycle (explore a question, then a person decides go or no-go), exported with
+**Export › PNG picture 2x**:
 
-![AEF release pipeline](docs/images/map-release-pipeline.png)
+![AEF inception lifecycle](docs/images/map-inception-lifecycle.png)
 
 AEF's cross-host dispatch (an agent sends work to another machine; the framework checks it; the remote host runs it):
 
@@ -48,10 +49,11 @@ More maps: [`examples/aef-processes/rendered/`](examples/aef-processes/rendered/
 
 ## For agents writing maps
 
-The **authoring kit** (`dist/aef-authoring-kit-<version>/`, also in each release) holds what an agent needs to write a
-good map without the editor: `SKILL.md`, the authoring guide, a rubric, an example map and the validator. It also
-ships the skill for working *with* the designer (`designer/SKILL.md`, from
-[`skills/workflow-designer/`](skills/workflow-designer/SKILL.md)).
+The **authoring kit** (`dist/aef-authoring-kit-<version>/`, released with the designer since 0.15.0) holds what an
+agent needs to write a good map without the editor: `SKILL.md`, the authoring guide, a rubric, an example map and the
+validator. The skill for working *with* the designer is
+[`skills/workflow-designer/SKILL.md`](skills/workflow-designer/SKILL.md); the kit carries it as `designer/SKILL.md`
+from the next release on.
 
 ## How it is developed
 

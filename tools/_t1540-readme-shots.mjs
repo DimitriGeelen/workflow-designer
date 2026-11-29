@@ -26,7 +26,9 @@ const DESIGNER = arg('--designer') || join(ROOT, 'dist', `aef-workflow-designer-
 const OUT = resolve(arg('--out') || join(ROOT, 'docs', 'images'));
 const MAPS = join(ROOT, 'examples', 'aef-processes', 'rendered');
 const EDITOR_MAP = 'task-lifecycle';
-const EXPORT_MAPS = ['release-pipeline', 'cross-host-dispatch'];
+// inception-lifecycle, not release-pipeline: the latter's third lane name is cut to "Remotes + Git…" by the lane header
+// (T-1540 review); every lane name here fits
+const EXPORT_MAPS = ['inception-lifecycle', 'cross-host-dispatch'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 if (!existsSync(DESIGNER)) { console.log(`no designer at ${DESIGNER}`); process.exit(2); }
 for (const m of [EDITOR_MAP, ...EXPORT_MAPS]) if (!existsSync(join(MAPS, m + '.bpmn'))) { console.log(`no map ${m}`); process.exit(2); }
