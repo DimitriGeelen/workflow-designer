@@ -4,10 +4,11 @@ name: "Skill: authoring good workflows with the workflow designer (from peer age
 description: >
   Operator 2026-11-25: write a skill for the workflow designer; ask all agents here about their experience using it; reflect on 832's history; learnings and instructions that help other agents create good quality workflows effectively and efficiently.
 
-status: started-work
+status: work-completed
 workflow_type: build
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [skill, designer, authoring]
 components: []
 related_tasks: []
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-25T09:17:18Z
-last_update: 2026-11-28T12:25:12Z
-date_finished: null
+last_update: 2026-11-29T02:40:43Z
+date_finished: 2026-11-29T02:40:43Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -90,7 +91,7 @@ not repeat the mistakes listed in the skill.
   answered (applied, or why not) in the report before close (reviewer gap 4 closed with Greenfield's answer)
 
 ### Human
-- [ ] The skill helps an agent new to the designer produce a good map with fewer rounds, and says nothing wrong about
+- [x] The skill helps an agent new to the designer produce a good map with fewer rounds, and says nothing wrong about
   the designer
   **Judged by:** the independent reviewer (`fw reviewer judge T-1516 --criterion 1`), who may escalate.
   **Steps:**
@@ -147,8 +148,13 @@ not repeat the mistakes listed in the skill.
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261129-17bb11e2 — reviewer-judge-t-1516-r3-be13872d69b2:reviewer (rung rung-3-termlink-single-reviewer), digest 99e9b8416cf0; dispatch judge-t-1516-r3-be13872d69b2; evidence: .context/reviews/evidence/T-1516/AC1-judge-t-1516-r3-be13872d69b2.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
+
+test -f skills/workflow-designer/SKILL.md && head -5 skills/workflow-designer/SKILL.md | grep -q "^name:" && head -5 skills/workflow-designer/SKILL.md | grep -q "^description:"
+grep -q "Greenfield" skills/workflow-designer/SKILL.md && grep -q "^## Never" skills/workflow-designer/SKILL.md
+grep -q "msg 7f5e92b3" docs/reports/T-1516-designer-skill.md && grep -q "msg 8b24c16f" docs/reports/T-1516-designer-skill.md
 
 <!-- T-4906: guidance is an HTML comment so GitHub does not render its `#` lines as
      headings; the completion gate strips HTML comments before running anything.
@@ -383,3 +389,21 @@ not repeat the mistakes listed in the skill.
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1516-skill-authoring-good-workflows-with-the-.md
 - **Context:** Initial task creation
+
+### 2026-11-29T02:40:43Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-b1906b2f
+- **Timestamp:** 2026-11-29T02:40:53Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Verification-level findings:**
+
+  1. **l387-sigpipe-risk** (partial, heuristic) @ Verification:line 1
+     - evidence: `test -f skills/workflow-designer/SKILL.md && head -5 skills/workflow-designer/SKILL.md | grep -q "^name:" && head -5 skills/workflow-designer/SKILL.md | grep -q "^description:"`

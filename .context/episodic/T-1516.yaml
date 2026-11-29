@@ -1,0 +1,137 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1516: Skill: authoring good workflows with the workflow designer (from peer agents' experience and 832's history)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-11-29T02:41:03Z
+# ============================================================================
+
+task_id: T-1516
+task_name: "Skill: authoring good workflows with the workflow designer (from peer agents' experience and 832's history)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-25T09:17:18Z
+completed: 2026-11-29T02:40:43Z
+duration_days: 4
+updates_count: 2
+first_commit: 2026-11-25T10:23:12+01:00
+last_commit: 2026-11-29T03:39:41+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  workflow-designer skill draft (complements the kit's workflow-map-authoring), research report (AEF's answer, 832's history), reviewer criterion; T-1517/T-1518 filed from AEF's answer. reviewer verdict. skill revised from AEF's review (where pictures go, scope until T-1519, the owner's publish switch) and the reviewer's amber (Check needs a validating server, step-list columns, import already lays out, Save keeps a library copy); T-1519 scope inception, T-1520 ship in the kit. rule 17 waits for window._deepLinkSettled after ?load (not _appReady; reviewer's second judgement), rule 13 reads the kit's step-11 screenshot; Greenfield/055 stated outstanding. rule 5 percent-encodes the load value (unencoded, &v= belongs to the page and the latest version opens silently; reviewer's third judgement); T-1521 filed. rule 15 — a public repo or public raw link is publication, under the Never rule and the owner's switch (reviewer's fourth judgement); rule 17 drops the redundant renderAll. rule 6 names the seven prefixes the panel shows as blocks (Screen:/Master: under Notes until T-1522), rule 3 cites the designer for the uuid (reviewer's fifth judgement). rule 15 and the Never rule in AEF's wording — the project's own repo is its release path (public = publishes, only maps the owner intends public); any other service is forbidden; PUBLISH_TO_ANTHROPIC named as AEF's switch for Anthropic services. 055 answered (msg 8b24c16f): no must-nots, has never built maps with the designer, not a content reviewer; only Greenfield's answer outstanding. Greenfield's three must-nots (msg 7f5e92b3) in the skill (rule 4, rule 13, Never list); rules naming fixed bugs point to their releases; gap 4 closed (AEF, 055, Greenfield answered). agent criteria met (all three peers answered, gap 4 closed); review steps point to the 0.53.0 kit
+
+# Key outcomes
+outcomes:
+  - 'The peer agents that use the designer (AEF, Greenfield, and any other found in the threads) are asked, over'
+  - '832''s own history is mined (learnings, patterns, episodic summaries, the designer''s tasks) and the lessons used'
+  - '`skills/workflow-designer/SKILL.md` exists with frontmatter (name, description), complements and links the kit''s'
+  - 'The draft is sent for external review (the peers who answered, and the independent reviewer); each finding is'
+  - 'The skill helps an agent new to the designer produce a good map with fewer rounds, and says nothing wrong about'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'Greenfield''s three must-nots (msg 7f5e92b3) in the skill (rule 4, rule 13, Never list); rules naming fixed bugs point to their releases; gap 4 closed (AEF, 055, Greenfield answered)'
+    source: git-mined
+  - description: 'rule 6 names the seven prefixes the panel shows as blocks (Screen:/Master: under Notes until T-1522), rule 3 cites the designer for the uuid (reviewer''s fifth judgement)'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1516/AC1-judge-t-1516-r3-52a0e3866f81.md'
+  - '.context/reviews/evidence/T-1516/AC1-judge-t-1516-r3-812773f40178.md'
+  - '.context/reviews/evidence/T-1516/AC1-judge-t-1516-r3-899d1cb2c181.md'
+  - '.context/reviews/evidence/T-1516/AC1-judge-t-1516-r3-9e11c84867b6.md'
+  - '.context/reviews/evidence/T-1516/AC1-judge-t-1516-r3-b9e0973a90c6.md'
+  - '.context/reviews/evidence/T-1516/AC1-judge-t-1516-r3-be13872d69b2.md'
+  - '.context/reviews/evidence/T-1516/AC1-judge-t-1516-r3-f2977dfabf08.md'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1516-skill-authoring-good-workflows-with-the-.md'
+  - '.tasks/active/T-1517-export-names-the-file-after-v1-when-anot.md'
+  - '.tasks/active/T-1518-focus-mode-the-fit-whole-diagram-button-.md'
+  - '.tasks/active/T-1519-agree-with-aef-a-machine-readable-map-sc.md'
+  - '.tasks/active/T-1520-ship-the-workflow-designer-skill-inside-.md'
+  - '.tasks/active/T-1521-loadapiversionidxvn-written-unencoded-op.md'
+  - '.tasks/active/T-1522-documentation-panel-screen-and-master-li.md'
+  - 'docs/reports/T-1516-designer-skill.md'
+  - 'skills/workflow-designer/SKILL.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-25T10:23:12'
+    action: 'T-1516: workflow-designer skill draft (complements the kit''s workflow-map-authoring), research report (AEF''s answer, 832''s history), reviewer criterion; T-1517/T-1518 filed from AEF''s answer'
+  - time: '2026-11-25T10:24:54'
+    action: 'T-1516: reviewer verdict'
+  - time: '2026-11-25T10:30:22'
+    action: 'T-1516: skill revised from AEF''s review (where pictures go, scope until T-1519, the owner''s publish switch) and the reviewer''s amber (Check needs a validating server, step-list columns, import already lays out, Save keeps a library copy); T-1519 scope inception, T-1520 ship in the kit'
+  - time: '2026-11-25T10:32:26'
+    action: 'T-1516: reviewer verdict'
+  - time: '2026-11-25T10:33:19'
+    action: 'T-1516: rule 17 waits for window._deepLinkSettled after ?load (not _appReady; reviewer''s second judgement), rule 13 reads the kit''s step-11 screenshot; Greenfield/055 stated outstanding'
+  - time: '2026-11-25T10:34:47'
+    action: 'T-1516: reviewer verdict'
+  - time: '2026-11-25T10:36:04'
+    action: 'T-1516: rule 5 percent-encodes the load value (unencoded, &v= belongs to the page and the latest version opens silently; reviewer''s third judgement); T-1521 filed'
+  - time: '2026-11-25T10:38:09'
+    action: 'T-1516: reviewer verdict'
+  - time: '2026-11-25T10:38:42'
+    action: 'T-1516: rule 15 — a public repo or public raw link is publication, under the Never rule and the owner''s switch (reviewer''s fourth judgement); rule 17 drops the redundant renderAll'
+  - time: '2026-11-25T10:40:36'
+    action: 'T-1516: reviewer verdict'
+  - time: '2026-11-25T10:41:46'
+    action: 'T-1516: rule 6 names the seven prefixes the panel shows as blocks (Screen:/Master: under Notes until T-1522), rule 3 cites the designer for the uuid (reviewer''s fifth judgement)'
+  - time: '2026-11-25T10:43:31'
+    action: 'T-1516: rule 15 and the Never rule in AEF''s wording — the project''s own repo is its release path (public = publishes, only maps the owner intends public); any other service is forbidden; PUBLISH_TO_ANTHROPIC named as AEF''s switch for Anthropic services'
+  - time: '2026-11-26T19:22:40'
+    action: 'T-1516: 055 answered (msg 8b24c16f): no must-nots, has never built maps with the designer, not a content reviewer; only Greenfield''s answer outstanding'
+  - time: '2026-11-28T13:26:13'
+    action: 'T-1516: Greenfield''s three must-nots (msg 7f5e92b3) in the skill (rule 4, rule 13, Never list); rules naming fixed bugs point to their releases; gap 4 closed (AEF, 055, Greenfield answered)'
+  - time: '2026-11-28T13:26:39'
+    action: 'T-1516: agent criteria met (all three peers answered, gap 4 closed); review steps point to the 0.53.0 kit'
+  - time: '2026-11-28T13:28:49'
+    action: 'T-1516: reviewer verdict'
+  - time: '2026-11-29T03:39:41'
+    action: 'T-1516: reviewer verdict'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 17 commit(s), 5363 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [skill, designer, authoring]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 5363
+  commits: 18
+  files_changed: 26
+  lines_added: 3349
+  lines_removed: 62
+  footprint_refreshed_at: '2026-11-29T02:41:10Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1516-skill-authoring-good-workflows-with-the-.md
+generated_by: context-agent-hybrid
