@@ -15,7 +15,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2026-12-06
 created: 2026-11-29T13:43:46Z
-last_update: 2026-11-29T14:44:22Z
+last_update: 2026-11-29T14:46:09Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -143,24 +143,24 @@ We will know that we are successful when we see <measurable signal>.
 -->
 
 - **IW-1: What exactly is AEF's channel model (and TermLink's), as written down by them: tag names, what a be-tag means, what promotes a version to stable, who decides, how master moves?**
-  confidence: 1
-  disposition: (open)
-  rationale: GitHub shows the shape (be-tags on bleeding-edge, stable Releases on master); the rules are asked of AEF (consult sent 2026-11-29)
+  confidence: 3
+  disposition: answered
+  rationale: AEF msg 04217cda: CLAUDE.md "Release-Train Branch Model" (T-3185), "Release Freeze Phase" (T-4869), lib/release-tags.sh, lib/release.sh; summarised in docs/reports/T-1539-release-channels.md §2
 
 - **IW-2: Which channel does each consumer take, and does that change: AEF pins designer releases (policy/designer-pin.yaml), Greenfield takes what we announce?**
-  confidence: 1
-  disposition: (open)
-  rationale: to be asked with IW-1; AEF's pin today is CURRENT = the latest designer-vX tag
+  confidence: 2
+  disposition: answered
+  rationale: AEF msg 04217cda recommends its pin keeps following designer releases (its own train shields its consumers), a be build only for an urgent fix, and a stable designer release before an AEF stable ships it; Greenfield not yet asked
 
 - **IW-3: What promotes a designer bleeding-edge version to stable: AEF serving it for N days, a consumer's field report (Greenfield), no open bug against it, the operator's word?**
-  confidence: 0
+  confidence: 2
   disposition: (open)
-  rationale: AEF T-4023 "field evidence before release" may be their answer; to be read
+  rationale: AEF's rule (msg 04217cda): every fix verified in the field (a positive test from another project, recorded in a field-evidence report) or the operator's yes/no after the dry-run; for the designer the field is AEF and Greenfield (e.g. Greenfield's 0.53/0.54 test report). To decide: adopt as is
 
 - **IW-4: Tag names and the existing designer-vX.Y.Z tags: keep designer-vX.Y.Z as bleeding-edge cuts and add a stable marker, or move to vX.Y.Z-be.N like AEF?**
-  confidence: 0
+  confidence: 1
   disposition: (open)
-  rationale: AEF's pin and our tools (_t1187 pin lag, _t396 tag state, release jobs) read designer-v* tags: a rename has a blast radius to measure
+  rationale: AEF's scheme is vX.Y.(Z+1)-be.N (semver pre-release sorts below its release; lookups exclude *-be.*); for us designer-vX.Y.(Z+1)-be.N would keep the prefix. AEF's pin and our tools (_t1187 pin lag, _t396 tag state, release jobs) read designer-v* tags: blast radius still to measure
 
 - **IW-5: How does master move: fast-forward to each stable tag (master is an ancestor of designer-v0.54.0, measured), by which job, under which gate?**
   confidence: 2
