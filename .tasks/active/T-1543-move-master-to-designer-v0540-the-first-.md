@@ -44,7 +44,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T16:31:33Z
-last_update: 2026-11-29T16:33:43Z
+last_update: 2026-12-01T13:18:56Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -101,7 +101,7 @@ NOTICE identical on both sides), mirrored to GitHub; the T-1539 record corrected
 ## Acceptance Criteria
 
 ### Agent
-- [ ] T-1539's report and task say master is not an ancestor, with the measurement
+- [x] T-1539's report and task say master is not an ancestor, with the measurement (report §1; T-1539 Updates entry 2026-11-29T17:00Z)
 - [ ] A runme job (dry-run green) moves origin master by the route the operator chose; its preflight proves nothing is lost (master's only own commit adds LICENSE and NOTICE, byte-identical at the target)
 - [ ] After the operator's run: `git ls-remote origin refs/heads/master` and GitHub's master show the target commit
 
