@@ -116,6 +116,15 @@ a click on the map), far down the long palette (below Events, Tasks, Gateways, H
 1440x900 in T-1540's editor picture): a discoverability candidate. Dragging a step or a lane's bottom edge should work
 on any map; to be measured with the bytes.
 
+**Reproduced 2026-12-02 (scratch probe, client data kept out of the repo):** the owner's bytes (msg 4f54cb64, sha256
+761f642f… verified after restoring the trailing newline the message dropped), served by a small API, opened as
+`/designer.html?load=<encoded /api/version?id=t1-klantwissel-offerte&t=…>` in designer 0.54.0 (dist), Chromium,
+1440x900 and 1920x1080, real mouse and keyboard: deep link `adopted`; a click selects a step and its Name (a textarea,
+enabled, visible) takes typing (saved); a step drags (x 310 → 370); a click on a lane name selects the lane; the lane's
+bottom edge drags (210 → 250). The map and the designer do NOT reproduce the report. Left: what differs at the owner:
+Edge on Windows, and AEF's own `/designer/app` page in Watchtower (not visible to 832: an iframe, a wrapper, a
+different copy?). Asked Greenfield for a screenshot of what he sees, AEF how /designer/app serves the designer.
+
 **Goal:** find which, by reproducing through the same deep-link path with the owner's bytes, and answer Greenfield's
 two questions with measurements.
 
