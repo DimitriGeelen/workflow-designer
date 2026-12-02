@@ -10,6 +10,10 @@ Which notes, and which two refs (the T-1315 rule, as tests/test_t1289_host_contr
   the newest docs/releases/RELEASE-NOTES-<v>.md with v >= VERSION.
   - tag designer-v<v> exists (the release is cut): compare the release before it with that tag.
   - not yet (drafted notes for the next release): compare designer-v<VERSION> with HEAD.
+  Release notes and "the release before" are STABLE releases (designer-vX.Y.Z): bleeding-edge cuts
+  (designer-vX.Y.Z-be.N, T-1539) are left out on purpose, so a stable's notes cover everything since the last stable.
+  The tags come from tools/designer_tags.py, the one reader of designer tags (T-1541); before, a local int() parse
+  dropped be cuts silently.
 
 What counts as moving 832's side:
   - the designer page (rows 1, 4, 5): src/aef-workflow-designer.html, ignoring the APP_VERSION line, which every
@@ -161,8 +165,11 @@ def semver(v):
 
 
 def tags():
-    out = git("tag", "-l", "designer-v*").stdout.split()
-    return sorted((semver(t[len("designer-v"):]), t) for t in out if semver(t[len("designer-v"):]))
+    """(version tuple, tag) of every STABLE designer release, oldest first (T-1541: via tools/designer_tags.py; be
+    cuts are not releases with notes)."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import designer_tags
+    return [(semver(v), "designer-v" + v) for v in designer_tags.versions(ROOT, stable_only=True)]
 
 
 def notes_file(version):

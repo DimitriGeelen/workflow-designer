@@ -3141,6 +3141,20 @@ else
 fi
 }
 leg core "test_t1540_readme" _leg_t1540
+_leg_t1541() {
+
+# ── T-1541 (T-1539's two channels): designer tags in semver order, a be cut (designer-vX.Y.Z-be.N) below its release,
+# read through tools/designer_tags.py; _t1187 compares AEF's pin with our latest cut of either kind (be pins read whole),
+# _t1425 takes stable releases only. Scratch repo with be tags; teeth: the _t1187 before T-1541 misjudges. ~5 s.
+if python3 "$ROOT/tests/test_t1541_designer_tags.py" > "$TMP/leg-_t1541.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "designer tags no longer sort in semver order with be cuts, or the AEF pin check / shared-contracts reader bypass tools/designer_tags.py (T-1541 — run 'python3 tests/test_t1541_designer_tags.py')"
+  show_output "$TMP/leg-_t1541.out" "test_t1541_designer_tags.py"
+  fail=$((fail + 1))
+fi
+}
+leg core "test_t1541_designer_tags" _leg_t1541
 _leg_096() {
 
 echo

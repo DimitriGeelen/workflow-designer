@@ -1,11 +1,19 @@
 ---
 id: T-1541
-name: "One helper for the latest designer tag (semver order, be cuts below their release), used by every tag reader"
+name: "One helper for the latest designer tag (semver order, be cuts below their release),
+  used by every tag reader"
 description: >
-  T-1539 GO, build 1 of 3. Five readers of designer-v* tags (_t1187 pin lag, pool/submit.sh, _t1425, _t382, _t396; report docs/reports/T-1539-release-channels.md §3). Two take 'latest' by GNU sort -V, which sorts designer-vX.Y.Z-be.N AFTER designer-vX.Y.Z (semver: before). One helper answers 'latest cut' (be included, semver order: AEF's bleeding-edge follows every cut, msg f575bf09) and 'latest stable' (no -be), each reader uses the one it means; tests with be-tags present. Must land before the first be-tag.
+  T-1539 GO, build 1 of 3. Five readers of designer-v* tags (_t1187 pin lag, pool/submit.sh,
+  _t1425, _t382, _t396; report docs/reports/T-1539-release-channels.md §3). Two take
+  'latest' by GNU sort -V, which sorts designer-vX.Y.Z-be.N AFTER designer-vX.Y.Z
+  (semver: before). One helper answers 'latest cut' (be included, semver order: AEF's
+  bleeding-edge follows every cut, msg f575bf09) and 'latest stable' (no -be), each
+  reader uses the one it means; tests with be-tags present. Must land before the first
+  be-tag.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [release, channels]
@@ -38,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T16:31:32Z
-last_update: 2026-11-29T16:31:38Z
-date_finished: null
+last_update: 2026-12-02T20:32:40Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +58,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-02T20:29:30Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1541: One helper for the latest designer tag (semver order, be cuts below their release), used by every tag reader
@@ -57,20 +85,33 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1539 GO (operator 2026-11-29): bleeding-edge cuts become `designer-vX.Y.Z-be.N`. AEF's
+operator (msg f575bf09): AEF's bleeding-edge follows EVERY cut, be cuts included; measure AEF's pin against our latest
+cut of either kind. This must hold before the first be-tag exists.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis (read 2026-12-02):** the five readers of `designer-v*` tags (T-1539 report §3):
+- `tools/_t1187-aef-pin-lag.sh` takes "ours" with GNU `sort -V`, which puts `0.55.0-be.1` AFTER `0.55.0` (semver:
+  before), and reads AEF's pin with `[0-9][0-9.]*`, which cuts a be pin `0.55.0-be.1` to `0.55.0`: both wrong;
+- `tools/_t1425-shared-contracts.py` has its own `semver()` that returns None for `-be.N`, so be cuts drop out
+  silently (its "release before" stays the previous STABLE, which is what it should mean; it should say so);
+- `tools/pool/submit.sh` uses tags only as diff-chain cut points by date and ancestry: be tags are just more points,
+  correct as is;
+- `tools/_t382-release-lag.py`, `tools/_t396-release-tag-state.sh` build `designer-v$VERSION` from VERSION: unchanged
+  here (what VERSION holds during a be phase is T-1542's question).
 
-**Goal:** <what we are trying to achieve>
+**Goal:** one helper that orders designer tags by semver (a be cut below its release) and answers "latest cut" and
+"latest stable"; the two wrong readers use it.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** `tools/designer_tags.py` (importable, and a CLI); `_t1187` and `_t1425` use it; a test with be
+tags present proves the order and both readers.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] `tools/designer_tags.py` parses `designer-vX.Y.Z` and `designer-vX.Y.Z-be.N`, orders them by semver (0.54.0 < 0.55.0-be.1 < 0.55.0-be.2 < 0.55.0), rejects anything else, and answers `latest-cut`, `latest-stable`, `list` (CLI and import)
+- [x] `_t1187-aef-pin-lag.sh` reads a be pin whole and compares against the latest cut in semver order: CURRENT when AEF pins our latest cut (be or stable), BEHIND n with the cuts in between, REFUSED when AEF pins something newer; teeth: with be tags present the old script misjudges
+- [x] `_t1425` takes its tags from the helper, stable only for "the release before", said in its docstring; its own check still passes
+- [ ] `tests/test_t1541_designer_tags.py` covers the order and both readers in a scratch repo with be tags, wired as a core leg; core green before the push
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -256,6 +297,9 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+out=$(timeout 200 python3 tests/test_t1541_designer_tags.py 2>&1); grep -q "all legs passed" <<<"$out"
+out=$(timeout 300 python3 tests/test_t1425_shared_contracts.py 2>&1); grep -q "PASS: 0 failure" <<<"$out"
+grep -q 'test_t1541_designer_tags' tests/run-bridge-tests.sh
 
 ## RCA
 
@@ -353,3 +397,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1541-one-helper-for-the-latest-designer-tag-s.md
 - **Context:** Initial task creation
+
+### 2026-12-02T20:29:29Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
