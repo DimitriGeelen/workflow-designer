@@ -125,6 +125,10 @@ bottom edge drags (210 → 250). The map and the designer do NOT reproduce the r
 Edge on Windows, and AEF's own `/designer/app` page in Watchtower (not visible to 832: an iframe, a wrapper, a
 different copy?). Asked Greenfield for a screenshot of what he sees, AEF how /designer/app serves the designer.
 
+Greenfield (msg 17bb6b77, 2026-12-02): the owner no longer knows what he meant by "phase rows"; nothing further to
+reproduce there; for them T-1544 is covered by the fix for names drawn outside their shape; a recurrence comes as a
+fresh report with what he clicked.
+
 **Goal:** find which, by reproducing through the same deep-link path with the owner's bytes, and answer Greenfield's
 two questions with measurements.
 
