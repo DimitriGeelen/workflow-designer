@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-02T20:22:40Z
-last_update: 2026-12-02T20:23:13Z
+last_update: 2026-12-02T20:25:06Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -87,20 +87,34 @@ bvp_scores_proposed:
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** Greenfield msg 9d53aadb (2026-12-02): their owner, in Edge on Windows, designer 0.54.0 served
+by AEF Watchtower, map t1-klantwissel-offerte v2 (built from a yaml spec, published via /api/save): "I cannot change
+labels and stuff like that and also cannot change the face rows" (phase rows, possibly lane rows). Not reproduced on
+their side. Msg 58c97751: URL `<watchtower>/designer/app?load=%2Fapi%2Fversion%3Fid%3Dt1-klantwissel-offerte`;
+Watchtower answers 302 and appends `%26t%3D<timestamp>` to the load value. Notice/badge at the top: asked, unknown.
+Map bytes: 15702 bytes, sha256 761f642ffcee05120c22e2f130c7deda89a84eef8301fb470e48e183d8d1de9b, sent when the owner
+releases them (their data rule).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** open. Read so far (src): there is no global read-only mode; a step's name is edited in the
+properties panel or the details (double-click opens them, T-1127); a phase row is renamed through its label (T-1502).
+Candidates to test with the bytes: (a) the panel not visible in Watchtower's frame or at the owner's width, so nothing
+looks editable; (b) the load path (/api/version + &t=) leaving the map in a state where edits do not apply; (c) the map's
+own content (e.g. foreign geometry, phases from the yaml spec) making the rows unselectable; (d) the owner expecting to
+type on the canvas, which the designer does not offer.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** find which, by reproducing through the same deep-link path with the owner's bytes, and answer Greenfield's
+two questions with measurements.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** the cause named; a designer fix (with a harness) if it is ours, or a precise instruction to
+Greenfield if it is theirs.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] The owner's map (sha256 761f642f…) opened through the same path (/designer/app?load=… with the 302's &t=) in a browser harness: whether a step's name and a phase row can be changed is measured, at the owner's likely widths, and the cause named
+- [ ] If the cause is in the designer: a fix with a harness leg that fails on 0.54.0; if it is on Greenfield's side: a precise instruction, confirmed by them
+- [ ] Greenfield's two questions answered with the measurements
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
