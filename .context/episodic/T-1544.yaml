@@ -1,0 +1,96 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1544: Greenfield owner cannot edit labels or phase rows in 0.54.0 opened via Watchtower deep link
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-02T23:58:49Z
+# ============================================================================
+
+task_id: T-1544
+task_name: "Greenfield owner cannot edit labels or phase rows in 0.54.0 opened via Watchtower deep link"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-02T20:22:40Z
+completed: 2026-12-02T23:58:38Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-02T21:23:13+01:00
+last_commit: 2026-12-02T23:51:23+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  capture Greenfield's field report (owner cannot edit labels or phase rows, 0.54.0 via Watchtower deep link); map bytes asked. Greenfield's details recorded (URL with 302 &t=, Edge, bytes pending owner release); hypotheses (a)-(d) from the source; owner asked how he tried and whether the panel showed. owner's answers (click and drag; panel visible); candidate from 0.54.0's source: a boundary handle only where phases touch within 2 px, so gapped phases cannot be dragged. the map has no phases (Greenfield, on the bytes): gap candidate disproved; how to add phases in 0.54.0 (palette section Phases, far down: discoverability candidate). not reproduced — the owner's bytes in 0.54.0 via the same deep link: rename, drag step, select lane, resize lane all work; Greenfield asked for a screenshot and input device, AEF asked how /designer/app serves the designer. a name drawn outside its shape (under an event or a gateway, data-nl) takes the mouse for its element — click selects, drag moves, double-click opens details (was pointer-events none: a click fell through to the lane; Greenfield's owner 'cannot change labels'); harness O1-O6 in the browser tier, 0.54.0 fails O1-O4; T-1545 filed for a flow-label click that does not reach its flow (also in 0.54.0). Greenfield closes the 'phase rows' point (msg 17bb6b77): nothing more to reproduce; the label fix covers the report
+
+# Key outcomes
+outcomes:
+  - 'The owner''s map (sha256 761f642f…) opened through the same path (/designer/app?load=… with the 302''s &t=) in a browser harness: whether a step''s name and a phase row can be changed is measured, at the owner''s likely widths, and the cause named (scratch probe, 1440 and 1920: steps rename and drag, lanes select and resize; Greenfield measured the same through Watchtower''s /designer/app, msg 93cb6848, and found the label under the start event dead; confirmed here: a click there lands on the lane background, a drag moves nothing. Cause: `.node-label { pointer-events: none }` on names drawn OUTSIDE their shape (events, gateways: `data-nl`). Flow labels work: their halo rect takes the click)'
+  - 'The fix: a name drawn outside its shape (and its id below it) takes the mouse for its element: a click selects it, a drag moves it, a double-click opens its details; names inside task boxes unchanged; a click beside a name still reaches what is there. `tools/_t1544-outside-label-cdp.mjs` on an AEF map (no client data), real mouse; teeth: 0.54.0 fails O1-O4 (amended: "a flow label still selects its flow" is not asserted — on AEF''s task lifecycle a flow-label click does not reach its flow in 0.54.0 either; filed T-1545; the harness prints it). Also measured on the owner''s own bytes (scratch probe): the start event''s name now selects and drags (167 → 247). No visual change (pointer events and cursor only): person-sees gate green, no screenshots'
+  - 'Greenfield''s two questions answered with the measurements (msgs to 58c97751, 4f54cb64, 93cb6848: not a known limit nor their load path; a designer defect, fixed in the next cut; workaround until then)'
+  - 'The browser tier and core green (`tools/pool/round.sh`) before the push (third round, 2026-12-02: browser 2336 s and core 1362 s green; round 1 red on _t396 (T-1542''s MANIFEST fields, fixed in a3191b934) plus host flakes; round 2 local core red on _t631''s host-dependent leg (T-1546), pool green; pushed 4a5f5c047..667718358)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'Greenfield closes the ''phase rows'' point (msg 17bb6b77): nothing more to reproduce; the label fix covers the report'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1544-greenfield-owner-cannot-edit-labels-or-p.md'
+  - '.tasks/active/T-1545-a-click-on-a-flows-label-does-not-select.md'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1544-outside-label-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-02T21:23:13'
+    action: 'T-1544: capture Greenfield''s field report (owner cannot edit labels or phase rows, 0.54.0 via Watchtower deep link); map bytes asked'
+  - time: '2026-12-02T21:25:06'
+    action: 'T-1544: Greenfield''s details recorded (URL with 302 &t=, Edge, bytes pending owner release); hypotheses (a)-(d) from the source; owner asked how he tried and whether the panel showed'
+  - time: '2026-12-02T21:33:46'
+    action: 'T-1544: owner''s answers (click and drag; panel visible); candidate from 0.54.0''s source: a boundary handle only where phases touch within 2 px, so gapped phases cannot be dragged'
+  - time: '2026-12-02T21:35:06'
+    action: 'T-1544: the map has no phases (Greenfield, on the bytes): gap candidate disproved; how to add phases in 0.54.0 (palette section Phases, far down: discoverability candidate)'
+  - time: '2026-12-02T23:00:09'
+    action: 'T-1544: not reproduced — the owner''s bytes in 0.54.0 via the same deep link: rename, drag step, select lane, resize lane all work; Greenfield asked for a screenshot and input device, AEF asked how /designer/app serves the designer'
+  - time: '2026-12-02T23:14:17'
+    action: 'T-1544: a name drawn outside its shape (under an event or a gateway, data-nl) takes the mouse for its element — click selects, drag moves, double-click opens details (was pointer-events none: a click fell through to the lane; Greenfield''s owner ''cannot change labels''); harness O1-O6 in the browser tier, 0.54.0 fails O1-O4; T-1545 filed for a flow-label click that does not reach its flow (also in 0.54.0)'
+  - time: '2026-12-02T23:51:23'
+    action: 'T-1544: Greenfield closes the ''phase rows'' point (msg 17bb6b77): nothing more to reproduce; the label fix covers the report'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 7 commit(s), 215 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [designer, bug, greenfield, field]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 215
+  commits: 8
+  files_changed: 8
+  lines_added: 1111
+  lines_removed: 21
+  footprint_refreshed_at: '2026-12-02T23:58:55Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1544-greenfield-owner-cannot-edit-labels-or-p.md
+generated_by: context-agent-hybrid

@@ -24851,3 +24851,21 @@ scan_id: R-b40f0805
 task_id: T-1542
 payload:
   task_file: .tasks/active/T-1542-release-jobs-for-two-channels-a-be-cut-d.md
+---
+kind: scan_emitted
+timestamp: '2026-12-02T23:58:42Z'
+scan_id: R-e0b018ae
+task_id: T-1544
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-02T23:58:42Z'
+scan_id: R-e0b018ae
+task_id: T-1544
+payload:
+  task_file: .tasks/active/T-1544-greenfield-owner-cannot-edit-labels-or-p.md

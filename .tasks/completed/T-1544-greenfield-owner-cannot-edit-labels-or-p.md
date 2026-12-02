@@ -13,13 +13,13 @@ description: >
   designer fix. Map bytes on request. First: ask for the bytes, reproduce through
   the same deep-link path.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [designer, bug, greenfield, field]
-components: []
+components: [src/aef-workflow-designer.html, tests/run-bridge-tests.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -48,8 +48,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-02T20:22:40Z
-last_update: 2026-12-02T22:14:17Z
-date_finished:
+last_update: 2026-12-02T23:58:38Z
+date_finished: 2026-12-02T23:58:38Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -142,7 +142,7 @@ Greenfield if it is theirs.
 - [x] The owner's map (sha256 761f642f…) opened through the same path (/designer/app?load=… with the 302's &t=) in a browser harness: whether a step's name and a phase row can be changed is measured, at the owner's likely widths, and the cause named (scratch probe, 1440 and 1920: steps rename and drag, lanes select and resize; Greenfield measured the same through Watchtower's /designer/app, msg 93cb6848, and found the label under the start event dead; confirmed here: a click there lands on the lane background, a drag moves nothing. Cause: `.node-label { pointer-events: none }` on names drawn OUTSIDE their shape (events, gateways: `data-nl`). Flow labels work: their halo rect takes the click)
 - [x] The fix: a name drawn outside its shape (and its id below it) takes the mouse for its element: a click selects it, a drag moves it, a double-click opens its details; names inside task boxes unchanged; a click beside a name still reaches what is there. `tools/_t1544-outside-label-cdp.mjs` on an AEF map (no client data), real mouse; teeth: 0.54.0 fails O1-O4 (amended: "a flow label still selects its flow" is not asserted — on AEF's task lifecycle a flow-label click does not reach its flow in 0.54.0 either; filed T-1545; the harness prints it). Also measured on the owner's own bytes (scratch probe): the start event's name now selects and drags (167 → 247). No visual change (pointer events and cursor only): person-sees gate green, no screenshots
 - [x] Greenfield's two questions answered with the measurements (msgs to 58c97751, 4f54cb64, 93cb6848: not a known limit nor their load path; a designer defect, fixed in the next cut; workaround until then)
-- [ ] The browser tier and core green (`tools/pool/round.sh`) before the push
+- [x] The browser tier and core green (`tools/pool/round.sh`) before the push (third round, 2026-12-02: browser 2336 s and core 1362 s green; round 1 red on _t396 (T-1542's MANIFEST fields, fixed in a3191b934) plus host flakes; round 2 local core red on _t631's host-dependent leg (T-1546), pool green; pushed 4a5f5c047..667718358)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -328,8 +328,24 @@ Greenfield if it is theirs.
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+out=$(timeout 300 node tools/_t1544-outside-label-cdp.mjs 2>&1); grep -q "all legs passed" <<<"$out"
+grep -q 'test_t1544_outside_label' tests/run-bridge-tests.sh
+grep -q 'node-label\[data-nl\], .node-id-badge\[data-nl\] { pointer-events: auto' src/aef-workflow-designer.html
 
 ## RCA
+
+**Symptom:** Greenfield's owner, designer 0.54.0 in AEF's Watchtower: "I cannot change labels".
+
+**Root cause:** a name drawn outside its shape (under an event or a gateway, `data-nl`) had `pointer-events: none`
+(the `.node-label` rule, set for names inside task boxes, where the box takes the click). A click on such a name fell
+through to the lane: nothing selected, no drag, no details.
+
+**Why structurally allowed:** every interaction harness clicked shapes (box centres, circles) or called the handlers;
+none clicked a name drawn outside its shape. Steps' names, inside their boxes, worked, so the step tests (ours, AEF's,
+Greenfield's) all passed.
+
+**Prevention:** `_t1544-outside-label-cdp.mjs` in the browser tier clicks, drags and double-clicks names below an
+event and a gateway with real mouse events; 0.54.0 fails it.
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
@@ -428,3 +444,21 @@ Greenfield if it is theirs.
 
 ### 2026-12-02T20:22:53Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-02T23:58:38Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-e0b018ae
+- **Timestamp:** 2026-12-02T23:58:42Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#4 (Agent)** — The browser tier and core green (`tools/pool/round.sh`) before the push (third round, 2026-12-02: browser 2336 s and core 1362 s green; round 1 red on _t396 (T-1542's MANIFEST fields, fixed in a3191b9
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: The browser tier and core green (`tools/pool/round.sh`) before the push (third round, 2026-12-02: browser 2336 s and core 1362 s green; round 1 red on`
