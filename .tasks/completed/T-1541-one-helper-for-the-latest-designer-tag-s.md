@@ -11,13 +11,13 @@ description: >
   reader uses the one it means; tests with be-tags present. Must land before the first
   be-tag.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [release, channels]
-components: []
+components: [tests/run-bridge-tests.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -46,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T16:31:32Z
-last_update: 2026-12-02T20:32:40Z
-date_finished:
+last_update: 2026-12-02T20:54:42Z
+date_finished: 2026-12-02T20:54:42Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -111,7 +111,7 @@ tags present proves the order and both readers.
 - [x] `tools/designer_tags.py` parses `designer-vX.Y.Z` and `designer-vX.Y.Z-be.N`, orders them by semver (0.54.0 < 0.55.0-be.1 < 0.55.0-be.2 < 0.55.0), rejects anything else, and answers `latest-cut`, `latest-stable`, `list` (CLI and import)
 - [x] `_t1187-aef-pin-lag.sh` reads a be pin whole and compares against the latest cut in semver order: CURRENT when AEF pins our latest cut (be or stable), BEHIND n with the cuts in between, REFUSED when AEF pins something newer; teeth: with be tags present the old script misjudges
 - [x] `_t1425` takes its tags from the helper, stable only for "the release before", said in its docstring; its own check still passes
-- [ ] `tests/test_t1541_designer_tags.py` covers the order and both readers in a scratch repo with be tags, wired as a core leg; core green before the push
+- [x] `tests/test_t1541_designer_tags.py` covers the order and both readers in a scratch repo with be tags, wired as a core leg; core green before the push
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -400,3 +400,21 @@ grep -q 'test_t1541_designer_tags' tests/run-bridge-tests.sh
 
 ### 2026-12-02T20:29:29Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-02T20:54:42Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-5b3f23d5
+- **Timestamp:** 2026-12-02T20:54:47Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — `tools/designer_tags.py` parses `designer-vX.Y.Z` and `designer-vX.Y.Z-be.N`, orders them by semver (0.54.0 < 0.55.0-be.1 < 0.55.0-be.2 < 0.55.0), rejects anything else, and answers `latest-cut`, `lat
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/designer_tags.py in: `tools/designer_tags.py` parses `designer-vX.Y.Z` and `designer-vX.Y.Z-be.N`, orders them by semver (0.54.0 < 0.55.0-be.1 < 0.55.0-be.2 < 0.55.0), rej`
