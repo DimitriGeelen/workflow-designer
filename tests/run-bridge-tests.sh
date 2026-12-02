@@ -2668,6 +2668,20 @@ else
 fi
 }
 leg browser "test_t1535_phase_gap_notice" _leg_t1535
+_leg_t1544() {
+
+# ── T-1544 (Greenfield's owner: "I cannot change labels"): a name drawn outside its shape (under an event or a
+# gateway) takes the mouse for its element — click selects, drag moves (one undo restores), double-click opens details;
+# a task's name and a click beside a name unchanged. AEF's task lifecycle, real mouse. 0.54.0 fails O1-O4. ~15 s.
+if node "$ROOT/tools/_t1544-outside-label-cdp.mjs" > "$TMP/leg-_t1544.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "A name under an event or a gateway no longer selects, moves or opens its element (_t1544-outside-label-cdp.mjs; T-1544)"
+  show_output "$TMP/leg-_t1544.out" "_t1544-outside-label-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "test_t1544_outside_label" _leg_t1544
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried

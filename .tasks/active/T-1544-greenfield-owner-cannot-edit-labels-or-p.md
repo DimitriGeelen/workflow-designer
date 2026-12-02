@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-02T20:22:40Z
-last_update: 2026-12-02T20:25:06Z
+last_update: 2026-12-02T22:14:17Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -135,9 +135,10 @@ Greenfield if it is theirs.
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] The owner's map (sha256 761f642f…) opened through the same path (/designer/app?load=… with the 302's &t=) in a browser harness: whether a step's name and a phase row can be changed is measured, at the owner's likely widths, and the cause named
-- [ ] If the cause is in the designer: a fix with a harness leg that fails on 0.54.0; if it is on Greenfield's side: a precise instruction, confirmed by them
-- [ ] Greenfield's two questions answered with the measurements
+- [x] The owner's map (sha256 761f642f…) opened through the same path (/designer/app?load=… with the 302's &t=) in a browser harness: whether a step's name and a phase row can be changed is measured, at the owner's likely widths, and the cause named (scratch probe, 1440 and 1920: steps rename and drag, lanes select and resize; Greenfield measured the same through Watchtower's /designer/app, msg 93cb6848, and found the label under the start event dead; confirmed here: a click there lands on the lane background, a drag moves nothing. Cause: `.node-label { pointer-events: none }` on names drawn OUTSIDE their shape (events, gateways: `data-nl`). Flow labels work: their halo rect takes the click)
+- [x] The fix: a name drawn outside its shape (and its id below it) takes the mouse for its element: a click selects it, a drag moves it, a double-click opens its details; names inside task boxes unchanged; a click beside a name still reaches what is there. `tools/_t1544-outside-label-cdp.mjs` on an AEF map (no client data), real mouse; teeth: 0.54.0 fails O1-O4 (amended: "a flow label still selects its flow" is not asserted — on AEF's task lifecycle a flow-label click does not reach its flow in 0.54.0 either; filed T-1545; the harness prints it). Also measured on the owner's own bytes (scratch probe): the start event's name now selects and drags (167 → 247). No visual change (pointer events and cursor only): person-sees gate green, no screenshots
+- [x] Greenfield's two questions answered with the measurements (msgs to 58c97751, 4f54cb64, 93cb6848: not a known limit nor their load path; a designer defect, fixed in the next cut; workaround until then)
+- [ ] The browser tier and core green (`tools/pool/round.sh`) before the push
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.

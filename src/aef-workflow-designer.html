@@ -752,6 +752,12 @@ font-family: 'Outfit';
   .node-shape { transition: stroke-width 0.1s ease; }
   .node-label { fill: var(--text); font-family: var(--sans); font-size: 11px; font-weight: 500; pointer-events: none; }
   .node-label-sub { fill: var(--text-faint); font-family: var(--mono); font-size: 9px; pointer-events: none; }
+  /* T-1544 (Greenfield's owner, msg 93cb6848): a name drawn OUTSIDE its shape — under an event or a gateway (data-nl),
+     and the id below it — takes the mouse for its element: it sits in the node's group, so a click selects the element,
+     a drag moves it, a double-click opens its details. With pointer-events none a click there fell through to the lane
+     ("I cannot change labels"). The whole text box, not only the glyphs, where the browser can (bounding-box). Names
+     inside a task's box stay none: the box under them takes the click already. */
+  .node-label[data-nl], .node-id-badge[data-nl] { pointer-events: auto; pointer-events: bounding-box; cursor: pointer; }
   /* T-1369: a document's [state]: brighter and larger than a sub-label, it is what makes the document a trigger (sweep) */
   .data-state-label { fill: var(--text-dim); font-family: var(--mono); font-size: 10px; pointer-events: none; }
   .note-text { fill: var(--text); font-family: var(--sans); font-size: 11px; pointer-events: none; }   /* T-1447 */
