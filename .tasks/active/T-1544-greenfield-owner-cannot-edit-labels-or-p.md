@@ -102,6 +102,13 @@ looks editable; (b) the load path (/api/version + &t=) leaving the map in a stat
 own content (e.g. foreign geometry, phases from the yaml spec) making the rows unselectable; (d) the owner expecting to
 type on the canvas, which the designer does not offer.
 
+Owner's answers (msg bd3009f8): he tried "click and adjust, drag and move"; the right panel WAS visible; notice at the
+top unknown. Read in 0.54.0's source (designer-v0.54.0, ~line 17010, T-1505): a phase boundary gets a drag handle
+ONLY where two phases touch within 2 px; a map whose phases have gaps (Greenfield's sample row: 6 px) has no handle
+there, so dragging moves nothing. Moving a whole phase is not offered at all. Strong candidate for "cannot change the
+phase rows"; T-1535 already joins gaps up to 10 px for following steps, not yet for the boundary handle. Labels: a
+click selects the step and the panel shows its Name field; typing on the canvas is not offered (candidate d).
+
 **Goal:** find which, by reproducing through the same deep-link path with the owner's bytes, and answer Greenfield's
 two questions with measurements.
 
