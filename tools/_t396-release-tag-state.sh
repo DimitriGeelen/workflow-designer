@@ -68,6 +68,8 @@ run_release() { # <clone-dir>
 echo "-- branch A: tag exists -> must report TAGGED --"
 git clone --quiet "$REPO" "$SCRATCH/with-tag" 2>/dev/null || { echo "  CANNOT MEASURE: clone failed"; exit 3; }
 run_release "$SCRATCH/with-tag"
+# T-1542: dist/ as THIS script wrote it, for the idempotence leg below (a second run must reproduce it)
+cp -a "$SCRATCH/with-tag/dist" "$SCRATCH/dist-run1" 2>/dev/null
 if echo "$OUT" | grep -q "^Release $VERSION: CUT but NOT ANNOUNCED — TAGGED$"; then
     ok "final line reports TAGGED"
 else
@@ -120,10 +122,21 @@ grep -q "CUT and ANNOUNCED" "$REPO/scripts/release-designer.sh" \
 # --- idempotence: the probe must not have changed the artifact ---------------
 echo
 echo "-- idempotence (T-387): re-running must not alter dist/ --"
-if git -C "$SCRATCH/with-tag" diff --quiet -- dist/ 2>/dev/null; then
+# T-1542: the guarantee is "the same script, run again at the same VERSION, writes the same bytes". This leg used to
+# compare the script's dist/ with the tag's COMMITTED dist/, which measures whether a NEWER script writes what an older
+# one did: any new MANIFEST field (T-1542: channel, kit_calibrated) turned it red until the next release. Now: run the
+# script a second time in the same clone and compare with what its first run wrote.
+( cd "$SCRATCH/with-tag" && RELEASE_SKIP_ANNOUNCE=1 bash scripts/release-designer.sh ) > "$SCRATCH/out2.txt" 2>&1
+if [ -d "$SCRATCH/dist-run1" ] && diff -r "$SCRATCH/dist-run1" "$SCRATCH/with-tag/dist" > "$SCRATCH/idem.diff" 2>&1; then
     ok "dist/ byte-unchanged after a re-run at the same VERSION"
 else
-    bad "dist/ unchanged on re-run" "re-run mutated dist/ — breaks the T-387 guarantee"
+    bad "dist/ unchanged on re-run" "re-run mutated dist/ — breaks the T-387 guarantee ($(head -c 200 "$SCRATCH/idem.diff" 2>/dev/null | tr '\n' ' '))"
+fi
+# and the artifact itself is the released one, byte for byte (only MANIFEST, the pointer file, may gain fields)
+if git -C "$SCRATCH/with-tag" diff --quiet -- "dist/aef-workflow-designer-$VERSION.html" "dist/aef-authoring-kit-$VERSION" 2>/dev/null; then
+    ok "the released artifact and kit are byte-identical to the tag's"
+else
+    bad "artifact and kit equal the tag's" "a re-run changed the released artifact or kit"
 fi
 
 echo
