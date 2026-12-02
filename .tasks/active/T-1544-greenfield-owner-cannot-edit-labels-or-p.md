@@ -109,6 +109,13 @@ there, so dragging moves nothing. Moving a whole phase is not offered at all. St
 phase rows"; T-1535 already joins gaps up to 10 px for following steps, not yet for the boundary handle. Labels: a
 click selects the step and the panel shows its Name field; typing on the canvas is not offered (candidate d).
 
+Greenfield (msg 63c61b72), on the stored bytes: the map declares NO phases (2 lanes, 18 elements; "phase/fase" only in
+two step texts). So the gap candidate does NOT apply to this map (disproved). "Face rows" may mean lanes, or phases he
+wanted to add. In 0.54.0 phases are added from the palette's **Phases** section ("Add phase row", then "Add phase" and
+a click on the map), far down the long palette (below Events, Tasks, Gateways, Handoffs, Typed events; out of view at
+1440x900 in T-1540's editor picture): a discoverability candidate. Dragging a step or a lane's bottom edge should work
+on any map; to be measured with the bytes.
+
 **Goal:** find which, by reproducing through the same deep-link path with the owner's bytes, and answer Greenfield's
 two questions with measurements.
 
