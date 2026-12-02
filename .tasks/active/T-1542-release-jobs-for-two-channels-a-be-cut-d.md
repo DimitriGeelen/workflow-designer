@@ -1,11 +1,20 @@
 ---
 id: T-1542
-name: "Release jobs for two channels: a be cut (designer-vX.Y.Z-be.N) and a stable promotion (master fast-forward, GitHub Release)"
+name: "Release jobs for two channels: a be cut (designer-vX.Y.Z-be.N) and a stable
+  promotion (master fast-forward, GitHub Release)"
 description: >
-  T-1539 GO, build 2 of 3. Be cut: annotated tag designer-vX.Y.(Z+1)-be.N on bleeding-edge, dist artefacts with MANIFEST, kit SHA256SUMS and pull-at-tag layout identical to a stable release (AEF's one requirement, msg 04217cda), announced to AEF and Greenfield with tag, sha256, bytes, marked as a be cut; no GitHub Release. Stable: only on field evidence (every fix verified by another project, recorded in a field-evidence report) or the operator's yes after the dry-run; browser tier and core green; notes committed; fast-forward master to the tag's commit (refuse otherwise), push, GitHub Release with HTML, kit tar.gz, SHA256SUMS (as job 191). Nothing commits on master.
+  T-1539 GO, build 2 of 3. Be cut: annotated tag designer-vX.Y.(Z+1)-be.N on bleeding-edge,
+  dist artefacts with MANIFEST, kit SHA256SUMS and pull-at-tag layout identical to
+  a stable release (AEF's one requirement, msg 04217cda), announced to AEF and Greenfield
+  with tag, sha256, bytes, marked as a be cut; no GitHub Release. Stable: only on
+  field evidence (every fix verified by another project, recorded in a field-evidence
+  report) or the operator's yes after the dry-run; browser tier and core green; notes
+  committed; fast-forward master to the tag's commit (refuse otherwise), push, GitHub
+  Release with HTML, kit tar.gz, SHA256SUMS (as job 191). Nothing commits on master.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [release, channels]
@@ -38,8 +47,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T16:31:32Z
-last_update: 2026-11-29T16:31:32Z
-date_finished: null
+last_update: 2026-12-02T21:56:13Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +59,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-02T21:47:57Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1542: Release jobs for two channels: a be cut (designer-vX.Y.Z-be.N) and a stable promotion (master fast-forward, GitHub Release)
@@ -57,20 +86,35 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1539 GO (operator 2026-11-29). Be cuts `designer-vX.Y.(Z+1)-be.N`, stable `designer-vX.Y.Z`
+on field evidence with master fast-forwarded and a GitHub Release. AEF's one requirement (msg 04217cda): MANIFEST, kit
+SHA256SUMS and the pull-at-tag layout identical on both channels. T-1541 gave the tag order (tools/designer_tags.py).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis (read 2026-12-02):** a release is one channel today. `scripts/release-designer.sh` takes any
+VERSION string, but (1) its MANIFEST `supersedes` picks the previous version with `sort -V` (wrong once be cuts and a
+stable coexist); (2) its kit calibration gate (T-1008/L16, no bypass) binds a calibration to the kit's exact bytes,
+which carry the version, so every be cut would need a live reviewer calibration; (3) `_t1425` finds release notes with
+an int() parse that returns None for a be VERSION. Release jobs are written by hand per release (job 190).
 
-**Goal:** <what we are trying to achieve>
+**Operator decision (2026-12-02, asked):** kit calibration ONLY at stable. A be cut ships its kit uncalibrated and says
+so in MANIFEST; a stable keeps the PASS gate unchanged.
 
-**Expected outcome:** <what will be different when this is done>
+**Goal:** the release machinery cuts both channels with the same layout, and two job kinds exist.
+
+**Expected outcome:** VERSION may be `X.Y.Z-be.N`; release-designer.sh validates it (through tools/designer_tags.py),
+skips the calibration gate for a be VERSION only, writes `channel:` and `kit_calibrated:` into MANIFEST, orders
+`supersedes` by semver; `_t1425` finds the target stable's notes for a be VERSION; a generator writes a be-cut job and a
+stable-promotion job (master fast-forward only, GitHub Release with HTML, kit tar.gz, SHA256SUMS, field-evidence check).
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] `scripts/release-designer.sh` refuses a VERSION that is not `X.Y.Z` or `X.Y.Z-be.N`; for a be VERSION it skips the kit calibration gate (said in its comment, with the operator's decision) and only then; MANIFEST gains `channel: "be"|"stable"` and `kit_calibrated: true|false`; `supersedes` follows semver order (tested: a be cut after a stable, a stable after be cuts, the next be after a stable) — test_t1542 C1-C5
+- [x] A scratch release at VERSION `0.55.0-be.1` produces the same layout as a stable (artifact, kit dir with SHA256SUMS, MANIFEST keys) with `channel: "be"`, `kit_calibrated: false`; a stable VERSION without a calibration record is still refused (amended: a throwaway repo as test_release_immutability's, not RELEASE_DIST, which cannot change VERSION) — C1, C2
+- [x] `_t1425` finds the target stable's notes (`RELEASE-NOTES-0.55.0.md`) for VERSION `0.55.0-be.N`; for notes not cut yet its base is the last stable before them — C6
+- [x] `tools/release-job.py be|stable --version V` writes a job dir via runme-new: be = bump VERSION and APP_VERSION, cut, commit, annotated tag, browser tier, core tier, push; stable = the same plus two calibrations, the gate, a field-evidence check (docs/releases/FIELD-EVIDENCE-V.md committed), master fast-forward only (a plain push, no force) and a GitHub Release (C7). A generated be job passed the real `runme.sh --dry-run` (2026-12-02, scratch job 194, removed; the bump step rehearsed with the repo's hooks). Amended: a stable job is not dry-run here: its preflight refuses until field evidence for that version exists, which is the gate working
+- [ ] Tests as a core leg; core green before the push
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -256,6 +300,11 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+out=$(timeout 300 python3 tests/test_t1542_release_channels.py 2>&1); grep -q "all legs passed" <<<"$out"
+out=$(timeout 300 python3 tests/test_release_immutability.py 2>&1); grep -q "^OK: release immutability" <<<"$out"
+out=$(timeout 600 python3 tests/test_t974_authoring_kit.py 2>&1); grep -q "23/23 passed" <<<"$out"
+out=$(timeout 300 python3 tests/test_t1425_shared_contracts.py 2>&1); grep -q "PASS: 0 failure" <<<"$out"
+grep -q 'test_t1542_release_channels' tests/run-bridge-tests.sh
 
 ## RCA
 
@@ -353,3 +402,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1542-release-jobs-for-two-channels-a-be-cut-d.md
 - **Context:** Initial task creation
+
+### 2026-12-02T21:47:56Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

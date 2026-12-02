@@ -62,6 +62,8 @@ def make_repo(tmp, version, src_body):
     os.makedirs(os.path.join(tmp, "tools"))
     shutil.copy2(REAL_SCRIPT, os.path.join(tmp, "scripts", "release-designer.sh"))
     shutil.copy2(REAL_PARITY, os.path.join(tmp, "tools", "_t808-version-parity.sh"))
+    # T-1542: the release script validates VERSION and orders `supersedes` through the designer tag helper
+    shutil.copy2(os.path.join(os.path.dirname(REAL_PARITY), "designer_tags.py"), os.path.join(tmp, "tools", "designer_tags.py"))
     # T-1042: STAND-INS for the two authoring-kit steps the release grew in T-974/T-1008 (the kit
     # calibration gate, the kit builder). This test's subject is the ARTIFACT immutability guard;
     # the kit's own immutability and calibration are tested by tests/test_t974_authoring_kit.py

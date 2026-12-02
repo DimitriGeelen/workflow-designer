@@ -173,8 +173,9 @@ def tags():
 
 
 def notes_file(version):
-    """The newest RELEASE-NOTES-<v>.md with v >= VERSION (T-1315), as (v, path), or None."""
-    base, best = semver(version), None
+    """The newest RELEASE-NOTES-<v>.md with v >= VERSION (T-1315), as (v, path), or None. A be cut's VERSION
+    (X.Y.Z-be.N) counts as its target stable X.Y.Z (T-1542): its notes are the stable's, drafted."""
+    base, best = semver(re.sub(r"-be\.\d+$", "", version)), None
     for f in os.listdir(NOTES_DIR) if base and os.path.isdir(NOTES_DIR) else []:
         if f.startswith("RELEASE-NOTES-") and f.endswith(".md"):
             v = semver(f[len("RELEASE-NOTES-"):-len(".md")])
@@ -192,6 +193,11 @@ def refs_for(notes_v, version):
         if not before:
             raise RuntimeError("no release before %s to compare with" % mine[0])
         return before[-1], mine[0]
+    # T-1542: notes not cut yet. Their base is the last STABLE before them, so a stable's notes cover every be cut in
+    # between (VERSION may be a be cut, X.Y.Z-be.N, whose own tag is not a release with notes).
+    before = [t for v, t in known if v < notes_v]
+    if before:
+        return before[-1], "HEAD"
     return "designer-v" + version, "HEAD"
 
 

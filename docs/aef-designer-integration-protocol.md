@@ -119,6 +119,16 @@ threaded channel post (message). Never through an unconfirmed inject.
 - `dist/` accumulates versioned artifacts (`aef-workflow-designer-<version>.html`); `dist/MANIFEST.yaml`
   points at the latest + its checksum.
 - Bump `VERSION` and re-run the release script for each release.
+- **Two channels (T-1539 GO, built in T-1541/T-1542), as AEF's release train:**
+  - a **bleeding-edge cut** `X.Y.(Z+1)-be.N`, tag `designer-vX.Y.(Z+1)-be.N`, on `bleeding-edge`; no GitHub Release. Its
+    kit ships **uncalibrated** (operator's decision 2026-12-02: calibration only at stable);
+  - a **stable** `X.Y.Z`, tag `designer-vX.Y.Z`, only on field evidence (`docs/releases/FIELD-EVIDENCE-<V>.md`); its
+    kit is calibrated on its own bytes; `master` is fast-forwarded to it and it gets a GitHub Release.
+  - Order is semver: `0.54.0 < 0.55.0-be.1 < 0.55.0-be.2 < 0.55.0` (`tools/designer_tags.py`; not `sort -V`).
+  - Both channels have the same layout: `dist/aef-workflow-designer-<V>.html`, `dist/aef-authoring-kit-<V>/` with
+    `SHA256SUMS`, and `dist/MANIFEST.yaml` with the same keys, plus `channel: "be"|"stable"` and
+    `kit_calibrated: true|false`. AEF's bleeding-edge follows every cut; AEF's stable ships only a stable designer.
+  - Jobs: `python3 tools/release-job.py be|stable --version V --task T-… --why "…"`.
 
 ---
 

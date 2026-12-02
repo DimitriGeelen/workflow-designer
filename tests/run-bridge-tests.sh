@@ -3155,6 +3155,21 @@ else
 fi
 }
 leg core "test_t1541_designer_tags" _leg_t1541
+_leg_t1542() {
+
+# ── T-1542 (T-1539's two channels): release-designer.sh cuts a be VERSION (X.Y.Z-be.N) without the calibration gate
+# (operator's decision 2026-12-02) and a stable through it; MANIFEST channel/kit_calibrated, same keys on both;
+# supersedes in semver order; other VERSIONs refused; _t1425 finds a be cut's target notes; release-job.py writes both
+# job kinds (stable: field evidence, calibration, master without force, GitHub Release). Throwaway repos. ~10 s.
+if python3 "$ROOT/tests/test_t1542_release_channels.py" > "$TMP/leg-_t1542.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "the release machinery no longer cuts both channels as T-1539 decided (calibration only at stable, MANIFEST channel, semver supersedes, the two job kinds) (T-1542 — run 'python3 tests/test_t1542_release_channels.py')"
+  show_output "$TMP/leg-_t1542.out" "test_t1542_release_channels.py"
+  fail=$((fail + 1))
+fi
+}
+leg core "test_t1542_release_channels" _leg_t1542
 _leg_096() {
 
 echo

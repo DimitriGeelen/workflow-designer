@@ -23,6 +23,12 @@ VERSION_FILE="$REPO_ROOT/VERSION"
 
 VERSION="$(tr -d '[:space:]' < "$VERSION_FILE")"
 [ -n "$VERSION" ] || { echo "ERROR: VERSION is empty" >&2; exit 1; }
+# T-1542 (T-1539 GO): two channels. A stable release is X.Y.Z; a bleeding-edge cut is X.Y.Z-be.N, numbered towards the
+# next stable. Anything else is refused, through tools/designer_tags.py (the one reader of designer versions, T-1541).
+TAGS_PY="$REPO_ROOT/tools/designer_tags.py"
+python3 "$TAGS_PY" cmp "$VERSION" "$VERSION" >/dev/null 2>&1 \
+  || { echo "ERROR: VERSION '$VERSION' is neither X.Y.Z (stable) nor X.Y.Z-be.N (bleeding-edge cut)" >&2; exit 1; }
+case "$VERSION" in *-be.*) CHANNEL=be ;; *) CHANNEL=stable ;; esac
 
 ARTIFACT="$DIST/aef-workflow-designer-$VERSION.html"
 MANIFEST="$DIST/MANIFEST.yaml"
@@ -69,7 +75,17 @@ fi
 # PASS calibration of the kit bytes this tree builds NOW (hash-bound, so a rule edited after
 # calibration voids it). Before any write. No bypass flag: a calibration needs a live reviewer, and
 # shipping rules no reviewer has run against the control is the thing L16 exists to stop.
-if [ ! -d "$REPO_ROOT/dist/aef-authoring-kit-$VERSION" ]; then
+#
+# T-1542, operator's decision 2026-12-02 (asked: calibration only at stable): a BLEEDING-EDGE cut (VERSION X.Y.Z-be.N)
+# ships its kit UNCALIBRATED and says so (MANIFEST kit_calibrated: false). This is a rule about the channel, not a
+# bypass: no flag or variable turns the gate off, and a stable VERSION still needs its PASS record. The calibration's
+# point stands where it matters: AEF's stable releases ship only a stable designer (AEF operator, msg f575bf09), and
+# every stable's kit is calibrated on its own bytes.
+KIT_CALIBRATED=true
+if [ "$CHANNEL" = be ]; then
+  KIT_CALIBRATED=false
+  echo "NOTE: bleeding-edge cut $VERSION: the kit ships uncalibrated (calibration is at stable; MANIFEST says so)" >&2
+elif [ ! -d "$REPO_ROOT/dist/aef-authoring-kit-$VERSION" ]; then
   if ! python3 "$REPO_ROOT/tools/kit-calibration-gate.py" check --version "$VERSION"; then
     echo "ERROR: kit calibration gate FAILED — release aborted before any write to dist/." >&2
     exit 1
@@ -208,10 +224,16 @@ fi
 # the manifest is written. Found by running the probe, not by reading this line —
 # the failure mode is "no manifest and no error message", which reads exactly like
 # a silent success from anywhere upstream.
+# T-1542: the newest OLDER version in semver order (a be cut sorts below its release), through tools/designer_tags.py;
+# `sort -V` put 0.55.0-be.N after 0.55.0. Names that are not designer versions are skipped.
 SUPERSEDES="$( { ls "$DIST"/aef-workflow-designer-*.html 2>/dev/null \
   | sed 's/.*aef-workflow-designer-\(.*\)\.html/\1/' \
   | grep -v "^$VERSION\$" \
-  | sort -V | tail -1; } || true )"
+  | python3 -c '
+import sys; sys.path.insert(0, sys.argv[1]); import designer_tags as dt
+me = dt.key(sys.argv[2])
+older = [v for v in (l.strip() for l in sys.stdin) if dt.parse(v) and dt.key(v) < me]
+print(max(older, key=dt.key) if older else "")' "$REPO_ROOT/tools" "$VERSION"; } || true )"
 
 # dist/ accumulates versioned artifacts; this pointer names the latest and its
 # checksum so a consumer (AEF) can pin + verify. NOTE for the consumer half of
@@ -235,6 +257,8 @@ source: "src/aef-workflow-designer.html"
 #   src_commit — the commit it was built from
 #   supersedes — the previous version present in dist/ ("" for the first release)
 version: "$VERSION"
+# T-1542 (T-1539): the channel of this cut — "be" (designer-vX.Y.Z-be.N, bleeding-edge) or "stable" (designer-vX.Y.Z).
+channel: "$CHANNEL"
 released: "$RELEASED"
 src_commit: "$SRC_COMMIT"
 supersedes: "$SUPERSEDES"
@@ -248,6 +272,8 @@ capabilities:
 #   (cd <kit> && sha256sum -c SHA256SUMS), and SHA256SUMS itself against kit_sha256.
 kit: "${KIT#$REPO_ROOT/}"
 kit_sha256: "$KIT_SUMS_SHA"
+# T-1542: false for a bleeding-edge cut (its kit is not calibrated with live reviewers; a stable's always is).
+kit_calibrated: $KIT_CALIBRATED
 EOF
 
 echo "Released designer $VERSION"
