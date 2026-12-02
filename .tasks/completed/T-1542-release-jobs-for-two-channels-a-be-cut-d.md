@@ -12,13 +12,13 @@ description: >
   committed; fast-forward master to the tag's commit (refuse otherwise), push, GitHub
   Release with HTML, kit tar.gz, SHA256SUMS (as job 191). Nothing commits on master.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [release, channels]
-components: []
+components: [scripts/release-designer.sh, tests/run-bridge-tests.sh, tests/test_release_immutability.py]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -47,8 +47,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T16:31:32Z
-last_update: 2026-12-02T21:56:13Z
-date_finished:
+last_update: 2026-12-02T22:21:30Z
+date_finished: 2026-12-02T22:21:30Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -114,7 +114,7 @@ stable-promotion job (master fast-forward only, GitHub Release with HTML, kit ta
 - [x] A scratch release at VERSION `0.55.0-be.1` produces the same layout as a stable (artifact, kit dir with SHA256SUMS, MANIFEST keys) with `channel: "be"`, `kit_calibrated: false`; a stable VERSION without a calibration record is still refused (amended: a throwaway repo as test_release_immutability's, not RELEASE_DIST, which cannot change VERSION) — C1, C2
 - [x] `_t1425` finds the target stable's notes (`RELEASE-NOTES-0.55.0.md`) for VERSION `0.55.0-be.N`; for notes not cut yet its base is the last stable before them — C6
 - [x] `tools/release-job.py be|stable --version V` writes a job dir via runme-new: be = bump VERSION and APP_VERSION, cut, commit, annotated tag, browser tier, core tier, push; stable = the same plus two calibrations, the gate, a field-evidence check (docs/releases/FIELD-EVIDENCE-V.md committed), master fast-forward only (a plain push, no force) and a GitHub Release (C7). A generated be job passed the real `runme.sh --dry-run` (2026-12-02, scratch job 194, removed; the bump step rehearsed with the repo's hooks). Amended: a stable job is not dry-run here: its preflight refuses until field evidence for that version exists, which is the gate working
-- [ ] Tests as a core leg; core green before the push
+- [x] Tests as a core leg; core green before the push (4a5f5c047: pool and local green, 2026-12-02)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -405,3 +405,23 @@ grep -q 'test_t1542_release_channels' tests/run-bridge-tests.sh
 
 ### 2026-12-02T21:47:56Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-02T22:21:30Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-b40f0805
+- **Timestamp:** 2026-12-02T22:21:40Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — `scripts/release-designer.sh` refuses a VERSION that is not `X.Y.Z` or `X.Y.Z-be.N`; for a be VERSION it skips the kit calibration gate (said in its comment, with the operator's decision) and only the
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=scripts/release-designer.sh in: `scripts/release-designer.sh` refuses a VERSION that is not `X.Y.Z` or `X.Y.Z-be.N`; for a be VERSION it skips the kit calibration gate (said in its c`
+- **AC#4 (Agent)** — `tools/release-job.py be|stable --version V` writes a job dir via runme-new: be = bump VERSION and APP_VERSION, cut, commit, annotated tag, browser tier, core tier, push; stable = the same plus two ca
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/release-job.py in: `tools/release-job.py be|stable --version V` writes a job dir via runme-new: be = bump VERSION and APP_VERSION, cut, commit, annotated tag, browser ti`

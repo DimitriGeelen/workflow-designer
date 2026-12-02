@@ -1,0 +1,87 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1542: Release jobs for two channels: a be cut (designer-vX.Y.Z-be.N) and a stable promotion (master fast-forward, GitHub Release)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-02T22:21:54Z
+# ============================================================================
+
+task_id: T-1542
+task_name: "Release jobs for two channels: a be cut (designer-vX.Y.Z-be.N) and a stable promotion (master fast-forward, GitHub Release)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-29T16:31:32Z
+completed: 2026-12-02T22:21:30Z
+duration_days: 3
+updates_count: 3
+first_commit: 2026-12-02T22:56:13+01:00
+last_commit: 2026-12-02T22:56:13+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  release machinery for two channels — release-designer.sh takes X.Y.Z-be.N (validated by tools/designer_tags.py), skips the kit calibration gate for a be cut only (operator's decision 2026-12-02: calibration at stable), writes MANIFEST channel and kit_calibrated, orders supersedes by semver; _t1425 reads a be cut's target notes from the last stable; tools/release-job.py writes a be-cut job or a stable job (field evidence, calibrations, master fast-forward without force, GitHub Release); test_t1542 C1-C7 as a core leg; protocol doc
+
+# Key outcomes
+outcomes:
+  - '`scripts/release-designer.sh` refuses a VERSION that is not `X.Y.Z` or `X.Y.Z-be.N`; for a be VERSION it skips the kit calibration gate (said in its comment, with the operator''s decision) and only then; MANIFEST gains `channel: "be"|"stable"` and `kit_calibrated: true|false`; `supersedes` follows semver order (tested: a be cut after a stable, a stable after be cuts, the next be after a stable) — test_t1542 C1-C5'
+  - 'A scratch release at VERSION `0.55.0-be.1` produces the same layout as a stable (artifact, kit dir with SHA256SUMS, MANIFEST keys) with `channel: "be"`, `kit_calibrated: false`; a stable VERSION without a calibration record is still refused (amended: a throwaway repo as test_release_immutability''s, not RELEASE_DIST, which cannot change VERSION) — C1, C2'
+  - '`_t1425` finds the target stable''s notes (`RELEASE-NOTES-0.55.0.md`) for VERSION `0.55.0-be.N`; for notes not cut yet its base is the last stable before them — C6'
+  - '`tools/release-job.py be|stable --version V` writes a job dir via runme-new: be = bump VERSION and APP_VERSION, cut, commit, annotated tag, browser tier, core tier, push; stable = the same plus two calibrations, the gate, a field-evidence check (docs/releases/FIELD-EVIDENCE-V.md committed), master fast-forward only (a plain push, no force) and a GitHub Release (C7). A generated be job passed the real `runme.sh --dry-run` (2026-12-02, scratch job 194, removed; the bump step rehearsed with the repo''s hooks). Amended: a stable job is not dry-run here: its preflight refuses until field evidence for that version exists, which is the gate working'
+  - 'Tests as a core leg; core green before the push (4a5f5c047: pool and local green, 2026-12-02)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1542-release-jobs-for-two-channels-a-be-cut-d.md'
+  - 'docs/aef-designer-integration-protocol.md'
+  - 'scripts/release-designer.sh'
+  - 'tests/run-bridge-tests.sh'
+  - 'tests/test_release_immutability.py'
+  - 'tests/test_t1542_release_channels.py'
+  - 'tools/_t1425-shared-contracts.py'
+  - 'tools/release-job.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-02T22:56:13'
+    action: 'T-1542: release machinery for two channels — release-designer.sh takes X.Y.Z-be.N (validated by tools/designer_tags.py), skips the kit calibration gate for a be cut only (operator''s decision 2026-12-02: calibration at stable), writes MANIFEST channel and kit_calibrated, orders supersedes by semver; _t1425 reads a be cut''s target notes from the last stable; tools/release-job.py writes a be-cut job or a stable job (field evidence, calibrations, master fast-forward without force, GitHub Release); test_t1542 C1-C7 as a core leg; protocol doc'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 4669 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [release, channels]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 4669
+  commits: 2
+  files_changed: 11
+  lines_added: 690
+  lines_removed: 23
+  footprint_refreshed_at: '2026-12-02T22:22:02Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1542-release-jobs-for-two-channels-a-be-cut-d.md
+generated_by: context-agent-hybrid
