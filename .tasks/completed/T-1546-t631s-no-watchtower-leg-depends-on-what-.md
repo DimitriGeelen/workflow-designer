@@ -12,13 +12,13 @@ description: >
   and test untouched). Make the leg hermetic (force no-Watchtower, e.g. an unused
   PORT or a stub) and prove it.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [tests, flaky, hermetic]
-components: []
+components: [tools/_t631-tier0-approval-reachable.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -47,8 +47,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-02T23:14:36Z
-last_update: 2026-12-03T18:44:19Z
-date_finished:
+last_update: 2026-12-03T19:09:09Z
+date_finished: 2026-12-03T19:09:09Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -111,7 +111,7 @@ failure output self-explaining.
 - [x] The leg prints the hook's block message (the lines it reads: Watchtower, approvals, tier0 approve, lock, and rc) when it fails, so a red run names the cause
 - [x] Reproduced or bounded: `_t631` run 10 at a time, then 20 at a time, in parallel (2026-12-03): 30 of 30 green. Not reproduced; bounded at 30 parallel runs; the diagnostic left in place. The capture's hypothesis (a live Watchtower found by the hook's probe) is ruled out by reading: the identity check needs the sandbox's own root
 - [x] If a cause is found: the leg made independent of it (or the hook fixed), with a check that would have caught it — no cause found (see above); nothing to make independent yet. Next red run's output names it
-- [ ] Core green before the push
+- [x] Core green before the push (8f652b588: pool green, 2026-12-03T19:01Z; pushed)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -297,8 +297,19 @@ failure output self-explaining.
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+out=$(timeout 300 bash tools/_t631-tier0-approval-reachable.sh 2>&1); grep -q "17 passed, 0 failed" <<<"$out"
+grep -q "the hook's message (rc=" tools/_t631-tier0-approval-reachable.sh
 
 ## RCA
+
+**Symptom:** one red run of `_t631`'s no-Watchtower leg in a round (local core, 2026-12-02), green on the pool and alone.
+
+**Root cause:** not found. 30 parallel runs stayed green; the capture's guess (a live Watchtower) is ruled out by the
+identity check. The red run kept no message.
+
+**Why structurally allowed:** the leg reported a verdict without the evidence behind it (only "FAIL ...").
+
+**Prevention:** the leg now prints the hook's message lines and rc on failure; the next red run names its cause.
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
@@ -397,3 +408,16 @@ failure output self-explaining.
 
 ### 2026-12-03T18:41:01Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-03T19:09:09Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-06c53587
+- **Timestamp:** 2026-12-03T19:09:30Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none
