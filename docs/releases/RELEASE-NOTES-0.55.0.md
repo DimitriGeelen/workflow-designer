@@ -1,0 +1,80 @@
+# Workflow Designer 0.55.0 — release notes (drafted; bleeding-edge cuts first)
+
+**Since:** `designer-v0.54.0`. The designer now releases on two channels (T-1539), as AEF does: **bleeding-edge cuts**
+`designer-v0.55.0-be.N` (a tag, no GitHub Release; the kit is not calibrated) and the **stable** `designer-v0.55.0`
+once the field has verified every fix (then the kit is calibrated, `master` moves and a GitHub Release is published).
+These notes grow with each cut and become the stable's notes.
+
+**First cut: `0.55.0-be.1`.** Five fixes, four from Greenfield's field tests of 0.53.0 and 0.54.0. The kit now also
+carries the skill for working with the designer.
+
+## Changes
+
+- **A name under an event or a gateway can be clicked (T-1544; Greenfield's owner: "I cannot change labels").** Names
+  drawn outside their shape ignored the mouse, so a click on the name under a start event landed on the lane: nothing
+  was selected, a drag moved nothing.
+  - **Now:** a click on such a name selects its element (the panel shows the name to edit). A drag on it moves the
+    element, and a double-click opens its details. Names inside a task's box, and clicks beside a name, are unchanged.
+  - **Guard:** browser leg `test_t1544_outside_label` (O1-O6, real mouse, AEF's task lifecycle). 0.54.0 fails O1-O4.
+- **Clean layout, then undo, gives the save from before (T-1534; Greenfield).** A direct `cleanLayout()` followed by
+  `undo()` (the in-place undo, the path scripts take) stretched phases that ended above the drawn pool (680 to 689),
+  and left a phase boundary that Clean had moved sideways.
+  - **Now:** Clean layout keeps the phases with its undo record, and the undo puts them back. A click on Clean layout
+    followed by Ctrl+Z was already right.
+  - **Guard:** browser leg `test_t1534_clean_undo_phases` (C1-C5). 0.54.0 fails C1 and C5.
+- **Phases with a small gap move as one edge, and a phase row that cannot follow says so (T-1535; Greenfield).**
+  - **Small gaps:** two phases of a row up to 10 px apart (Greenfield's "Fase in Salesforce" row: 6 px) now move as one
+    edge when steps move. The gap keeps its width.
+  - **A row that cannot follow:** for example when a dragged step now overlaps the next phase's first step. The row
+    stays as it was, and a card in the notice dock names the row and the reason. It has its own ✕ and goes away on undo
+    or on an edit after which every row follows. There is no card for a row that was already like that.
+  - **Guard:** browser leg `test_t1535_phase_gap_notice` (G1-G5). 0.54.0 fails G1, G2 and G4.
+- **The notice dock no longer covers a scrolled map (T-1537).** The notice cards were pinned to the top of the view,
+  while the space kept for them scrolled away with the map. Scrolled down, the top of the map lay under them.
+  - **Now:** the canvas keeps a strip as high as the dock, outside its scroll area. The cards sit in that strip, so
+    nothing of the map is ever under them. Zooming with the buttons keeps the middle of the visible canvas.
+  - **Guard:** measured at three widths, scrolled and unscrolled, in `test_t1535_phase_gap_notice` (G2, G5). The
+    existing dock legs (`_t1078` with a new check, `_t1384`, `_t1092`) stay green.
+- **The authoring kit carries the designer skill (T-1520; AEF's review of T-1516).** The kit adds
+  `designer/SKILL.md`, the skill for working with the designer, byte for byte (`skills/workflow-designer/SKILL.md`,
+  in `SHA256SUMS`). The kit's `SKILL.md` points to it.
+
+## What changes in stored maps
+
+- **Nothing changes in what a save writes.** No change touches the save path of a map nobody edits, and the
+  byte-identity goldens are unchanged.
+- **After an edit that moves steps:** on a phase row with gaps up to 10 px, the phase boundaries can now move with the
+  steps (T-1535). Before, that row stayed where it was.
+
+## For AEF
+
+**The channel:** `0.55.0-be.1` is a bleeding-edge cut. Your bleeding-edge follows every cut, and your stable ships only
+a stable designer (your operator, msg f575bf09). Its `dist/MANIFEST.yaml` says `channel: "be"` and
+`kit_calibrated: false`; every other key is as in a stable MANIFEST (T-1542). The layout is the same: the artifact,
+`dist/aef-authoring-kit-0.55.0-be.1/` with `SHA256SUMS`, and pull at the tag.
+
+**What changes in Check (`POST /api/validate`):** nothing; the validator is unchanged since 0.52.0.
+
+**The refusal mapping:** 832's pinned copy is your file byte-for-byte (3e24a33b; 832 T-1536).
+
+**The endpoints:** unchanged since 0.44.0.
+
+## Shared contracts
+
+`tools/_t1425-shared-contracts.py --check` (a core leg) holds the last column to what moved since `designer-v0.54.0`,
+the last stable. "Moved" means the 832 artifact changed, not that the contract did. The designer page and the
+authoring kit changed; the validator did not.
+
+| # | Contract | AEF artifact | 832 artifact | Moved in this release |
+|---|---|---|---|---|
+| 1 | Procedure interchange | contracts v2 `procedure.schema.json` v1, ac9aaefc | designer page (export) | yes |
+| 2 | Mapping / compatibility | "designer produces contracts v2" (AEF T-5184, drafting) | authoring kit | yes |
+| 3 | Validation / refusal diagnostics | contracts v2 `refusal.schema.json` v2, c4148a34 | validate-workflow.py | no |
+| 4 | Runtime projection | projection schema (AEF T-5185, to be frozen) | designer page (overlay renderer) | yes |
+| 5 | Ratification | `task-lifecycle-contract.md` (frozen T-3386) | designer page (save/export proposal-only) | yes |
+
+## Known, filed
+
+- T-1545: on AEF's task lifecycle, a click on one flow's label does not select the flow (0.54.0 too).
+- T-1522: `Screen:` and `Master:` documentation lines are shown under Notes, not as their own blocks.
+- T-1495: an io field shows its raw reference where the field catalog has a readable name (Greenfield).
