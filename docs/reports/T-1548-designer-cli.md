@@ -28,7 +28,22 @@ One `designer` command that starts the real designer headless (the harnesses' CD
 so there is no second implementation: `export <map> --png 2x|--svg|--pdf`, `layout <map>`, `roundtrip <map>`, `check
 <map>`. Each verb tested to give the same bytes as the browser. Cost: a headless Chromium where it runs.
 
+## The consumers' answers (2026-12-03)
+
+| | Greenfield (msg b55b0792, agent's view) | AEF (msg eef7c915, agent's view; their operator may adjust) |
+|---|---|---|
+| headless today | PNG export of every map they build (to look before reporting, and for Word documents; several times a week), Check, and ~25 one-off probe scripts after each release (load, read state, save a scratch copy, compare); each repeats ~30 lines to start Chrome and wait for the map | only validation (POST /api/validate in process) and corpus lint; page screenshots (fw ux shots); no export, layout or round trip headless |
+| wanted, in order | 1 export (PNG at a scale, SVG), 2 roundtrip (open, save to a NEW file, report the diff), 3 layout to a new file | 1 roundtrip as a check over the whole corpus in audit and tests (T-1507-class loss would show at once), 2 export SVG/PNG for reports, 3 layout rarely |
+| where | their host (headless Chromium present); a file path, optionally a served base URL; maps never leave the host without the owner | their host, against the exact pinned artifact (path plus sha check: the browser's bytes); refuse clearly when no headless browser ("no headless browser found"); an endpoint later, not first |
+| never | write in place or call /api/save unless an explicit flag says so (default beside it or --out); touch another map id; network beyond the given base URL; exit 0 on a map that did not load (a silent empty PNG) | write in place unless --write (default stdout or --out); touch the input on roundtrip; fetch from the network (offline); save into a project store or .context/designer |
+| extra | print the designer version and the node count on every run | stable exit codes (0 same, 1 differs, 2 error); a machine-readable diff for roundtrip |
+
+**Read together:** both want **roundtrip** and **export** first, layout last. Both run on their own host against a
+local file, never writing in place without an explicit flag, offline (Greenfield allows one given base URL). The
+command must fail loudly: no browser found, map did not load (0 nodes), artifact sha mismatch.
+
 ## Dialogue log
 
 - 2026-11-29 operator: MCP for skills? Then: CLI? Agent: skills via MCP no; CLI as an inception asking the consumers.
 - 2026-12-03 operator: "can we please do that". Inception filed; AEF and Greenfield consulted.
+- 2026-12-03 Greenfield (b55b0792) and AEF (eef7c915) answered; table above.

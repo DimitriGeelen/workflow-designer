@@ -17,7 +17,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2026-12-10
 created: 2026-12-03T11:19:14Z
-last_update: 2026-12-03T11:20:38Z
+last_update: 2026-12-03T11:27:30Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -117,9 +117,9 @@ Question: which headless actions do the consumers actually want as commands?
      correction is sticky — set `hypothesis_source: human` in the frontmatter and no
      automatic pass will ever overwrite it. -->
 
-We believe that <change>,
-we will achieve <outcome>.
-We will know that we are successful when we see <measurable signal>.
+We believe that a `designer` command running the real designer headless (roundtrip and export first, layout later),
+we will achieve that AEF and Greenfield stop maintaining their own browser scripts for these actions and catch save losses across a corpus.
+We will know that we are successful when we see 2 consumers running `designer roundtrip` or `designer export`, AEF's audit running roundtrip over its corpus with exit 0, and 0 of Greenfield's per-map export scripts left.
 
 ## Assumptions
 
@@ -144,14 +144,14 @@ We will know that we are successful when we see <measurable signal>.
 -->
 
 - **IW-1: Which actions do AEF and Greenfield run headless today, how often, and which would they rather run as a command (export pictures, Clean layout, round-trip check, Check, others)?**
-  confidence: 0
-  disposition: (open)
-  rationale: asked of both (consult 2026-12-03)
+  confidence: 3
+  disposition: answered
+  rationale: Greenfield (msg b55b0792): PNG export several times a week plus ~25 probe scripts; wants export, roundtrip, layout. AEF (msg eef7c915): no headless export today; wants roundtrip over its corpus in audit/tests, export for reports, layout rarely. Report §"The consumers' answers"
 
 - **IW-2: Where would it run: on their hosts (needs a headless Chromium there) or served (an endpoint on Watchtower / 832's gallery server)?**
-  confidence: 0
-  disposition: (open)
-  rationale: asked with IW-1; AEF already serves the designer page
+  confidence: 3
+  disposition: answered
+  rationale: both: on their own host, a local file, headless Chromium (refuse clearly when none); AEF: against the pinned artifact with a sha check, offline; Greenfield: optionally one served base URL; an endpoint later, not first
 
 - **IW-3: Does a CLI over the real designer give byte-identical results to the browser (an export's bytes, a Clean layout's save), so the tests can hold it to that?**
   confidence: 1
