@@ -2,10 +2,19 @@
 id: T-1546
 name: "_t631's no-Watchtower leg depends on what runs on this host"
 description: >
-  Round at a3191b934 (2026-12-02T23:07Z): local core RED on _t631-tier0-approval-reachable.sh leg 'no Watchtower: the block prints a dead /approvals link' while all 5 pool core shards were green on the same tree; run alone minutes later it passed 17/17. The leg unsets WATCHTOWER_URL and uses a sandbox PROJECT_ROOT, but lib/watchtower.sh _watchtower_url falls back to probing localhost/LAN on the configured PORT (and FRAMEWORK_ROOT's .context/working triple), so a Watchtower live on this host at that moment can make the hook print a URL. Not caused by the change under test (hook and test untouched). Make the leg hermetic (force no-Watchtower, e.g. an unused PORT or a stub) and prove it.
+  Round at a3191b934 (2026-12-02T23:07Z): local core RED on _t631-tier0-approval-reachable.sh
+  leg 'no Watchtower: the block prints a dead /approvals link' while all 5 pool core
+  shards were green on the same tree; run alone minutes later it passed 17/17. The
+  leg unsets WATCHTOWER_URL and uses a sandbox PROJECT_ROOT, but lib/watchtower.sh
+  _watchtower_url falls back to probing localhost/LAN on the configured PORT (and
+  FRAMEWORK_ROOT's .context/working triple), so a Watchtower live on this host at
+  that moment can make the hook print a URL. Not caused by the change under test (hook
+  and test untouched). Make the leg hermetic (force no-Watchtower, e.g. an unused
+  PORT or a stub) and prove it.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [tests, flaky, hermetic]
@@ -38,8 +47,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-02T23:14:36Z
-last_update: 2026-12-02T23:14:36Z
-date_finished: null
+last_update: 2026-12-03T18:44:19Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +59,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-03T18:41:02Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1546: _t631's no-Watchtower leg depends on what runs on this host
@@ -57,20 +86,32 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** round at a3191b934 (2026-12-02T23:07Z): local core RED on one leg of
+`tools/_t631-tier0-approval-reachable.sh` ("no Watchtower: the block prints a dead /approvals link, or drops the
+terminal route", T-1142) while all 5 pool core shards were green on the same tree; alone minutes later 17/17. The red
+log holds only the FAIL line, not the hook's message, so the cause was not measured.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis (corrected 2026-12-03):** the capture's guess (a live Watchtower on this host found by the
+hook's localhost/LAN probe) does not hold: `_watchtower_identity_matches` (lib/watchtower.sh) accepts a Watchtower only
+when its `project_root` equals PROJECT_ROOT, here the leg's random sandbox, which no real Watchtower serves. The leg
+needs three things in the message: "No Watchtower reachable", no `…/approvals` line, and the line
+`cd <root> && fw tier0 approve`. Something else changed the message under the round's load. Candidates to test: a
+second hook run holding the approval lock (the T0_LOCK_FAILED branch) or a slow hook cut by a timeout.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** reproduce under load, name the cause, and make the leg independent of it; make the leg print the hook's
+message when it fails, so a red run says why.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** the cause measured, the leg hermetic against it (or the hook fixed if the hook is wrong), and its
+failure output self-explaining.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] The leg prints the hook's block message (the lines it reads: Watchtower, approvals, tier0 approve, lock, and rc) when it fails, so a red run names the cause
+- [x] Reproduced or bounded: `_t631` run 10 at a time, then 20 at a time, in parallel (2026-12-03): 30 of 30 green. Not reproduced; bounded at 30 parallel runs; the diagnostic left in place. The capture's hypothesis (a live Watchtower found by the hook's probe) is ruled out by reading: the identity check needs the sandbox's own root
+- [x] If a cause is found: the leg made independent of it (or the hook fixed), with a check that would have caught it — no cause found (see above); nothing to make independent yet. Next red run's output names it
+- [ ] Core green before the push
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -353,3 +394,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1546-t631s-no-watchtower-leg-depends-on-what-.md
 - **Context:** Initial task creation
+
+### 2026-12-03T18:41:01Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

@@ -134,6 +134,11 @@ if printf '%s' "$OUT" | grep -q 'No Watchtower reachable' \
     ok "no Watchtower: no dead /approvals link, says so, the terminal route still shown (T-1142)"
 else
     bad "no Watchtower: the block prints a dead /approvals link, or drops the terminal route (T-1142)"
+    # T-1546: this leg went red once in a round (2026-12-02, local core) and never again in 30 parallel runs; the log
+    # held only the line above. Print what the hook said, so the next red run names its own cause.
+    echo "      the hook's message (rc=$RC), the lines this leg reads:"
+    printf '%s\n' "$OUT" | grep -nE 'Watchtower|approvals|tier0 approve|lock|TIER 0' | head -12 | sed 's/^/      | /'
+    [ -n "$(printf '%s' "$OUT" | tr -d '[:space:]')" ] || echo "      | (empty: the hook printed nothing)"
 fi
 
 echo
