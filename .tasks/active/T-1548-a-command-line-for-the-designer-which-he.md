@@ -17,7 +17,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2026-12-10
 created: 2026-12-03T11:19:14Z
-last_update: 2026-12-03T11:27:30Z
+last_update: 2026-12-03T11:27:55Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -154,9 +154,9 @@ We will know that we are successful when we see 2 consumers running `designer ro
   rationale: both: on their own host, a local file, headless Chromium (refuse clearly when none); AEF: against the pinned artifact with a sha check, offline; Greenfield: optionally one served base URL; an endpoint later, not first
 
 - **IW-3: Does a CLI over the real designer give byte-identical results to the browser (an export's bytes, a Clean layout's save), so the tests can hold it to that?**
-  confidence: 1
-  disposition: (open)
-  rationale: the harnesses already drive the real designer headless and compare saves byte for byte (e.g. T-1534, T-1507), and tools/readme-shots.mjs calls renderPng(2), the bytes a download holds; a spike would confirm per verb
+  confidence: 2
+  disposition: answered
+  rationale: yes by construction, already practised: the browser harnesses drive the real designer headless and compare saves byte for byte (T-1534 C1-C5, T-1507 L2/L4), and tools/readme-shots.mjs writes renderPng(2)'s bytes, which a download holds. Each built verb gets its own test against the browser path (a build criterion, not open here)
 
 ## Exploration Plan
 
@@ -218,13 +218,25 @@ We will know that we are successful when we see 2 consumers running `designer ro
 
 ## Recommendation
 
-**Recommendation:** EXPLORING
+**Recommendation:** GO
 
-**Rationale:**
-
-Operator, 2026-11-29 (MCP/CLI discussion), confirmed 2026-12-03 ('can we please do that'): skills via MCP add little; the real gap is a CLI for what today needs the browser (export PNG/SVG/PDF, Clean layout, a round-trip check). AEF drives the designer headless through a URL to export pictures; Greenfield tests with their own CDP scripts. One question to the consumers decides the verbs.
+**Rationale:** both consumers want it and agree on the order and the rules (report, "The consumers' answers"):
+1. **First two verbs:** `designer roundtrip <map>` (open, save to a new file or stdout, report the difference;
+   exit 0 same, 1 differs, 2 error; a machine-readable diff) and `designer export <map> --png <scale> | --svg`
+   (to --out). `layout` later, on request.
+2. **How it runs:** on the consumer's host, against a local designer artifact named by path and checked by its sha256
+   (the pinned one), with headless Chromium; offline (Greenfield may give one served base URL). It refuses clearly when
+   no browser is found, when the map did not load (0 nodes), or when the artifact sha does not match.
+3. **What it never does:** write a map in place or call /api/save without an explicit `--write`; touch any map but the
+   one named; reach the network beyond a given base URL. Every run prints the designer version and the node count.
+4. **Where it ships:** in the authoring kit (as the skill does), so it reaches AEF and Greenfield with each cut.
+5. **Tests:** each verb gives the same bytes as the browser path, with teeth.
+Build tasks after GO: (a) `designer roundtrip` with its tests; (b) `designer export`; (c) shipping it in the kit.
 
 **Evidence:**
+- Greenfield msg b55b0792 (export several times a week, ~25 probe scripts each repeating ~30 lines to start Chrome)
+- AEF msg eef7c915 (roundtrip over the whole corpus in audit/tests would have caught T-1507-class loss at once)
+- Harnesses already drive the real designer headless byte for byte (T-1534, T-1507; tools/readme-shots.mjs)
 
 <!-- Add evidence bullets as exploration progresses (file paths,
      commit hashes, test results). The filing-time recommendation
