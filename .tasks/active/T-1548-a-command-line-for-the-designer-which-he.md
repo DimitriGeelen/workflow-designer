@@ -187,6 +187,7 @@ We will know that we are successful when we see 2 consumers running `designer ro
 ### Human
 <!-- @auto-tick-on-decide -->
 - [ ] [REVIEW] Review exploration findings and approve go/no-go decision
+  **Why you:** direction — a new command the designer ships to its consumers, with what it may and may not do to their maps, and `fw inception decide` is the operator's
   **Steps:**
   1. Run: `fw task review T-XXX` (opens Watchtower with recommendation, assumptions, research artifacts)
   2. Review the Agent Recommendation section and go/no-go criteria evaluation
