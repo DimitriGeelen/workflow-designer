@@ -4,12 +4,13 @@ name: "Bleeding-edge cut designer 0.55.0-be.1 (the first be cut)"
 description: >
   Operator 2026-12-03: 'ja, bereid 0.55.0-be.1 voor'. The first cut on the bleeding-edge channel (T-1539 GO; machinery T-1541, T-1542): T-1534, T-1535, T-1537, T-1544 and the kit carrying the designer skill (T-1520). Job from tools/release-job.py be, dry-run green; notes drafted for 0.55.0; announced to AEF (follows every cut) and Greenfield after the operator's run.
 
-status: started-work
+status: work-completed
 workflow_type: build
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [release, be]
-components: []
+components: [src/aef-workflow-designer.html]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-03T07:43:17Z
-last_update: 2026-12-04T09:43:17Z
-date_finished: null
+last_update: 2026-12-04T17:56:09Z
+date_finished: 2026-12-04T17:56:09Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -86,10 +87,10 @@ then closes T-1547 and T-1520.
 ## Acceptance Criteria
 
 ### Agent
-- [ ] `docs/releases/RELEASE-NOTES-0.55.0.md` drafted (changes, stored maps, for AEF, shared contracts, known); `python3 tools/_t1425-shared-contracts.py --check` passes
-- [ ] The job from `python3 tools/release-job.py be --version 0.55.0-be.1 --task T-1547 --why …` passes `runme.sh --dry-run` and is committed
-- [ ] After the operator's run: `designer-v0.55.0-be.1` on origin; dist/MANIFEST.yaml `channel: "be"`, `kit_calibrated: false`; `dist/aef-authoring-kit-0.55.0-be.1/designer/SKILL.md` present and in its SHA256SUMS
-- [ ] AEF and Greenfield told: tag, artifact sha256 and bytes, kit SHA256SUMS hash, "a be cut", what it brings
+- [x] `docs/releases/RELEASE-NOTES-0.55.0.md` drafted (changes, stored maps, for AEF, shared contracts, known); `python3 tools/_t1425-shared-contracts.py --check` passes
+- [x] The job from `python3 tools/release-job.py be --version 0.55.0-be.1 --task T-1547 --why …` passes `runme.sh --dry-run` and is committed
+- [x] After the operator's run: `designer-v0.55.0-be.1` on origin; dist/MANIFEST.yaml `channel: "be"`, `kit_calibrated: false`; `dist/aef-authoring-kit-0.55.0-be.1/designer/SKILL.md` present and in its SHA256SUMS
+- [x] AEF and Greenfield told: tag, artifact sha256 and bytes, kit SHA256SUMS hash, "a be cut", what it brings (2026-12-04: msg baacef6f to AEF, RECEIVED, asking their task id; msg f861b92a to Greenfield, HUB_ACCEPTED)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -275,6 +276,12 @@ then closes T-1547 and T-1520.
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tools/_t1425-shared-contracts.py --check
+git ls-remote --tags origin designer-v0.55.0-be.1 | grep -q 4e5846aa7ea7ea07d7b3ca602c06d51e8f40264b
+echo "cf2f7352803ef78a315e7686f8422ac6603e18eeaf1f4187c3a5206e817ac0ce  dist/aef-workflow-designer-0.55.0-be.1.html" | sha256sum -c --quiet
+grep -q '^channel: "be"' dist/MANIFEST.yaml && grep -q '^kit_calibrated: false' dist/MANIFEST.yaml
+grep -q 'designer/SKILL.md' dist/aef-authoring-kit-0.55.0-be.1/SHA256SUMS
+grep -q baacef6f-14e8-4f62-a1cb-adf44f2c78bc .context/sidecar/direct-ack.jsonl
 
 ## RCA
 
@@ -372,3 +379,26 @@ then closes T-1547 and T-1520.
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1547-bleeding-edge-cut-designer-0550-be1-the-.md
 - **Context:** Initial task creation
+
+### 2026-12-04T17:56:09Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-a8f04a39
+- **Timestamp:** 2026-12-04T17:56:12Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#2 (Agent)** — The job from `python3 tools/release-job.py be --version 0.55.0-be.1 --task T-1547 --why …` passes `runme.sh --dry-run` and is committed
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/release-job.py in: The job from `python3 tools/release-job.py be --version 0.55.0-be.1 --task T-1547 --why …` passes `runme.sh --dry-run` and is committed`
+
+**Verification-level findings:**
+
+  1. **l387-sigpipe-risk** (partial, heuristic) @ Verification:line 138
+     - evidence: `git ls-remote --tags origin designer-v0.55.0-be.1 | grep -q 4e5846aa7ea7ea07d7b3ca602c06d51e8f40264b`
