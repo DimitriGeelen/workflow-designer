@@ -393,6 +393,15 @@ bash tests/run-bridge-tests.sh --list-legs 2>/dev/null | grep -q test_t1549_roun
      - **Rejected:** [alternatives and why not]
 -->
 
+### 2026-12-04 — designer.mjs uses tools/_cdp-profile.mjs instead of being fully self-contained
+- **Chose:** import `./_cdp-profile.mjs` (makeProfileDir / removeProfileDir / registerChrome) and launch with
+  `--disable-dev-shm-usage`; T-1551 ships `_cdp-profile.mjs` beside `designer.mjs` in the kit, both unchanged.
+- **Why:** the first gate round (f765c0038) was red on the pool and here: the T-1247 census (a profile made without the
+  helper is left behind on a signal or a SIGKILL; the design note's `finally` cleanup does not run then) and T-1523
+  (Chrome without the shm flag crashes on a small /dev/shm). Both guards protect consumers' hosts as much as ours.
+- **Rejected:** an exemption for designer.mjs in the census (it weakens a guard for the one tool that runs on other
+  people's machines); copying the helper's logic inline (two definitions of one rule, which T-1247 exists to prevent).
+
 ## Decision
 
 <!-- Filled at completion of inception tasks via:

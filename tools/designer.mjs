@@ -16,12 +16,14 @@
 // Rules (Greenfield's and AEF's, T-1548): offline (a fresh browser profile; every request that is not file:, data: or
 // blob: fails); the input is never written (--out equal to the input is refused); without --out nothing is written.
 //
-// Self-contained on purpose (no repo modules, Node 22's global WebSocket and fetch), so the authoring kit can ship this
-// file unchanged (T-1551).
-import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync, readdirSync, realpathSync, statSync } from 'node:fs';
+// One repo module only: ./_cdp-profile.mjs (T-1247), which makes the browser profile and removes it on every exit path
+// node can catch, and sweeps a SIGKILLed run's profile on the next start. Otherwise Node 22's global WebSocket and fetch.
+// The authoring kit ships the two files side by side, unchanged (T-1551).
+import { readFileSync, writeFileSync, existsSync, realpathSync, readdirSync, statSync } from 'node:fs';
+import { makeProfileDir, removeProfileDir, registerChrome } from './_cdp-profile.mjs';
 import { createHash } from 'node:crypto';
 import { join, resolve, delimiter } from 'node:path';
-import { tmpdir, homedir } from 'node:os';
+import { homedir } from 'node:os';
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
@@ -117,7 +119,8 @@ function cdpConnect(wsUrl) {
 }
 
 async function launch(browser, profile, started) {
-  const args = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
+  // --disable-dev-shm-usage: a small /dev/shm (containers, pool nodes) crashes the renderer otherwise (T-1523)
+  const args = ['--headless=new', '--disable-dev-shm-usage', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
     '--no-default-browser-check', '--disable-gpu', '--disable-extensions', '--disable-background-networking',
     '--disable-component-update', '--disable-sync', '--allow-file-access-from-files', '--window-size=1440,900', 'about:blank'];
   if (typeof process.getuid === 'function' && process.getuid() === 0) args.unshift('--no-sandbox');   // Chrome refuses root otherwise
@@ -191,9 +194,9 @@ async function roundtrip(o) {
   if (!/<\s*([A-Za-z_][\w.-]*:)?definitions\b/.test(text)) fail('map did not load: not BPMN XML (no definitions element)');
 
   const browser = findBrowser();
-  const profile = mkdtempSync(join(tmpdir(), 'designer-roundtrip-'));
+  const profile = makeProfileDir('designer-roundtrip-');   // removed on exit and on SIGINT/SIGTERM/SIGHUP (T-1247)
   let proc = null, c = null;
-  // The browser is killed and its exit awaited before its profile is removed (a live Chrome writes into it, T-1247).
+  // The browser is killed and its exit awaited before its profile is removed (a live Chrome writes into it).
   const cleanup = async () => {
     if (c) c.close();
     if (proc && proc.exitCode === null && proc.signalCode === null) {
@@ -201,14 +204,10 @@ async function roundtrip(o) {
       try { proc.kill('SIGKILL'); } catch { /* gone */ }
       await Promise.race([exited, sleep(3000)]);
     }
-    for (let k = 0; k < 3; k++) {
-      try { rmSync(profile, { recursive: true, force: true }); break; } catch { await sleep(200); }
-    }
+    removeProfileDir(profile);
   };
-  const onSignal = sig => { cleanup().finally(() => process.exit(sig === 'SIGINT' ? 130 : 143)); };
-  process.once('SIGINT', onSignal); process.once('SIGTERM', onSignal);
   try {
-    const l = await launch(browser, profile, p => { proc = p; });
+    const l = await launch(browser, profile, p => { proc = p; registerChrome(profile, p); });
     c = await cdpConnect(await pageTarget(l.port));
     const dialogs = [], blocked = [], errors = [];
     c.on('Page.javascriptDialogOpening', p => { dialogs.push(p.message); c.send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {}); });
@@ -261,7 +260,6 @@ async function roundtrip(o) {
     return { version, nodes: r.nodes, identical, diff, total, notes, saved: outBytes, blocked };
   } finally {
     await cleanup();
-    process.off('SIGINT', onSignal); process.off('SIGTERM', onSignal);
   }
 }
 
