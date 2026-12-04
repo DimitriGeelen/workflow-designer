@@ -3,19 +3,21 @@
 # this file exactly, including released/src_commit (T-387).
 # AEF vendors a pinned copy of the artifact named below and verifies its sha256.
 # Protocol: docs/aef-designer-integration-protocol.md
-latest: "0.54.0"
-artifact: "dist/aef-workflow-designer-0.54.0.html"
-sha256: "60f72e81c5bf504de8b1e53a1458775eec2819a3c2f50733a8ef387dcf0dc9e9"
-bytes: 1509060
+latest: "0.55.0-be.1"
+artifact: "dist/aef-workflow-designer-0.55.0-be.1.html"
+sha256: "cf2f7352803ef78a315e7686f8422ac6603e18eeaf1f4187c3a5206e817ac0ce"
+bytes: 1517430
 source: "src/aef-workflow-designer.html"
 # T-387 (AEF rail 464): consumer-facing release identity. None derived from the others.
 #   released   — ISO8601 UTC, when this artifact was CUT
 #   src_commit — the commit it was built from
 #   supersedes — the previous version present in dist/ ("" for the first release)
-version: "0.54.0"
-released: "2026-11-29T00:27:13Z"
-src_commit: "f002be5f9bce91e113b3848df00e790a4a1cb90c"
-supersedes: "0.53.0"
+version: "0.55.0-be.1"
+# T-1542 (T-1539): the channel of this cut — "be" (designer-vX.Y.Z-be.N, bleeding-edge) or "stable" (designer-vX.Y.Z).
+channel: "be"
+released: "2026-12-04T08:23:22Z"
+src_commit: "5d80397dc71b59e1bddda6ebc7cd323921a230dc"
+supersedes: "0.54.0"
 # T-258/T-246: structured capability flags — a consumer (AEF) self-configures
 # conditional behaviour at re-pin by reading these instead of sniffing bytes.
 # annotation_seam: postMessage aef:ready/aef:annotate read-only badge layer
@@ -24,5 +26,7 @@ capabilities:
   annotation_seam: 1
 # T-974: the vendor authoring kit for this version. Verify the directory with
 #   (cd <kit> && sha256sum -c SHA256SUMS), and SHA256SUMS itself against kit_sha256.
-kit: "dist/aef-authoring-kit-0.54.0"
-kit_sha256: "825a3c4a40139cbf0da8a7cd6c6f77e0e39ecb6a59c54ef08a0f2c285a48dfa5"
+kit: "dist/aef-authoring-kit-0.55.0-be.1"
+kit_sha256: "e612db25e06d42f4fa839baae908351456e568acac1a107279e5835e222d998c"
+# T-1542: false for a bleeding-edge cut (its kit is not calibrated with live reviewers; a stable's always is).
+kit_calibrated: false
