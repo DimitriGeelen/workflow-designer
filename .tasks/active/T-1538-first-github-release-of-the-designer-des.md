@@ -9,10 +9,10 @@ description: >
   assets the designer HTML and the authoring kit, with checksums. master is not moved
   (that is the channel inception's question).
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
-owner: agent
+current_node: frw_4_partial
+owner: human
 horizon: now
 tags: [release, github]
 components: []
@@ -44,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T13:43:46Z
-last_update: 2026-11-29T13:45:51Z
-date_finished:
+last_update: 2026-12-04T08:10:15Z
+date_finished: 2026-12-04T08:10:15Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -99,8 +99,8 @@ and the designer HTML and the authoring kit as downloads, each with a sha256. `m
 ## Acceptance Criteria
 
 ### Agent
-- [ ] A runme job (dry-run green) creates the Release on the existing tag `designer-v0.54.0` (never a new tag), titled "Workflow Designer 0.54.0", notes from `docs/releases/RELEASE-NOTES-0.54.0.md`, assets: `aef-workflow-designer-0.54.0.html`, `aef-authoring-kit-0.54.0.tar.gz`, `SHA256SUMS`; its preflight refuses if the Release already exists, the tag is missing on GitHub, or the HTML's sha256 differs from the one announced to AEF
-- [ ] After the operator's run: `gh release view designer-v0.54.0` shows the three assets, and the downloaded HTML hashes to the announced sha256
+- [x] A runme job (dry-run green) creates the Release on the existing tag `designer-v0.54.0` (never a new tag), titled "Workflow Designer 0.54.0", notes from `docs/releases/RELEASE-NOTES-0.54.0.md`, assets: `aef-workflow-designer-0.54.0.html`, `aef-authoring-kit-0.54.0.tar.gz`, `SHA256SUMS`; its preflight refuses if the Release already exists, the tag is missing on GitHub, or the HTML's sha256 differs from the one announced to AEF
+- [x] After the operator's run: `gh release view designer-v0.54.0` shows the three assets, and the downloaded HTML hashes to the announced sha256 (job 191, 2026-12-04 08:04Z, rc=0; read back independently: "Workflow Designer 0.54.0", https://github.com/DimitriGeelen/workflow-designer/releases/tag/designer-v0.54.0, assets aef-authoring-kit-0.54.0.tar.gz, aef-workflow-designer-0.54.0.html, SHA256SUMS; the job's download hashed to 60f72e81…)
 
 ### Human
 - [ ] [RUBBER-STAMP] Run the job: `bash /opt/832-Workflow-designer/runme.sh` (the job named release-github-0.54.0)
@@ -293,6 +293,8 @@ and the designer HTML and the authoring kit as downloads, each with a sha256. `m
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+out=$(gh release view designer-v0.54.0 -R DimitriGeelen/workflow-designer --json assets --jq '[.assets[].name]|sort|join(",")' 2>&1); [ "$out" = "SHA256SUMS,aef-authoring-kit-0.54.0.tar.gz,aef-workflow-designer-0.54.0.html" ]
+test -f .context/runme/191-release-github-0.54.0/done
 
 ## RCA
 
@@ -335,6 +337,12 @@ and the designer HTML and the authoring kit as downloads, each with a sha256. `m
 -->
 
 ## Recommendation
+
+**Recommendation:** GO
+**Rationale:** the one Human criterion ("run the job") was done by the operator: job 191 ran 2026-12-04 08:03:52Z to 08:04:07Z, all 3 steps answered y, rc=0. The Release exists on GitHub with its three assets and the HTML's sha256 is the announced one.
+**Evidence:**
+- `.context/runme/191-release-github-0.54.0/done` and its run log (step 3: "Release designer-v0.54.0: 3 assets; HTML sha256 60f72e81…")
+- https://github.com/DimitriGeelen/workflow-designer/releases/tag/designer-v0.54.0 (read back with gh, 2026-12-04)
 
 <!-- T-2945: same shape as inception.md's block — the gate that reads it
      (audit_inception_recommendation, lib/task-audit.sh:117) is shared, so the
@@ -393,3 +401,20 @@ and the designer HTML and the authoring kit as downloads, each with a sha256. `m
 
 ### 2026-11-29T13:44:11Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-04T08:10:15Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-ca1cf5c2
+- **Timestamp:** 2026-12-04T08:10:17Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** yes
+- **Findings:** none
+
+- **Layer-1 escalations:** 1
+  1. **external-publish** (high) — External publish or release
+     - matched: `gh release`
