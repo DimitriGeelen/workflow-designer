@@ -1,11 +1,19 @@
 ---
 id: T-1549
-name: "designer roundtrip: open a map in the real designer headless, save to a new file, report the difference"
+name: "designer roundtrip: open a map in the real designer headless, save to a new
+  file, report the difference"
 description: >
-  T-1548 GO (operator 2026-12-04), build 1 of 3. AEF wants it first (audit and tests over its whole corpus), Greenfield second. On the user's host against a local designer artifact checked by sha256; headless Chromium (refuse clearly when none); offline; never writes the input; output to --out or stdout; exit 0 same, 1 differs, 2 error; machine-readable diff; prints designer version and node count; refuses when the map did not load (0 nodes). Tested against the browser path byte for byte, with teeth.
+  T-1548 GO (operator 2026-12-04), build 1 of 3. AEF wants it first (audit and tests
+  over its whole corpus), Greenfield second. On the user's host against a local designer
+  artifact checked by sha256; headless Chromium (refuse clearly when none); offline;
+  never writes the input; output to --out or stdout; exit 0 same, 1 differs, 2 error;
+  machine-readable diff; prints designer version and node count; refuses when the
+  map did not load (0 nodes). Tested against the browser path byte for byte, with
+  teeth.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [cli, designer]
@@ -38,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-04T10:06:05Z
-last_update: 2026-12-04T10:06:05Z
-date_finished: null
+last_update: '2026-12-04T13:04:19Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +58,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-04T13:04:19Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1549: designer roundtrip: open a map in the real designer headless, save to a new file, report the difference
@@ -57,20 +85,44 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1548 GO (operator, 2026-12-04; report docs/reports/T-1548-designer-cli.md). AEF wants
+roundtrip first (msg eef7c915: over its whole corpus in audit and tests; T-1507-class save loss would show at once);
+Greenfield second (msg b55b0792: open, save to a NEW file, report the diff; their ~25 probe scripts each repeat ~30 lines
+to start Chrome).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** whether a save changes a map can only be seen by opening it in the designer by hand or with
+one's own CDP script. The designer's Save writes `buildBpmnXml(state)` (downloadBpmnFile), so a command that adopts a
+file in the real designer headless and calls the same function gives exactly the bytes a Save would.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** `node tools/designer.mjs roundtrip <map.bpmn> --designer <artifact.html> [--sha256 <hex>] [--out <file>] [--json]`.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** one command both consumers can run on their host, with the rules they set: offline, never the
+input written, loud failures, stable exit codes, a machine-readable diff, version and node count printed.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] `roundtrip` opens the map in the given designer artifact headless (a fresh profile, every non-file request blocked: offline), saves with the designer's own `buildBpmnXml` and compares with the input: exit 0 identical, 1 differs, 2 error; `--json` prints `{designer_version, nodes, identical, diff:[…]}`; stderr always names the designer version and the node count
+- [ ] It writes only to `--out` (never the input: `--out` equal to the input is refused); without `--out` it writes nothing
+- [ ] Loud failures, exit 2 with the reason: no headless browser found (CHROME, PATH, the Playwright cache); the artifact missing or its sha256 not the `--sha256` given; the map not loaded (0 nodes, or not XML)
+- [ ] Tested (`tests/test_t1549_roundtrip.py`, core or browser tier as its cost says): a designer save roundtrips to exit 0 and its output equals the browser's `buildBpmnXml` for the same file; T-1507's teeth: a lane with another tool's attribute differs (exit 1, the attribute named in the diff) through designer 0.53.0 and not through the current one; each failure path above exits 2 with its reason
+- [ ] The browser tier and core green before the push
+
+**Design notes for the build (2026-12-04, written at the end of the session, before any code):**
+- `tools/designer.mjs`, self-contained (no repo modules) so T-1551 can ship it in the kit unchanged: Node 22's global
+  `WebSocket` and `fetch` for CDP; launch Chrome with `--headless=new --remote-debugging-port=0 --user-data-dir=<tmp>`,
+  read `DevToolsActivePort`, take the page target from `http://127.0.0.1:<port>/json/list`.
+- Browser lookup in order: `$CHROME`; `chromium`, `chromium-browser`, `google-chrome(-stable)`, `msedge` on PATH;
+  `~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome`. None: exit 2 "no headless browser found".
+- Offline: open the artifact as `file://`; `Fetch.enable` and fail every paused request that is not `file:`, `data:` or
+  `blob:` (the page's CDN fonts fail quietly, as offline in a browser).
+- Wait for `_appReady === true`; `adoptImportedXml(xml, { userImport: true })`; a JS dialog (bad XML) is dismissed and
+  recorded: exit 2 "map did not load: <text>"; 0 nodes: exit 2. Version from `APP_VERSION`, count `state.nodes.length`.
+- Output `buildBpmnXml(state)` (what Save writes, downloadBpmnFile). Line diff by LCS, first 200 entries, as
+  `[{op:'-'|'+', before_line, after_line, text}]`. A map with no `aef:workflowMeta` uuid gets one minted on every open,
+  so such a map never roundtrips identically: say so in the report (a real change a save makes), do not hide it.
+- Test with the T-1507 lane fixture: through dist 0.53.0 it differs (camunda:candidateGroups named in the diff); through
+  the current designer it is identical after one stabilising save.
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -353,3 +405,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1549-designer-roundtrip-open-a-map-in-the-rea.md
 - **Context:** Initial task creation
+
+### 2026-12-04T13:04:18Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
