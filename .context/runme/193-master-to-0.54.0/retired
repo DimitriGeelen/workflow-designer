@@ -1,0 +1,1 @@
+Superseded by job 196 (196-master-to-0.54.0-approved). Job 193 stopped at step 1 (2026-12-04 08:04Z): git's pre-push guard (T-3594) refuses a forced ref update without a Tier 0 approval, also when the operator runs the push; 193 had no approval step. Nothing was pushed; origin master is still 9a9cb9c05. Job 196 records the request, takes the operator's approval, then pushes.
