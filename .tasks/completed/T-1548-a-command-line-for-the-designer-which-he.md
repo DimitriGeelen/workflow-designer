@@ -6,19 +6,19 @@ description: >
   Inception: A command line for the designer: which headless actions do AEF and Greenfield
   want as commands
 
-status: started-work
+status: work-completed
 workflow_type: inception
-current_node: frw_1_start
+current_node: frw_end_task
 owner: human
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
 waiting_on: agent
 revisit_at: 2026-12-10
 created: 2026-12-03T11:19:14Z
-last_update: 2026-12-03T11:34:34Z
-date_finished:
+last_update: 2026-12-04T10:04:44Z
+date_finished: 2026-12-04T10:04:44Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── Inception scoring exception (T-2186 Slice 2 / T-2188). See 050-Inceptions.md §Scoring Exception. ──
@@ -178,15 +178,15 @@ We will know that we are successful when we see 2 consumers running `designer ro
 
 ### Agent
 <!-- @auto-tick-on-decide -->
-- [ ] Problem statement validated
+- [x] Problem statement validated
 <!-- @auto-tick-on-decide -->
-- [ ] Assumptions tested
+- [x] Assumptions tested
 <!-- @auto-tick-on-decide -->
-- [ ] Recommendation written with rationale
+- [x] Recommendation written with rationale
 
 ### Human
 <!-- @auto-tick-on-decide -->
-- [ ] [REVIEW] Review exploration findings and approve go/no-go decision
+- [x] [REVIEW] Review exploration findings and approve go/no-go decision
   **Why you:** direction — a new command the designer ships to its consumers, with what it may and may not do to their maps, and `fw inception decide` is the operator's
   **Steps:**
   1. Run: `fw task review T-XXX` (opens Watchtower with recommendation, assumptions, research artifacts)
@@ -256,7 +256,11 @@ Build tasks after GO: (a) `designer roundtrip` with its tests; (b) `designer exp
 
 ## Decision
 
-<!-- Filled at completion via: fw inception decide T-XXX go|no-go --rationale "..." -->
+**Decision**: GO
+
+**Rationale**: Operator GO 2026-12-03. Both consumers want it (report docs/reports/T-1548-designer-cli.md; Greenfield msg b55b0792, AEF msg eef7c915): roundtrip and export first, layout later. On the consumer's host against the pinned artifact (sha256 checked), offline (one served base URL allowed for Greenfield), never in place without --write, never another map, loud failures (no headless browser, 0 nodes loaded, sha mismatch), stable exit codes and a machine-readable diff, version and node count printed; shipped in the authoring kit; each verb tested to give the browser's bytes. Build tasks: roundtrip, export, shipping in the kit.
+
+**Date**: 2026-12-04T10:04:43Z
 
 ## Updates
 
@@ -265,3 +269,41 @@ Build tasks after GO: (a) `designer roundtrip` with its tests; (b) `designer exp
 
 ### 2026-12-03T11:20:03Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-04T10:04:43Z — inception-decision [inception-workflow]
+- **Action:** Recorded inception decision
+- **Decision:** GO
+- **Rationale:** Operator GO 2026-12-03. Both consumers want it (report docs/reports/T-1548-designer-cli.md; Greenfield msg b55b0792, AEF msg eef7c915): roundtrip and export first, layout later. On the consumer's host against the pinned artifact (sha256 checked), offline (one served base URL allowed for Greenfield), never in place without --write, never another map, loud failures (no headless browser, 0 nodes loaded, sha mismatch), stable exit codes and a machine-readable diff, version and node count printed; shipped in the authoring kit; each verb tested to give the browser's bytes. Build tasks: roundtrip, export, shipping in the kit.
+
+### 2026-12-04T10:04:44Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+- **Reason:** Inception decision: GO
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-b080f5c2
+- **Timestamp:** 2026-12-04T10:04:46Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Verification-level findings:**
+
+  1. **disposition-incomplete** (partial, heuristic) @ ## Open Questions: IW-1
+     - evidence: `IW-1 disposition='answered' but rationale has no evidence citation (T-NNNN, file:line, docs/reports/, G-/L-/D-id, dialogue-log, or commit hash)`
+  2. **disposition-incomplete** (partial, heuristic) @ ## Open Questions: IW-2
+     - evidence: `IW-2 disposition='answered' but rationale has no evidence citation (T-NNNN, file:line, docs/reports/, G-/L-/D-id, dialogue-log, or commit hash)`
+
+## Recommendation Verdict (v1.0)
+
+- **Scan ID:** RC-b046e189
+- **Timestamp:** 2026-12-04T10:04:46Z
+- **Overall:** CONFIRMED
+- **Claims:** 2
+
+| Claim | Type | Status |
+|-------|------|--------|
+| `T-1507` | task | ✓ pass |
+| `T-1534` | task | ✓ pass |
