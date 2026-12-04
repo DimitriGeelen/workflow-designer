@@ -8,13 +8,13 @@ description: >
   tools/build-authoring-kit.py to copy it (e.g. as DESIGNER.md or designer/SKILL.md,
   one SKILL.md per directory), SHA256SUMS, the kit's own legs, and a release.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [authoring-kit, skill, aef]
-components: []
+components: [tests/test_t974_authoring_kit.py, tools/build-authoring-kit.py]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -43,8 +43,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-25T09:29:47Z
-last_update: '2026-11-29T08:27:50Z'
-date_finished:
+last_update: 2026-12-04T17:56:21Z
+date_finished: 2026-12-04T17:56:21Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -98,11 +98,12 @@ the kit's own SKILL.md points to it.
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] `tools/build-authoring-kit.py` copies `skills/workflow-designer/SKILL.md` to `designer/SKILL.md` in the kit
+- [x] `tools/build-authoring-kit.py` copies `skills/workflow-designer/SKILL.md` to `designer/SKILL.md` in the kit
   (byte-identical; listed in SHA256SUMS; docstring CONTENTS updated); two builds stay byte-identical
-- [ ] The kit's SKILL.md (`docs/authoring-kit/SKILL.md`) points to `designer/SKILL.md` for driving the designer
-- [ ] The kit's own legs and the release's checks pass (kit build, SHA256SUMS verify; core green); the next release
-  carries it (its release job checks `designer/SKILL.md` exists)
+- [x] The kit's SKILL.md (`docs/authoring-kit/SKILL.md`) points to `designer/SKILL.md` for driving the designer
+- [x] The kit's own legs and the release's checks pass (kit build, SHA256SUMS verify; core green); the next release
+  carries it (its release job checks `designer/SKILL.md` exists) — 0.55.0-be.1 (job 194, core green 10:27Z): the
+  kit's designer/SKILL.md is byte-identical to the skill and SHA256SUMS verifies (checked 2026-12-04)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -393,3 +394,16 @@ grep -q "DESIGNER_SKILL" tools/build-authoring-kit.py
 ### 2026-11-29T08:27:49Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-04T17:56:21Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-9348550f
+- **Timestamp:** 2026-12-04T17:56:24Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none
