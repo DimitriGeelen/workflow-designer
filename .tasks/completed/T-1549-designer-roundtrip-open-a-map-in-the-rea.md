@@ -11,13 +11,13 @@ description: >
   map did not load (0 nodes). Tested against the browser path byte for byte, with
   teeth.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [cli, designer]
-components: []
+components: [tests/run-bridge-tests.sh, tests/test_t1549_roundtrip.py, tools/_t1549-save-reference-cdp.mjs, tools/designer.mjs]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -46,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-04T10:06:05Z
-last_update: '2026-12-04T13:04:19Z'
-date_finished:
+last_update: 2026-12-04T22:54:36Z
+date_finished: 2026-12-04T22:54:36Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -106,7 +106,7 @@ input written, loud failures, stable exit codes, a machine-readable diff, versio
 - [x] It writes only to `--out` (never the input: `--out` equal to the input is refused); without `--out` it writes nothing
 - [x] Loud failures, exit 2 with the reason: no headless browser found (CHROME, PATH, the Playwright cache); the artifact missing or its sha256 not the `--sha256` given; the map not loaded (0 nodes, or not XML)
 - [x] Tested (`tests/test_t1549_roundtrip.py`, core or browser tier as its cost says): a designer save roundtrips to exit 0 and its output equals the browser's `buildBpmnXml` for the same file; T-1507's teeth: a lane with another tool's attribute differs (exit 1, the attribute named in the diff) through designer 0.53.0 and not through the current one; each failure path above exits 2 with its reason
-- [ ] The browser tier and core green before the push
+- [x] The browser tier and core green before the push (round 3 at 501648f8c: browser and core green on the pool AND here; rounds 1-2 red, see Decisions and the commits)
 
 **Design notes for the build (2026-12-04, written at the end of the session, before any code):**
 - `tools/designer.mjs`, self-contained (no repo modules) so T-1551 can ship it in the kit unchanged: Node 22's global
@@ -311,7 +311,7 @@ input written, loud failures, stable exit codes, a machine-readable diff, versio
 node --check tools/designer.mjs
 node --check tools/_t1549-save-reference-cdp.mjs
 python3 tests/test_t1549_roundtrip.py
-bash tests/run-bridge-tests.sh --list-legs 2>/dev/null | grep -q test_t1549_roundtrip
+grep -q '^leg browser "test_t1549_roundtrip" _leg_t1549$' tests/run-bridge-tests.sh
 
 ## RCA
 
@@ -421,3 +421,16 @@ bash tests/run-bridge-tests.sh --list-legs 2>/dev/null | grep -q test_t1549_roun
 
 ### 2026-12-04T13:04:18Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-04T22:54:36Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-dcad989b
+- **Timestamp:** 2026-12-04T22:55:03Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none

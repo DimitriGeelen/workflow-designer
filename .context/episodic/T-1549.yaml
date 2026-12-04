@@ -1,0 +1,97 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1549: designer roundtrip: open a map in the real designer headless, save to a new file, report the difference
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-04T22:55:12Z
+# ============================================================================
+
+task_id: T-1549
+task_name: "designer roundtrip: open a map in the real designer headless, save to a new file, report the difference"
+workflow_type: build
+enrichment_status: complete  # AC checked + decisions recorded
+
+# Timeline
+created: 2026-12-04T10:06:05Z
+completed: 2026-12-04T22:54:36Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-04T14:05:33+01:00
+last_commit: 2026-12-04T23:36:13+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  criteria and design notes for designer roundtrip (written at session end, before any code). designer.mjs roundtrip — open a map in the real designer headless, report what a Save changes. designer.mjs makes its profile with tools/_cdp-profile.mjs and passes --disable-dev-shm-usage. a browser that dies at start is reported at once with what it said; one retry without the sandbox when it names the sandbox; Node < 22 refused
+
+# Key outcomes
+outcomes:
+  - '`roundtrip` opens the map in the given designer artifact headless (a fresh profile, every non-file request blocked: offline), saves with the designer''s own `buildBpmnXml` and compares with the input: exit 0 identical, 1 differs, 2 error; `--json` prints `{designer_version, nodes, identical, diff:[…]}`; stderr always names the designer version and the node count'
+  - 'It writes only to `--out` (never the input: `--out` equal to the input is refused); without `--out` it writes nothing'
+  - 'Loud failures, exit 2 with the reason: no headless browser found (CHROME, PATH, the Playwright cache); the artifact missing or its sha256 not the `--sha256` given; the map not loaded (0 nodes, or not XML)'
+  - 'Tested (`tests/test_t1549_roundtrip.py`, core or browser tier as its cost says): a designer save roundtrips to exit 0 and its output equals the browser''s `buildBpmnXml` for the same file; T-1507''s teeth: a lane with another tool''s attribute differs (exit 1, the attribute named in the diff) through designer 0.53.0 and not through the current one; each failure path above exits 2 with its reason'
+  - 'The browser tier and core green before the push (round 3 at 501648f8c: browser and core green on the pool AND here; rounds 1-2 red, see Decisions and the commits)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  - decision: '2026-12-04 — designer.mjs uses tools/_cdp-profile.mjs instead of being fully self-contained'
+    chose: 'import `./_cdp-profile.mjs` (makeProfileDir / removeProfileDir / registerChrome) and launch with `--disable-dev-shm-usage`; T-1551 ships `_cdp-profile.mjs` beside `designer.mjs` in the kit, both unchanged.'
+    rationale: 'the first gate round (f765c0038) was red on the pool and here: the T-1247 census (a profile made without the helper is left behind on a signal or a SIGKILL; the design note''s `finally` cleanup does not run then) and T-1523 (Chrome without the shm flag crashes on a small /dev/shm). Both guards protect consumers'' hosts as much as ours.'
+    alternatives_rejected: ['an exemption for designer.mjs in the census (it weakens a guard for the one tool that runs on other people''s machines); copying the helper''s logic inline (two definitions of one rule, which T-1247 exists to prevent).']
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.fabric/components/tests-test_t1549_roundtrip.yaml'
+  - '.fabric/components/tools-_t1549-save-reference-cdp.yaml'
+  - '.fabric/components/tools-designer.yaml'
+  - '.tasks/active/T-1549-designer-roundtrip-open-a-map-in-the-rea.md'
+  - '.tasks/active/T-1552-be1-tag-missing-on-the-github-mirror-a-t.md'
+  - 'tests/run-bridge-tests.sh'
+  - 'tests/test_t1549_roundtrip.py'
+  - 'tools/_t1549-save-reference-cdp.mjs'
+  - 'tools/designer.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-04T14:05:33'
+    action: 'T-1549: criteria and design notes for designer roundtrip (written at session end, before any code)'
+  - time: '2026-12-04T22:59:58'
+    action: 'T-1549: designer.mjs roundtrip — open a map in the real designer headless, report what a Save changes'
+  - time: '2026-12-04T23:17:13'
+    action: 'T-1549: designer.mjs makes its profile with tools/_cdp-profile.mjs and passes --disable-dev-shm-usage'
+  - time: '2026-12-04T23:36:13'
+    action: 'T-1549: a browser that dies at start is reported at once with what it said; one retry without the sandbox when it names the sandbox; Node < 22 refused'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 4 commit(s), 768 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [cli, designer]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 768
+  commits: 5
+  files_changed: 12
+  lines_added: 1263
+  lines_removed: 49
+  footprint_refreshed_at: '2026-12-04T22:55:21Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1549-designer-roundtrip-open-a-map-in-the-rea.md
+generated_by: context-agent-hybrid
