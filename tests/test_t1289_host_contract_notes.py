@@ -10,6 +10,7 @@ never demonstrated is a guard nobody has reason to trust (T-560).
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -41,8 +42,9 @@ def _semver(v):
 def notes_file(notes_dir, version):
     """T-1315: the newest RELEASE-NOTES-<v>.md with v >= VERSION, or None. VERSION moves only inside the release job, so
     between releases src can already call an endpoint the last (published) release does not; the next release's drafted
-    notes are the ones that must name it. Never a lower version's notes."""
-    base = _semver(version)
+    notes are the ones that must name it. Never a lower version's notes. A bleeding-edge VERSION (X.Y.Z-be.N, T-1539)
+    counts as its target stable X.Y.Z: its notes are the stable's, drafted (as tools/_t1425-shared-contracts.py)."""
+    base = _semver(re.sub(r"-be\.\d+$", "", version))
     best = None
     for f in os.listdir(notes_dir) if base and os.path.isdir(notes_dir) else []:
         if not (f.startswith("RELEASE-NOTES-") and f.endswith(".md")):

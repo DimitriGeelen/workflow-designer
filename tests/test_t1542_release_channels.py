@@ -167,11 +167,13 @@ def g(*a):
     return subprocess.run([sys.executable, gen] + list(a), capture_output=True, text=True)
 
 
-cur = open(os.path.join(ROOT, 'VERSION')).read().strip()
-nxt_be = '%s.%s.%s-be.1' % (lambda p: (p[0], p[1] + 1, 0))(tuple(int(x) for x in cur.split('-')[0].split('.')))
-nxt_st = nxt_be.split('-')[0]
-jb = g('be', '--version', nxt_be, '--task', 'T-1542', '--why', 'test', '--print')
-js = g('stable', '--version', nxt_st, '--task', 'T-1542', '--why', 'test', '--print')
+# Fixed versions with an explicit --prev: the generator's checks are measured, not the repo's own VERSION (which a
+# be cut moves: with VERSION 0.55.0-be.1, "the next stable" 0.55.0 IS newer, so the first version of this leg went red
+# inside release job 194).
+PREV = '0.54.0'
+nxt_be, nxt_st = '0.55.0-be.1', '0.55.0'
+jb = g('be', '--version', nxt_be, '--prev', PREV, '--task', 'T-1542', '--why', 'test', '--print')
+js = g('stable', '--version', nxt_st, '--prev', PREV, '--task', 'T-1542', '--why', 'test', '--print')
 
 
 def syntax(text):
@@ -185,11 +187,12 @@ st_ok = (js.returncode == 0 and syntax(js.stdout) and 'FIELD-EVIDENCE-$V.md' in 
          and js.stdout.count("do_calibrate ") >= 2 and 'kit-calibration-gate.py check' in js.stdout
          and 'refs/heads/master' in js.stdout and '--force' not in js.stdout and '+$TAG' not in js.stdout
          and 'gh release create' in js.stdout)
-bad1 = g('be', '--version', nxt_st, '--task', 'T-1542', '--why', 'x', '--print')
-bad2 = g('stable', '--version', cur.split('-')[0], '--task', 'T-1542', '--why', 'x', '--print')
-leg(be_ok and st_ok and bad1.returncode != 0 and bad2.returncode != 0,
-    'C7 release-job.py: a be job and a stable job, each as its channel needs; mismatch and not-newer refused',
-    'be=%s stable=%s mismatch_refused=%s notnewer_refused=%s' % (be_ok, st_ok, bad1.returncode != 0, bad2.returncode != 0))
+bad1 = g('be', '--version', nxt_st, '--prev', PREV, '--task', 'T-1542', '--why', 'x', '--print')
+bad2 = g('stable', '--version', PREV, '--prev', PREV, '--task', 'T-1542', '--why', 'x', '--print')   # not newer than PREV
+bad3 = g('stable', '--version', '0.55.0', '--prev', '0.55.0-be.2', '--task', 'T-1542', '--why', 'x', '--print')   # newer: allowed
+leg(be_ok and st_ok and bad1.returncode != 0 and bad2.returncode != 0 and bad3.returncode == 0,
+    'C7 release-job.py: a be job and a stable job, each as its channel needs; mismatch and not-newer refused; a stable after its be cuts allowed',
+    'be=%s stable=%s mismatch_refused=%s notnewer_refused=%s stable_after_be=%s' % (be_ok, st_ok, bad1.returncode != 0, bad2.returncode != 0, bad3.returncode == 0))
 
 print('all legs passed' if not fails else '%d leg(s) FAILED' % fails)
 sys.exit(1 if fails else 0)
