@@ -1,0 +1,21 @@
+id: tests/test_t1549_roundtrip.py
+name: test_t1549_roundtrip
+type: script
+subsystem: tests
+location: tests/test_t1549_roundtrip.py
+tags: []
+
+purpose: "T-1549 — `node tools/designer.mjs roundtrip` (T-1548 GO, build 1 of 3): open a map in the real designer headless, take what Save writes, compare it with the input."
+purpose_source: docstring
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-04
+created_by: unknown

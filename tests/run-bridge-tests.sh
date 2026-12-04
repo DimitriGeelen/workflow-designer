@@ -2682,6 +2682,21 @@ else
 fi
 }
 leg browser "test_t1544_outside_label" _leg_t1544
+_leg_t1549() {
+
+# ── T-1549 (T-1548 GO, build 1 of 3): `node tools/designer.mjs roundtrip` opens a map in the real designer headless and
+# compares what Save writes with the input (exit 0 same, 1 differs, 2 error). Its save equals the Save button's download
+# by another route (?load= over HTTP, real click); T-1507's lane attribute is kept by the current designer and dropped by
+# 0.53.0; each failure exits 2 with its reason and writes nothing; the input is never written. ~20 s.
+if python3 "$ROOT/tests/test_t1549_roundtrip.py" > "$TMP/leg-_t1549.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "designer.mjs roundtrip no longer reports what a Save writes, or a failure path is not loud (test_t1549_roundtrip.py; T-1549)"
+  show_output "$TMP/leg-_t1549.out" "test_t1549_roundtrip.py"
+  fail=$((fail + 1))
+fi
+}
+leg browser "test_t1549_roundtrip" _leg_t1549
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried

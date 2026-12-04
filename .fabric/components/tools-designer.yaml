@@ -1,0 +1,21 @@
+id: tools/designer.mjs
+name: designer
+type: script
+subsystem: instruments
+location: tools/designer.mjs
+tags: []
+
+purpose: "designer.mjs — drive the real workflow designer headless (T-1549; T-1548 GO, build 1 of 3)."
+purpose_source: header-comment
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-04
+created_by: unknown

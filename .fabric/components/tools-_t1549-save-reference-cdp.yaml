@@ -1,0 +1,21 @@
+id: tools/_t1549-save-reference-cdp.mjs
+name: _t1549-save-reference-cdp
+type: script
+subsystem: browser-harness
+location: tools/_t1549-save-reference-cdp.mjs
+tags: []
+
+purpose: "T-1549 — the reference for `designer.mjs roundtrip`: what a person's Save writes for a map, reached by another route than the tool takes, so the two can be compared byte for byte."
+purpose_source: header-comment
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-04
+created_by: unknown

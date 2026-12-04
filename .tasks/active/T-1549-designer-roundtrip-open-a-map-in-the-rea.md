@@ -102,10 +102,10 @@ input written, loud failures, stable exit codes, a machine-readable diff, versio
 ## Acceptance Criteria
 
 ### Agent
-- [ ] `roundtrip` opens the map in the given designer artifact headless (a fresh profile, every non-file request blocked: offline), saves with the designer's own `buildBpmnXml` and compares with the input: exit 0 identical, 1 differs, 2 error; `--json` prints `{designer_version, nodes, identical, diff:[…]}`; stderr always names the designer version and the node count
-- [ ] It writes only to `--out` (never the input: `--out` equal to the input is refused); without `--out` it writes nothing
-- [ ] Loud failures, exit 2 with the reason: no headless browser found (CHROME, PATH, the Playwright cache); the artifact missing or its sha256 not the `--sha256` given; the map not loaded (0 nodes, or not XML)
-- [ ] Tested (`tests/test_t1549_roundtrip.py`, core or browser tier as its cost says): a designer save roundtrips to exit 0 and its output equals the browser's `buildBpmnXml` for the same file; T-1507's teeth: a lane with another tool's attribute differs (exit 1, the attribute named in the diff) through designer 0.53.0 and not through the current one; each failure path above exits 2 with its reason
+- [x] `roundtrip` opens the map in the given designer artifact headless (a fresh profile, every non-file request blocked: offline), saves with the designer's own `buildBpmnXml` and compares with the input: exit 0 identical, 1 differs, 2 error; `--json` prints `{designer_version, nodes, identical, diff:[…]}`; stderr always names the designer version and the node count
+- [x] It writes only to `--out` (never the input: `--out` equal to the input is refused); without `--out` it writes nothing
+- [x] Loud failures, exit 2 with the reason: no headless browser found (CHROME, PATH, the Playwright cache); the artifact missing or its sha256 not the `--sha256` given; the map not loaded (0 nodes, or not XML)
+- [x] Tested (`tests/test_t1549_roundtrip.py`, core or browser tier as its cost says): a designer save roundtrips to exit 0 and its output equals the browser's `buildBpmnXml` for the same file; T-1507's teeth: a lane with another tool's attribute differs (exit 1, the attribute named in the diff) through designer 0.53.0 and not through the current one; each failure path above exits 2 with its reason
 - [ ] The browser tier and core green before the push
 
 **Design notes for the build (2026-12-04, written at the end of the session, before any code):**
@@ -308,6 +308,10 @@ input written, loud failures, stable exit codes, a machine-readable diff, versio
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node --check tools/designer.mjs
+node --check tools/_t1549-save-reference-cdp.mjs
+python3 tests/test_t1549_roundtrip.py
+bash tests/run-bridge-tests.sh --list-legs 2>/dev/null | grep -q test_t1549_roundtrip
 
 ## RCA
 
