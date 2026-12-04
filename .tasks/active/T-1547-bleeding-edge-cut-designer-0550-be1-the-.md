@@ -72,6 +72,17 @@ T-1520 (the kit carries designer/SKILL.md). Validator unchanged since 0.52.0.
 on origin, MANIFEST `channel: "be"`, `kit_calibrated: false`, the kit holding `designer/SKILL.md`; AEF and Greenfield
 told (tag, sha256, bytes, "be cut").
 
+**State at 2026-12-04 (end of session, budget gate):** the cut IS on origin. Job 196's step 1 ran core on HEAD
+bc5b2ae7b (pool and local green, 10:27:59Z) before its force push was refused; the automatic handover's
+`git push --follow-tags` then carried bleeding-edge and tag designer-v0.55.0-be.1 (4e5846aa7 -> 71d47ec8b). Browser
+tier green in job 194 step 5. Job 197 retired (not needed). Measured: artifact sha256
+cf2f7352803ef78a315e7686f8422ac6603e18eeaf1f4187c3a5206e817ac0ce, 1517430 bytes; kit SHA256SUMS sha256
+e612db25e06d42f4fa839baae908351456e568acac1a107279e5835e222d998c, holds designer/SKILL.md; origin MANIFEST
+channel "be", kit_calibrated false, supersedes 0.54.0; pin check BEHIND 1 (AEF 0.54.0). **NOT YET DONE: the
+announcement to AEF (consult-999-Agentic-Engineering-Framework) and Greenfield (gf-designer-edit-2026-12-02)** —
+the next session sends it (tag, sha256, bytes, kit hash, "be cut", kit uncalibrated, what it brings per the notes),
+then closes T-1547 and T-1520.
+
 ## Acceptance Criteria
 
 ### Agent
