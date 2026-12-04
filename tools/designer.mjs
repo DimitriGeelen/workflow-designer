@@ -118,24 +118,28 @@ function cdpConnect(wsUrl) {
   });
 }
 
-async function launch(browser, profile, started) {
+async function launch(browser, profile, started, noSandbox) {
   // --disable-dev-shm-usage: a small /dev/shm (containers, pool nodes) crashes the renderer otherwise (T-1523)
   const args = ['--headless=new', '--disable-dev-shm-usage', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
     '--no-default-browser-check', '--disable-gpu', '--disable-extensions', '--disable-background-networking',
     '--disable-component-update', '--disable-sync', '--allow-file-access-from-files', '--window-size=1440,900', 'about:blank'];
-  if (typeof process.getuid === 'function' && process.getuid() === 0) args.unshift('--no-sandbox');   // Chrome refuses root otherwise
+  // Chrome refuses root without it; elsewhere only on the retry after a sandbox failure (roundtrip)
+  if (noSandbox || (typeof process.getuid === 'function' && process.getuid() === 0)) args.unshift('--no-sandbox');
   const proc = spawn(browser, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   started(proc);   // the caller can kill it even when the start below fails
   let stderr = '';
   proc.stderr.on('data', d => { stderr = (stderr + d).slice(-2000); });
+  // A browser killed by a signal (Chrome's FATAL checks abort with SIGTRAP, e.g. "No usable sandbox") exits with code
+  // null and a signal name: both count as an exit, so a crash is reported at once, not as a 20 s wait.
   let exited = null;
-  proc.on('exit', code => { exited = code; });
+  proc.on('exit', (code, signal) => { exited = code !== null ? `exit code ${code}` : `killed by ${signal}`; });
   proc.on('error', e => { exited = e.message; });
+  const said = () => { const t = stderr.trim().split('\n').filter(Boolean).slice(-3).join(' / '); return t ? `; it said: ${t}` : '; it printed nothing'; };
   const portFile = join(profile, 'DevToolsActivePort');
   const t0 = Date.now();
   while (!existsSync(portFile) || !readFileSync(portFile, 'utf8').includes('\n')) {
-    if (exited !== null) fail(`the browser (${browser}) exited before it was ready (${exited}): ${stderr.trim().split('\n').slice(-2).join(' / ')}`);
-    if (Date.now() - t0 > 20000) fail(`the browser (${browser}) did not open its DevTools port within 20 s`);
+    if (exited !== null) fail(`the browser (${browser}) exited before it was ready (${exited})${said()}`);
+    if (Date.now() - t0 > 20000) fail(`the browser (${browser}) did not open its DevTools port within 20 s${said()}`);
     await sleep(50);
   }
   const port = readFileSync(portFile, 'utf8').split('\n')[0].trim();
@@ -194,8 +198,8 @@ async function roundtrip(o) {
   if (!/<\s*([A-Za-z_][\w.-]*:)?definitions\b/.test(text)) fail('map did not load: not BPMN XML (no definitions element)');
 
   const browser = findBrowser();
-  const profile = makeProfileDir('designer-roundtrip-');   // removed on exit and on SIGINT/SIGTERM/SIGHUP (T-1247)
-  let proc = null, c = null;
+  let profile = makeProfileDir('designer-roundtrip-');   // removed on exit and on SIGINT/SIGTERM/SIGHUP (T-1247)
+  let proc = null, c = null, sandboxNote = null;
   // The browser is killed and its exit awaited before its profile is removed (a live Chrome writes into it).
   const cleanup = async () => {
     if (c) c.close();
@@ -207,7 +211,18 @@ async function roundtrip(o) {
     removeProfileDir(profile);
   };
   try {
-    const l = await launch(browser, profile, p => { proc = p; registerChrome(profile, p); });
+    const started = p => { proc = p; registerChrome(profile, p); };
+    let l;
+    try { l = await launch(browser, profile, started, false); }
+    catch (e) {
+      // A host without user namespaces for Chrome's sandbox (containers, WSL, a restricting AppArmor) makes Chrome abort
+      // naming the sandbox. Only then: once more without it, said in the report. The page is a local file, offline.
+      if (!(e instanceof Fail) || !/sandbox/i.test(e.message)) throw e;
+      removeProfileDir(profile);
+      profile = makeProfileDir('designer-roundtrip-');
+      l = await launch(browser, profile, started, true);
+      sandboxNote = 'the browser could not start its sandbox on this host, so it ran with --no-sandbox (the page is a local file and offline)';
+    }
     c = await cdpConnect(await pageTarget(l.port));
     const dialogs = [], blocked = [], errors = [];
     c.on('Page.javascriptDialogOpening', p => { dialogs.push(p.message); c.send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {}); });
@@ -252,7 +267,7 @@ async function roundtrip(o) {
     const outBytes = Buffer.from(saved, 'utf8');
     const identical = Buffer.compare(outBytes, inBytes) === 0;
     const { diff, total } = identical ? { diff: [], total: 0 } : lineDiff(text, saved);
-    const notes = [];
+    const notes = sandboxNote ? [sandboxNote] : [];
     if (!/<aef:workflowMeta\b[^>]*\suuid="/.test(text.replace(/<!--[\s\S]*?-->/g, '')))
       notes.push('the map has no aef:workflowMeta uuid: the designer mints one on every open, so its save always differs until the uuid is saved into the map');
     if (inBytes[0] === 0xef && inBytes[1] === 0xbb && inBytes[2] === 0xbf) notes.push('the map starts with a UTF-8 byte order mark, which a save does not write');
@@ -267,6 +282,7 @@ async function main() {
   let o;
   try {
     o = parseArgs(process.argv.slice(2));
+    if (typeof WebSocket !== 'function') fail(`Node ${process.versions.node} is too old: this command needs Node 22 or newer (its global WebSocket)`);
     const r = await roundtrip(o);
     if (o.out) writeFileSync(o.out, r.saved);
     const head = `designer ${r.version}, ${r.nodes} nodes: ${r.identical ? 'the save is identical to the input'

@@ -10,7 +10,8 @@ take what Save writes, compare it with the input.
   R3 T-1507's teeth: a lane carrying camunda:candidateGroups, stabilised by one save, is identical through the current
      designer (exit 0) and differs through dist 0.53.0 (exit 1), the removed line naming the attribute
   R4 a map with no workflowMeta uuid differs on every open, and the report says why (a note on stderr and in --json)
-  R5 each failure exits 2 with its reason, and writes nothing: no browser (CHROME missing), the artifact missing, its
+  R5 each failure exits 2 with its reason, and writes nothing: no browser (CHROME missing), a browser that crashes at
+     start (killed by a signal: reported at once with what it said), the artifact missing, its
      sha256 not the --sha256 given, --out the input (also through a symlink), not BPMN XML, XML that does not parse,
      a map with 0 nodes; a right --sha256 is accepted
   R6 the input is never written, and without --out nothing is written beside it
@@ -133,8 +134,14 @@ def main():
         empty = os.path.join(tmp, 'empty.bpmn')
         open(empty, 'w').write('<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"><bpmn:process id="p"/></bpmn:definitions>')
         o = os.path.join(tmp, 'never.bpmn')
+        # a browser that dies by a signal at start (Chrome's FATAL checks abort with SIGTRAP): reported at once, in its words
+        crash = os.path.join(tmp, 'crashing-chrome')
+        open(crash, 'w').write('#!/bin/sh\necho "FATAL: No usable sandbox!" >&2\nkill -TRAP $$\n')
+        os.chmod(crash, 0o755)
         cases = [
             ('no browser', (s1, CURRENT, '--out', o), {'CHROME': os.path.join(tmp, 'no-chrome')}, 'no headless browser found'),
+            ('the browser crashes at start', (s1, CURRENT, '--out', o), {'CHROME': crash},
+             'exited before it was ready (killed by SIGTRAP); it said: FATAL: No usable sandbox!'),
             ('artifact missing', (s1, os.path.join(tmp, 'nope.html'), '--out', o), None, 'designer artifact not found'),
             ('sha256 not the one given', (s1, CURRENT, '--sha256', '0' * 64, '--out', o), None, f'sha256 is {art_sha}, not the --sha256 given'),
             ('--out is the input', (s1, CURRENT, '--out', s1), None, 'never writes its input'),
