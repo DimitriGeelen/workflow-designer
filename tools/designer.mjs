@@ -1,7 +1,11 @@
 #!/usr/bin/env node
-// designer.mjs — drive the real workflow designer headless (T-1549; T-1548 GO, build 1 of 3).
+// designer.mjs — drive the real workflow designer headless (T-1548 GO: roundtrip T-1549, export T-1550).
 //
 //   node tools/designer.mjs roundtrip <map.bpmn> --designer <artifact.html> [--sha256 <hex>] [--out <file>] [--json]
+//   node tools/designer.mjs export    <map.bpmn> --designer <artifact.html> (--svg | --png [scale]) --out <file>
+//                                     [--sha256 <hex>] [--json]
+//
+// Both open the map in the given designer artifact exactly as File > Open does, in one shared opening (withMap).
 //
 // roundtrip: opens the map in the given designer artifact exactly as File > Open does (the file decoded as UTF-8,
 // adoptImportedXml(text, {userImport: true}), openingZoom()), then takes what Save writes (buildBpmnXml(state), the
@@ -12,6 +16,13 @@
 // stderr always names the designer version and the node count once the map is open. --json prints
 // {designer_version, nodes, identical, diff: [{op, before_line, after_line, text}], diff_total, diff_truncated, notes,
 // offline_blocked: [the URLs the page tried to reach and was refused]} on stdout.
+//
+// export: the picture the Export menu gives. --svg writes what Export > SVG downloads ('<?xml …?>' + buildExportSvg().svg);
+// --png [scale] what Export > PNG downloads (renderPng(scale); the menu offers 1, 2 and 4, any scale from 0.1 to 8 is
+// taken, default 1). The page's fonts are awaited and the map drawn once more before the picture is taken, as it is for
+// a person who looks before exporting. --out is required. exit 0 written, 2 error. --json prints {designer_version,
+// nodes, format, scale, width, height, bytes, out, fonts: {asked, missing}, notes, offline_blocked}. An exported picture
+// names its fonts and does not carry them; a note says which of them this host cannot draw.
 //
 // Rules (Greenfield's and AEF's, T-1548): offline (a fresh browser profile; every request that is not file:, data: or
 // blob: fails); the input is never written (--out equal to the input is refused); without --out nothing is written.
@@ -27,7 +38,10 @@ import { homedir } from 'node:os';
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-const USAGE = 'usage: node designer.mjs roundtrip <map.bpmn> --designer <artifact.html> [--sha256 <hex>] [--out <file>] [--json]';
+const USAGE = 'usage: node designer.mjs roundtrip <map.bpmn> --designer <artifact.html> [--sha256 <hex>] [--out <file>] [--json]\n'
+  + '       node designer.mjs export <map.bpmn> --designer <artifact.html> (--svg | --png [scale]) --out <file> [--sha256 <hex>] [--json]';
+const PNG_MIN = 0.1, PNG_MAX = 8;                    // the menu offers 1, 2 and 4
+const CANVAS_SIDE = 16384, CANVAS_AREA = 268435456;  // Chrome's limits for a canvas it can encode
 const DIFF_MAX = 200;
 const LOAD_TIMEOUT_MS = Number(process.env.DESIGNER_TIMEOUT_MS || 60000);
 
@@ -38,8 +52,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function parseArgs(argv) {
   const [cmd, ...rest] = argv;
   if (cmd === '-h' || cmd === '--help') { console.log(USAGE); process.exit(0); }
-  if (cmd !== 'roundtrip') fail(cmd ? `unknown command '${cmd}' (${USAGE})` : USAGE);
-  const o = { map: null, designer: null, sha256: null, out: null, json: false };
+  if (cmd !== 'roundtrip' && cmd !== 'export') fail(cmd ? `unknown command '${cmd}'\n${USAGE}` : USAGE);
+  const o = { cmd, map: null, designer: null, sha256: null, out: null, json: false, format: null, scale: 1 };
+  const picture = f => { if (cmd !== 'export') fail(`--${f} belongs to export, not ${cmd}`); if (o.format) fail('one picture format only: --svg or --png, not both'); o.format = f; };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     const val = () => { if (i + 1 >= rest.length) fail(`${a} needs a value`); return rest[++i]; };
@@ -47,12 +62,25 @@ function parseArgs(argv) {
     else if (a === '--sha256') o.sha256 = val().toLowerCase();
     else if (a === '--out') o.out = val();
     else if (a === '--json') o.json = true;
+    else if (a === '--svg') picture('svg');
+    else if (a === '--png') {
+      picture('png');
+      if (i + 1 < rest.length && /^[0-9.]+x?$/i.test(rest[i + 1])) {   // an optional scale: 2, 2x, 0.5
+        const raw = rest[++i], n = Number(raw.replace(/x$/i, ''));
+        if (!Number.isFinite(n) || n < PNG_MIN || n > PNG_MAX) fail(`--png scale '${raw}' is not a number from ${PNG_MIN} to ${PNG_MAX}`);
+        o.scale = n;
+      }
+    }
     else if (a.startsWith('--')) fail(`unknown option ${a}`);
     else if (o.map === null) o.map = a;
     else fail(`one map only (got '${o.map}' and '${a}')`);
   }
   if (!o.map) fail(`no map given (${USAGE})`);
   if (!o.designer) fail(`no --designer artifact given (${USAGE})`);
+  if (cmd === 'export') {
+    if (!o.format) fail('export needs a picture format: --svg or --png [scale]');
+    if (!o.out) fail('export needs --out <file> (a picture is never written to the terminal)');
+  }
   return o;
 }
 
@@ -184,11 +212,13 @@ export function lineDiff(a, b, max = DIFF_MAX) {
   return { diff: out.slice(0, max), total: out.length };
 }
 
-async function roundtrip(o) {
+// Opens the map in the designer as File > Open does and hands the open page to `body`. The browser and its profile are
+// gone when it returns. Every command goes through here, so each has the same rules and the same loud failures.
+async function withMap(o, body) {
   const mapPath = resolve(o.map), designerPath = resolve(o.designer);
   if (!existsSync(mapPath)) fail(`map not found: ${o.map}`);
   if (!existsSync(designerPath)) fail(`designer artifact not found: ${o.designer}`);
-  if (o.out && samePath(o.out, mapPath)) fail(`--out is the input map (${o.out}): roundtrip never writes its input`);
+  if (o.out && samePath(o.out, mapPath)) fail(`--out is the input map (${o.out}): ${o.cmd} never writes its input`);
   if (o.out && samePath(o.out, designerPath)) fail(`--out is the designer artifact (${o.out})`);
   const art = readFileSync(designerPath);
   const artSha = createHash('sha256').update(art).digest('hex');
@@ -262,20 +292,90 @@ async function roundtrip(o) {
     if (dialogs.length) fail(`map did not load in designer ${version}: ${dialogs[0]}`);
     if (r.err) fail(`map did not load in designer ${version}: ${r.err}`);
     if (!r.nodes) fail(`map did not load in designer ${version}: 0 nodes`);
-    const saved = await evalJs(`buildBpmnXml(state)`);
+    return await body({ evalJs, version, nodes: r.nodes, text, inBytes, blocked, notes: sandboxNote ? [sandboxNote] : [] });
+  } finally {
+    await cleanup();
+  }
+}
+
+function roundtrip(o) {
+  return withMap(o, async m => {
+    const { version, text, inBytes, notes } = m;
+    const saved = await m.evalJs(`buildBpmnXml(state)`);
     if (typeof saved !== 'string' || !saved.length) fail(`designer ${version} produced no save`);
     const outBytes = Buffer.from(saved, 'utf8');
     const identical = Buffer.compare(outBytes, inBytes) === 0;
     const { diff, total } = identical ? { diff: [], total: 0 } : lineDiff(text, saved);
-    const notes = sandboxNote ? [sandboxNote] : [];
     if (!/<aef:workflowMeta\b[^>]*\suuid="/.test(text.replace(/<!--[\s\S]*?-->/g, '')))
       notes.push('the map has no aef:workflowMeta uuid: the designer mints one on every open, so its save always differs until the uuid is saved into the map');
     if (inBytes[0] === 0xef && inBytes[1] === 0xbb && inBytes[2] === 0xbf) notes.push('the map starts with a UTF-8 byte order mark, which a save does not write');
     if (!identical && total === 0) notes.push('the save differs only in bytes the line diff does not show (line endings or the final newline)');
-    return { version, nodes: r.nodes, identical, diff, total, notes, saved: outBytes, blocked };
-  } finally {
-    await cleanup();
+    return { version, nodes: m.nodes, identical, diff, total, notes, saved: outBytes, blocked: m.blocked };
+  });
+}
+
+// Which of the fonts a picture asks for this host cannot draw. An exported picture names its fonts and does not carry
+// them: the designer draws a PNG from the SVG as an image, and an image sees the host's fonts only, never the page's
+// embedded ones (measured 2026-12-05: on a host without Outfit the PNG's labels come out in the host's sans). So the
+// probe draws a line of text as an SVG image twice, once asking for the family and once for the fallback alone: the
+// same pixels mean the family is not there.
+const FONT_PROBE = `(async function(svgText){
+  var fams = {};
+  (svgText.replace(/&quot;/g, "'").match(/font-family:[^;"]*/g) || []).forEach(function(f){
+    var first = f.slice(12).split(',')[0].trim().replace(/^'|'$/g, '');
+    if (first && !/^(serif|sans-serif|monospace|system-ui|cursive|fantasy)$/i.test(first)) fams[first] = 1; });
+  function draw(family){ return new Promise(function(res){
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="40"><text x="2" y="28" font-size="24" font-family="' + family + '">Handgloves 0123 wiQ</text></svg>';
+    var img = new Image();
+    img.onload = function(){ var c = document.createElement('canvas'); c.width = 400; c.height = 40;
+      var g = c.getContext('2d'); g.drawImage(img, 0, 0); res(c.toDataURL()); };
+    img.onerror = function(){ res(null); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); }
+  var missing = [], names = Object.keys(fams).sort();
+  for (var i = 0; i < names.length; i++) {
+    var withIt = await draw("'" + names[i] + "', serif"), alone = await draw('serif');
+    var withMono = await draw("'" + names[i] + "', monospace"), mono = await draw('monospace');
+    if (withIt && withIt === alone && withMono === mono) missing.push(names[i]);
   }
+  return { asked: names, missing: missing };
+})`;
+
+// The picture the Export menu gives (T-1550). The designer's own two functions, nothing drawn here.
+function exportPicture(o) {
+  return withMap(o, async m => {
+    const { version, notes } = m;
+    if (!await m.evalJs(`typeof buildExportSvg === 'function' && typeof renderPng === 'function'`))
+      fail(`designer ${version} has no picture export (Export > SVG / PNG came with 0.44.0)`);
+    // The page's own fonts are awaited and the map drawn once more: the designer lays text out by measuring it, and
+    // a picture taken before its fonts are in measures another font.
+    const size = await m.evalJs(`(async function(){ await document.fonts.ready; renderAll(); await document.fonts.ready;
+      var ex = buildExportSvg(); return { width: ex.width, height: ex.height }; })()`);
+    const w = Math.round(size.width * o.scale), h = Math.round(size.height * o.scale);
+    if (o.format === 'png' && (w > CANVAS_SIDE || h > CANVAS_SIDE || w * h > CANVAS_AREA))
+      fail(`the picture would be ${w} x ${h} px at ${o.scale}x, more than the browser can encode (${CANVAS_SIDE} px a side, ${CANVAS_AREA} px in all): use a smaller --png scale, or --svg`);
+    let bytes;
+    const fonts = await m.evalJs(`${FONT_PROBE}(buildExportSvg().svg)`);
+    if (o.format === 'svg') {
+      const svg = await m.evalJs(`'<?xml version="1.0" encoding="UTF-8"?>\\n' + buildExportSvg().svg`);
+      if (typeof svg !== 'string' || svg.indexOf('<svg') < 0) fail(`designer ${version} produced no SVG`);
+      bytes = Buffer.from(svg, 'utf8');
+      if (fonts.asked.length) notes.push(`the SVG names its fonts (${fonts.asked.join(', ')}) and does not carry them: a viewer without them draws its own`
+        + (fonts.missing.length ? `; this host has no ${fonts.missing.join(', ')}` : ''));
+    } else {
+      if (fonts.missing.length) notes.push(`this host has no ${fonts.missing.join(', ')}: the PNG's text is drawn with the host's fallback fonts, not the designer's `
+        + `(the designer's Export does the same in a browser here; an exported picture does not carry the designer's fonts)`);
+      const b64 = await m.evalJs(`renderPng(${o.scale}).then(function(blob){ return new Promise(function(res, rej){
+        var fr = new FileReader();
+        fr.onload = function(){ res(String(fr.result).split(',')[1] || ''); };
+        fr.onerror = function(){ rej(new Error('the PNG could not be read back')); };
+        fr.readAsDataURL(blob); }); })`).catch(e => fail(`PNG export failed in designer ${version} (${w} x ${h} px): ${e.message.replace(/^designer error: (Error: )?/, '')}`));
+      bytes = Buffer.from(b64, 'base64');
+      if (bytes.length < 8 || bytes.readUInt32BE(0) !== 0x89504e47) fail(`designer ${version} produced no PNG`);
+    }
+    return { version, nodes: m.nodes, format: o.format, scale: o.format === 'png' ? o.scale : null,
+      width: o.format === 'png' ? w : size.width, height: o.format === 'png' ? h : size.height, bytes, notes, blocked: m.blocked,
+      fonts };
+  });
 }
 
 async function main() {
@@ -283,6 +383,16 @@ async function main() {
   try {
     o = parseArgs(process.argv.slice(2));
     if (typeof WebSocket !== 'function') fail(`Node ${process.versions.node} is too old: this command needs Node 22 or newer (its global WebSocket)`);
+    if (o.cmd === 'export') {
+      const x = await exportPicture(o);
+      writeFileSync(o.out, x.bytes);
+      process.stderr.write(`designer ${x.version}, ${x.nodes} nodes: ${x.format.toUpperCase()}${x.scale ? ` ${x.scale}x` : ''}, ${x.width} x ${x.height} px, ${x.bytes.length} bytes; written to ${o.out}\n`);
+      for (const n of x.notes) process.stderr.write(`note: ${n}\n`);
+      if (o.json) process.stdout.write(JSON.stringify({ designer_version: x.version, nodes: x.nodes, format: x.format, scale: x.scale,
+        width: x.width, height: x.height, bytes: x.bytes.length, out: o.out, fonts: x.fonts, notes: x.notes,
+        offline_blocked: [...new Set(x.blocked)].slice(0, 20) }, null, 2) + '\n');
+      process.exit(0);
+    }
     const r = await roundtrip(o);
     if (o.out) writeFileSync(o.out, r.saved);
     const head = `designer ${r.version}, ${r.nodes} nodes: ${r.identical ? 'the save is identical to the input'
@@ -300,7 +410,7 @@ async function main() {
     process.exit(r.identical ? 0 : 1);
   } catch (e) {
     const msg = e instanceof Fail ? e.message : `unexpected error: ${e && e.stack || e}`;
-    process.stderr.write(`designer roundtrip: ${msg}\n`);
+    process.stderr.write(`designer ${(o && o.cmd) || process.argv[2] || ''}: ${msg}\n`.replace('designer : ', 'designer: '));
     if (o && o.json) process.stdout.write(JSON.stringify({ error: msg }) + '\n');
     process.exit(2);
   }

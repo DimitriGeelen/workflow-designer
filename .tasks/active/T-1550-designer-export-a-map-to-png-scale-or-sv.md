@@ -2,10 +2,14 @@
 id: T-1550
 name: "designer export: a map to PNG (scale) or SVG with the designer's own export"
 description: >
-  T-1548 GO, build 2 of 3. Greenfield's first wish (pictures of every map they build, several times a week). The same bytes as Export > PNG/SVG in the browser (renderPng / buildExportSvg). Same rules as roundtrip: local file, sha-checked artifact, offline, --out, loud failures (no browser, 0 nodes), version and node count printed.
+  T-1548 GO, build 2 of 3. Greenfield's first wish (pictures of every map they build,
+  several times a week). The same bytes as Export > PNG/SVG in the browser (renderPng
+  / buildExportSvg). Same rules as roundtrip: local file, sha-checked artifact, offline,
+  --out, loud failures (no browser, 0 nodes), version and node count printed.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [cli, designer]
@@ -38,8 +42,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-04T10:06:06Z
-last_update: 2026-12-04T10:06:06Z
-date_finished: null
+last_update: '2026-12-05T01:18:26Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +54,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-05T01:18:26Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 2
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=2 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L2:keyword=export)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1550: designer export: a map to PNG (scale) or SVG with the designer's own export
@@ -57,20 +81,32 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1548 GO (operator, 2026-12-04; docs/reports/T-1548-designer-cli.md), build 2 of 3 after
+roundtrip (T-1549, closed). Greenfield's first wish (msg b55b0792): a PNG of every map they build, several times a
+week, to look at before reporting and for Word documents; today each of their CDP scripts repeats ~30 lines to start
+Chrome. AEF exports pictures by driving `/designer/app?load=…` headless.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the designer's pictures (Export > SVG, PNG 1x/2x/4x; T-1440) exist only behind the menu. The
+menu writes `'<?xml …?>\n' + buildExportSvg().svg` (downloadSvgFile) and `renderPng(scale)` (downloadPngFile), so a
+command that opens the map as roundtrip does and calls the same two functions gives the menu's bytes, with no second
+renderer.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** `node tools/designer.mjs export <map.bpmn> --designer <artifact.html> (--svg | --png [scale]) --out <file>
+[--sha256 <hex>] [--json]`, sharing roundtrip's opening, rules and failure paths.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** one command gives the picture the Export menu gives, on the consumer's host: offline, the input
+never written, loud failures, version and node count printed, the picture's size reported.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] `export` opens the map as roundtrip does (one shared opening: sha-checked artifact, fresh profile, offline, 0 nodes refused) and writes to `--out` the SVG (`--svg`: what Export > SVG downloads) or the PNG (`--png [scale]`, default 1; what Export > PNG downloads at that scale); stderr names the designer version, the node count and the picture's size in px; `--json` prints `{designer_version, nodes, format, scale, width, height, bytes, out, notes, offline_blocked}`
+- [x] It writes only `--out`: `--out` is required, refused when it is the input map or the artifact; nothing is written on a failure
+- [x] Loud failures, exit 2 with the reason: neither or both of `--svg`/`--png`; a scale that is not a number in a stated range; a picture too large for the browser to encode; and every roundtrip failure (no browser, artifact missing or sha mismatch, map not loaded)
+- [x] Fonts settled and said: what the picture's text is drawn with when the page is offline, measured against the same export in a browser with network; if they differ, the report says so in a note (never silently another picture) — measured 2026-12-05: the page asks the network for nothing (its fonts are embedded data URIs; `offline_blocked` is empty), so offline and online are the same page and the tool's bytes equal the menu's. What differs is the picture from the screen: an exported picture does not carry the designer's fonts (looked at a PNG: host sans and monospace instead of Outfit and JetBrains Mono), in the browser as here. Filed as designer bug T-1554; the tool probes which asked fonts the host cannot draw and says so (`fonts: {asked, missing}`, a note). An export in the first instant equals a later one (T1550_EARLY=1: byte-identical), so no font-timing defect
+- [x] Tested (`tests/test_t1550_export.py`, browser tier): SVG and PNG at 1x and 2x equal, byte for byte, what the Export menu downloads in a browser under the same conditions (another route: HTTP, ?load=, real clicks on the menu); the PNG decodes to width x height x scale; each failure path exits 2 with its reason and writes nothing; roundtrip's test still passes on the shared opening
+- [ ] Browser tier and core green before the push
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -256,6 +292,11 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node --check tools/designer.mjs
+node --check tools/_t1549-save-reference-cdp.mjs
+python3 tests/test_t1550_export.py
+python3 tests/test_t1549_roundtrip.py
+grep -q '^leg browser "test_t1550_export" _leg_t1550$' tests/run-bridge-tests.sh
 
 ## RCA
 
@@ -353,3 +394,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1550-designer-export-a-map-to-png-scale-or-sv.md
 - **Context:** Initial task creation
+
+### 2026-12-05T01:18:25Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

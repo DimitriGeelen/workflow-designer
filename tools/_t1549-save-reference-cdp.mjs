@@ -1,11 +1,15 @@
 // T-1549 — the reference for `designer.mjs roundtrip`: what a person's Save writes for a map, reached by another route
 // than the tool takes, so the two can be compared byte for byte.
 //
-//   node tools/_t1549-save-reference-cdp.mjs <designer.html> <map.bpmn> <out.bpmn>
+//   node tools/_t1549-save-reference-cdp.mjs <designer.html> <map.bpmn> <out> [save|svg|png1|png2|png4]
 //
 // The tool opens the artifact as file:// and calls adoptImportedXml + buildBpmnXml. This harness instead serves the
 // artifact and the map over HTTP, opens the map with a ?load= deep link on a fresh profile with empty storage, clicks
 // the toolbar's Save button with the mouse, and takes the file the browser downloads. Exit 0 written, 2 error.
+// T-1550: with svg / png1 / png2 / png4 it takes a picture instead, for `designer.mjs export`: it waits until the page's
+// fonts are in (document.fonts.ready, as a person who looks before exporting), then clicks Export and the menu's item
+// with the mouse. T1550_EARLY=1 skips nothing a person does but does not wait for the fonts (to measure what an
+// export in the first instant gives).
 import { readFileSync, writeFileSync, mkdtempSync, copyFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -16,8 +20,8 @@ import { pageWsUrl } from './_cdp-attach.mjs';
 import { cdp } from './_cdp-client.mjs';
 import { findBrowser } from './designer.mjs';
 
-const [designer, map, out] = process.argv.slice(2);
-if (!designer || !map || !out) { console.error('usage: _t1549-save-reference-cdp.mjs <designer.html> <map.bpmn> <out.bpmn>'); process.exit(2); }
+const [designer, map, out, what = 'save'] = process.argv.slice(2);
+if (!designer || !map || !out || !/^(save|svg|png[124])$/.test(what)) { console.error('usage: _t1549-save-reference-cdp.mjs <designer.html> <map.bpmn> <out> [save|svg|png1|png2|png4]'); process.exit(2); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const doc = mkdtempSync(join(tmpdir(), 't1549-ref-doc-'));
@@ -47,14 +51,29 @@ try {
   let settled = null;
   for (let k = 0; k < 300 && !settled; k++) { settled = await ev(`window._deepLinkSettled || null`).catch(() => null); if (!settled) await sleep(100); }
   if (settled !== 'adopted') throw new Error(`the deep link did not load the map (settled: ${settled})`);
-  const box = await ev(`(function(){ var b = document.getElementById('btn-save'); if (!b) return null; var r = b.getBoundingClientRect();
-    return r.width && r.height ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()`);
-  if (!box) throw new Error('the Save button is not on screen');
-  for (const type of ['mousePressed', 'mouseReleased'])
-    await cl.cmd('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 });
+  const click = async (sel, name) => {
+    const box = await ev(`(function(){ var b = document.querySelector(${JSON.stringify(sel)}); if (!b) return null; var r = b.getBoundingClientRect();
+      return r.width && r.height ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()`);
+    if (!box) throw new Error(`${name} is not on screen`);
+    for (const type of ['mousePressed', 'mouseReleased'])
+      await cl.cmd('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 });
+  };
+  let ext = '.bpmn';
+  if (what === 'save') await click('#btn-save', 'the Save button');
+  else {
+    ext = what === 'svg' ? '.svg' : '.png';
+    if (!process.env.T1550_EARLY) {
+      // fonts in, and the map drawn with them: a click on the empty lane area redraws nothing by itself, so the
+      // harness asks for the redraw any later edit or selection would cause
+      await ev(`document.fonts.ready.then(function(){ renderAll(); return document.fonts.ready; }).then(function(){ return true; })`);
+    }
+    await click('#btn-export', 'the Export button');
+    await sleep(150);
+    await click(`#menu-export [data-format="${what}"]`, `Export > ${what}`);
+  }
   let file = null;
-  for (let k = 0; k < 200 && !file; k++) { file = readdirSync(dl).find(f => f.endsWith('.bpmn')); if (!file) await sleep(100); }
-  if (!file) throw new Error('Save downloaded no .bpmn file');
+  for (let k = 0; k < 200 && !file; k++) { file = readdirSync(dl).find(f => f.endsWith(ext)); if (!file) await sleep(100); }
+  if (!file) throw new Error(`${what} downloaded no ${ext} file`);
   await sleep(200);   // the download is renamed into place when complete
   writeFileSync(out, readFileSync(join(dl, file)));
   console.log(`reference save written: ${file} -> ${out}`);

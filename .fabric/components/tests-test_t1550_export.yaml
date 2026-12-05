@@ -1,0 +1,21 @@
+id: tests/test_t1550_export.py
+name: test_t1550_export
+type: script
+subsystem: tests
+location: tests/test_t1550_export.py
+tags: []
+
+purpose: "T-1550 — `node tools/designer.mjs export` (T-1548 GO, build 2 of 3): the picture the designer's Export menu gives, from the command line."
+purpose_source: docstring
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-05
+created_by: unknown

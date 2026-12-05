@@ -2698,6 +2698,21 @@ else
 fi
 }
 leg browser "test_t1549_roundtrip" _leg_t1549
+_leg_t1550() {
+
+# ── T-1550 (T-1548 GO, build 2 of 3): `node tools/designer.mjs export` writes the picture the Export menu gives: SVG and
+# PNG 1x/2x byte-identical to the menu's downloads (real clicks, HTTP, ?load=); size in the PNG header, --json and the
+# SVG agree; the fonts a picture asks for and this host cannot draw are said; each failure exits 2 and writes nothing.
+# A copy exporting at another scale fails E1 and E2. ~20 s.
+if python3 "$ROOT/tests/test_t1550_export.py" > "$TMP/leg-_t1550.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "designer.mjs export no longer writes the picture the Export menu gives, misreports its size or fonts, or a failure path is not loud (test_t1550_export.py; T-1550)"
+  show_output "$TMP/leg-_t1550.out" "test_t1550_export.py"
+  fail=$((fail + 1))
+fi
+}
+leg browser "test_t1550_export" _leg_t1550
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried
