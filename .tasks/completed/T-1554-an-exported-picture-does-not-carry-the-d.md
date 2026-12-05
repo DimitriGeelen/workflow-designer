@@ -15,13 +15,13 @@ description: >
   of exported bytes: goldens, UI review on screenshots). Until then designer.mjs export
   says which fonts the host lacks.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [designer, export, bug]
-components: []
+components: [src/aef-workflow-designer.html, tests/run-bridge-tests.sh, tests/test_t1550_export.py, tools/_t1554-export-fonts-cdp.mjs, tools/designer.mjs]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -50,8 +50,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T01:23:06Z
-last_update: '2026-12-05T03:28:05Z'
-date_finished:
+last_update: 2026-12-05T15:48:38Z
+date_finished: 2026-12-05T15:48:38Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -117,7 +117,7 @@ unchanged in look; `designer.mjs export` reports the fonts as carried.
 - [x] The PDF sheets (one page, readable pages) look as before: the inline copy's font rules do not change what is printed — measured on the A4 sheet: its 17 texts are laid out at the same widths with and without the picture's own font rules (F7; they repeat the page's rules); T-1440's PDF legs (step names in the printed PDF, arrowheads resolve inside the sheet) pass unchanged; the readable-pages sheet uses the same `buildExportSvg()` output and was not measured separately
 - [x] `tools/designer.mjs export`: a picture that carries a family does not report it as missing (`fonts: {asked, carried, missing}`); through 0.55.0-be.1 it still reports them missing; `tests/test_t1550_export.py` covers both
 - [x] Tested (`tools/_t1554-export-fonts-cdp.mjs`, a browser leg): the criteria above with teeth (dist 0.55.0-be.1 fails the font legs)
-- [ ] `bash tools/person-sees-gate.sh` exits 0; browser tier and core green before the push; the release notes for 0.55.0 say what changed in exported pictures (bytes and size)
+- [x] `bash tools/person-sees-gate.sh` exits 0; browser tier and core green before the push; the release notes for 0.55.0 say what changed in exported pictures (bytes and size) — the gate exit 0 twice (after the change, and after the catch fix, 244 s); browser and core green on the pool AND here at 99df31bc1 (a quiet-host run); notes under "Waiting for the next cut"
 
 ### Human
 - [x] [REVIEW] Exported pictures show the designer's fonts and nothing else changed
@@ -376,6 +376,28 @@ with all 14 of the page's font rules and differ from one with none (F3); the fir
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
 
+**Symptom:** a PNG exported from the designer showed every label in the machine's fallback sans and every id in its
+fallback monospace, not in Outfit and JetBrains Mono as on screen, on any machine without the two fonts installed.
+Text sat in boxes sized for other letter widths. An exported SVG had the same gap in any viewer without the fonts.
+
+**Root cause:** `buildExportSvg()` (T-1440) made the picture standalone for PAINT (it inlines each element's computed
+fill, stroke and `font-family`) and not for FONTS: the font files live in the page's `@font-face` rules, which the
+copy did not carry. Export > PNG draws that SVG through an `<img>`, and an image document sees only the fonts inside
+itself and the host's, never the embedding page's.
+
+**Why structurally allowed:** every check of the export measured structure and colour, never the typeface:
+T-1440's legs assert that the SVG parses, has the step names, no remote reference, the paper palette and the right
+PNG size. They ran on hosts without the fonts and passed, because a fallback font satisfies all of them. The
+person-sees gate looks at the screen, where the page's fonts apply, not at exported files. And T-1440's own review
+read its pictures for layout and colour (the spike's "black bars"), on the machine that made them. Blind since
+0.44.0 (eleven releases); found only when a picture was looked at for another reason (T-1550).
+
+**Prevention:** browser leg `_t1554-export-fonts-cdp` compares the PNG's pixels with a drawing that has all the
+page's font rules and with one that has none, so a picture in a fallback font is red on any host without the fonts
+(F3), and it says so, not passes, on a host that has them. `designer.mjs export` reports `fonts: {asked, carried,
+missing}` for every picture, so a consumer's own export names a font it does not carry. Learning recorded: an
+artifact made "standalone" must be checked on what it LOOKS like without its origin, not only on what it references.
+
 ## Evolution
 
 <!-- REQUIRED for arc-tagged build tasks (tags include arc:*). Captures how
@@ -460,3 +482,23 @@ with all 14 of the page's font rules and differ from one with none (F3); the fir
 ### 2026-12-05T03:28:04Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-05T15:48:38Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-560d2bc7
+- **Timestamp:** 2026-12-05T15:49:21Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#5 (Agent)** — `tools/designer.mjs export`: a picture that carries a family does not report it as missing (`fonts: {asked, carried, missing}`); through 0.55.0-be.1 it still reports them missing; `tests/test_t1550_ex
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/designer.mjs in: `tools/designer.mjs export`: a picture that carries a family does not report it as missing (`fonts: {asked, carried, missing}`); through 0.55.0-be.1 i`
+- **AC#7 (Agent)** — `bash tools/person-sees-gate.sh` exits 0; browser tier and core green before the push; the release notes for 0.55.0 say what changed in exported pictures (bytes and size) — the gate exit 0 twice (afte
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/person-sees-gate.sh in: `bash tools/person-sees-gate.sh` exits 0; browser tier and core green before the push; the release notes for 0.55.0 say what changed in exported pictu`

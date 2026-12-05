@@ -3062,3 +3062,27 @@ learnings:
   task: T-1453
   date: 2026-11-19
   context: Added via context agent
+- id: PL-446
+  learning: "Never state a measured status (AEF pin CURRENT/BEHIND, a gate result) to a peer before the check's output is read in the same turn: send the message AFTER the tool result, quoting it. Happened twice (T-1527 0.49.0, T-1529 0.52.0 pickup), both needed a correction."
+  source: unknown
+  task: T-1514
+  date: 2026-11-27
+  context: Added via context agent
+- id: PL-447
+  learning: "A change to the release tooling (scripts/release-designer.sh, MANIFEST fields) must run the BROWSER tier too, not core alone: _t396-release-tag-state.sh (release re-run, idempotence) is a browser-tier leg. T-1542 was pushed on core, and the next round went red on _t396"
+  source: unknown
+  task: T-1542
+  date: 2026-12-02
+  context: Added via context agent
+- id: PL-448
+  learning: "A test that reads the repo's own VERSION breaks the first time VERSION takes a new shape: with VERSION 0.55.0-be.1, test_t1289 (notes lookup) and test_t1542 C7 ('the next stable' from VERSION) went red inside release job 194. Tests should either fix their versions (--prev) or parse VERSION through the one helper (tools/designer_tags.py); T-1542's own test run never had a be VERSION in the repo"
+  source: unknown
+  task: T-1547
+  date: 2026-12-04
+  context: Added via context agent
+- id: PL-449
+  learning: "An artifact made 'standalone' (an exported SVG/PNG) must be checked on what it LOOKS like away from its origin, not only on what it references: T-1440's export passed every structural check (parses, no remote reference, right size, palette) for eleven releases while its text was drawn in a fallback font, because the fonts stayed behind in the page. Check by comparing pixels against a drawing with and without the origin's resources."
+  source: P-001
+  task: T-1554
+  date: 2026-12-05
+  context: Added via context agent
