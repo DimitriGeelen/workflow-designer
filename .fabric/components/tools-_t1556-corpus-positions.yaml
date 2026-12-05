@@ -1,0 +1,21 @@
+id: tools/_t1556-corpus-positions.py
+name: _t1556-corpus-positions
+type: script
+subsystem: instruments
+location: tools/_t1556-corpus-positions.py
+tags: []
+
+purpose: "_t1556-corpus-positions — put Clean layout's positions into named corpus maps, and nothing else (T-1556)."
+purpose_source: docstring
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-05
+created_by: unknown

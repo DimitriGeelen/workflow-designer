@@ -23,6 +23,7 @@ preflight needs it committed.
 | T-1520: the authoring kit carries `designer/SKILL.md` | be.1 | none yet | open |
 | T-1554: an exported picture carries its fonts | next cut (not cut yet) | none yet | open |
 | T-1549, T-1550, T-1551: the designer command (roundtrip, export) in the kit | next cut (not cut yet) | none yet | open |
+| T-1556: Clean layout leaves the id under a stacked step its room | next cut (not cut yet) | none yet | open |
 
 ## Reports
 

@@ -1,0 +1,21 @@
+id: tools/_t1556-stack-room-cdp.mjs
+name: _t1556-stack-room-cdp
+type: script
+subsystem: browser-harness
+location: tools/_t1556-stack-room-cdp.mjs
+tags: []
+
+purpose: "T-1556 — Clean layout leaves a stacked step's id its room."
+purpose_source: header-comment
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-05
+created_by: unknown

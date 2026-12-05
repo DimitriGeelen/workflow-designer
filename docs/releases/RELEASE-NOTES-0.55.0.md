@@ -59,6 +59,16 @@ carries the skill for working with the designer.
   - `node designer.mjs export <map> --designer <artifact> (--svg | --png [scale]) --out <file>`: the bytes the Export
     menu gives.
   - It needs Node 22 or newer and a Chromium.
+- **Clean layout leaves the id under a stacked step its room (T-1556; named by a reviewer on T-1554).** Parallel
+  steps stacked by Clean layout stood 12 px apart (6 at the compact setting), while the id under a step needs about
+  15: the next box covered the id's lower part, on screen and in every export.
+  - **Now:** stacked steps stand 16 px apart at compact, 20 at auto (the default) and 28 at roomy.
+  - **A stack with no room for that** (another element right below it) takes the tightest spacing that still keeps
+    its ids whole. Before, it was left cramped.
+  - **One press settles the map:** Clean layout repeats its passes until nothing moves. Before, such a map could move
+    again on a second press.
+  - **Guard:** browser leg `_t1556-stack-room-cdp` (S0-S5) and leg 8 of the label-clearance check in the "what a
+    person sees" gate (no id or type tag under another step's box, on every corpus map). 0.55.0-be.1 fails S1, S2, S4.
 
 ## What changes in stored maps
 
@@ -66,6 +76,11 @@ carries the skill for working with the designer.
   byte-identity goldens are unchanged.
 - **After an edit that moves steps:** on a phase row with gaps up to 10 px, the phase boundaries can now move with the
   steps (T-1535). Before, that row stayed where it was.
+- **After Clean layout (next cut):** a stack of parallel steps that stood closer than the new spacing is respaced, and
+  what stands under it can move down with its lane growing (T-1556). A map nobody cleans keeps its positions.
+- **Three corpus maps have new positions (next cut):** `audit-process` (5 numbers), `error-escalation-ladder` (15,
+  one of them a lane height) and `inception-lifecycle` (2). Only `aef:position` and `aef:laneMeta height` values
+  changed; every other byte is as before. The first two have a new version in `.editor-versions/`.
 
 ## For AEF
 

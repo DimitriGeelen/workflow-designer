@@ -21,6 +21,9 @@
 //      lens all, ids on: gwFlow + idFlow + head (a name or caption on an arrowhead) per map and in total no higher than
 //      the 6d03c1b9 placement (T1256_SHOT_BASE_SRC substitutes it); bytes unchanged. Legs 1 and 5 count head too, and
 //      leg 5 measures the lens-shot load at 1024 as well;
+//   8. covered (T-1556): no id caption or foreign-type tag lies under ANOTHER step's shape, on any corpus map, lens all,
+//      at 1920 and 1440: absolute (0), not against a baseline. Clean layout stacked parallel steps 12 px apart where an
+//      id needs about 15 (audit-process: four ids);
 //   4. at 1024 the map opens with its node and gateway text at >= MIN_PX (stated in T-1256) rendered size, and
 //      nothing is hidden: every node's shape is in the canvas's scrollable area.
 // T1256_SRC substitutes another designer file (e.g. the 0.24.0 source: legs 1, 2 and 4 must go red).
@@ -155,6 +158,25 @@ const MEASURE = `window.__t1256measure = function(){
       out.clip++; out.hits.push('clip "' + t.textContent + '" under the pad of ' + h.getAttribute('data-elr')); }); });
   if (window.__t1256dump) out.dump = els.map(function(t){ var h = gEdges.querySelector('rect[data-elr="' + t.getAttribute('data-el') + '"]');
     return [t.textContent, boxOf(t), h && boxOf(h)]; });
+  // box (T-1556): an id caption or a foreign-type tag under ANOTHER step's shape. Clean layout stacked parallel steps
+  // 12 px apart while an id needs about 15 under its step, so the next box covered the id's lower part (the audit map,
+  // four ids; named by the T-1554 reviewer). The text's raw box, shrunk by half a pixel (touching is not covered),
+  // against every other node's drawn rectangle; the designer paints nodes in order, so either may be on top.
+  // (a baseline source from before dims() is not measured for it: leg 8 judges the current source only)
+  if (typeof dims !== 'function' || typeof state === 'undefined' || !state) { out.labels = labels.length; out.segs = segs.length; return out; }
+  out.box = 0;
+  var caps = labels.filter(function(L){ return L.kind === 'id'; });
+  Array.prototype.forEach.call(svg.querySelectorAll('text.node-foreign-tag'), function(t){ if (t.closest('#g-sticky-lanes')) return;
+    var g = t.closest('g[data-id]'), b = boxOf(t); if (!b) return;
+    caps.push({ kind: 'tag', owner: 'n:' + (g ? g.getAttribute('data-id') : t.textContent), text: t.textContent, raw: b }); });
+  var cm = gNodes.getScreenCTM();
+  var shapes = (state.nodes || []).map(function(n){ var d = dims(n), p = pt(cm, n.x, n.y), q = pt(cm, n.x + d.w, n.y + d.h);
+    return { id: n.id, uid: n.uid, box: { x1: Math.min(p.x, q.x), y1: Math.min(p.y, q.y), x2: Math.max(p.x, q.x), y2: Math.max(p.y, q.y) } }; });
+  caps.forEach(function(L){ var r = { x1: L.raw.x1 + 0.5, y1: L.raw.y1 + 0.5, x2: L.raw.x2 - 0.5, y2: L.raw.y2 - 0.5 };
+    shapes.forEach(function(S){ if (L.owner === 'n:' + S.id || L.owner === 'n:' + S.uid || !inter(r, S.box)) return;
+      var cover = Math.min(r.y2, S.box.y2) - Math.max(r.y1, S.box.y1);
+      out.box++; out.hits.push('box ' + L.kind + ' "' + L.text + '" under the shape of ' + S.id + ' (' + cover.toFixed(1) + ' of ' + (r.y2 - r.y1).toFixed(1) + ' px high)'); }); });
+  out.caps = caps.length; out.shapes = shapes.length;
   out.labels = labels.length; out.segs = segs.length;
   return out;
 };`;
@@ -387,6 +409,16 @@ async function main() {
     }
     if (Object.keys(now.lc.cfg).length !== 8) errs.push(`leg1: measured ${Object.keys(now.lc.cfg).length} of 8 lens/id configurations (the source has no lenses?)`);
     if (!Object.values(now.lc.cfg).some(m => m.labels > 20 && m.segs > 20)) errs.push('leg1: almost nothing measured — the check would be vacuous');
+    // leg 8 (T-1556): no id caption or type tag under another step's shape, on any corpus map, in any measured
+    // configuration that shows ids. Absolute, not against a baseline: a covered id is never right.
+    report.covered = {};
+    let capsSeen = 0;
+    for (const f of corpus) {
+      const hits = [...new Set(Object.values(now.maps[f].cfg).concat(Object.values(now1440[f].cfg)).flatMap(m => { capsSeen += m.caps || 0; return (m.hits || []).filter(h => h.startsWith('box ')); }))];
+      if (hits.length) { report.covered[f] = hits; errs.push(`leg8: ${f}: ${hits.length} id caption(s) or tag(s) covered by another step: ${hits.join('; ')}`); }
+    }
+    if (!Object.values(now.maps).some(r => Object.values(r.cfg).some(m => typeof m.box === 'number'))) errs.push('leg8: the source measures no id caption against a step shape — vacuous');
+    else if (!capsSeen) errs.push('leg8: no id caption was measured on the corpus — vacuous');
     // leg 2
     report.corpus = {};
     let tNow = 0, tBase = 0;

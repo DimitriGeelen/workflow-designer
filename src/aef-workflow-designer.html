@@ -11130,7 +11130,12 @@ let lastTidy = null; // { laneId, positions: [{ id, y }], laneHeight: { id, heig
 // out by pitch, not by lane row lines — the generator stacks 5-6 branches at
 // a pitch below the 64px task height, and row-snapping them would pile
 // stack-mates onto the same row instead of separating them.
-const BRANCH_GAP = { compact: 6, auto: 12, roomy: 28 };
+// T-1556: the gap holds the id line of the step above. A step's id is drawn under its box with its baseline at
+// bottom + 12 in 9 px type, so it reaches about 14.5 px down; at the old 12 (auto) the next box covered its lower part
+// and at 6 (compact) nearly all of it (audit-process: four ids; named by the T-1554 reviewer). So no setting goes
+// under 16. Ids are on by default, and the room is kept whether or not they are shown at the moment of the layout:
+// a stack must not become cramped when ids are switched on.
+const BRANCH_GAP = { compact: 16, auto: 20, roomy: 28 };
 const nodeRect = n => { const d = dims(n); return { x: n.x, y: n.y, w: d.w, h: d.h }; };
 const rectsIntersect = (a, b) =>
   a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
@@ -11226,18 +11231,25 @@ function tidyLane(laneId) {
     const before = order.map(n => ({ n, y: n.y }));
     const collBefore = collisionsWith();
     const centroid = stack.reduce((s, n) => s + n.y + dims(n).h / 2, 0) / stack.length;
-    let cy = centroid - (order.length - 1) * pitch / 2;
-    // Keep the stack inside the lane top; grow the lane bottom if it no longer fits.
-    const topOverflow = (lTop + 8) - (cy - dims(order[0]).h / 2);
-    if (topOverflow > 0) cy += topOverflow;
-    for (const n of order) {
-      n.y = cy - dims(n).h / 2;
-      cy += pitch;
+    // T-1556: the setting's pitch first. If that plants the stack on a neighbour (error-escalation-ladder: four steps
+    // between the lane top and an end event right below them), the tightest pitch that still leaves the id line its
+    // room is tried before the stack is given up: before, such a stack stayed cramped with its ids covered.
+    const tallest = Math.max(...stack.map(n => dims(n).h));
+    let placed = false;
+    for (const tryPitch of [...new Set([pitch, tallest + BRANCH_GAP.compact])]) {
+      if (minPitch >= tryPitch - 0.5) break;   // already at or beyond this pitch: nothing to gain
+      let cy = centroid - (order.length - 1) * tryPitch / 2;
+      // Keep the stack inside the lane top; grow the lane bottom if it no longer fits.
+      const topOverflow = (lTop + 8) - (cy - dims(order[0]).h / 2);
+      if (topOverflow > 0) cy += topOverflow;
+      for (const n of order) {
+        n.y = cy - dims(n).h / 2;
+        cy += tryPitch;
+      }
+      if (collisionsWith() <= collBefore) { placed = true; break; }
+      for (const b of before) b.n.y = b.y; // this pitch made things worse — put the stack back
     }
-    if (collisionsWith() > collBefore) {
-      for (const b of before) b.n.y = b.y; // respace made things worse — revert this stack
-      continue;
-    }
+    if (!placed) continue;
     for (const b of before) {
       if (Math.abs(b.n.y - b.y) > 0.01) moved.push({ id: b.n.id, y: b.y });
     }
@@ -11584,13 +11596,23 @@ function cleanLayout() {
   const phaseKeep = pk0 && (pk0.categories || []).length ? { pk: pk0, di: (pk0.di || []).slice(), poolBand: pk0.poolBand } : null;   // the follows replace entries in place, so a copy
   const beforeY = new Map(state.nodes.map(n => [n.id, n.y]));
   const beforeH = new Map(state.lanes.map(l => [l.id, l.height]));
-  for (const l of state.lanes) {
-    tidyLane(l.id);
-    alignRowsLane(l.id);
+  // T-1556: the passes are repeated until nothing moves (at most four rounds). One round was a fixpoint while a
+  // cramped stack either took its pitch or was left alone. Since a stack now also tries a tighter pitch that keeps its
+  // ids readable, a later pass of the same round can make the room its full pitch needed (error-escalation-ladder:
+  // the end event under the stack moves down), and a second press of Clean moved 13 nodes more. A map that one round
+  // settles is unchanged by the second, which then ends the loop.
+  const shapeNow = () => state.nodes.map(n => n.y.toFixed(2)).join(',') + '|' + state.lanes.map(l => l.height).join(',');
+  for (let round = 0; round < 4; round++) {
+    const was = shapeNow();
+    for (const l of state.lanes) {
+      tidyLane(l.id);
+      alignRowsLane(l.id);
+    }
+    // T-125: fit lanes to content AFTER row snapping settles the rows. Captured by
+    // the before-diffs below, so Clean's single undo reverts compaction too.
+    compactLanesFit();
+    if (shapeNow() === was) break;
   }
-  // T-125: fit lanes to content AFTER row snapping settles the rows. Captured by
-  // the before-diffs below, so Clean's single undo reverts compaction too.
-  compactLanesFit();
   const positions = [];
   for (const n of state.nodes) {
     const y = beforeY.get(n.id);

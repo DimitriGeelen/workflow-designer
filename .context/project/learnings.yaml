@@ -3086,3 +3086,9 @@ learnings:
   task: T-1554
   date: 2026-12-05
   context: Added via context agent
+- id: PL-450
+  learning: "A gap sized by one rule must be checked against everything another rule draws into it: Clean layout's stack gap (12 px, T-093) was chosen for how tight a stack may look, while the id caption drawn in that same gap needs about 14.5 px; and the label-clearance check measured ids against flows and other labels, never against a neighbouring step's box, so eight covered ids passed the person-sees gate from its first day (T-1556)."
+  source: P-001
+  task: T-1556
+  date: 2026-12-05
+  context: Added via context agent

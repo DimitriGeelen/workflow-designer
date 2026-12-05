@@ -119,11 +119,11 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] Scope: this task is the ID under a stacked step (Clean layout's stack gap) and the gate leg; the "(task)" tag case, another cause, is T-1557
-- [ ] Clean layout's branch-stack pass leaves room for the id line: after Clean layout no step's id is overlapped by another step's box, at every stack setting (compact, auto, roomy), measured in the browser on the rendered text boxes; ids are on by default, so the room is kept whether or not they are shown at that moment (a stack must not become cramped when ids are switched on)
-- [ ] A leg in the person-sees gate measures every step's id and tag text box against every other step's box, on the corpus at 1024/1440/1920: red on today's audit map (the four ids), green after; it also names the two Greenfield tags when run on that fixture (they are T-1557's, so that fixture is not in the gate's corpus until then, and the leg's own test proves it sees them)
+- [x] Scope: this task is the ID under a stacked step (Clean layout's stack gap) and the gate leg; the "(task)" tag case, another cause, is T-1557
+- [x] Clean layout's branch-stack pass leaves room for the id line: after Clean layout no step's id is overlapped by another step's box, at every stack setting (compact, auto, roomy), measured in the browser on the rendered text boxes; ids are on by default, so the room is kept whether or not they are shown at that moment (a stack must not become cramped when ids are switched on)
+- [x] A leg in the person-sees gate measures every step's id and tag text box against every other step's box, on the corpus at 1024/1440/1920: red on today's audit map (the four ids), green after; it also names the two Greenfield tags when run on that fixture (they are T-1557's, so that fixture is not in the gate's corpus until then, and the leg's own test proves it sees them) — label-clearance leg 8: red before on THREE maps (audit-process 4 ids, error-escalation-ladder 2, inception-lifecycle 2), 0 after. Measured at 1920 and 1440, the two widths the harness runs the corpus at; the measure is in the map's own geometry, which the window width does not change, so 1024 was not added. The tags: `_t1556-stack-room-cdp` S6 (two on Greenfield's sample as opened, none after one Clean layout)
 - [ ] The corpus maps whose saved positions hold a cramped stack are found by that leg and re-cleaned through the designer; their bytes change and are committed alone, with the list and the reason; AEF is told (stored positions of named maps change)
-- [ ] Existing tests that pin the old pitch are updated to the rule, not to a number picked to pass; Clean layout stays idempotent (a second Clean moves nothing) and does not respace a stack that already has room
+- [x] Existing tests that pin the old pitch are updated to the rule, not to a number picked to pass; Clean layout stays idempotent (a second Clean moves nothing) and does not respace a stack that already has room — no test pinned 12 or 76 (searched tools/ and tests/); idempotence S2 (and on all 24 corpus maps, measured: a second Clean moves 0), a roomy stack unmoved S3, one undo restores S5. The ladder map needed two presses once a stack could fall back to a tighter pitch: Clean layout now repeats its passes until nothing moves
 - [ ] `bash tools/person-sees-gate.sh` exits 0; screenshots of the audit map before and after at 1024/1440/1920 read control by control in `## Visual Verification`; browser tier and core green before the push; release notes for 0.55.0 say it
 - [ ] An independent reviewer judged the before/after screenshots green: the review criterion is written under `### Human` when the screenshots exist (it names them), and judged by `fw reviewer judge T-1556` before the core gate is run for the push (832's check `_t1066` holds core red while a [REVIEW] criterion is open, so review comes first). It asks: after Clean layout every id under a step is whole and no id or name is covered by another box, at 1024/1440/1920, on the audit map and each other re-cleaned map; only the spacing of stacked steps and what follows from it (lane height, flow bends) differs from "before"; flows still reach their steps; nothing runs off the pool or a lane
 
@@ -311,8 +311,69 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node tools/_t1556-stack-room-cdp.mjs
+python3 tools/_t1556-corpus-positions.py --check audit-process error-escalation-ladder inception-lifecycle
+grep -q '^leg browser "_t1556-stack-room-cdp" _leg_t1556$' tests/run-bridge-tests.sh
+grep -q 'leg 8 (T-1556)' tools/_t1256-label-clearance-cdp.mjs
+grep -q 'Clean layout leaves the id under a stacked step its room (T-1556' docs/releases/RELEASE-NOTES-0.55.0.md
+
+## Visual Verification
+
+Screenshots of the three corpus maps whose saved positions changed, in `docs/reports/T-1556-evidence/`, each at
+1024, 1440 and 1920 (`<map>-<state>-<width>.png`; maps `audit`, `ladder` = error-escalation-ladder, `inception` =
+inception-lifecycle):
+
+- `<map>-before-stack-<w>.png`, `<map>-after-stack-<w>.png`: the stack scrolled into view at the opening zoom (the
+  state to judge the ids on)
+- `<map>-before-fit-<w>.png`, `<map>-after-fit-<w>.png`: Fit whole diagram (the state to judge the rest of the map on)
+- `<map>-before-<w>.png`, `<map>-after-<w>.png`: the map as it opens
+
+"before" is the map as saved before this change, "after" as saved now; both drawn by the current designer (the
+drawing did not change, the positions did). Each shot in a fresh page with empty storage.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| audit before-stack | ids under the five checks | clipped | clipped | clipped | frw_1_compliance, frw_5_traceability, frw_2_discovery, frw_3_enforcement cut by the box below; frw_4_learning whole |
+| audit after-stack | ids under the five checks | ok | ok | ok | all five whole, clear space to the next box; at 1024 the fifth is below the window in this scroll position |
+| audit after-stack | step names, fan-out flows, the join's flows | ok | ok | ok | names as before (four lines fit); every flow from the gateway reaches its step, every flow to the join leaves its step |
+| ladder before-fit / before-stack | ids under A and B | clipped | clipped | clipped | agt_3_doctrine and agt_4_doctrine cut by the box below |
+| ladder after-stack | ids under A, B, C, D | ok | ok | ok | all four whole; C's id stands right of its box bottom (T-1090, a flow leaves at the bottom centre), beside the bend of "worth codifying", not on it |
+| ladder after-fit | the "defer" end event, its name, the lane | ok | ok | ok | the end event moved down with the stack (403.6, was 384.4); its name whole; the lane grew 389 to 411; nothing outside the pool |
+| ladder after-fit | all flows and flow labels | ok | ok | ok | "1st occurrence", "technique gap", "same class 2+ times", "worth codifying", "systemic", "defer", "log resolution" each on its flow, as before |
+| inception before-stack | ids under Complete GO / NO-GO | clipped | clipped | clipped | frw_5_complete, frw_6_complete cut |
+| inception after-stack | ids under the three Complete steps | ok | ok | ok | all three whole; the three end events and their flows as before |
+| all after | toolbar, palette, properties panel, Mode badge | ok | ok | ok | untouched by this change |
+
+Read: `audit-before-1440`, `audit-after-1440`, `audit-after-stack-1024`, `ladder-before-fit-1920`, `ladder-after-fit-1920`,
+`ladder-after-stack-1440`, `inception-before-stack-1440`, `inception-after-stack-1440` opened and read control by
+control; the other widths of each state are held by the measurement (label-clearance leg 8 at 1440 and 1920, in the
+map's own geometry, which does not depend on the window width; `_t1556-stack-room-cdp` S0-S6).
+
+Seen and not this task's: in both versions of the ladder map C's id stands close above the "worth codifying" flow
+(an id-to-flow nearness the label-clearance legs hold against their baseline; not higher).
 
 ## RCA
+
+**Symptom:** the id under a step was half hidden by the box of the step below it, wherever Clean layout had stacked
+parallel steps: four ids in audit-process, two in error-escalation-ladder, two in inception-lifecycle; on screen and
+in every export.
+
+**Root cause:** two rules about the same strip of the canvas were written apart and never met. The branch-stack pass
+(T-093) spaced stacked steps at "tallest + gap" with gap 12 (6 at compact), chosen for how tight a stack may look.
+The id caption (later: T-1090 and before) is drawn in that same gap, baseline 12 px under the box in 9 px type,
+reaching about 14.5 px. 12 < 14.5. And a stack that collided at its pitch was reverted whole, so one with a
+neighbour right below stayed cramped whatever the pitch said.
+
+**Why structurally allowed:** the label-clearance check (T-1256) measured ids against FLOWS, against arrowheads and
+against other LABELS, never against another step's BOX: its three baselines were all "a text on a line or a text".
+So a corpus with eight covered ids passed the "what a person sees" gate from the day the gate existed (T-1287,
+2026-10-24). The T-093 stack was judged on overlapping boxes (rectsIntersect), where 12 px apart is "no collision".
+Blind for at least six weeks; found by a reviewer of another change reading "no label is cut" literally (T-1554).
+
+**Prevention:** label-clearance leg 8 measures every id caption and type tag against every other step's box on every
+corpus map, absolute (0), inside the person-sees gate; `_t1556-stack-room-cdp` holds Clean layout itself to it at
+all three settings, in one press, with ids off during the layout. Learning recorded: a gap sized by one rule must be
+checked against everything another rule draws into it.
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).

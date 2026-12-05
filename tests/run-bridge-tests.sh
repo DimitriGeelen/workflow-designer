@@ -2728,6 +2728,22 @@ else
 fi
 }
 leg browser "_t1554-export-fonts-cdp" _leg_t1554
+_leg_t1556() {
+
+# ── T-1556: Clean layout leaves a stacked step's id its room. The branch-stack pass put parallel steps 12 px apart
+# (6 at compact) where the id under a step reaches about 14.5 px, so the next box covered it (audit-process: four ids;
+# named by the T-1554 reviewer). Now 16/20/28; a stack that cannot take its pitch tries the tightest one that keeps ids
+# whole; the passes repeat until nothing moves, so one press settles. Fixtures: two maps as saved before the fix.
+# dist 0.55.0-be.1 fails S1, S2, S4. The saved corpus is held by label-clearance leg 8. ~25 s.
+if node "$ROOT/tools/_t1556-stack-room-cdp.mjs" > "$TMP/leg-_t1556.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "Clean layout again leaves a stacked step's id under the next step's box, needs two presses to settle, or respaces a stack that had room (_t1556-stack-room-cdp.mjs; T-1556)"
+  show_output "$TMP/leg-_t1556.out" "_t1556-stack-room-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "_t1556-stack-room-cdp" _leg_t1556
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried
