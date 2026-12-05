@@ -29,6 +29,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import sys
 import time
 
@@ -99,6 +100,9 @@ def mint(base, xml, thumb):
     return v
 
 
+_TERM = []   # set by the SIGTERM handler
+
+
 def main(argv):
     check = '--check' in argv
     maps = [a for a in argv if not a.startswith('-')]
@@ -140,6 +144,8 @@ def main(argv):
         finally:
             if (not ok or check) and not check:
                 open(path, 'w', encoding='utf-8').write(original)
+        if _TERM:            # asked to stop: the map is back as it was (above); do not go on to the next one
+            return _TERM[0]
         if not ok:
             print('%s: FAILED, file left as it was: %s' % (base, why))
             rc = 1
@@ -158,4 +164,11 @@ def main(argv):
 
 
 if __name__ == '__main__':
+    # T-1273: an unhandled SIGTERM skips `finally`, so a timeout would leave a half-patched corpus map behind. Turn it
+    # into SystemExit so the restore in `finally` runs.
+    def _term_once(s, _f):   # T-1526: ignore a second TERM (timeout sends one to the child, then one to the group), so
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)   # it cannot cut the restore in `finally` short and leave the file empty
+        _TERM.append(128 + s)   # main() catches SystemExit (the driver's own way to fail), so it is told apart here
+        sys.exit(128 + s)
+    signal.signal(signal.SIGTERM, _term_once)
     sys.exit(main(sys.argv[1:]))

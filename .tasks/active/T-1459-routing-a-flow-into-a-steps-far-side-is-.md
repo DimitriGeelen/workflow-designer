@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-20T09:44:24Z
-last_update: 2026-12-05T20:34:40Z
+last_update: 2026-12-05T20:41:07Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -129,7 +129,8 @@ worse (no new crossing of a step, no new lane exit, no straight flow bent).
   2. In each "after": the flow named in `## Visual Verification` for that map ends ON the outline of its step with an arrowhead that can be seen, and starts on the outline of its source; no part of it runs under its own source or target. In each "before" it runs into the box (that is the defect)
   3. In each "after": no two arrowheads on one point; every flow label on its own flow and readable; no id under another step's box (ladder: `agt_6_doctrine` stands right of step D's lower corner, not under the end event)
   4. `inception-before-fit-<w>.png` / `inception-after-fit-<w>.png` and `harvest-before-fit-<w>.png` / `harvest-after-fit-<w>.png`: the flows leaving "Decision?" (inception) and arriving at the join (harvest) no longer cross each other; nothing else differs
-  5. `ladder-after-panel-<w>.png`: the flow "worth codifying → Level D" is selected; the Routing section shows Target port S and, under it, a note that says where the flow is drawn and why; the note is whole and readable, no control is cut or covered
+  5. `ladder-after-panel-note-<w>.png` (the properties panel scrolled to the note; at 1440 and 1920 `ladder-after-panel-<w>.png` shows the same without scrolling): the flow "worth codifying → Level D" is selected; the Routing section shows Target port S and, under it, a note that says where the flow is drawn and why; the note is whole and readable, no control is cut or covered
+  6. `ladder-before-start-<w>.png` / `ladder-after-start-<w>.png` (scrolled to the gateway the two flows leave): in "after" both leave the gateway's bottom corner side by side without crossing, and the label "worth codifying → Level D" stands on its run, whole
   **Not judged here:** flows crossing each other where they did in "before" too; in `taskgate-after-*` the flow "agent remediates" crosses two other flows on its way down (named in `## Visual Verification`: every clean route between those two steps crosses them); a flow label that changes place when its flow is selected (in "before" too; 832 T-1560)
   **Expected:** in every "after" each of the five flows is whole from outline to outline with its arrowhead; nothing that was right in "before" is worse in "after"
   **If not:** name the screenshot, the flow or element, and what is hidden, cut, covered or worse
@@ -336,6 +337,10 @@ is the designer at the last commit before this change, "after" the designer now;
 - `<map>-before-focus-<w>` / `<map>-after-focus-<w>`: at the opening zoom, scrolled to the step the flow enters
   (`ladder`: step D; `taskgate`: Create task; `upgrade`: Report planned changes)
 - `ladder-after-panel-<w>`: the flow "worth codifying → Level D" selected, its Routing section open
+- `ladder-after-panel-note-<w>`: the same, the properties panel scrolled to the note (added after review round 1: at
+  1024 the panel is shorter than the Routing section, and the unscrolled shot ended inside the note)
+- `ladder-before-start-<w>` / `ladder-after-start-<w>`: scrolled to the gateway the two flows leave (added after
+  round 1: in the focus shots at 1024 and 1440 the label of "worth codifying" lay under the sticky lane header)
 
 | state | control | 1024 | 1440 | 1920 | note |
 |-------|---------|------|------|------|------|
@@ -344,7 +349,7 @@ is the designer at the last commit before this change, "after" the designer now;
 | ladder after-focus | "worth codifying → Level D" | ok | ok | ok | leaves the gateway's bottom corner, enters D's left side 8 px under "systemic", each with its own arrowhead; label under its run, whole |
 | ladder after-focus | "defer" | ok | ok | ok | leaves the gateway's bottom corner left of "worth codifying" (they do not cross), ends on the end event's left with its arrowhead |
 | ladder after-focus | ids under A, B, C, D | ok | ok | ok | all whole; D's (`agt_6_doctrine`) stands right of D's lower corner, clear of the end event 10 px under D (where it also stood before, then because of the flow) |
-| ladder after-panel | Routing section: source/target lines, Source port, Target port (S), the note, the tip, Reset routing / Clear ports / Reverse | ok | ok | ok | the note reads "Drawn from the bottom of its source to the left of its target: with the port or bends stored for it, this connection would run through its own step. They are kept, and apply again when the steps are moved so that the route is clear."; five lines, whole; buttons below it reachable |
+| ladder after-panel | Routing section: source/target lines, Source port, Target port (S), the note, the tip, Reset routing / Clear ports / Reverse | clipped | ok | ok | the note reads "Drawn from the bottom of its source to the left of its target: with the port or bends stored for it, this connection would run through its own step. They are kept, and apply again when the steps are moved so that the route is clear."; at 1440 and 1920 five lines, whole, the tip and the buttons under it. At 1024 the window ends inside the note (the panel scrolls): see the next row but two, `ladder-after-panel-note-*`. Round 1 of the review found this; this row said "ok" at 1024 without the 1024 shot having been read |
 | taskgate before-fit | "agent remediates"; the unnamed flow Log Tier-2 bypass → Allow | hidden | hidden | hidden | "agent remediates" runs ON the "re-issue" line along the pool's bottom and up through Create task; the other dives into the Allow circle from above, its arrowhead inside the circle |
 | taskgate after-fit | "agent remediates" | ok | ok | ok | leaves Block's top, runs under the lane line, down and into Create task's right side 12 px above that step's outgoing flow; its run lies 10 px under the lane's top line and its label, which stands above the run, lies ON that lane line (the label's pad interrupts the line; the text is whole). It crosses "no active task" and "captured / completed" on its way down (new crossings: every clean route between these two steps crosses them) |
 | taskgate after-fit | Log Tier-2 bypass → Allow | ok | ok | ok | leaves Log's top left of the incoming "human authorises" (no crossing), ends on Allow's top beside "exempt path / safe cmd", two arrowheads 8 px apart |
@@ -352,6 +357,9 @@ is the designer at the last commit before this change, "after" the designer now;
 | upgrade after-focus | "dry-run", "apply" | ok | ok | ok | "dry-run" leaves the gateway's top, one bend, enters the step's left side with its arrowhead, inside its lane; "apply" leaves the gateway's right corner on its centre (4 px higher than before: it has that side to itself now) |
 | inception after-fit | the three flows out of "Decision?" | ok | ok | ok | go / no-go / defer fan out without crossing (before: "go" crossed the two others) |
 | harvest after-fit | the two flows into the top of the join (from "Harvest patterns" and "Harvest learnings") | ok | ok | ok | they arrive side by side, one inside the other, without crossing (before: crossed once) |
+| harvest after-fit | the two flows into the LEFT side of the join | ok | ok | ok | they end 8 px apart with two arrowheads (before: 4 px, the heads nearly one): the rule that an automatic end keeps a full pitch from a hand-routed end. Named by the reviewer in round 1; it was missing here |
+| ladder after-panel-note | the note, the tip, Reset routing / Clear ports / Reverse | ok | ok | ok | panel scrolled to the note: five lines whole, the tip and the three buttons under it. At 1024 the UNSCROLLED shot (`ladder-after-panel-1024`) ends inside the note's fourth line: the panel is shorter than the section there and scrolls (its scrollbar is in the shot) |
+| ladder after-start | the two flows leaving the lower gateway; the label "worth codifying → Level D" | ok | ok | ok | "defer" left, "worth codifying" right, both from the bottom corner, not crossing; their start marks stand about 4 px beside the corner's point (two ends spread on a diamond's corner, as at the upper gateway before and after); the label whole on its run |
 | all after | toolbar, palette, properties panel, Mode badge | ok | ok | ok | untouched by this change |
 
 Read control by control: `ladder-after-focus-1440`, `ladder-after-panel-1440`, `ladder-after-fit-1024`,
@@ -360,6 +368,18 @@ Read control by control: `ladder-after-focus-1440`, `ladder-after-panel-1440`, `
 the three maps before and after (ladder around step D; task-gate whole; upgrade-process around the gateway). The
 other widths of each state are held by the measurement: `_t1456` C1-C3 (in the map's own geometry, which does not
 depend on the window width) and the person-sees gate at 1024/1440/1920 (exit 0 on this source).
+
+**Review, round 1 (2026-12-05, `fw reviewer judge T-1459 --criterion 1`, rung 3, revision 41d6cc18a): amber.**
+The five flows, the ids, the labels, inception and harvest: met at every width. One finding, and three notes:
+1. **`ladder-after-panel-1024.png` cuts the note after its third line** (the tip and the buttons are not in the
+   image). True: at 1024 the properties panel is shorter than the Routing section and scrolls; the shot was not
+   scrolled, and the table claimed "ok" for a shot nobody had read. Added `ladder-after-panel-note-<w>` (panel
+   scrolled to the note; read at 1024: five lines, the tip and the three buttons whole); the table row corrected.
+2. Note: in harvest the two flows into the join's left side also changed (8 px apart, were 4). Now named above.
+3. Note: in the focus shots at 1024 and 1440 the label "worth codifying → Level D" lay under the sticky lane
+   header (scroll position). Focus shots retaken further left; `ladder-*-start-<w>` added (read at 1024).
+4. Note: the start marks of the two flows at the gateway's bottom corner stand about 4 px beside the corner's
+   point. Named above; the same at the upper gateway before and after.
 
 Seen and not this task's: selecting a flow moves flow labels (the selected "worth codifying" label stands above its
 run in `ladder-after-panel-*`, under it in `ladder-after-focus-*`); present before this change, on every flow: T-1560.
