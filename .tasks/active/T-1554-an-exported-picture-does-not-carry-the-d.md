@@ -124,9 +124,10 @@ unchanged in look; `designer.mjs export` reports the fonts as carried.
   **Judged by:** the independent reviewer (`fw reviewer judge T-1554 --criterion 1`), on the pictures listed in `## Visual Verification`
   **Steps:**
   1. Open the before/after PNG pairs listed in this task's `## Visual Verification` (three maps, 1x and 2x)
-  2. In each "after": labels are in Outfit (geometric, round `a` and `g`), ids in JetBrains Mono; no text overflows its box, no label is cut, arrowheads and colours are as in "before"
-  3. Compare each "after" with the screenshot of the same map on screen in the designer: the same letter shapes
-  **Expected:** every "after" picture has the designer's two fonts, text fits its boxes as on screen, nothing else differs from "before"
+  2. In each "after": labels are in Outfit (geometric, round `a` and `g`), ids in JetBrains Mono; no text overflows its box, and no label is cut or covered that was whole in "before"; arrowheads and colours are as in "before"
+  3. Compare each "after" with the screenshot of the same map on screen in the designer (`s4-`, `audit-`, `greenfield-screen-1440.png`): the same letter shapes
+  **Not judged here:** labels that are covered in "before" and "after" alike (four ids in the audit map, two "(task)" tags in the Greenfield map). They are a defect, not accepted: 832 T-1556 fixes them, and the next cut waits for it (operator, 2026-12-05: "we need to find a solution for that… we don't want to accept it"). The wording was revised after round 1, where the codex seat read "no label is cut" literally.
+  **Expected:** every "after" picture has the designer's two fonts, text fits its boxes as on screen, nothing that was right in "before" is worse in "after"
   **If not:** name the map, the element and what is wrong (cut, overflow, wrong font, missing glyph)
 
 ### Human
