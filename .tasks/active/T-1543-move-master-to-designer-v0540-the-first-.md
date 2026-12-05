@@ -106,6 +106,15 @@ this was a forced update. Open with the operator: what OneDev's mirror run for m
 (a one-off forced push to GitHub by the operator, Tier 0, an exception to "never push GitHub directly"; or leave it).
 The same mirror did not carry tag designer-v0.55.0-be.1 either (T-1552). The local master ref is not moved yet.
 
+**2026-12-05, a consequence of the move, found by the core gate (red on the pool and here at c57d5707c):** master's old
+commit 9a9cb9c05 (T-1383's LICENSE + NOTICE) was reachable ONLY from origin/master (known: T-1406 bundles
+origin/master for the pool for this reason). After the move no ref reached it, so T-567's episodic check
+(`git log --all --grep`) lost the commit T-1383's episodic cites: 1 of 3445 timeline entries mismatched. Fix: annotated
+tag `archive/master-before-designer-v0.54.0` on 9a9cb9c05 keeps the commit in history (the pool's bundle carries
+`--tags`); the record stays true and nothing is left to be garbage-collected. Rejected: editing T-1383's timeline (it
+rewrites a true record). The tag goes to origin with the next push. Operator's choice the same day: GitHub is brought
+up to date by a one-time direct push (job 198: tag designer-v0.55.0-be.1 and master).
+
 ## Acceptance Criteria
 
 ### Agent
