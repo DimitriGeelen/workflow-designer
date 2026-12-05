@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-20T09:44:24Z
-last_update: 2026-12-05T20:43:35Z
+last_update: 2026-12-05T21:03:38Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -348,7 +348,7 @@ is the designer at the last commit before this change, "after" the designer now;
 | ladder before-focus | flow "defer" | hidden | hidden | hidden | starts at the gateway's top corner and runs down through the gateway |
 | ladder after-focus | "worth codifying → Level D" | ok | ok | ok | leaves the gateway's bottom corner, enters D's left side 8 px under "systemic", each with its own arrowhead; label under its run, whole |
 | ladder after-focus | "defer" | ok | ok | ok | leaves the gateway's bottom corner left of "worth codifying" (they do not cross), ends on the end event's left with its arrowhead |
-| ladder after-focus | ids under A, B, C, D | ok | ok | ok | all whole; D's (`agt_6_doctrine`) stands right of D's lower corner, clear of the end event 10 px under D (where it also stood before, then because of the flow) |
+| ladder after-focus | ids under A, B, C, D | ok | ok | ok | all whole; D's (`agt_6_doctrine`) stands directly right of D, at its lower edge and inside its height, clear of the end event 10 px under D (T-1556's rule for an id whose place is under another step; in "before" it stood diagonally off D's lower corner, pushed there by the flow) |
 | ladder after-panel | Routing section: source/target lines, Source port, Target port (S), the note, the tip, Reset routing / Clear ports / Reverse | clipped | ok | ok | the note reads "Drawn from the bottom of its source to the left of its target: with the port or bends stored for it, this connection would run through its own step. They are kept, and apply again when the steps are moved so that the route is clear."; at 1440 and 1920 five lines, whole, the tip and the buttons under it. At 1024 the window ends inside the note (the panel scrolls): see the next row but two, `ladder-after-panel-note-*`. Round 1 of the review found this; this row said "ok" at 1024 without the 1024 shot having been read |
 | taskgate before-fit | "agent remediates"; the unnamed flow Log Tier-2 bypass → Allow | hidden | hidden | hidden | "agent remediates" runs ON the "re-issue" line along the pool's bottom and up through Create task; the other dives into the Allow circle from above, its arrowhead inside the circle |
 | taskgate after-fit | "agent remediates" | ok | ok | ok | leaves Block's top, runs under the lane line, down and into Create task's right side 12 px above that step's outgoing flow; its run lies 10 px under the lane's top line and its label, which stands above the run, lies ON that lane line (the label's pad interrupts the line; the text is whole). It crosses "no active task" and "captured / completed" on its way down (new crossings: every clean route between these two steps crosses them) |
@@ -380,6 +380,16 @@ The five flows, the ids, the labels, inception and harvest: met at every width. 
    header (scroll position). Focus shots retaken further left; `ladder-*-start-<w>` added (read at 1024).
 4. Note: the start marks of the two flows at the gateway's bottom corner stand about 4 px beside the corner's
    point. Named above; the same at the upper gateway before and after.
+
+**Review, round 2 (2026-12-05, rung 3, revision 8066bdd89): amber.** Everything met except one shot:
+`ladder-after-start-1024.png` showed the label as "worth codifying →", its end under the properties panel, so at
+1024 no shot showed the label whole; and this section said "read at 1024" of a shot whose cut label I had not
+noticed. Retaken 92 px further right: gateway, both flows and the whole label are in the window (read again:
+"worth codifying → Level D", x 500-676 of 697). `ladder-*-focus-1024` retaken too, so that step D and its id are
+in the window. Since round 2 the id of D stands directly beside D (T-1556, its review of criterion 2), so every
+ladder "after" shot was taken again on that source (person-sees gate exit 0 on it).
+Read after the retake, each at the width named: `ladder-after-start-1024`, `ladder-after-focus-1024`,
+`ladder-after-focus-1440`, `ladder-after-panel-note-1024`.
 
 Seen and not this task's: selecting a flow moves flow labels (the selected "worth codifying" label stands above its
 run in `ladder-after-panel-*`, under it in `ladder-after-focus-*`); present before this change, on every flow: T-1560.
