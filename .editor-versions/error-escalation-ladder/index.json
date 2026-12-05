@@ -33,12 +33,5 @@
     "note": "T-876 kind=documentation backfill (editor-derived delta)",
     "bytes": 14913,
     "thumb": "v5.png"
-  },
-  {
-    "v": 6,
-    "ts": 1796486033494,
-    "note": "T-1556 Clean positions only: stacked steps leave room for the id line",
-    "bytes": 14913,
-    "thumb": "v6.png"
   }
 ]

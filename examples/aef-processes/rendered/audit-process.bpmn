@@ -59,7 +59,7 @@
     <bpmn:endEvent id="frw_end_audit_3" name="Audit FAIL (exit 2)">
       <bpmn:extensionElements>
         <aef:uid value="n_end_fail"/>
-        <aef:position x="1620.0" y="256.2"/>
+        <aef:position x="1620.0" y="256.3"/>
         <aef:meta exitCode="2"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_17</bpmn:incoming>
@@ -86,7 +86,7 @@
     <bpmn:scriptTask id="frw_1_compliance" name="Compliance checks (task refs, gates, structure)">
       <bpmn:extensionElements>
         <aef:uid value="n_compliance"/>
-        <aef:position x="560.0" y="196.9"/>
+        <aef:position x="560.0" y="212.9"/>
         <aef:meta section="compliance"/>
         <aef:emits>
           <aef:emit value="pass"/>
@@ -101,7 +101,7 @@
     <bpmn:scriptTask id="frw_5_traceability" name="Traceability checks (commit ↔ task P-002)">
       <bpmn:extensionElements>
         <aef:uid value="n_traceability"/>
-        <aef:position x="560.0" y="280.9"/>
+        <aef:position x="560.0" y="288.9"/>
         <aef:meta section="traceability"/>
         <aef:emits>
           <aef:emit value="pass"/>
@@ -116,7 +116,7 @@
     <bpmn:scriptTask id="frw_3_enforcement" name="Enforcement checks (hooks, baseline, bypass log)">
       <bpmn:extensionElements>
         <aef:uid value="n_enforcement"/>
-        <aef:position x="560.0" y="448.9"/>
+        <aef:position x="560.0" y="440.9"/>
         <aef:meta section="enforcement"/>
         <aef:emits>
           <aef:emit value="pass"/>
@@ -131,7 +131,7 @@
     <bpmn:scriptTask id="frw_4_learning" name="Learning / episodic completeness checks">
       <bpmn:extensionElements>
         <aef:uid value="n_learning"/>
-        <aef:position x="560.0" y="532.9"/>
+        <aef:position x="560.0" y="516.9"/>
         <aef:meta section="learning"/>
         <aef:emits>
           <aef:emit value="pass"/>
