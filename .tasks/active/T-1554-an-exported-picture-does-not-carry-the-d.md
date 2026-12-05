@@ -328,7 +328,7 @@ host, which has neither Outfit nor JetBrains Mono installed (measured: `fonts.mi
 - `s4-before-1x.png`, `s4-after-1x.png`, `s4-before-2x.png`, `s4-after-2x.png` (tests/fixtures/aef-bpmn/s4-exemplar.bpmn)
 - `greenfield-before-1x.png`, `greenfield-after-1x.png`, `greenfield-before-2x.png`, `greenfield-after-2x.png` (Greenfield's sample, Dutch labels, phase rows)
 - `audit-before-1x.png`, `audit-after-1x.png`, `audit-before-2x.png`, `audit-after-2x.png` (examples/aef-processes/rendered/audit-process.bpmn, the longest step names)
-- on screen, for the letter shapes: `s4-screen-1440.png`, `audit-screen-1440.png` (the designer at 1440x900, 2x pixels)
+- on screen, for the letter shapes: `s4-screen-1440.png`, `audit-screen-1440.png`, `greenfield-screen-1440.png` (the designer at 1440x900, 2x pixels; each in its own fresh browser profile)
 
 | picture | what was read | before | after | note |
 |---------|---------------|--------|-------|------|
@@ -344,8 +344,18 @@ with all 14 of the page's font rules and differ from one with none (F3); the fir
 (F4); an SVG grows by exactly the font data, 85,574 bytes for each of the three maps (39,654 to 125,228; 158,203 to
 243,777; 86,122 to 171,696), a PNG stays about the same size.
 
-The on-screen shots show a "Restored your unsaved work" banner: the shot script loaded two maps in one browser profile.
-It is not part of the change.
+| greenfield: after vs on screen | the first six step names, the two phase rows, the pool title | - | same letter shapes and the same line breaks as `greenfield-screen-1440.png` | "Knop “Tacton” / (status: Needs / Analysis)" in three lines in both; the notices above the map are the designer's own for a map from another tool |
+
+**Review, round 1 (2026-12-05, `fw reviewer judge T-1554 --criterion 1`, rung 5, revision 1a17423e8): split.**
+- claude-code seat: **green**.
+- codex seat: **red**, on two points, neither about the fonts (it found Outfit and monospaced ids in every "after",
+  letter shapes equal to the screen, and boxes, connectors, arrowheads and colours unchanged):
+  1. "no label is cut" fails literally: the four audit ids and the two Greenfield "(task)" tags are partly covered, in
+     "before" and "after" alike. The criterion did not exempt what was already so. Filed as its own defect, T-1556.
+  2. no on-screen shot of the Greenfield map was supplied. Now supplied (`greenfield-screen-1440.png`); the first
+     take of the two others showed a "Restored your unsaved work" banner from the shot script (two maps in one
+     profile), so all three were taken again, each in a fresh profile.
+- Open with the operator: the criterion's wording (cut labels that were already cut before this change), then round 2.
 
 ## RCA
 
