@@ -25,7 +25,7 @@
       </bpmn:lane>
       <bpmn:lane id="framework" name="Framework · Authority">
         <bpmn:extensionElements>
-          <aef:laneMeta abbr="frw" authority="authority" height="288"/>
+          <aef:laneMeta abbr="frw" authority="authority" height="292"/>
         </bpmn:extensionElements>
         <bpmn:flowNodeRef>frw_start_inception</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>frw_end_go</bpmn:flowNodeRef>
@@ -50,7 +50,7 @@
     <bpmn:startEvent id="frw_start_inception" name="Inception requested">
       <bpmn:extensionElements>
         <aef:uid value="n_req01"/>
-        <aef:position x="120.0" y="308.0"/>
+        <aef:position x="120.0" y="308.7"/>
         <aef:meta triggeredBy="fw inception start &quot;&lt;name&gt;&quot; --recommendation GO|NO-GO|DEFER"/>
         <aef:io>
           <aef:output name="name" type="string"/>
@@ -63,7 +63,7 @@
     <bpmn:endEvent id="frw_end_go" name="GO — build tasks authorized">
       <bpmn:extensionElements>
         <aef:uid value="n_end_go"/>
-        <aef:position x="1980.0" y="308.0"/>
+        <aef:position x="1980.0" y="308.7"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_11</bpmn:incoming>
     </bpmn:endEvent>
@@ -71,7 +71,7 @@
     <bpmn:endEvent id="frw_end_no" name="NO-GO — parked">
       <bpmn:extensionElements>
         <aef:uid value="n_end_ng"/>
-        <aef:position x="1980.0" y="404.0"/>
+        <aef:position x="1980.0" y="406.0"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_12</bpmn:incoming>
     </bpmn:endEvent>
@@ -79,7 +79,7 @@
     <bpmn:endEvent id="frw_end_defer" name="DEFER — revisit scheduled">
       <bpmn:extensionElements>
         <aef:uid value="n_end_df"/>
-        <aef:position x="1980.0" y="500.0"/>
+        <aef:position x="1980.0" y="503.3"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_13</bpmn:incoming>
     </bpmn:endEvent>
@@ -87,7 +87,7 @@
     <bpmn:serviceTask id="agt_1_file" name="File recommendation + rationale">
       <bpmn:extensionElements>
         <aef:uid value="n_reco01"/>
-        <aef:position x="300.0" y="578.0"/>
+        <aef:position x="300.0" y="582.0"/>
         <aef:meta tier="1" agentType="primary"/>
         <aef:endpoint>.agentic-framework/lib/inception.sh:_inject_recommendation_block</aef:endpoint>
         <aef:io>
@@ -102,7 +102,7 @@
     <bpmn:serviceTask id="agt_2_conduct" name="Conduct exploration">
       <bpmn:extensionElements>
         <aef:uid value="n_expl01"/>
-        <aef:position x="900.0" y="578.0"/>
+        <aef:position x="900.0" y="582.0"/>
         <aef:meta tier="2" agentType="primary"/>
         <aef:endpoint>fw assumption add / research artifact docs/reports/T-XXX-*.md</aef:endpoint>
         <aef:contextReads paths=".tasks/active/${task_id}.md"/>
@@ -132,7 +132,7 @@
     <bpmn:scriptTask id="frw_1_create" name="Create inception task (status captured)">
       <bpmn:extensionElements>
         <aef:uid value="n_crea01"/>
-        <aef:position x="500.0" y="294.0"/>
+        <aef:position x="500.0" y="294.7"/>
         <aef:meta tier="1"/>
         <aef:endpoint>agents/task-create/create-task.sh --type inception</aef:endpoint>
         <aef:artifactsWrites paths=".tasks/active/T-XXX.md"/>
@@ -147,7 +147,7 @@
     <bpmn:scriptTask id="frw_2_start" name="Start work (captured to started-work)">
       <bpmn:extensionElements>
         <aef:uid value="n_strt01"/>
-        <aef:position x="700.0" y="294.0"/>
+        <aef:position x="700.0" y="294.7"/>
         <aef:meta tier="1"/>
         <aef:endpoint>fw work-on ${task_id}</aef:endpoint>
         <aef:io>
@@ -161,7 +161,7 @@
     <bpmn:scriptTask id="frw_3_generate" name="Generate review surface + marker">
       <bpmn:extensionElements>
         <aef:uid value="n_revw01"/>
-        <aef:position x="1100.0" y="294.0"/>
+        <aef:position x="1100.0" y="294.7"/>
         <aef:meta tier="1"/>
         <aef:endpoint>fw task review ${task_id}</aef:endpoint>
         <aef:artifactsWrites paths=".context/working/.reviewed-${task_id}"/>
@@ -176,7 +176,7 @@
     <bpmn:scriptTask id="frw_5_complete" name="Complete GO — auto-tick ACs, move to completed, authorize build tasks">
       <bpmn:extensionElements>
         <aef:uid value="n_go01"/>
-        <aef:position x="1760.0" y="328.0"/>
+        <aef:position x="1760.0" y="324.0"/>
         <aef:meta tier="1"/>
         <aef:endpoint>fw inception decide ${task_id} go --i-am-human</aef:endpoint>
       </bpmn:extensionElements>
@@ -187,7 +187,7 @@
     <bpmn:scriptTask id="frw_6_complete" name="Complete NO-GO — record + park">
       <bpmn:extensionElements>
         <aef:uid value="n_ng01"/>
-        <aef:position x="1760.0" y="404.0"/>
+        <aef:position x="1760.0" y="406.0"/>
         <aef:meta tier="1"/>
         <aef:endpoint>fw inception decide ${task_id} no-go --i-am-human</aef:endpoint>
       </bpmn:extensionElements>
@@ -198,7 +198,7 @@
     <bpmn:scriptTask id="frw_4_complete" name="Complete DEFER — inject stubs + revisit_at">
       <bpmn:extensionElements>
         <aef:uid value="n_df01"/>
-        <aef:position x="1760.0" y="480.0"/>
+        <aef:position x="1760.0" y="488.0"/>
         <aef:meta tier="1"/>
         <aef:endpoint>fw inception decide ${task_id} defer --i-am-human</aef:endpoint>
       </bpmn:extensionElements>

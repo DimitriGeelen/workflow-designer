@@ -18,7 +18,7 @@
     <bpmn:laneSet id="LaneSet_1">
       <bpmn:lane id="agent" name="Agent · Initiative (judgement + action)">
         <bpmn:extensionElements>
-          <aef:laneMeta abbr="agt" authority="initiative" height="389"/>
+          <aef:laneMeta abbr="agt" authority="initiative" height="400"/>
         </bpmn:extensionElements>
         <bpmn:flowNodeRef>agt_start_error</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>agt_start_proactive</bpmn:flowNodeRef>
@@ -45,7 +45,7 @@
     <bpmn:startEvent id="agt_start_error" name="Error / unexpected behavior">
       <bpmn:extensionElements>
         <aef:uid value="n_failure"/>
-        <aef:position x="142.0" y="92.6"/>
+        <aef:position x="142.0" y="94.0"/>
         <aef:meta triggeredBy="agent hits error or human reports it"/>
       </bpmn:extensionElements>
       <bpmn:outgoing>flow_1</bpmn:outgoing>
@@ -54,7 +54,7 @@
     <bpmn:startEvent id="agt_start_proactive" name="Proactive: practice repeats 3+ tasks (no failure)">
       <bpmn:extensionElements>
         <aef:uid value="n_reflect"/>
-        <aef:position x="187.6" y="287.1"/>
+        <aef:position x="187.6" y="294.0"/>
         <aef:meta triggeredBy="organic &quot;how do we do X?&quot; + 3+ episodic instances (CLAUDE.md)"/>
       </bpmn:extensionElements>
       <bpmn:outgoing>flow_14</bpmn:outgoing>
@@ -63,7 +63,7 @@
     <bpmn:endEvent id="agt_end_resolved" name="resolved + pattern learned">
       <bpmn:extensionElements>
         <aef:uid value="n_done"/>
-        <aef:position x="1382.0" y="384.4"/>
+        <aef:position x="1382.0" y="394.0"/>
         <aef:meta note="v2 (T-298): return to started-work is a PRINTED next-step (diagnose.sh:208, resolve.sh:155), not an automatic transition — pattern+learning capture is what resolve actually does"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_13</bpmn:incoming>
@@ -72,7 +72,7 @@
     <bpmn:endEvent id="agt_end_doctrine" name="[DOCTRINE] defer — not yet worth codifying">
       <bpmn:extensionElements>
         <aef:uid value="n_defer"/>
-        <aef:position x="834.9" y="384.4"/>
+        <aef:position x="834.9" y="394.0"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_16</bpmn:incoming>
     </bpmn:endEvent>
@@ -80,7 +80,7 @@
     <bpmn:serviceTask id="agt_1_doctrine" name="[DOCTRINE] set status=issues (auto-triggers diagnose)">
       <bpmn:extensionElements>
         <aef:uid value="n_issues"/>
-        <aef:position x="225.0" y="78.6"/>
+        <aef:position x="225.0" y="80.0"/>
         <aef:endpoint>fw task update T-XXX --status issues</aef:endpoint>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_1</bpmn:incoming>
@@ -90,7 +90,7 @@
     <bpmn:serviceTask id="agt_3_doctrine" name="[DOCTRINE] A: don't repeat — apply known mitigation">
       <bpmn:extensionElements>
         <aef:uid value="n_a"/>
-        <aef:position x="797.9" y="74.3"/>
+        <aef:position x="797.9" y="74.1"/>
         <aef:contextReads paths=".context/project/patterns.yaml"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_4</bpmn:incoming>
@@ -100,7 +100,7 @@
     <bpmn:serviceTask id="agt_4_doctrine" name="[DOCTRINE] B: improve technique">
       <bpmn:extensionElements>
         <aef:uid value="n_b"/>
-        <aef:position x="797.9" y="150.3"/>
+        <aef:position x="797.9" y="156.1"/>
         <aef:endpoint>type-specific suggestions (diagnose.sh:164-195)</aef:endpoint>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_5</bpmn:incoming>
@@ -110,7 +110,7 @@
     <bpmn:serviceTask id="agt_5_doctrine" name="[DOCTRINE] C: improve tooling (add check / audit rule)">
       <bpmn:extensionElements>
         <aef:uid value="n_c"/>
-        <aef:position x="797.9" y="226.3"/>
+        <aef:position x="797.9" y="238.1"/>
         <aef:endpoint>add automated check; update audit agent (diagnose.sh:197-199)</aef:endpoint>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_6</bpmn:incoming>
@@ -120,7 +120,7 @@
     <bpmn:serviceTask id="agt_6_doctrine" name="[DOCTRINE] D: change ways of working / codify">
       <bpmn:extensionElements>
         <aef:uid value="n_d"/>
-        <aef:position x="797.9" y="302.3"/>
+        <aef:position x="797.9" y="320.1"/>
         <aef:endpoint>new practice / protocol in CLAUDE.md (diagnose.sh:201-203)</aef:endpoint>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_7</bpmn:incoming>
@@ -131,7 +131,7 @@
     <bpmn:serviceTask id="agt_7_healing" name="healing resolve --mitigation">
       <bpmn:extensionElements>
         <aef:uid value="n_resolve"/>
-        <aef:position x="1071.2" y="175.9"/>
+        <aef:position x="1071.2" y="180.0"/>
         <aef:meta note="v2 (T-298): reachability ADVISORY — nothing auto-invokes resolve after a rung is applied; diagnose only PRINTS the resolve step (diagnose.sh:209). Same leak class as healing-loop v2 (AEF G-016: 72% of bugfix tasks record zero learnings)"/>
         <aef:endpoint>fw healing resolve T-XXX --mitigation "what fixed it"</aef:endpoint>
       </bpmn:extensionElements>
@@ -145,7 +145,7 @@
     <bpmn:scriptTask id="agt_2_code" name="[CODE] diagnose: classify + lookup + A/B/C/D menu">
       <bpmn:extensionElements>
         <aef:uid value="n_diagnose"/>
-        <aef:position x="425.0" y="78.6"/>
+        <aef:position x="425.0" y="80.0"/>
         <aef:meta tier="1" agentType="framework"/>
         <aef:endpoint>agents/healing/lib/diagnose.sh:23-204</aef:endpoint>
         <aef:contextReads paths=".context/project/patterns.yaml"/>
@@ -157,7 +157,7 @@
     <bpmn:scriptTask id="frw_1_code" name="[CODE] resolve + promote: log pattern/learning, graduate">
       <bpmn:extensionElements>
         <aef:uid value="n_capture"/>
-        <aef:position x="1151.2" y="463.0"/>
+        <aef:position x="1151.2" y="474.0"/>
         <aef:meta tier="1" agentType="framework"/>
         <aef:endpoint>agents/healing/lib/resolve.sh (log) + lib/promote.sh / lib/harvest.sh (graduate 3+ apps)</aef:endpoint>
         <aef:artifactsWrites paths=".context/project/patterns.yaml, .context/project/learnings.yaml"/>
@@ -169,7 +169,7 @@
     <bpmn:exclusiveGateway id="agt_gw_doctrine_2" name="[DOCTRINE] which rung? escalate on recurrence">
       <bpmn:extensionElements>
         <aef:uid value="g_ladder"/>
-        <aef:position x="536.0" y="183.9"/>
+        <aef:position x="536.0" y="188.0"/>
         <aef:meta decisionOwner="agent"/>
         <aef:decisionInput>${same_class_hits}</aef:decisionInput>
         <aef:decisionOutputs>A-dont-repeat, B-technique, C-tooling, D-ways-of-working</aef:decisionOutputs>
@@ -184,7 +184,7 @@
     <bpmn:exclusiveGateway id="agt_gw_doctrine" name="[DOCTRINE] mine episodic -&gt; codification value?">
       <bpmn:extensionElements>
         <aef:uid value="g_assess"/>
-        <aef:position x="289.5" y="281.1"/>
+        <aef:position x="289.5" y="288.0"/>
         <aef:meta decisionOwner="agent"/>
         <aef:decisionInput>${inception_go_no_go_criteria}</aef:decisionInput>
         <aef:decisionOutputs>worth-codifying, defer</aef:decisionOutputs>
