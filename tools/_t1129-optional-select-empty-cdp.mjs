@@ -142,11 +142,21 @@ async function main() {
     // other byte of those edges, and every other edge, still compares. Listed by measure (saving before vs after).
     const T1456_REROUTED = { 'promotion-pipeline': ['flow_6', 'flow_7'], 'release-pipeline': ['flow_13', 'flow_14', 'flow_15', 'flow_17'],
       'session-capture': ['flow_4', 'flow_6'], 'task-gate': ['flow_13', 'flow_14'], 'task-lifecycle': ['flow_6', 'flow_9'] };
+    // T-1459 (2026-12-05, a deliberate routing change): a flow is no longer drawn through its own source or target; an
+    // automatic end keeps a full pitch from a hand-routed end; ends that leave a side on one line are ordered by where
+    // they turn. 18 corpus flows in seven maps are drawn differently, so a save writes other waypoints for exactly
+    // these. Listed by measure (every examples/ file saved by the designer before the change and after it; nothing but
+    // these edges' waypoints differed).
+    const T1459_REROUTED = { 'assumption-validation': ['flow_5'], 'error-escalation-ladder': ['flow_6', 'flow_15', 'flow_16'],
+      'harvest-pipeline': ['flow_17', 'flow_18', 'flow_20'], 'inception-lifecycle': ['flow_8', 'flow_10'],
+      'task-gate': ['flow_3', 'flow_5', 'flow_8', 'flow_10', 'flow_11', 'flow_12'], 'tier0-escalation': ['flow_6'],
+      'upgrade-process': ['flow_2', 'flow_3'] };
     const maskRerouted = (f, x) => {
-      const ids = T1456_REROUTED[f.replace(/^.*\//, '').replace(/\.bpmn$/, '')];
-      if (!ids) return x;
+      const name = f.replace(/^.*\//, '').replace(/\.bpmn$/, '');
+      const ids = (T1456_REROUTED[name] || []).concat(T1459_REROUTED[name] || []);
+      if (!ids.length) return x;
       return x.replace(/(<bpmndi:BPMNEdge\b[^>]*\sbpmnElement="([^"]+)"[^>]*>)([\s\S]*?)(<\/bpmndi:BPMNEdge>)/g,
-        (all, open, id, body, close) => ids.includes(id) ? open + body.replace(/(?:<di:waypoint\b[^>]*\/>\s*)+/, '<di:waypoint (rerouted, T-1456)/>') + close : all);
+        (all, open, id, body, close) => ids.includes(id) ? open + body.replace(/(?:<di:waypoint\b[^>]*\/>\s*)+/, '<di:waypoint (rerouted, T-1456 or T-1459)/>') + close : all);
     };
     const noPool = f => !/<(?:[A-Za-z0-9_]+:)?participant\b/.test(readFileSync(f, 'utf8'));
     const dropPool = (f, x) => noPool(f) ? x.replace(/\n?[ \t]*<bpmn:collaboration\b[\s\S]*?<\/bpmn:collaboration>\n?/, '\n').replace(/\spoolProvenance="[^"]*"/, '') : x;
