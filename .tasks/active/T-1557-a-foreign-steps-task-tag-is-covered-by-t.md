@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T14:58:21Z
-last_update: 2026-12-05T14:58:21Z
+last_update: 2026-12-05T21:49:35Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -84,6 +84,26 @@ clear of in the file.
 back also leaves room for what is drawn around the steps it moves and the ones it moves them next to. Measure both
 on the Greenfield sample and the third-party fixtures; watch what a save then writes (T-1507-class: nothing of the
 file lost). Then Greenfield's sample joins the person-sees gate's corpus, where label-clearance leg 8 holds it.
+
+**Measured 2026-12-05 evening (a prototype in the scratchpad, nothing in src): lanes take their height from the
+file's own lane outline when it gives one.** The import reads every shape's `dc:Bounds` (`diBounds`), the lanes'
+too, but a lane's height came only from `aef:laneMeta`, else 130. One line changed in the prototype: no laneMeta
+height and a lane outline in the file, then that outline's height. Opened in the designer as it is and in the
+prototype:
+
+| file | lanes now | lanes with the file's heights | steps moved "back into their lane" | steps outside their lane | ids or tags under another step |
+|------|-----------|-------------------------------|------------------------------------|--------------------------|--------------------------------|
+| greenfield/ws-otb-fasen-voorbeeld | 130 x 4 | 170 x 4 | 3 -> 0 | 8 -> 0 | 2 -> 0 |
+| greenfield/nooteboom-…-with-notes | 130 x 4 | 170 x 4 | 3 -> 0 | 7 -> 0 | 2 -> 0 |
+| third-party/kitchen-sink | 1050, 401 (grown) | 1160, 340 | 5 -> 0 | 2 -> 0 | 2 -> 1 (the one left is a start event's id under a step, in both) |
+| third-party/caseagile-local-ns | 130, 245 (grown) | 402, 420 | 11 -> 0 | 0 -> 0 | 0 -> 0 |
+| t1119 collaboration, t1327 nested lanes, t1386 nested with lane | unchanged | unchanged (no lane outline, or the same) | same | same | same |
+
+So the first reading of "open what the file says" holds on every foreign fixture: nothing is moved, nothing hangs
+over a lane's edge, both Greenfield tags are clear. What it changes besides: the saved bytes of the third-party
+goldens (lane heights and the positions that are no longer "moved back"), to be re-recorded deliberately and alone;
+and a file whose pool starts far from the designer's own lane top still goes through today's correction (not
+measured yet: no fixture has that).
 
 ## Acceptance Criteria
 
