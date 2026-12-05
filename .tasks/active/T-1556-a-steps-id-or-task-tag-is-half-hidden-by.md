@@ -128,6 +128,15 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
 - [ ] An independent reviewer judged the before/after screenshots green: the review criterion is written under `### Human` when the screenshots exist (it names them), and judged by `fw reviewer judge T-1556` before the core gate is run for the push (832's check `_t1066` holds core red while a [REVIEW] criterion is open, so review comes first). It asks: after Clean layout every id under a step is whole and no id or name is covered by another box, at 1024/1440/1920, on the audit map and each other re-cleaned map; only the spacing of stacked steps and what follows from it (lane height, flow bends) differs from "before"; flows still reach their steps; nothing runs off the pool or a lane
 
 ### Human
+- [ ] [REVIEW] After Clean layout every id under a stacked step can be read, and the three re-positioned maps look right otherwise
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1556 --criterion 1`), on the screenshots listed in `## Visual Verification`
+  **Steps:**
+  1. In `docs/reports/T-1556-evidence/` open, for each map (`audit`, `ladder`, `inception`) and each width (1024, 1440, 1920): `<map>-before-stack-<w>.png` and `<map>-after-stack-<w>.png`
+  2. In each "after-stack": every id under a stacked step is whole (not cut by the box below), and no id or step name lies under another box. In each "before-stack" the ids named in `## Visual Verification` are cut (that is the defect)
+  3. Open `<map>-before-fit-<w>.png` and `<map>-after-fit-<w>.png`: between them only the spacing of the stacked steps differs, and what follows from it (in `ladder`: the "defer" end event lower, the lane a little taller, flow bends). Every flow still reaches its step, nothing runs outside the pool or its lane, no new overlap or crossing
+  **Not judged here:** a "(task)"-style type tag under a box in a map from another tool (832 T-1557), and an id standing close above a flow line where it did so in "before" too
+  **Expected:** every id readable in every "after"; nothing that was right in "before" is worse in "after"
+  **If not:** name the screenshot, the element and what is covered, cut or broken
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
