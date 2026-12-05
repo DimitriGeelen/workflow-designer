@@ -1,0 +1,87 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1550: designer export: a map to PNG (scale) or SVG with the designer's own export
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-05T02:25:34Z
+# ============================================================================
+
+task_id: T-1550
+task_name: "designer export: a map to PNG (scale) or SVG with the designer's own export"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-04T10:06:06Z
+completed: 2026-12-05T02:24:31Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-05T02:25:46+01:00
+last_commit: 2026-12-05T02:25:46+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  designer.mjs export — the picture the Export menu gives (SVG, PNG at a scale), on one opening shared with roundtrip
+
+# Key outcomes
+outcomes:
+  - '`export` opens the map as roundtrip does (one shared opening: sha-checked artifact, fresh profile, offline, 0 nodes refused) and writes to `--out` the SVG (`--svg`: what Export > SVG downloads) or the PNG (`--png [scale]`, default 1; what Export > PNG downloads at that scale); stderr names the designer version, the node count and the picture''s size in px; `--json` prints `{designer_version, nodes, format, scale, width, height, bytes, out, notes, offline_blocked}`'
+  - 'It writes only `--out`: `--out` is required, refused when it is the input map or the artifact; nothing is written on a failure'
+  - 'Loud failures, exit 2 with the reason: neither or both of `--svg`/`--png`; a scale that is not a number in a stated range; a picture too large for the browser to encode; and every roundtrip failure (no browser, artifact missing or sha mismatch, map not loaded)'
+  - 'Fonts settled and said: what the picture''s text is drawn with when the page is offline, measured against the same export in a browser with network; if they differ, the report says so in a note (never silently another picture) — measured 2026-12-05: the page asks the network for nothing (its fonts are embedded data URIs; `offline_blocked` is empty), so offline and online are the same page and the tool''s bytes equal the menu''s. What differs is the picture from the screen: an exported picture does not carry the designer''s fonts (looked at a PNG: host sans and monospace instead of Outfit and JetBrains Mono), in the browser as here. Filed as designer bug T-1554; the tool probes which asked fonts the host cannot draw and says so (`fonts: {asked, missing}`, a note). An export in the first instant equals a later one (T1550_EARLY=1: byte-identical), so no font-timing defect'
+  - 'Tested (`tests/test_t1550_export.py`, browser tier): SVG and PNG at 1x and 2x equal, byte for byte, what the Export menu downloads in a browser under the same conditions (another route: HTTP, ?load=, real clicks on the menu); the PNG decodes to width x height x scale; each failure path exits 2 with its reason and writes nothing; roundtrip''s test still passes on the shared opening'
+  - 'Browser tier and core green before the push (4c95a8826: browser then core, each green on the pool AND here; the first round''s local browser red was sweep leg3''s Name-field focus under load, green alone, filed as T-1555)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.fabric/components/tests-test_t1550_export.yaml'
+  - '.tasks/active/T-1550-designer-export-a-map-to-png-scale-or-sv.md'
+  - '.tasks/active/T-1554-an-exported-picture-does-not-carry-the-d.md'
+  - 'tests/run-bridge-tests.sh'
+  - 'tests/test_t1550_export.py'
+  - 'tools/_t1549-save-reference-cdp.mjs'
+  - 'tools/designer.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-05T02:25:46'
+    action: 'T-1550: designer.mjs export — the picture the Export menu gives (SVG, PNG at a scale), on one opening shared with roundtrip'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 978 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [cli, designer]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 978
+  commits: 2
+  files_changed: 11
+  lines_added: 1226
+  lines_removed: 39
+  footprint_refreshed_at: '2026-12-05T02:25:36Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1550-designer-export-a-map-to-png-scale-or-sv.md
+generated_by: context-agent-hybrid
