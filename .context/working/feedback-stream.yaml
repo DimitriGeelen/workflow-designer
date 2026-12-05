@@ -25057,3 +25057,21 @@ scan_id: R-d69dbd8d
 task_id: T-1550
 payload:
   task_file: .tasks/active/T-1550-designer-export-a-map-to-png-scale-or-sv.md
+---
+kind: scan_emitted
+timestamp: '2026-12-05T03:26:58Z'
+scan_id: R-907b32fa
+task_id: T-1551
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-05T03:26:58Z'
+scan_id: R-907b32fa
+task_id: T-1551
+payload:
+  task_file: .tasks/active/T-1551-ship-the-designer-command-in-the-authori.md

@@ -57,13 +57,27 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** two local browser-tier runs on 2026-12-05 went red on the same leg (person-sees-gate sweep,
+`tools/_t1278-sweep-cdp.mjs` leg3) while the pool was green both times, so the high-risk gate refused twice:
+- **01:33Z at 4c95a8826** (browser beside the core tier, load average ~12): at 1920 "typing abc stored …ptured)a, focus
+  lost to BODY". Log: build/tiergate/tier-browser.red-20261205T013307Z.log. Alone, minutes later: PASS in 85 s.
+- **02:43Z at 95d45682d** (browser tier alone): at 1440 "audit-process.bpmn Name cut: n_aggregate … TEXTAREA scroll
+  277x43 > client 277x27" (the Name box measured before it had grown). The local tier took 800 s where 400 s is
+  usual. Load average 39 / 59 / 53 on 24 cores: other projects' work on this host (AEF's bats unit suite in parallel,
+  an ollama llama-server, a Watchtower, a find over another project). Log: …red-20261205T024313Z.log.
+Neither commit touches the designer page. Two different symptoms, one leg, both timing.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** leg3 measures and types right after an action whose effect lands a frame or more later
+(focus after a redraw; the Name textarea's auto-grow). On an overloaded host the effect is late and the leg reads the
+state in between. Open: is that only the harness (it should wait for the effect), or can a person on a slow machine
+lose focus while typing in the Name box (a designer defect)? Sibling: T-1244 (T-264 leg4 focus kept, flaky under load).
 
-**Goal:** <what we are trying to achieve>
+**Goal:** the leg waits for what it measures, and the question "can a person lose typed letters" is answered by a
+reproduction under CPU throttling (CDP `Emulation.setCPUThrottlingRate`), fixed in the designer if yes.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** leg3 green on this host under load (20 runs beside a stress load), or a designer fix with its
+own test; and a ruling for the high-risk gate on a local run made on an overloaded host (it is not a second opinion
+then: say so, as "no local result", so the pool decides, as it does when the pool gives no result the other way).
 
 ## Acceptance Criteria
 

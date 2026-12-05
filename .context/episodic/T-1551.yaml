@@ -1,0 +1,84 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1551: Ship the designer command in the authoring kit
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-05T03:27:08Z
+# ============================================================================
+
+task_id: T-1551
+task_name: "Ship the designer command in the authoring kit"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-04T10:06:06Z
+completed: 2026-12-05T03:26:31Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-05T03:28:40+01:00
+last_commit: 2026-12-05T03:28:40+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  the authoring kit carries the designer command — designer/designer.mjs and designer/_cdp-profile.mjs, and the skill says when to use it
+
+# Key outcomes
+outcomes:
+  - '`tools/build-authoring-kit.py` copies `tools/designer.mjs` and `tools/_cdp-profile.mjs` to the kit''s `designer/` (byte-identical, listed in SHA256SUMS, docstring CONTENTS updated); two builds stay byte-identical'
+  - '`skills/workflow-designer/SKILL.md` (shipped as `designer/SKILL.md`) says, briefly: roundtrip and export, one example each, the exit codes, what they need (Node 22+, a Chromium, the designer artifact with its sha256), and that both are offline and never write the input'
+  - 'The command runs FROM a built kit: a roundtrip and an export through `<kit>/designer/designer.mjs` against the current designer give the same result as through `tools/designer.mjs` (kit test, with the two-file dependency proven: the kit copy alone, outside this repository)'
+  - '`tests/test_t974_authoring_kit.py` checks the two files (byte-identity, SHA256SUMS) and the skill''s section; the kit''s other legs stay green'
+  - 'Browser tier and core green before the push (95d45682d: browser and core green on the pool and here, on a run that waited for a quiet host; the run before it was refused on sweep leg3 with this host at load 39-59 from other projects'' work, T-1555)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1551-ship-the-designer-command-in-the-authori.md'
+  - 'skills/workflow-designer/SKILL.md'
+  - 'tests/test_t1550_export.py'
+  - 'tests/test_t974_authoring_kit.py'
+  - 'tools/build-authoring-kit.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-05T03:28:40'
+    action: 'T-1551: the authoring kit carries the designer command — designer/designer.mjs and designer/_cdp-profile.mjs, and the skill says when to use it'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 1040 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [cli, kit]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1040
+  commits: 3
+  files_changed: 11
+  lines_added: 1329
+  lines_removed: 24
+  footprint_refreshed_at: '2026-12-05T03:27:40Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1551-ship-the-designer-command-in-the-authori.md
+generated_by: context-agent-hybrid

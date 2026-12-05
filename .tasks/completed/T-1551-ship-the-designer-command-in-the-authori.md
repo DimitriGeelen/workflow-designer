@@ -6,13 +6,13 @@ description: >
   like the skill (T-1520), in SHA256SUMS, with a short usage note in the kit's SKILL.md;
   kit test checks it; reaches AEF and Greenfield with the next cut.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [cli, kit]
-components: []
+components: [tests/test_t1550_export.py, tests/test_t974_authoring_kit.py, tools/build-authoring-kit.py]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -41,8 +41,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-04T10:06:06Z
-last_update: '2026-12-05T02:25:47Z'
-date_finished:
+last_update: 2026-12-05T03:26:31Z
+date_finished: 2026-12-05T03:26:31Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -102,7 +102,7 @@ the exit codes, what it needs); the kit's test checks all of it; it reaches AEF 
 - [x] `skills/workflow-designer/SKILL.md` (shipped as `designer/SKILL.md`) says, briefly: roundtrip and export, one example each, the exit codes, what they need (Node 22+, a Chromium, the designer artifact with its sha256), and that both are offline and never write the input
 - [x] The command runs FROM a built kit: a roundtrip and an export through `<kit>/designer/designer.mjs` against the current designer give the same result as through `tools/designer.mjs` (kit test, with the two-file dependency proven: the kit copy alone, outside this repository)
 - [x] `tests/test_t974_authoring_kit.py` checks the two files (byte-identity, SHA256SUMS) and the skill's section; the kit's other legs stay green
-- [ ] Browser tier and core green before the push
+- [x] Browser tier and core green before the push (95d45682d: browser and core green on the pool and here, on a run that waited for a quiet host; the run before it was refused on sweep leg3 with this host at load 39-59 from other projects' work, T-1555)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -392,3 +392,23 @@ grep -q "DESIGNER_CMD = ('designer.mjs', '_cdp-profile.mjs')" tools/build-author
 
 ### 2026-12-05T02:25:46Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-05T03:26:31Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-907b32fa
+- **Timestamp:** 2026-12-05T03:26:58Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — `tools/build-authoring-kit.py` copies `tools/designer.mjs` and `tools/_cdp-profile.mjs` to the kit's `designer/` (byte-identical, listed in SHA256SUMS, docstring CONTENTS updated); two builds stay byt
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/designer.mjs in: `tools/build-authoring-kit.py` copies `tools/designer.mjs` and `tools/_cdp-profile.mjs` to the kit's `designer/` (byte-identical, listed in SHA256SUMS`
+- **AC#3 (Agent)** — The command runs FROM a built kit: a roundtrip and an export through `<kit>/designer/designer.mjs` against the current designer give the same result as through `tools/designer.mjs` (kit test, with the
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=designer/designer.mjs in: The command runs FROM a built kit: a roundtrip and an export through `<kit>/designer/designer.mjs` against the current designer give the same result a`
