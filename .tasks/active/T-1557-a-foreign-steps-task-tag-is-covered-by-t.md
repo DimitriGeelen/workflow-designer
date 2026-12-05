@@ -57,13 +57,33 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** split from T-1556 (2026-12-05). In Greenfield's sample
+(tests/fixtures/greenfield/ws-otb-fasen-voorbeeld.bpmn) the type tags "⟨task⟩" of "Open VO (verkooporder)" and
+"Verkooporder compleet" lie under the boxes of "Open Order" and "Order compleet", on screen and in every export
+(docs/reports/T-1554-evidence/greenfield-*.png). Operator, 2026-12-05: covered labels are not accepted; the next cut
+waits for T-1556 and this task.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis (measured 2026-12-05):** the designer makes the collision itself, on open.
+- **The file:** four lanes, each 170 high (Salesforce 60-230, Tacton 230-400, Novis 400-570, NAV 570-740). "Open Order"
+  (Tacton) at y 282-348, "Open VO" (Novis) at y 452-518: 104 px apart.
+- **The designer after open:** every lane is 130 high (tops 62, 192, 322, 452): it does not keep another tool's lane
+  outlines (its notice says so: "the file's original pool and lane outlines are NOT kept"). "Open Order" keeps y 282
+  and now ends at 346, 24 px BELOW its own lane's bottom (322). "Open VO" is one of the "3 nodes … drawn outside their
+  declared lane — moved back into place": to y 355, 9 px under "Open Order". Its tag (drawn 5 px above the box) is
+  under that box.
+- So two things are wrong on open: a step left hanging over its lane's bottom edge, and a step moved "back into its
+  lane" onto the space of the one above. One Clean layout cures both on this map (`_t1556-stack-room-cdp` S6: two
+  covered tags as opened, none after), and the designer offers it ("This map could use Clean layout"). But a person who
+  opens and exports sees the collision.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** a map from another tool opens with its steps inside their lanes and nothing drawn on top of anything it was
+clear of in the file.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome (to settle in the build):** either the lanes take their heights from the file when it gives them
+(then nothing needs moving: the simplest reading of "open what the file says"), or the correction that moves steps
+back also leaves room for what is drawn around the steps it moves and the ones it moves them next to. Measure both
+on the Greenfield sample and the third-party fixtures; watch what a save then writes (T-1507-class: nothing of the
+file lost). Then Greenfield's sample joins the person-sees gate's corpus, where label-clearance leg 8 holds it.
 
 ## Acceptance Criteria
 

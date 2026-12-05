@@ -6,15 +6,22 @@
 //
 //   S0 the fixtures show the defect as saved: 4 and 2 ids under another step's box (the measure sees it)
 //   S1 one Clean layout at each stack setting (compact, auto, roomy) leaves no id under another step's box, and
-//      stacked steps at least 16 px apart (compact 16, auto 20, roomy 28 on the audit map, where there is room)
+//      stacked steps at least 16 px apart (compact 16, auto 18, roomy 28 on the audit map, where there is room)
 //   S2 a stack that cannot take its pitch (the ladder map: an end event right below it) still ends with every id
 //      whole, in ONE press: a second Clean layout moves nothing
 //   S3 a stack that already has room is left where it is (the same map cleaned twice at roomy, then at auto: unmoved)
 //   S4 the room is kept when ids are switched off during the layout: switched on afterwards, none is covered
 //   S5 one undo puts everything back: positions and lane heights as before the Clean
+//   S7 the flows keep their own lines (review round 1, finding 1): after Clean layout at auto the five flows into the
+//      audit map's join arrive on five different points, and no two flow ends of any step share a point. At 20 px
+//      the router snapped a second flow onto the join's centre line (T-1558), which is why auto is 18
+//   S8 a stacked step's id stays clear of its lane's border (finding 2): after Clean layout every stacked step's id
+//      stands at least 2 px above its lane's bottom line, on the three maps (inception-lifecycle's frw_4_complete came
+//      to stand on the line; the lane fit now gives a stack member the room it has toward the next step)
 //   S6 the measure sees type tags too: Greenfield's sample as opened has its two type tags (⟨task⟩) under the boxes above
 //      them (T-1557's case: another tool's positions), and one Clean layout leaves none
-// Teeth: T1556_SRC=<dist 0.55.0-be.1> fails S1 (compact, auto), S2 and S4.
+// Teeth: T1556_SRC=<dist 0.55.0-be.1> fails S1 (compact, auto), S2, S4 and S8. The version reviewed in round 1
+// (auto 20, no room toward the lane line) fails S1, S7 and S8.
 import { readFileSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -30,6 +37,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = process.env.T1556_SRC || join(ROOT, 'src', 'aef-workflow-designer.html');
 const AUDIT = readFileSync(join(ROOT, 'tests/fixtures/t1556/audit-process-cramped.bpmn'), 'utf8');
 const LADDER = readFileSync(join(ROOT, 'tests/fixtures/t1556/error-escalation-ladder-cramped.bpmn'), 'utf8');
+const INCEPTION = readFileSync(join(ROOT, 'tests/fixtures/t1556/inception-lifecycle-cramped.bpmn'), 'utf8');
 const GREENFIELD = readFileSync(join(ROOT, 'tests/fixtures/greenfield/ws-otb-fasen-voorbeeld.bpmn'), 'utf8');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
@@ -51,7 +59,26 @@ const HELPERS = `window.__t1556 = {
     for (var i = 1; i < ns.length; i++) g.push(Math.round((ns[i].y - (ns[i - 1].y + dims(ns[i - 1]).h)) * 10) / 10);
     return g; },
   snap: function(){ return JSON.stringify([state.nodes.map(function(n){ return [n.id, Math.round(n.x * 100) / 100, Math.round(n.y * 100) / 100]; }), state.lanes.map(function(l){ return [l.id, l.height]; })]); },
-  pitch: function(p){ viewPrefs.branchPitch = p; return viewPrefs.branchPitch; }
+  pitch: function(p){ viewPrefs.branchPitch = p; return viewPrefs.branchPitch; },
+  // flow ends: how many arrive at one node, on how many different points; and ends of one node sharing a point
+  ends: function(target){ var at = {}, all = {}, dup = 0, n = 0;
+    state.edges.forEach(function(e){ var p = document.querySelector('#canvas g.edge[data-id="' + e.id + '"] path.edge-path'); if (!p) return;
+      var pl = polylineFromPath(p.getAttribute('d')), a = pl[0], b = pl[pl.length - 1];
+      [e.source + '>' + Math.round(a.x) + ',' + Math.round(a.y), e.target + '<' + Math.round(b.x) + ',' + Math.round(b.y)].forEach(function(k){ all[k] = (all[k] || 0) + 1; });
+      if (e.target === target) { n++; at[Math.round(b.x) + ',' + Math.round(b.y * 10) / 10] = 1; } });
+    Object.keys(all).forEach(function(k){ if (all[k] > 1) dup += all[k] - 1; });
+    return { flows: n, points: Object.keys(at).length, shared: dup }; },
+  // the clearance of each STACKED step's id to its own lane's bottom line (the id's step found by position: the box
+  // right above the text), smallest first. Ids of other steps are the lane fit's own rule (T-1559) and not judged
+  idClear: function(){ var out = [], inStack = {};
+    state.lanes.forEach(function(l){ branchStacksInLane(l.id).forEach(function(st){ st.forEach(function(n){ inStack[n.id] = 1; }); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('#canvas text.node-id-badge'), function(t){ if (t.closest('#g-sticky-lanes')) return; var b = t.getBBox(); if (!b.width) return;
+      var cx = b.x + b.width / 2;
+      var n = state.nodes.filter(function(n){ var d = dims(n); return cx > n.x - 20 && cx < n.x + d.w + 60 && b.y >= n.y + d.h - 2 && b.y < n.y + d.h + 34; })
+        .sort(function(p, q){ return (b.y - (p.y + dims(p).h)) - (b.y - (q.y + dims(q).h)); })[0];
+      if (!n || !inStack[n.id]) return;
+      out.push([Math.round((laneTop(n.lane) + findLane(n.lane).height - (b.y + b.height)) * 10) / 10, t.textContent]); });
+    return out.sort(function(a, b){ return a[0] - b[0]; }); }
 }; true`;
 const AUDIT_STACK = ['n_compliance', 'n_traceability', 'n_discovery', 'n_enforcement', 'n_learning'];
 const LADDER_STACK = ['n_a', 'n_b', 'n_c', 'n_d'];
@@ -96,9 +123,9 @@ try {
     const moved = await ev(`cleanLayout()`);
     s1[p] = { moved, covered: await ev(`__t1556.covered()`), gaps: await ev(`__t1556.gaps(${JSON.stringify(AUDIT_STACK)})`) };
   }
-  const want = { compact: 16, auto: 20, roomy: 28 };
+  const want = { compact: 16, auto: 18, roomy: 28 };
   leg(Object.entries(s1).every(([p, r]) => r.covered.length === 0 && r.moved > 0 && r.gaps.length === 4 && r.gaps.every(g => Math.abs(g - want[p]) < 0.6)),
-    'S1 one Clean layout at compact, auto and roomy leaves no id under another step, the stack 16, 20 and 28 px apart',
+    'S1 one Clean layout at compact, auto and roomy leaves no id under another step, the stack 16, 18 and 28 px apart',
     Object.entries(s1).map(([p, r]) => `${p}: covered ${r.covered.length}, gaps ${r.gaps.join('/')}`).join(' | '));
 
   // S2
@@ -131,6 +158,20 @@ try {
   await ev(`cleanLayout()`);
   const undone = await ev(`(function(){ return typeof undoTidy === 'function' ? undoTidy() : null; })()`), back5 = await ev(`__t1556.snap()`);
   leg(undone === true && before5 === back5, 'S5 one undo puts everything back: positions and lane heights as before the Clean', `undoTidy ${undone}, same ${before5 === back5}`);
+
+  // S7, S8
+  await open(AUDIT);
+  await ev(`cleanLayout()`);
+  const e7 = await ev(`__t1556.ends('n_join')`);
+  const clear = { audit: await ev(`__t1556.idClear()`) };
+  await open(LADDER); await ev(`cleanLayout()`); clear.ladder = await ev(`__t1556.idClear()`);
+  await open(INCEPTION); const i0 = await ev(`__t1556.covered()`); await ev(`cleanLayout()`);
+  clear.inception = await ev(`__t1556.idClear()`); const i1 = await ev(`__t1556.covered()`);
+  leg(e7.flows === 5 && e7.points === 5 && e7.shared === 0, 'S7 after Clean layout the five flows into the audit map\'s join arrive on five different points, and no two flow ends of a step share a point',
+    `flows ${e7.flows}, points ${e7.points}, shared ends on the map ${e7.shared}`);
+  leg(i0.length === 2 && i1.length === 0 && Object.values(clear).every(a => a.length >= 3 && a[0][0] >= 2),
+    'S8 after Clean layout every stacked step\'s id stands at least 2 px above its lane\'s bottom line (audit, ladder, inception); inception\'s two covered ids are whole',
+    `inception covered ${i0.length} -> ${i1.length}; lowest stacked id: ` + Object.entries(clear).map(([m, a]) => `${m} ${a.length ? a[0][1] + ' ' + a[0][0] + ' px' : 'none measured'} (${a.length} ids)`).join(', '));
 
   // S6
   await open(GREENFIELD);

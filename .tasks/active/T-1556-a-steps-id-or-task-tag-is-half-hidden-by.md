@@ -133,8 +133,9 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
   **Steps:**
   1. In `docs/reports/T-1556-evidence/` open, for each map (`audit`, `ladder`, `inception`) and each width (1024, 1440, 1920): `<map>-before-stack-<w>.png` and `<map>-after-stack-<w>.png`
   2. In each "after-stack": every id under a stacked step is whole (not cut by the box below), and no id or step name lies under another box. In each "before-stack" the ids named in `## Visual Verification` are cut (that is the defect)
-  3. Open `<map>-before-fit-<w>.png` and `<map>-after-fit-<w>.png`: between them only the spacing of the stacked steps differs, and what follows from it (in `ladder`: the "defer" end event lower, the lane a little taller, flow bends). Every flow still reaches its step, nothing runs outside the pool or its lane, no new overlap or crossing
-  **Not judged here:** a "(task)"-style type tag under a box in a map from another tool (832 T-1557), and an id standing close above a flow line where it did so in "before" too
+  3. Open `<map>-before-fit-<w>.png` and `<map>-after-fit-<w>.png`: between them only the spacing of the stacked steps differs, and what follows from it (in `ladder`: the "defer" end event lower, the lane a little taller, flow bends; in `inception`: the Framework lane 4 px taller and its rows moved with it). Every flow still reaches its step, nothing runs outside the pool or its lane, no new overlap or crossing
+  4. The three findings of round 1 (`## Visual Verification`, "Review, round 1"), on the shots as retaken: in `audit-after-stack-<w>` the five flows arrive at the join on five lines, as in `audit-before-stack-<w>`; in `inception-after-stack-<w>` the id frw_4_complete stands above the lane's lower line, not on it; `audit-after-stacklow-1024.png` shows the fifth id, frw_4_learning, whole
+  **Not judged here:** a "(task)"-style type tag under a box in a map from another tool (832 T-1557); an id standing close above a flow line where it did so in "before" too; and the id of a step that is NOT stacked standing on or over its lane's bottom line where it did so in "before" too (inception: agt_1_file, agt_2_conduct, frw_end_defer; 832 T-1559)
   **Expected:** every id readable in every "after"; nothing that was right in "before" is worse in "after"
   **If not:** name the screenshot, the element and what is covered, cut or broken
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -343,23 +344,42 @@ drawing did not change, the positions did). Each shot in a fresh page with empty
 | state | control | 1024 | 1440 | 1920 | note |
 |-------|---------|------|------|------|------|
 | audit before-stack | ids under the five checks | clipped | clipped | clipped | frw_1_compliance, frw_5_traceability, frw_2_discovery, frw_3_enforcement cut by the box below; frw_4_learning whole |
-| audit after-stack | ids under the five checks | ok | ok | ok | all five whole, clear space to the next box; at 1024 the fifth is below the window in this scroll position |
-| audit after-stack | step names, fan-out flows, the join's flows | ok | ok | ok | names as before (four lines fit); every flow from the gateway reaches its step, every flow to the join leaves its step |
+| audit after-stack | ids under the five checks | ok | ok | ok | all five whole, clear space to the next box; at 1024 the fifth is below the window in this scroll position: `audit-after-stacklow-1024.png` (and `audit-before-stacklow-1024.png`) shows it |
+| audit after-stack | step names, fan-out flows, the join's flows | ok | ok | ok | names as before (four lines fit); every flow from the gateway reaches its step; the five flows to the join arrive on five lines, Compliance's and Traceability's each on its own route as in "before" (round 1's shots had them on one line) |
 | ladder before-fit / before-stack | ids under A and B | clipped | clipped | clipped | agt_3_doctrine and agt_4_doctrine cut by the box below |
 | ladder after-stack | ids under A, B, C, D | ok | ok | ok | all four whole; C's id stands right of its box bottom (T-1090, a flow leaves at the bottom centre), beside the bend of "worth codifying", not on it |
-| ladder after-fit | the "defer" end event, its name, the lane | ok | ok | ok | the end event moved down with the stack (403.6, was 384.4); its name whole; the lane grew 389 to 411; nothing outside the pool |
+| ladder after-fit | the "defer" end event, its name, the lane | ok | ok | ok | the end event moved down with the stack (394.0, was 384.4); its name whole; the lane grew 389 to 400; nothing outside the pool |
 | ladder after-fit | all flows and flow labels | ok | ok | ok | "1st occurrence", "technique gap", "same class 2+ times", "worth codifying", "systemic", "defer", "log resolution" each on its flow, as before |
 | inception before-stack | ids under Complete GO / NO-GO | clipped | clipped | clipped | frw_5_complete, frw_6_complete cut |
-| inception after-stack | ids under the three Complete steps | ok | ok | ok | all three whole; the three end events and their flows as before |
+| inception after-stack | ids under the three Complete steps | ok | ok | ok | all three whole; frw_4_complete stands 3 px above the lane's bottom line (7 before; ON the line in round 1's shots); the lane grew 288 to 292 and its rows moved with it (13 numbers); the three end events and their flows as before |
 | all after | toolbar, palette, properties panel, Mode badge | ok | ok | ok | untouched by this change |
 
-Read: `audit-before-1440`, `audit-after-1440`, `audit-after-stack-1024`, `ladder-before-fit-1920`, `ladder-after-fit-1920`,
-`ladder-after-stack-1440`, `inception-before-stack-1440`, `inception-after-stack-1440` opened and read control by
-control; the other widths of each state are held by the measurement (label-clearance leg 8 at 1440 and 1920, in the
-map's own geometry, which does not depend on the window width; `_t1556-stack-room-cdp` S0-S6).
+Read (the shots as retaken after round 1): `audit-before-1440`, `audit-after-stack-1920`, `ladder-before-fit-1920`,
+`inception-before-stack-1440`, `inception-after-stack-1440` opened and read control by control; round 1's
+`audit-after-1440`, `audit-after-stack-1024`, `ladder-after-fit-1920`, `ladder-after-stack-1440` were read then (the
+ladder map's stack moved 2 px a step since). The other widths of each state are held by the measurement
+(label-clearance leg 8 at 1440 and 1920, in the map's own geometry, which does not depend on the window width;
+`_t1556-stack-room-cdp` S0-S8).
 
 Seen and not this task's: in both versions of the ladder map C's id stands close above the "worth codifying" flow
-(an id-to-flow nearness the label-clearance legs hold against their baseline; not higher).
+(an id-to-flow nearness the label-clearance legs hold against their baseline; not higher). In inception-lifecycle,
+before and after alike, the ids agt_1_file and agt_2_conduct stand 3 px over their lane's bottom line and
+frw_end_defer touches it: steps that are not stacked, the lane fit's own margin (T-1559).
+
+**Review, round 1 (2026-12-05, `fw reviewer judge T-1556 --criterion 1`, rung 3, revision 8d4563e65): amber.**
+The ids: met at every width. Three findings, each acted on:
+1. **Audit: a new overlap of flows into the join** (five arrivals before, four after; Compliance's flow on top of
+   Learning's). Measured: from a stack gap of 20 px the router snaps a second flow onto the join's centre line (its
+   natural exit side flips from E to S), a router defect of its own that the roomy setting shows today and two corpus
+   maps carry (T-1558). At 18 px the five flows keep five arrivals. `auto` is now 18 (compact 16, roomy 28); held by
+   S7, which the round-1 version fails.
+2. **Inception: frw_4_complete on the lane's lower border** (measured: 7 px clear before, 1 px OVER the line in round
+   1). Cause: the lane fit leaves a step a 12 px margin, its id needs about 14.5. A stacked step now keeps
+   `BRANCH_GAP.auto` toward the lane line too: 3 px clear, the lane 288 to 292. Held by S8, which the round-1 version
+   fails. Every other step at a lane's bottom is the broad case, T-1559 (it would move about 20 corpus maps).
+3. **audit-after-stack-1024 did not show the fifth id:** `audit-after-stacklow-1024.png` and
+   `audit-before-stacklow-1024.png` added.
+All "after" shots were taken again on the changed positions; the corpus commit of round 1 was reverted and made anew.
 
 ## RCA
 

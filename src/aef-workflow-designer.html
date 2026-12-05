@@ -11135,7 +11135,11 @@ let lastTidy = null; // { laneId, positions: [{ id, y }], laneHeight: { id, heig
 // and at 6 (compact) nearly all of it (audit-process: four ids; named by the T-1554 reviewer). So no setting goes
 // under 16. Ids are on by default, and the room is kept whether or not they are shown at the moment of the layout:
 // a stack must not become cramped when ids are switched on.
-const BRANCH_GAP = { compact: 16, auto: 20, roomy: 28 };
+// auto is 18, not 20: measured on audit-process (T-1556 review, round 1), from 20 up the router snaps a second flow
+// onto the join's centre line, on top of another (a router defect of its own, T-1558; 'roomy' has it today), and the
+// lowest step's id comes to stand on its lane's bottom border. At 18 the five flows keep five arrivals and the id
+// stays clear.
+const BRANCH_GAP = { compact: 16, auto: 18, roomy: 28 };
 const nodeRect = n => { const d = dims(n); return { x: n.x, y: n.y, w: d.w, h: d.h }; };
 const rectsIntersect = (a, b) =>
   a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
@@ -11488,7 +11492,6 @@ function compactLanesFit() {
   const labelBelow = laneLabelBelow;
   const cyOf = n => n.y + dims(n).h / 2;
   const topOf = laneTopOf;
-  const botOf = laneBotOf;
   let yCursor = POOL_Y + POOL_HEADER;
   for (const lane of state.lanes) {
     const ns = state.nodes.filter(n => n.lane === lane.id);
@@ -11500,6 +11503,12 @@ function compactLanesFit() {
     const stacks = branchStacksInLane(lane.id);
     const inStack = new Set(stacks.flat().map(n => n.id));
     const nonStack = ns.filter(n => !inStack.has(n.id));
+    // T-1556 (review round 1, finding 2): a stacked step keeps the room for its id toward the lane's bottom line
+    // too, the same room it has toward the next step (BRANCH_GAP.auto). The fit's margin (12) is less than the id
+    // line (about 14.5), so respacing a stack whose lowest step is the lane's lowest occupant put that step's id on
+    // the line (inception-lifecycle: frw_4_complete, 7 px clear before). Only for stack members here: the same gap
+    // for every other step is the lane fit's own rule, and changing it moves most maps (T-1559).
+    const botOf = n => laneBotOf(n) + (inStack.has(n.id) && !laneLabelBelow(n.type) ? BRANCH_GAP.auto - LANE_FIT_MARGIN : 0);
     const topExt = Math.min(...ns.map(topOf));
     const botExt = Math.max(...ns.map(botOf));
     if (!nonStack.length) {
