@@ -57,7 +57,13 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** see the description (T-1556 review round 1, finding 1).
+**Re-measured 2026-12-05 after T-1459** (own-step rule, 8 px from a hand-routed end, ends on one line ordered by
+where they turn): flow ends sharing one point on the 24 corpus maps plus the Greenfield fixture: the same three pairs
+before and after (fabric-blast-radius g_card e6+e7 at 824,302; tier0-escalation n_match e_03+e_04 at 414,302;
+verification-gate g_sovereign e_02+e_03 at 173,204), all three two OUTGOING flows from one point. audit-process
+cleaned at the roomy setting: five flows into the join on five points now (before: two on 820,362.4), two of them
+entering the join's top and bottom. So the roomy case of this task is gone; the three corpus pairs are what is left.
 
 **Problem / hypothesis:** <what we think is wrong and why>
 

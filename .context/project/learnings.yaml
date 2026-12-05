@@ -3092,3 +3092,15 @@ learnings:
   task: T-1556
   date: 2026-12-05
   context: Added via context agent
+- id: PL-451
+  learning: "A check that excludes a thing's OWN ends (a flow's source and target in every 'does this route cut a step' test) needs a second check for exactly those ends: five corpus flows ran through their own step, unseen by every crossing check, until another change made one touch something that is measured. And measure such a rule on what is DRAWN, not on the raw route: raw stubs of two steps 9 px apart reach into each other's box while the drawn line is one straight segment (two straight Greenfield flows were bent before the corpus-wide before/after diff showed it)."
+  source: P-001
+  task: T-1459
+  date: 2026-12-05
+  context: Added via context agent
+- id: PL-452
+  learning: "A visual-verification table cell may say 'ok' only for a screenshot that was opened and read: T-1459's table said ok at 1024 for a panel shot nobody had read; the reviewer found the window ended inside the note. Tall panels need a second shot scrolled to the control under review."
+  source: P-001
+  task: T-1459
+  date: 2026-12-05
+  context: Added via context agent

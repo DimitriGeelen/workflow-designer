@@ -57,7 +57,13 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** see the description (T-1556 review round 1, finding 2).
+**A neighbouring case, found 2026-12-05 (T-1556, T-1459):** Clean layout leaves the LAST step of a stack only 10 px
+above a neighbour that is not part of the stack (error-escalation-ladder: step D above the "defer" end event), less
+than the id's 14.5 px. Holding the stack back until it clears that neighbour was tried and left the whole stack
+cramped (the stack has no way to push a neighbour down), so the id is now drawn beside its step there (the caption
+rule of T-1556, `clearLabelsOfFlows`). If this task gives the lane fit an id's room for every step, the same room
+toward a neighbour below belongs to it: then that id can stand under its step again.
 
 **Problem / hypothesis:** <what we think is wrong and why>
 
