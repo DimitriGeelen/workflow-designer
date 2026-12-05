@@ -176,7 +176,7 @@
     <bpmn:scriptTask id="frw_5_complete" name="Complete GO — auto-tick ACs, move to completed, authorize build tasks">
       <bpmn:extensionElements>
         <aef:uid value="n_go01"/>
-        <aef:position x="1760.0" y="328.0"/>
+        <aef:position x="1760.0" y="320.0"/>
         <aef:meta tier="1"/>
         <aef:endpoint>fw inception decide ${task_id} go --i-am-human</aef:endpoint>
       </bpmn:extensionElements>
@@ -198,7 +198,7 @@
     <bpmn:scriptTask id="frw_4_complete" name="Complete DEFER — inject stubs + revisit_at">
       <bpmn:extensionElements>
         <aef:uid value="n_df01"/>
-        <aef:position x="1760.0" y="480.0"/>
+        <aef:position x="1760.0" y="488.0"/>
         <aef:meta tier="1"/>
         <aef:endpoint>fw inception decide ${task_id} defer --i-am-human</aef:endpoint>
       </bpmn:extensionElements>
