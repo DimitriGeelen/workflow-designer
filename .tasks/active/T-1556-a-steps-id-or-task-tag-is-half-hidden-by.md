@@ -51,7 +51,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T03:44:49Z
-last_update: '2026-12-05T14:59:31Z'
+last_update: 2026-12-05T20:38:02Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -183,7 +183,15 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
   **Reviewer verdict:** green V-20261205-a5c10141 — reviewer-judge-t-1556-r5-antigravity-3916502bd888:antigravity (rung rung-5-panel:antigravity), digest 389a70cd940b; dispatch judge-t-1556-r5-antigravity-3916502bd888; evidence: .context/reviews/evidence/T-1556/AC1-judge-t-1556-r5-antigravity-3916502bd888.md; ledger .context/reviews/verdicts.jsonl
-
+- [ ] [REVIEW] On a map nobody has cleaned, an id that would lie under another step's box stands beside its step and can be read
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1556 --criterion 2`), on the screenshots listed in `## Visual Verification`, "The id's place when a box is in its way"
+  **Steps:**
+  1. In `docs/reports/T-1556-evidence/` open, for each map (`audit`, `ladder`, `inception`) and each width (1024, 1440, 1920): `<map>-uncleaned-before-<w>.png` and `<map>-uncleaned-after-<w>.png`. Both show the same file, the map as it was saved before this task (stacked steps 12 px apart); nobody pressed Clean layout
+  2. In each "before": the ids named in `## Visual Verification` are cut by the box of the step below (that is the defect on a map nobody cleans)
+  3. In each "after": every id under or beside a stacked step is whole; each stands directly beside or above/below its own step, so that it is clear which step it belongs to; none lies on a flow line, an arrowhead, a flow label or another id
+  4. Nothing else differs between "before" and "after" except what `## Visual Verification` names (in `ladder`: two flows drawn differently, 832 T-1459, judged there)
+  **Expected:** every id readable in every "after", and attributable to its step
+  **If not:** name the screenshot, the id, and what covers it or which step it could be mistaken for
 ## Verification
 
 <!-- T-4906: guidance is an HTML comment so GitHub does not render its `#` lines as
@@ -384,6 +392,45 @@ All "after" shots were taken again on the changed positions; the corpus commit o
 
 **Review, round 2 (2026-12-05, rung 5, revision a0edf0ebc): green on all three seats** (claude-code, codex,
 antigravity), applied by `fw reviewer verdict apply` (V-20261205-a5c10141).
+
+### The id's place when a box is in its way (added 2026-12-05, after round 2; criterion 2)
+
+Why added: the red browser leg (below) led to T-1459 (the flow through step D). With that flow drawn on D's left, D's
+id came back to its place under D, and the end event that stands 10 px under D covered it (label-clearance leg 8 red:
+`agt_6_doctrine` under n_defer). Until then the id had stood beside D only because the flow ran through its place.
+The stack spacing does not reach this case: the end event is not part of the stack, and holding the stack back until
+it clears the event left the whole stack cramped (tried, reverted). So the rule is in the drawing, where the id's
+place is already chosen: **a task's id whose place lies under ANOTHER step's box counts as crossed and looks for a
+clear place** (`clearLabelsOfFlows`; the same places it tries when a flow crosses it). Measured on the drawn text
+against the box itself, no margin, so an id that is merely near a box stays. Caption positions on all 24 corpus maps
+plus fixtures, before/after: 1 id moves on the corpus (`agt_6_doctrine`, to D's lower right corner, where it stood
+before T-1459); 9 on the three uncleaned fixtures (the covered ones); 0 names, 0 type tags.
+
+The harness follows: a cramped stack no longer SHOWS covered ids, so `_t1556-stack-room-cdp` judges the spacing at
+the id's home place (centred under its box, against its stack-mates: S0, S1, S2, S4, S8), and S9 is new: as saved,
+before any Clean layout, no id is drawn under another step's box. 0.55.0-be.1 fails S9, S1, S2, S4, S8.
+
+Screenshots `docs/reports/T-1556-evidence/<map>-uncleaned-before-<w>.png` / `<map>-uncleaned-after-<w>.png`
+(1024, 1440, 1920): the map as saved BEFORE this task (stacked steps 12 px apart, `tests/fixtures/t1556/`), opened and
+not cleaned; "before" in the designer at the last commit, "after" in the designer now; scrolled to the stack.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| audit uncleaned-before | ids under the five checks | clipped | clipped | clipped | four ids cut by the box below (as in `audit-before-stack-*`) |
+| audit uncleaned-after | ids of the five checks | ok | ok | ok | frw_1_compliance above its box; frw_5_traceability, frw_2_discovery, frw_3_enforcement left of their box's lower corner, on the id line's own height, between the incoming flows and clear of them; frw_4_learning under its box (nothing below it) |
+| ladder uncleaned-before | ids under A, B, C | clipped | clipped | clipped | agt_3_doctrine, agt_4_doctrine cut; agt_5_doctrine stands right of C (a flow crossed its place) |
+| ladder uncleaned-after | ids of A, B, C, D | ok | ok | ok | agt_3, agt_4, agt_5 right of their box's lower corner; agt_6_doctrine under D, whole (the end event is 18 px below in this file) |
+| inception uncleaned-before | ids under Complete GO / NO-GO | clipped | clipped | clipped | frw_5_complete, frw_6_complete cut |
+| inception uncleaned-after | ids of the three Complete steps | ok | ok | ok | frw_5_complete above its box; frw_6_complete right of its box's lower corner; frw_4_complete under its box |
+| ladder, inception uncleaned-after | flows | ok | ok | ok | "worth codifying" enters D's left with its arrowhead, "defer" leaves the gateway's bottom; the three flows out of "Decision?" no longer cross: T-1459, judged there |
+
+Read control by control: `audit-uncleaned-after-1024`, `audit-uncleaned-after-1440`, `ladder-uncleaned-after-1440`,
+`inception-uncleaned-before-1440`, `inception-uncleaned-after-1440`. At 1024 the audit and ladder shots are scrolled
+90 px left and 40 px right of the stack's centre so that the ids beside the boxes are inside the window (the first
+1024 shots had `frw_5_traceability` under the sticky lane header; retaken).
+
+**STATE 2026-12-05 evening:** the red leg below is fixed by T-1459 (`_t1069` M1-M4 green with its self-test);
+criterion 2 added for the id rule above; then the browser tier and core, the push, and the note to AEF.
 
 **STATE AT THE END OF THE SESSION (2026-12-05 ~16:45Z, budget at amber): NOT closed, NOT pushed.**
 The browser gate at 23e0c3b3f is RED on the pool AND here, one leg, the same on both (so real, not load):
