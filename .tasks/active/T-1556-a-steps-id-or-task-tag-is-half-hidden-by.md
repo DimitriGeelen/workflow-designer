@@ -19,7 +19,7 @@ description: >
 status: started-work
 workflow_type: build
 current_node: frw_1_start
-owner: agent
+owner: human
 horizon: now
 tags: [designer, render, bug]
 components: []
@@ -51,7 +51,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T03:44:49Z
-last_update: 2026-12-05T21:27:40Z
+last_update: 2026-12-05T21:38:15Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -128,15 +128,15 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
 - [ ] An independent reviewer judged the before/after screenshots green: the review criterion is written under `### Human` when the screenshots exist (it names them), and judged by `fw reviewer judge T-1556` before the core gate is run for the push (832's check `_t1066` holds core red while a [REVIEW] criterion is open, so review comes first). It asks: after Clean layout every id under a step is whole and no id or name is covered by another box, at 1024/1440/1920, on the audit map and each other re-cleaned map; only the spacing of stacked steps and what follows from it (lane height, flow bends) differs from "before"; flows still reach their steps; nothing runs off the pool or a lane
 
 ### Human
-- [x] [REVIEW] After Clean layout every id under a stacked step can be read, and the three re-positioned maps look right otherwise
+- [ ] [REVIEW] After Clean layout every id under a stacked step can be read, and the three re-positioned maps look right otherwise
   **Judged by:** the independent reviewer (`fw reviewer judge T-1556 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
-  1. In `docs/reports/T-1556-evidence/` open, for each map (`audit`, `ladder`, `inception`) and each width (1024, 1440, 1920): `<map>-before-stack-<w>.png` and `<map>-after-stack-<w>.png`
-  2. In each "after-stack": every id under a stacked step is whole (not cut by the box below), and no id or step name lies under another box. In each "before-stack" the ids named in `## Visual Verification` are cut (that is the defect)
-  3. Open `<map>-before-fit-<w>.png` and `<map>-after-fit-<w>.png`: between them only the spacing of the stacked steps differs, and what follows from it (in `ladder`: the "defer" end event lower, the lane a little taller, flow bends; in `inception`: the Framework lane 4 px taller and its rows moved with it). Every flow still reaches its step, nothing runs outside the pool or its lane, no new overlap or crossing
-  4. The three findings of round 1 (`## Visual Verification`, "Review, round 1"), on the shots as retaken: in `audit-after-stack-<w>` the five flows arrive at the join on five lines, as in `audit-before-stack-<w>`; in `inception-after-stack-<w>` the id frw_4_complete stands above the lane's lower line, not on it; `audit-after-stacklow-1024.png` shows the fifth id, frw_4_learning, whole
-  **Not judged here:** a "(task)"-style type tag under a box in a map from another tool (832 T-1557); an id standing close above a flow line where it did so in "before" too; and the id of a step that is NOT stacked standing on or over its lane's bottom line where it did so in "before" too (inception: agt_1_file, agt_2_conduct, frw_end_defer; 832 T-1559)
-  **Expected:** every id readable in every "after"; nothing that was right in "before" is worse in "after"
+  1. In `docs/reports/T-1556-evidence/` open, for each map (`audit`, `ladder`, `inception`) and each width (1024, 1440, 1920): `<map>-before-stack-<w>.png` and `<map>-after-stack-<w>.png`. "before" is the map as it was saved before this task, in the designer of the last cut (0.55.0-be.1); "after" is the map as saved now, in the designer now (all shots retaken 2026-12-05 evening, after 832 T-1459)
+  2. In each "after-stack": every id of a stacked step is whole (not cut by the box below), and no id or step name lies under another box. In each "before-stack" the ids named in `## Visual Verification` are cut (that is the defect). At 1024 the audit stack is taller than the window: `audit-after-stacklow-1024.png` shows its fifth id, frw_4_learning, whole
+  3. Open `<map>-before-fit-<w>.png` and `<map>-after-fit-<w>.png`: in "after" the stacked steps stand further apart and what stands under them has moved with them (in `ladder`: the "defer" end event lower, the lane a little taller; in `inception`: the Framework lane 4 px taller and its rows moved with it). Every step is inside its lane, every flow reaches its step, nothing runs outside the pool
+  4. The findings of round 1 (`## Visual Verification`, "Review, round 1") still hold: in `audit-after-stack-<w>` the five flows arrive at the join on five lines; in `inception-after-stack-<w>` the id frw_4_complete stands above the lane's lower line, not on it
+  **Not judged here:** HOW flows are routed, and where flow labels and gateway names stand: on `ladder` and `inception` several differ between "before" and "after" (832 T-1459: flows no longer run through their own step; judged there, green, on these two maps as drawn now, `docs/reports/T-1459-evidence/`). Also not judged: a "(task)"-style type tag under a box in a map from another tool (832 T-1557); an id standing close above a flow line; and the id of a step that is NOT stacked standing on or over its lane's bottom line (inception: agt_1_file, agt_2_conduct, frw_end_defer; 832 T-1559)
+  **Expected:** every id of a stacked step readable in every "after"; every step inside its lane and every flow reaching its step in every "after"
   **If not:** name the screenshot, the element and what is covered, cut or broken
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
@@ -182,8 +182,7 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
-  **Reviewer verdict:** green V-20261205-a5c10141 — reviewer-judge-t-1556-r5-antigravity-3916502bd888:antigravity (rung rung-5-panel:antigravity), digest 389a70cd940b; dispatch judge-t-1556-r5-antigravity-3916502bd888; evidence: .context/reviews/evidence/T-1556/AC1-judge-t-1556-r5-antigravity-3916502bd888.md; ledger .context/reviews/verdicts.jsonl
-- [ ] [REVIEW] On a map nobody has cleaned, an id that would lie under another step's box stands beside its step and can be read
+- [x] [REVIEW] On a map nobody has cleaned, an id that would lie under another step's box stands beside its step and can be read
   **Judged by:** the independent reviewer (`fw reviewer judge T-1556 --criterion 2`), on the screenshots listed in `## Visual Verification`, "The id's place when a box is in its way"
   **Steps:**
   1. In `docs/reports/T-1556-evidence/` open, for each map (`audit`, `ladder`, `inception`) and each width (1024, 1440, 1920): `<map>-uncleaned-before-<w>.png` and `<map>-uncleaned-after-<w>.png`. Both show the same file, the map as it was saved before this task (stacked steps 12 px apart); nobody pressed Clean layout
@@ -192,6 +191,7 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
   4. Nothing else differs between "before" and "after" except what `## Visual Verification` names in the row "ladder, inception uncleaned-after | flows, and what moved with them": in `ladder` three flows, their three flow labels and one gateway's name and id; in `inception` three flows and two flow labels. All of that is 832 T-1459's change and is judged there; here it only has to be what that row says
   **Expected:** every id readable in every "after", and attributable to its step
   **If not:** name the screenshot, the id, and what covers it or which step it could be mistaken for
+  **Reviewer verdict:** green V-20261205-ab304fcf — reviewer-judge-t-1556-r5-antigravity-9df260e8e938:antigravity (rung rung-5-panel:antigravity), digest ee755e458965; dispatch judge-t-1556-r5-antigravity-9df260e8e938; evidence: .context/reviews/evidence/T-1556/AC2-judge-t-1556-r5-antigravity-9df260e8e938.md; ledger .context/reviews/verdicts.jsonl
 ## Verification
 
 <!-- T-4906: guidance is an HTML comment so GitHub does not render its `#` lines as
@@ -347,8 +347,12 @@ inception-lifecycle):
 - `<map>-before-fit-<w>.png`, `<map>-after-fit-<w>.png`: Fit whole diagram (the state to judge the rest of the map on)
 - `<map>-before-<w>.png`, `<map>-after-<w>.png`: the map as it opens
 
-"before" is the map as saved before this change, "after" as saved now; both drawn by the current designer (the
-drawing did not change, the positions did). Each shot in a fresh page with empty storage.
+"before" is the map as saved before this change in the designer of the last cut (0.55.0-be.1), "after" the map as
+saved now in the designer now. Each shot in a fresh page with empty storage. **All of them were taken again on
+2026-12-05 evening** (the ledger withdrew criterion 1's verdict of round 2: the task's work had changed since, and so
+had the drawing of two of the maps, by T-1459). Until then "before" and "after" were both drawn by one designer;
+that is no longer possible, because today's designer moves a covered id beside its step (criterion 2), so the
+uncleaned map would not show the defect.
 
 | state | control | 1024 | 1440 | 1920 | note |
 |-------|---------|------|------|------|------|
@@ -356,11 +360,11 @@ drawing did not change, the positions did). Each shot in a fresh page with empty
 | audit after-stack | ids under the five checks | ok | ok | ok | all five whole, clear space to the next box; at 1024 the fifth is below the window in this scroll position: `audit-after-stacklow-1024.png` (and `audit-before-stacklow-1024.png`) shows it |
 | audit after-stack | step names, fan-out flows, the join's flows | ok | ok | ok | names as before (four lines fit); every flow from the gateway reaches its step; the five flows to the join arrive on five lines, Compliance's and Traceability's each on its own route as in "before" (round 1's shots had them on one line) |
 | ladder before-fit / before-stack | ids under A and B | clipped | clipped | clipped | agt_3_doctrine and agt_4_doctrine cut by the box below |
-| ladder after-stack | ids under A, B, C, D | ok | ok | ok | all four whole; C's id stands right of its box bottom (T-1090, a flow leaves at the bottom centre), beside the bend of "worth codifying", not on it |
+| ladder after-stack | ids of A, B, C, D | ok | ok | ok | A's, B's and C's centred under their boxes, whole; D's directly right of D at its lower edge (the end event stands 10 px under D: criterion 2's rule). In round 2's shots C's id stood right of its box because "worth codifying" bent there; that flow is routed otherwise now (T-1459) |
 | ladder after-fit | the "defer" end event, its name, the lane | ok | ok | ok | the end event moved down with the stack (394.0, was 384.4); its name whole; the lane grew 389 to 400; nothing outside the pool |
-| ladder after-fit | all flows and flow labels | ok | ok | ok | "1st occurrence", "technique gap", "same class 2+ times", "worth codifying", "systemic", "defer", "log resolution" each on its flow, as before |
+| ladder after-fit | all flows and flow labels | ok | ok | ok | "1st occurrence", "technique gap", "same class 2+ times", "worth codifying", "systemic", "defer", "log resolution" each on its flow; every flow reaches its step. "worth codifying" and "defer" are routed otherwise than in "before" (T-1459, not judged here) |
 | inception before-stack | ids under Complete GO / NO-GO | clipped | clipped | clipped | frw_5_complete, frw_6_complete cut |
-| inception after-stack | ids under the three Complete steps | ok | ok | ok | all three whole; frw_4_complete stands 3 px above the lane's bottom line (7 before; ON the line in round 1's shots); the lane grew 288 to 292 and its rows moved with it (13 numbers); the three end events and their flows as before |
+| inception after-stack | ids under the three Complete steps | ok | ok | ok | all three whole; frw_4_complete stands 3 px above the lane's bottom line (7 before; ON the line in round 1's shots); the lane grew 288 to 292 and its rows moved with it (13 numbers); the three end events as before; the three flows out of "Decision?" fan out without crossing (T-1459, not judged here) |
 | all after | toolbar, palette, properties panel, Mode badge | ok | ok | ok | untouched by this change |
 
 Read (the shots as retaken after round 1): `audit-before-1440`, `audit-after-stack-1920`, `ladder-before-fit-1920`,
@@ -459,9 +463,19 @@ place to be wrong by 2 px.)
 **Criterion 1 and today's drawing.** Criterion 1 was judged green on round 2's shots (revision a0edf0ebc). Since
 then the positions of the three maps have not changed (`_t1556-corpus-positions.py --check`: all at Clean's
 positions), but the DRAWING of two of them has, by T-1459: on the ladder map the flows "worth codifying" and "defer"
-and the place of D's id; on inception-lifecycle the three flows out of "Decision?". Those two maps as drawn now are
-in T-1459's review (`docs/reports/T-1459-evidence/ladder-after-*`, `inception-after-fit-*`); the audit map is drawn
-as it was in round 2. The `<map>-after-*` shots of criterion 1 are kept as judged and are not retaken.
+and the place of D's id; on inception-lifecycle the three flows out of "Decision?". I first meant to keep round 2's
+shots and point to T-1459's review for those two maps. **The ledger decided otherwise, rightly:** when criterion 2's
+green was applied it withdrew criterion 1's verdict ("T-1556 work changed after reviewed revision a0edf0ebc … the
+verdict is about code that no longer ships; review again"). So every shot of criterion 1 was taken again ("before"
+in the 0.55.0-be.1 designer, "after" in the designer now), the criterion's steps say what those shots show, and the
+routing differences of T-1459 are named as not judged here.
+Read control by control after the retake, each at the width named: `audit-after-stack-1024` (four ids whole, the
+fifth under the Mode badge), `audit-after-stacklow-1024` (the fifth whole), `audit-after-stack-1440`,
+`audit-after-stack-1920`, `ladder-after-stack-1024`, `ladder-after-stack-1440`, `ladder-after-stack-1920`,
+`inception-after-stack-1024`, `inception-after-stack-1440`, `inception-after-stack-1920`, `audit-before-stack-1440`
+and `ladder-before-stack-1440` (the ids cut, as named), `audit-after-fit-1440`, `ladder-after-fit-1440`,
+`inception-after-fit-1440` (layout: every step in its lane, every flow to its step; the text is too small to read
+at this zoom, which is what the stack shots are for).
 
 **STATE 2026-12-05 evening:** the red leg below is fixed by T-1459 (`_t1069` M1-M4 green with its self-test);
 criterion 2 added for the id rule above; then the browser tier and core, the push, and the note to AEF.
