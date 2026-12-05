@@ -1,13 +1,26 @@
 ---
 id: T-1556
-name: "A step's id or (task) tag is half hidden by the box of the step below it when steps are stacked close (audit-process: 4 ids; Greenfield sample: 2 tags)"
+name: "A step's id or (task) tag is half hidden by the box of the step below it when
+  steps are stacked close (audit-process: 4 ids; Greenfield sample: 2 tags)"
 description: >
-  Named by the codex reviewer on T-1554 (2026-12-05, dispatch judge-t-1554-r5-codex-7c66c7a5fa54) and seen in T-1554's own reading: in examples/aef-processes/rendered/audit-process.bpmn the ids frw_1_compliance, frw_5_traceability, frw_2_discovery and frw_3_enforcement, drawn under their steps, are partly covered by the next step's box (the five checks are stacked 76 px apart); in tests/fixtures/greenfield/ws-otb-fasen-voorbeeld.bpmn the (task) tags of nov_1_open and nov_2_verkooporder lie under the boxes above them. On screen and in every export, before and after T-1554 (docs/reports/T-1554-evidence/audit-*.png, greenfield-*.png, *-screen-1440.png). The person-sees gate's label-clearance check passes on these maps, so it does not measure an id or a tag against a neighbouring step's box. To settle: is it the maps (stacked too close: Clean layout, or the corpus generator's row pitch) or the designer (where it draws ids and tags, and what the gate measures); then fix where it is and make the gate see it.
+  Named by the codex reviewer on T-1554 (2026-12-05, dispatch judge-t-1554-r5-codex-7c66c7a5fa54)
+  and seen in T-1554's own reading: in examples/aef-processes/rendered/audit-process.bpmn
+  the ids frw_1_compliance, frw_5_traceability, frw_2_discovery and frw_3_enforcement,
+  drawn under their steps, are partly covered by the next step's box (the five checks
+  are stacked 76 px apart); in tests/fixtures/greenfield/ws-otb-fasen-voorbeeld.bpmn
+  the (task) tags of nov_1_open and nov_2_verkooporder lie under the boxes above them.
+  On screen and in every export, before and after T-1554 (docs/reports/T-1554-evidence/audit-*.png,
+  greenfield-*.png, *-screen-1440.png). The person-sees gate's label-clearance check
+  passes on these maps, so it does not measure an id or a tag against a neighbouring
+  step's box. To settle: is it the maps (stacked too close: Clean layout, or the corpus
+  generator's row pitch) or the designer (where it draws ids and tags, and what the
+  gate measures); then fix where it is and make the gate see it.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [designer, render, bug]
 components: []
 related_tasks: []
@@ -38,8 +51,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T03:44:49Z
-last_update: 2026-12-05T03:44:49Z
-date_finished: null
+last_update: '2026-12-05T14:59:31Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +63,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-05T14:59:31Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 2
+      F3: 0
+      F1: 2
+    rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
+      D4=0 (no-signal); F-RECALL=0 (no-signal); F2=0 (no-signal); F4=2 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L1:keyword=lane);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=2 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L2:keyword=export)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1556: A step's id or (task) tag is half hidden by the box of the step below it when steps are stacked close (audit-process: 4 ids; Greenfield sample: 2 tags)
@@ -57,20 +90,42 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** the codex reviewer on T-1554 (2026-12-05, dispatch judge-t-1554-r5-codex-7c66c7a5fa54) failed
+"no label is cut" on text that was covered before and after that change: in the audit map the ids of four stacked
+steps, in Greenfield's sample two "(task)" tags. Operator the same day: "It's crappy, right? So we need to find a
+solution for that… we don't want to accept it." The next cut waits for this task.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis (measured 2026-12-05, audit map):** it is the designer, not the map.
+- Clean layout's branch-stack pass (T-093, `BRANCH_GAP = { compact: 6, auto: 12, roomy: 28 }`) respaces a stack of
+  parallel steps at "tallest member + gap". The audit map's five checks sit exactly 76 px apart (aef:position y 212.9,
+  288.9, 364.9, 440.9, 516.9): a 64 px box plus the 12 px of `auto`.
+- A step's id is drawn under its box with its baseline at box bottom + 12, in 9 px type (`.node-id-badge`), so it
+  needs about 15 px. The gap is 12: the next box covers the id's lower part. `compact` (6) covers nearly all of it.
+- So every map tidied with Clean layout that has a stack of branches and shows ids has this, on screen and in every
+  export. The person-sees gate's label-clearance check passes on the audit map: it does not measure an id against a
+  neighbouring step's box.
+- Not yet measured: the "(task)" tags in Greenfield's sample (a map from another tool, with its own positions): the
+  same class (a tag above a box, a box right above it) or another.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** an id or a tag the designer draws beside a step is never covered by another step after Clean layout, the
+maps already saved that way are put right, and the gate fails a map where one is covered.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** the stack gap leaves room for what is drawn in it (the id line when ids are shown); the corpus
+maps with cramped stacks re-cleaned (their bytes change: committed alone, with the reason); the Greenfield tags
+explained and fixed or shown to be the foreign map's own positions (then a notice, not silence); a leg in the
+person-sees gate that measures ids and tags against other steps' boxes, red on today's audit map.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] Scope: this task is the ID under a stacked step (Clean layout's stack gap) and the gate leg; the "(task)" tag case, another cause, is T-1557
+- [ ] Clean layout's branch-stack pass leaves room for the id line: after Clean layout no step's id is overlapped by another step's box, at every stack setting (compact, auto, roomy), measured in the browser on the rendered text boxes; ids are on by default, so the room is kept whether or not they are shown at that moment (a stack must not become cramped when ids are switched on)
+- [ ] A leg in the person-sees gate measures every step's id and tag text box against every other step's box, on the corpus at 1024/1440/1920: red on today's audit map (the four ids), green after; it also names the two Greenfield tags when run on that fixture (they are T-1557's, so that fixture is not in the gate's corpus until then, and the leg's own test proves it sees them)
+- [ ] The corpus maps whose saved positions hold a cramped stack are found by that leg and re-cleaned through the designer; their bytes change and are committed alone, with the list and the reason; AEF is told (stored positions of named maps change)
+- [ ] Existing tests that pin the old pitch are updated to the rule, not to a number picked to pass; Clean layout stays idempotent (a second Clean moves nothing) and does not respace a stack that already has room
+- [ ] `bash tools/person-sees-gate.sh` exits 0; screenshots of the audit map before and after at 1024/1440/1920 read control by control in `## Visual Verification`; browser tier and core green before the push; release notes for 0.55.0 say it
+- [ ] An independent reviewer judged the before/after screenshots green: the review criterion is written under `### Human` when the screenshots exist (it names them), and judged by `fw reviewer judge T-1556` before the core gate is run for the push (832's check `_t1066` holds core red while a [REVIEW] criterion is open, so review comes first). It asks: after Clean layout every id under a step is whole and no id or name is covered by another box, at 1024/1440/1920, on the audit map and each other re-cleaned map; only the spacing of stacked steps and what follows from it (lane height, flow bends) differs from "before"; flows still reach their steps; nothing runs off the pool or a lane
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -353,3 +408,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1556-a-steps-id-or-task-tag-is-half-hidden-by.md
 - **Context:** Initial task creation
+
+### 2026-12-05T14:59:30Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
