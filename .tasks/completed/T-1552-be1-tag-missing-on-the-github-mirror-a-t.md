@@ -10,13 +10,13 @@ description: >
   where Greenfield pins from. Get the tag mirrored (never push GitHub directly, T-823)
   and make every release job wait for and check the tag on the mirror.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [tests/run-bridge-tests.sh, tests/test_t1552_mirror_lag.py, tools/_t1552-mirror-lag.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -45,8 +45,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-04T21:53:47Z
-last_update: '2026-12-05T00:06:33Z'
-date_finished:
+last_update: 2026-12-05T01:16:44Z
+date_finished: 2026-12-05T01:16:44Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -111,8 +111,8 @@ every designer tag and channel branch that origin has and GitHub has not; Greenf
 - [x] `tools/release-job.py`: both job kinds have, right after the push, a step that waits (up to 10 min) for the tag on GitHub on the pushed tag's COMMIT (the mirror writes lightweight tags, so tag objects never match: found by running the first version against GitHub, where designer-v0.54.0 failed) and fails with what to do when it does not arrive; in a stable job it comes before the master step and the GitHub Release; `tests/test_t1542_release_channels.py` C7 checks the step and its place in both kinds
 - [x] `tools/_t1552-mirror-lag.sh` compares origin with GitHub (designer-v* tags, bleeding-edge, master): prints `MIRROR: CURRENT` or `MIRROR: BEHIND` with each missing or different ref by name, `NOT CHECKED: <reason>` (exit 2) when either side cannot be read; tested with stand-in remotes (`tests/test_t1552_mirror_lag.py`, core: current, a missing tag, a different branch, an unreadable side)
 - [x] `scripts/session-start-alerts.sh` prints that line every session (today: BEHIND, naming designer-v0.55.0-be.1 and master; also designer-v0.13.0 and designer-v0.14.0, absent on GitHub since October, unseen until now)
-- [ ] Greenfield told on gf-designer-edit-2026-12-02 once `git ls-remote` on GitHub shows designer-v0.55.0-be.1 (needs the operator's re-run in OneDev)
-- [ ] Core green before the push
+- [x] Greenfield told on gf-designer-edit-2026-12-02 once `git ls-remote` on GitHub shows designer-v0.55.0-be.1 — the tag reached GitHub by job 198 step 1 (2026-12-05 ~01:05Z; the operator chose a one-time direct push over the OneDev re-run), read back on commit 71d47ec8b; Greenfield told, msg e6d21dc0 (they already ran the bytes through AEF's framework upgrade, msg c7eed960)
+- [x] Core green before the push (c57d5707c tree: pool and local both green, 2026-12-05; pushed as d2c73e462)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -402,3 +402,25 @@ git ls-remote https://github.com/DimitriGeelen/workflow-designer.git refs/tags/d
 
 ### 2026-12-05T00:06:31Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-05T01:16:44Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-13341b3d
+- **Timestamp:** 2026-12-05T01:16:49Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 3
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — `tools/release-job.py`: both job kinds have, right after the push, a step that waits (up to 10 min) for the tag on GitHub on the pushed tag's COMMIT (the mirror writes lightweight tags, so tag objects
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/release-job.py in: `tools/release-job.py`: both job kinds have, right after the push, a step that waits (up to 10 min) for the tag on GitHub on the pushed tag's COMMIT (`
+- **AC#2 (Agent)** — `tools/_t1552-mirror-lag.sh` compares origin with GitHub (designer-v* tags, bleeding-edge, master): prints `MIRROR: CURRENT` or `MIRROR: BEHIND` with each missing or different ref by name, `NOT CHECKE
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1552-mirror-lag.sh in: `tools/_t1552-mirror-lag.sh` compares origin with GitHub (designer-v* tags, bleeding-edge, master): prints `MIRROR: CURRENT` or `MIRROR: BEHIND` with `
+- **AC#3 (Agent)** — `scripts/session-start-alerts.sh` prints that line every session (today: BEHIND, naming designer-v0.55.0-be.1 and master; also designer-v0.13.0 and designer-v0.14.0, absent on GitHub since October, un
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=scripts/session-start-alerts.sh in: `scripts/session-start-alerts.sh` prints that line every session (today: BEHIND, naming designer-v0.55.0-be.1 and master; also designer-v0.13.0 and de`

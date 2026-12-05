@@ -1,0 +1,102 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1543: Move master to designer-v0.54.0, the first stable (fast-forward), so GitHub's front page shows it
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-05T01:16:44Z
+# ============================================================================
+
+task_id: T-1543
+task_name: "Move master to designer-v0.54.0, the first stable (fast-forward), so GitHub's front page shows it"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-29T16:31:33Z
+completed: 2026-12-05T01:15:04Z
+duration_days: 6
+updates_count: 3
+first_commit: 2026-11-29T17:33:24+01:00
+last_commit: 2026-12-05T01:32:26+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  correct T-1539 — master is NOT an ancestor of designer-v0.54.0 (one own commit, 9a9cb9c05, T-1383's LICENSE+NOTICE, byte-identical to bleeding-edge's 329437154); the earlier 'measured' claim was a misread check. correct T-1539's record — master is NOT an ancestor of designer-v0.54.0 (9a9cb9c05, a duplicate LICENSE commit made on master); report §1 and an Updates entry. job 193 — master to designer-v0.54.0 once (operator's option 1): force with lease on 9a9cb9c05, preflight proves only LICENSE/NOTICE differ and both are byte-identical; waits for GitHub's mirror; dry-run green. job 196 replaces job 193 (stopped at the push: git's pre-push guard T-3594 needs a Tier 0 approval for a forced ref update, also when the operator runs it): record the request, the operator approves, push again; dry-run green; 193 retired. origin master is at designer-v0.54.0 (job 196 steps 1-4, operator's Tier 0 approval); GitHub's master did not follow (step 5 failed after 10 min); job 196 retired. tag archive/master-before-designer-v0.54.0 keeps master's old commit (T-1383's LICENSE) in history — the move left it unreachable and T-567's episodic check red on the pool and here
+
+# Key outcomes
+outcomes:
+  - 'T-1539''s report and task say master is not an ancestor, with the measurement (report §1; T-1539 Updates entry 2026-11-29T17:00Z)'
+  - 'A runme job (dry-run green) moves origin master by the route the operator chose; its preflight proves nothing is lost (master''s only own commit adds LICENSE and NOTICE, byte-identical at the target) — job 196, run 20261205T002011: preflight ok, origin master 12fe5191d at 23:28Z'
+  - 'After the operator''s run: `git ls-remote origin refs/heads/master` and GitHub''s master show the target commit — origin by job 196 (2026-12-04 23:28Z); GitHub by job 198 (2026-12-05 01:14Z, rc=0: the operator''s one-time direct push, Tier 0 approved 01:08Z), both read back at 12fe5191d; the old commit kept under tag archive/master-before-designer-v0.54.0'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/193-master-to-0.54.0/dryrun.ok'
+  - '.context/runme/193-master-to-0.54.0/job.sh'
+  - '.context/runme/193-master-to-0.54.0/retired'
+  - '.context/runme/196-master-to-0.54.0-approved/dryrun.ok'
+  - '.context/runme/196-master-to-0.54.0-approved/job.sh'
+  - '.context/runme/196-master-to-0.54.0-approved/retired'
+  - '.context/runme/196-master-to-0.54.0-approved/run-20261204T110659.log'
+  - '.context/runme/196-master-to-0.54.0-approved/run-20261204T110659.log.pid'
+  - '.context/runme/196-master-to-0.54.0-approved/run-20261204T110811.log'
+  - '.context/runme/196-master-to-0.54.0-approved/run-20261204T110811.log.pid'
+  - '.context/runme/196-master-to-0.54.0-approved/run-20261205T002011.log'
+  - '.context/runme/196-master-to-0.54.0-approved/run-20261205T002011.log.pid'
+  - '.tasks/active/T-1543-move-master-to-designer-v0540-the-first-.md'
+  - '.tasks/completed/T-1539-adopt-aefs-bleeding-edge--stable-channel.md'
+  - 'docs/reports/T-1539-release-channels.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-29T17:33:24'
+    action: 'T-1543: correct T-1539 — master is NOT an ancestor of designer-v0.54.0 (one own commit, 9a9cb9c05, T-1383''s LICENSE+NOTICE, byte-identical to bleeding-edge''s 329437154); the earlier ''measured'' claim was a misread check'
+  - time: '2026-11-29T17:33:43'
+    action: 'T-1543: correct T-1539''s record — master is NOT an ancestor of designer-v0.54.0 (9a9cb9c05, a duplicate LICENSE commit made on master); report §1 and an Updates entry'
+  - time: '2026-12-01T14:18:56'
+    action: 'T-1543: job 193 — master to designer-v0.54.0 once (operator''s option 1): force with lease on 9a9cb9c05, preflight proves only LICENSE/NOTICE differ and both are byte-identical; waits for GitHub''s mirror; dry-run green'
+  - time: '2026-12-04T09:05:59'
+    action: 'T-1543: job 196 replaces job 193 (stopped at the push: git''s pre-push guard T-3594 needs a Tier 0 approval for a forced ref update, also when the operator runs it): record the request, the operator approves, push again; dry-run green; 193 retired'
+  - time: '2026-12-05T01:05:13'
+    action: 'T-1543: origin master is at designer-v0.54.0 (job 196 steps 1-4, operator''s Tier 0 approval); GitHub''s master did not follow (step 5 failed after 10 min); job 196 retired'
+  - time: '2026-12-05T01:32:26'
+    action: 'T-1543: tag archive/master-before-designer-v0.54.0 keeps master''s old commit (T-1383''s LICENSE) in history — the move left it unreachable and T-567''s episodic check red on the pool and here'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 7 commit(s), 7723 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [release, channels, github]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 7723
+  commits: 8
+  files_changed: 35
+  lines_added: 2494
+  lines_removed: 50
+  footprint_refreshed_at: '2026-12-05T01:17:28Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1543-move-master-to-designer-v0540-the-first-.md
+generated_by: context-agent-hybrid

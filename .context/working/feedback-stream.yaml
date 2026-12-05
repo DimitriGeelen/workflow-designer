@@ -25003,3 +25003,39 @@ scan_id: R-dcad989b
 task_id: T-1549
 payload:
   task_file: .tasks/active/T-1549-designer-roundtrip-open-a-map-in-the-rea.md
+---
+kind: scan_emitted
+timestamp: '2026-12-05T01:16:37Z'
+scan_id: R-6ecc9b52
+task_id: T-1543
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-05T01:16:37Z'
+scan_id: R-6ecc9b52
+task_id: T-1543
+payload:
+  task_file: .tasks/active/T-1543-move-master-to-designer-v0540-the-first-.md
+---
+kind: scan_emitted
+timestamp: '2026-12-05T01:16:49Z'
+scan_id: R-13341b3d
+task_id: T-1552
+payload:
+  overall: CONCERN
+  finding_count: 3
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-05T01:16:49Z'
+scan_id: R-13341b3d
+task_id: T-1552
+payload:
+  task_file: .tasks/active/T-1552-be1-tag-missing-on-the-github-mirror-a-t.md

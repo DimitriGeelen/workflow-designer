@@ -9,11 +9,11 @@ description: >
   Note: the new README (T-1540) is after 0.54.0, so it reaches master with the next
   stable.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [release, channels, github]
 components: []
 related_tasks: []
@@ -44,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-29T16:31:33Z
-last_update: 2026-12-04T08:05:59Z
-date_finished:
+last_update: 2026-12-05T01:15:04Z
+date_finished: 2026-12-05T01:15:04Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -120,7 +120,7 @@ up to date by a one-time direct push (job 198: tag designer-v0.55.0-be.1 and mas
 ### Agent
 - [x] T-1539's report and task say master is not an ancestor, with the measurement (report §1; T-1539 Updates entry 2026-11-29T17:00Z)
 - [x] A runme job (dry-run green) moves origin master by the route the operator chose; its preflight proves nothing is lost (master's only own commit adds LICENSE and NOTICE, byte-identical at the target) — job 196, run 20261205T002011: preflight ok, origin master 12fe5191d at 23:28Z
-- [ ] After the operator's run: `git ls-remote origin refs/heads/master` and GitHub's master show the target commit
+- [x] After the operator's run: `git ls-remote origin refs/heads/master` and GitHub's master show the target commit — origin by job 196 (2026-12-04 23:28Z); GitHub by job 198 (2026-12-05 01:14Z, rc=0: the operator's one-time direct push, Tier 0 approved 01:08Z), both read back at 12fe5191d; the old commit kept under tag archive/master-before-designer-v0.54.0
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -306,6 +306,10 @@ up to date by a one-time direct push (job 198: tag designer-v0.55.0-be.1 and mas
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+git ls-remote origin refs/heads/master > /tmp/.t1543-o.out && grep -q '^12fe5191d3aabcaa61fa81ffd4cf15f000803052' /tmp/.t1543-o.out
+git ls-remote https://github.com/DimitriGeelen/workflow-designer.git refs/heads/master > /tmp/.t1543-g.out && grep -q '^12fe5191d3aabcaa61fa81ffd4cf15f000803052' /tmp/.t1543-g.out
+git ls-remote origin refs/tags/archive/master-before-designer-v0.54.0^{} > /tmp/.t1543-a.out && grep -q '^9a9cb9c05175a1c287b5fab265ed4c44107c487b' /tmp/.t1543-a.out
+python3 tools/_t567-episodic-parse-check.py --min 488 --match-git
 
 ## RCA
 
@@ -406,3 +410,16 @@ up to date by a one-time direct push (job 198: tag designer-v0.55.0-be.1 and mas
 
 ### 2026-11-29T16:32:11Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-05T01:15:04Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-6ecc9b52
+- **Timestamp:** 2026-12-05T01:16:37Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none

@@ -1,0 +1,92 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1552: be.1 tag missing on the GitHub mirror: a tag pushed with --follow-tags reached origin, not GitHub
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-05T01:16:56Z
+# ============================================================================
+
+task_id: T-1552
+task_name: "be.1 tag missing on the GitHub mirror: a tag pushed with --follow-tags reached origin, not GitHub"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-04T21:53:47Z
+completed: 2026-12-05T01:16:44Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-05T01:11:41+01:00
+last_commit: 2026-12-05T01:26:25+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  a tag missing on GitHub can no longer go unseen — release jobs wait for it there, session start names every ref GitHub lacks. job 198 — bring GitHub up to date once: tag designer-v0.55.0-be.1 and master at designer-v0.54.0 (operator's choice, a one-time direct push; dry-run green)
+
+# Key outcomes
+outcomes:
+  - '`tools/release-job.py`: both job kinds have, right after the push, a step that waits (up to 10 min) for the tag on GitHub on the pushed tag''s COMMIT (the mirror writes lightweight tags, so tag objects never match: found by running the first version against GitHub, where designer-v0.54.0 failed) and fails with what to do when it does not arrive; in a stable job it comes before the master step and the GitHub Release; `tests/test_t1542_release_channels.py` C7 checks the step and its place in both kinds'
+  - '`tools/_t1552-mirror-lag.sh` compares origin with GitHub (designer-v* tags, bleeding-edge, master): prints `MIRROR: CURRENT` or `MIRROR: BEHIND` with each missing or different ref by name, `NOT CHECKED: <reason>` (exit 2) when either side cannot be read; tested with stand-in remotes (`tests/test_t1552_mirror_lag.py`, core: current, a missing tag, a different branch, an unreadable side)'
+  - '`scripts/session-start-alerts.sh` prints that line every session (today: BEHIND, naming designer-v0.55.0-be.1 and master; also designer-v0.13.0 and designer-v0.14.0, absent on GitHub since October, unseen until now)'
+  - 'Greenfield told on gf-designer-edit-2026-12-02 once `git ls-remote` on GitHub shows designer-v0.55.0-be.1 — the tag reached GitHub by job 198 step 1 (2026-12-05 ~01:05Z; the operator chose a one-time direct push over the OneDev re-run), read back on commit 71d47ec8b; Greenfield told, msg e6d21dc0 (they already ran the bytes through AEF''s framework upgrade, msg c7eed960)'
+  - 'Core green before the push (c57d5707c tree: pool and local both green, 2026-12-05; pushed as d2c73e462)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/198-github-tag-and-master-once/dryrun.ok'
+  - '.context/runme/198-github-tag-and-master-once/job.sh'
+  - '.fabric/components/tests-test_t1552_mirror_lag.yaml'
+  - '.fabric/components/tools-_t1552-mirror-lag.yaml'
+  - '.tasks/active/T-1552-be1-tag-missing-on-the-github-mirror-a-t.md'
+  - 'tests/run-bridge-tests.sh'
+  - 'tests/test_t1542_release_channels.py'
+  - 'tests/test_t1552_mirror_lag.py'
+  - 'tools/_t1552-mirror-lag.sh'
+  - 'tools/release-job.py'
+  - 'tools/session-start-alerts.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-05T01:11:41'
+    action: 'T-1552: a tag missing on GitHub can no longer go unseen — release jobs wait for it there, session start names every ref GitHub lacks'
+  - time: '2026-12-05T01:26:25'
+    action: 'T-1552: job 198 — bring GitHub up to date once: tag designer-v0.55.0-be.1 and master at designer-v0.54.0 (operator''s choice, a one-time direct push; dry-run green)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 202 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 202
+  commits: 3
+  files_changed: 19
+  lines_added: 1207
+  lines_removed: 32
+  footprint_refreshed_at: '2026-12-05T01:17:43Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1552-be1-tag-missing-on-the-github-mirror-a-t.md
+generated_by: context-agent-hybrid
