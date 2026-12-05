@@ -1,0 +1,49 @@
+runme  196-master-to-0.54.0-approved   sha 28292c7f0450   rehearsed 2026-12-04T08:05:53Z   log: /opt/832-Workflow-designer/.context/runme/196-master-to-0.54.0-approved/run-20261204T110659.log
+Job:   196-master-to-0.54.0-approved   (T-1543)
+What:  Move master to designer-v0.54.0, with your Tier 0 approval (replaces job 193)
+       Job 193 stopped at the push: moving master over its one own commit is a forced update, and git's pre-push
+       guard (T-3594) refuses it without a Tier 0 approval, whoever runs it. Nothing was pushed. This job: (1) asks for the
+       approval by trying the push once (it is refused, as it should be, and the request is recorded), (2) you approve it with
+       'fw tier0 approve' (human-only; it covers this one ref update, for 300 s), (3) the push again, at once, (4) reads origin
+       back, (5) waits for GitHub's mirror, (6) sets the local master branch. Same safety as 193: the preflight proves the only
+       commit dropped from master (9a9cb9c05, T-1383's LICENSE + NOTICE) is byte-identical in designer-v0.54.0, and the push
+       is a force WITH LEASE on 9a9cb9c05. Answer y at each step, and run step 3 right after step 2.
+Steps (each asks y/N first):
+  1. Ask for the approval: try the push once (the Tier 0 guard refuses it and records the request) (outward)
+  2. Approve that one ref update: fw tier0 approve (human-only; valid 300 s) (operator only)
+  3. Push designer-v0.54.0's commit to origin master again, force WITH LEASE on 9a9cb9c05175a1c287b5fab265ed4c44107c487b (now approved) (outward)
+  4. Read origin master back: 12fe5191d3aabcaa61fa81ffd4cf15f000803052 (outward)
+  5. Wait for GitHub's master to show 12fe5191d3aabcaa61fa81ffd4cf15f000803052 (OneDev's mirror, up to 10 min) (outward)
+  6. Local master branch to 12fe5191d3aabcaa61fa81ffd4cf15f000803052 too (a local ref, nothing pushed)
+
+ok    on bleeding-edge
+ok    origin master is still 9a9cb9c05175a1c287b5fab265ed4c44107c487b (nothing pushed to it since)
+ok    designer-v0.54.0 is 12fe5191d3aabcaa61fa81ffd4cf15f000803052
+ok    master holds exactly one commit not in designer-v0.54.0: 9a9cb9c05175a1c287b5fab265ed4c44107c487b
+ok    that commit changes only LICENSE and NOTICE
+ok    LICENSE and NOTICE are byte-identical in designer-v0.54.0 (nothing lost)
+ok    gh is logged in (to watch GitHub)
+
+Step 1/6: Ask for the approval: try the push once (the Tier 0 guard refuses it and records the request)
+  runs: m_request
+        | m_request () 
+        | { 
+        |     local out;
+        |     out=$(m_push 2>&1);
+        |     local rc=$?;
+        |     printf '%s\n' "$out" | grep -E 'Push blocked|request has been recorded|tier0 approve|rejected|error' | head -6;
+        |     if [ $rc -eq 0 ]; then
+        |         echo "the push went through without an approval (unexpected): master moved; check origin";
+        |         return 0;
+        |     fi;
+        |     printf '%s' "$out" | grep -q 'A request has been recorded' || { 
+        |         echo "refused for another reason than the Tier 0 guard: stopping";
+        |         return 1
+        |     };
+        |     echo "ok  request recorded: approve it in the next step"
+        | }
+        | m_push () 
+        | { 
+        |     git push --force-with-lease="refs/heads/master:$OLD" origin "$NEW:refs/heads/master"
+        | }
+Run step 1/6? [y/N] 

@@ -98,11 +98,19 @@ fast-forwards.
 **Expected outcome:** origin master at designer-v0.54.0's commit (or the chosen equivalent), nothing lost (LICENSE and
 NOTICE identical on both sides), mirrored to GitHub; the T-1539 record corrected.
 
+**State at 2026-12-04T23:40Z:** ORIGIN master is at 12fe5191d (designer-v0.54.0): job 196, run 20261205T002011, steps
+1-4 ok (operator's Tier 0 approval 23:23Z, forced with lease at 23:28Z, read back). GITHUB master is still 9a9cb9c05:
+step 5 waited its 10 minutes and failed ("the mirror has not carried it"); job 196 retired with that record. Likely
+cause, NOT confirmed (OneDev's build log is not readable from here): the mirror's PushRepository has `force: false` and
+this was a forced update. Open with the operator: what OneDev's mirror run for master says, then the route for GitHub
+(a one-off forced push to GitHub by the operator, Tier 0, an exception to "never push GitHub directly"; or leave it).
+The same mirror did not carry tag designer-v0.55.0-be.1 either (T-1552). The local master ref is not moved yet.
+
 ## Acceptance Criteria
 
 ### Agent
 - [x] T-1539's report and task say master is not an ancestor, with the measurement (report §1; T-1539 Updates entry 2026-11-29T17:00Z)
-- [ ] A runme job (dry-run green) moves origin master by the route the operator chose; its preflight proves nothing is lost (master's only own commit adds LICENSE and NOTICE, byte-identical at the target)
+- [x] A runme job (dry-run green) moves origin master by the route the operator chose; its preflight proves nothing is lost (master's only own commit adds LICENSE and NOTICE, byte-identical at the target) — job 196, run 20261205T002011: preflight ok, origin master 12fe5191d at 23:28Z
 - [ ] After the operator's run: `git ls-remote origin refs/heads/master` and GitHub's master show the target commit
 
 ### Human
