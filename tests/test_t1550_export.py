@@ -13,6 +13,8 @@ from the command line.
      --out the input, a picture too large to encode, --svg given to roundtrip, a designer from before the export
      (dist 0.43.0), and roundtrip's failures on the shared opening (artifact sha256, 0 nodes)
   E5 the input is never written
+  E6 (T-1551) the command runs from a built authoring kit copied outside this repository, with the kit's own two files
+     only (designer.mjs, _cdp-profile.mjs): the same SVG and the same save as through tools/
 
 Browser tier (~35 s). T1550_TOOL=<a copy of designer.mjs> runs the checks against that copy (a copy that exports at
 another scale fails E1 and E2). Exit 0 all pass, 1 a check failed.
@@ -141,6 +143,28 @@ def main():
         # E5
         unchanged = subprocess.run(['git', '-C', ROOT, 'diff', '--quiet', '--', os.path.relpath(SMALL, ROOT), os.path.relpath(LARGE, ROOT)]).returncode == 0
         leg(unchanged and hashlib.sha256(read(s1b)).hexdigest() == hashlib.sha256(read(SMALL)).hexdigest(), 'E5 the input is never written', f'fixtures-unchanged={unchanged}')
+
+        # E6 (T-1551): from a built kit, copied outside this repository with nothing but the kit's own files
+        kit = os.path.join(tmp, 'kit')
+        b = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'build-authoring-kit.py'), '--version', '0.0.0-test', '--out', kit],
+                           capture_output=True, text=True, timeout=120)
+        cmd = os.path.join(kit, 'designer', 'designer.mjs')
+        inside = sorted(os.listdir(os.path.join(kit, 'designer'))) if os.path.isdir(os.path.join(kit, 'designer')) else []
+        art = os.path.join(tmp, 'designer-artifact.html')
+        shutil.copy(CURRENT, art)
+        ksvg, kout = os.path.join(tmp, 'kit.svg'), os.path.join(tmp, 'kit-saved.bpmn')
+
+        def kitrun(*args):
+            p = subprocess.run(['node', cmd, *args], capture_output=True, text=True, timeout=180, cwd=tmp)
+            return p.returncode, p.stdout, p.stderr
+        rc_e, _, err_e = kitrun('export', SMALL, '--designer', art, '--sha256', hashlib.sha256(read(CURRENT)).hexdigest(), '--svg', '--out', ksvg)
+        rc_r, _, err_r = kitrun('roundtrip', SMALL, '--designer', art, '--out', kout)
+        rc_t, _, _ = run('roundtrip', SMALL, '--designer', CURRENT, '--out', os.path.join(tmp, 'tools-saved.bpmn'))
+        leg(b.returncode == 0 and inside == ['SKILL.md', '_cdp-profile.mjs', 'designer.mjs'] and not os.path.realpath(cmd).startswith(ROOT + os.sep)
+            and rc_e == 0 and os.path.exists(ksvg) and read(ksvg) == read(svg)
+            and rc_r == rc_t == 1 and read(kout) == read(os.path.join(tmp, 'tools-saved.bpmn')),
+            'E6 the command runs from a built kit outside the repository (its two files only): the same SVG and the same save as through tools/',
+            f'build={b.returncode} designer/={inside} export={rc_e} roundtrip={rc_r}/{rc_t} {(err_e or err_r).strip()[:160]}')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

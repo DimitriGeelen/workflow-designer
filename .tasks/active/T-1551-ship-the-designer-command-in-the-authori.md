@@ -2,10 +2,13 @@
 id: T-1551
 name: "Ship the designer command in the authoring kit"
 description: >
-  T-1548 GO, build 3 of 3. The command (roundtrip, export) ships in dist/aef-authoring-kit-<V>/ like the skill (T-1520), in SHA256SUMS, with a short usage note in the kit's SKILL.md; kit test checks it; reaches AEF and Greenfield with the next cut.
+  T-1548 GO, build 3 of 3. The command (roundtrip, export) ships in dist/aef-authoring-kit-<V>/
+  like the skill (T-1520), in SHA256SUMS, with a short usage note in the kit's SKILL.md;
+  kit test checks it; reaches AEF and Greenfield with the next cut.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [cli, kit]
@@ -38,8 +41,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-04T10:06:06Z
-last_update: 2026-12-04T10:06:06Z
-date_finished: null
+last_update: '2026-12-05T02:25:47Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +53,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-05T02:25:47Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 2
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=2 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L2:keyword=export)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1551: Ship the designer command in the authoring kit
@@ -57,20 +80,29 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1548 GO (operator, 2026-12-04), build 3 of 3. roundtrip (T-1549) and export (T-1550) are
+built and pushed as `tools/designer.mjs`, which lives only in 832's repository. AEF and Greenfield get the designer's
+material through the authoring kit (`dist/aef-authoring-kit-<V>/`, as the designer skill since T-1520).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** a consumer cannot run the command until it ships. It needs two files side by side
+(`designer.mjs` and `_cdp-profile.mjs`, T-1549's decision), Node 22 and a Chromium; the kit's skill does not mention
+it, so an agent working from the kit would still write its own CDP script.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** the kit carries the command, verified by its SHA256SUMS, and the designer skill says when and how to use it.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** `aef-authoring-kit-<V>/designer/designer.mjs` and `designer/_cdp-profile.mjs`, byte-identical to
+`tools/`; runnable from the kit directory as it is; `designer/SKILL.md` has a short section (what each command gives,
+the exit codes, what it needs); the kit's test checks all of it; it reaches AEF and Greenfield with the next cut.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] `tools/build-authoring-kit.py` copies `tools/designer.mjs` and `tools/_cdp-profile.mjs` to the kit's `designer/` (byte-identical, listed in SHA256SUMS, docstring CONTENTS updated); two builds stay byte-identical
+- [x] `skills/workflow-designer/SKILL.md` (shipped as `designer/SKILL.md`) says, briefly: roundtrip and export, one example each, the exit codes, what they need (Node 22+, a Chromium, the designer artifact with its sha256), and that both are offline and never write the input
+- [x] The command runs FROM a built kit: a roundtrip and an export through `<kit>/designer/designer.mjs` against the current designer give the same result as through `tools/designer.mjs` (kit test, with the two-file dependency proven: the kit copy alone, outside this repository)
+- [x] `tests/test_t974_authoring_kit.py` checks the two files (byte-identity, SHA256SUMS) and the skill's section; the kit's other legs stay green
+- [ ] Browser tier and core green before the push
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -256,6 +288,10 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t974_authoring_kit.py > /tmp/.t1551-kit.out 2>&1 && grep -q "24/24 passed" /tmp/.t1551-kit.out
+python3 tests/test_t1550_export.py
+grep -q 'node designer.mjs roundtrip' skills/workflow-designer/SKILL.md
+grep -q "DESIGNER_CMD = ('designer.mjs', '_cdp-profile.mjs')" tools/build-authoring-kit.py
 
 ## RCA
 
@@ -353,3 +389,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1551-ship-the-designer-command-in-the-authori.md
 - **Context:** Initial task creation
+
+### 2026-12-05T02:25:46Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

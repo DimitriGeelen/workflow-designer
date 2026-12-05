@@ -165,6 +165,7 @@ def main():
                         'calibration/SOURCE.md', 'calibration/clean.bpmn',
                         'calibration/expected.json', 'calibration/planted.bpmn',
                         'designer/SKILL.md',   # T-1520: the workflow-designer skill
+                        'designer/_cdp-profile.mjs', 'designer/designer.mjs',   # T-1551: the designer command
                         'exemplar.bpmn', 'loop.sh', 'validate-workflow.py',
                         'verify-findings.py'], str(names))   # T-1290: map-evidence checker ships in the kit
         sums = dict(reversed(l.split('  ', 1)) for l in
@@ -236,6 +237,17 @@ def main():
         check('4g. designer/SKILL.md is skills/workflow-designer/SKILL.md byte for byte, with name and description',
               dsk == open(os.path.join(ROOT, 'skills', 'workflow-designer', 'SKILL.md'), 'rb').read()
               and dkeys.get('name', '').strip() and dkeys.get('description', '').strip(), str(sorted(dkeys)))
+
+        # T-1551: the designer command ships verbatim, both files, and the skill says how to use it
+        dtext = dsk.decode('utf-8')
+        check('4h. designer/designer.mjs and designer/_cdp-profile.mjs are tools/ byte for byte, the import resolves beside it, and the skill names both commands with their exit codes and needs',
+              all(open(os.path.join(k1, 'designer', n), 'rb').read() == open(os.path.join(ROOT, 'tools', n), 'rb').read()
+                  for n in ('designer.mjs', '_cdp-profile.mjs'))
+              and b"from './_cdp-profile.mjs'" in open(os.path.join(k1, 'designer', 'designer.mjs'), 'rb').read()
+              and all(w in dtext for w in ('node designer.mjs roundtrip', 'node designer.mjs export', '_cdp-profile.mjs',
+                                           'Exit 0', 'Exit 1', 'Exit 2', 'Node 22', '--sha256', 'never writes its input')),
+              str([w for w in ('node designer.mjs roundtrip', 'node designer.mjs export', '_cdp-profile.mjs', 'Exit 0', 'Exit 1',
+                               'Exit 2', 'Node 22', '--sha256', 'never writes its input') if w not in dtext]))
 
         lone = os.path.join(tmp, 'elsewhere', 'kit')
         shutil.copytree(k1, lone)

@@ -123,6 +123,27 @@ mistakes agents and people have already made. Every rule names where it was lear
 
 ## Driving the designer from a script
 
+**For the two commonest jobs there is a command, so write no script.** `designer.mjs`, beside this file in the kit
+(keep `_cdp-profile.mjs` next to it), drives the real designer headless. It ships from the cut after 0.55.0-be.1.
+
+- **Does a save change my map?**
+  `node designer.mjs roundtrip map.bpmn --designer aef-workflow-designer-<V>.html --sha256 <hex> [--out saved.bpmn] [--json]`
+  - Exit 0: what Save writes is identical to the file. Exit 1: it differs, and the diff says where.
+  - A map with no `aef:workflowMeta` uuid always differs: the designer mints one on every open. The report says so.
+- **A picture of a map:**
+  `node designer.mjs export map.bpmn --designer aef-workflow-designer-<V>.html --sha256 <hex> --png 2 --out map.png`
+  (or `--svg`). These are the bytes Export gives in the browser. The report names the fonts the picture asks for
+  that your machine cannot draw: an exported picture does not carry the designer's fonts (832 T-1554).
+- **Exit 2 is an error, with its reason:** no browser, the artifact is not the `--sha256` you gave, the map did not
+  load (0 nodes), a picture too large.
+- **It needs** Node 22 or newer and a Chromium (`CHROME=<path>`, or `chromium` / `google-chrome` on PATH, or
+  Playwright's). Take the artifact's sha256 from `dist/MANIFEST.yaml`.
+- **It is offline and never writes its input:** a fresh browser profile every run, every network request refused,
+  output only to `--out`.
+
+For anything else, script the designer yourself by the rules below. [832 T-1548: AEF's and Greenfield's wishes;
+T-1549, T-1550.]
+
 16. **Use a fresh browser profile every run.** A draft from an earlier session is kept in browser storage and can be
     restored over the map you open. [PL-018, the T-1502 harness: renamed maps and restored drafts.]
 17. **Wait for the app, then work through its own functions, not through pixel guesses:**

@@ -18,6 +18,9 @@ CONTENTS of aef-authoring-kit-<VERSION>/:
                         AUTHORING.md (docs/authoring-kit/SKILL.md, T-1376)
   designer/SKILL.md     the workflow-designer skill: how to drive the designer itself (skills/workflow-designer/
                         SKILL.md, T-1516), in its own directory so a runtime loads both skills (T-1520, AEF's review)
+  designer/designer.mjs, designer/_cdp-profile.mjs
+                        the designer command (roundtrip, export): tools/designer.mjs and the one module it imports,
+                        byte for byte, side by side as it needs them (T-1551; T-1548 GO)
   RUBRIC.md, GENERATE.md, REVIEW.md, CORRECT.md, loop.sh
                         the generate -> review -> correct loop (T-983)
   calibration/          a source, a clean map, a planted-defect map and expected.json, so
@@ -60,6 +63,9 @@ LOOP_FILES = ('RUBRIC.md', 'GENERATE.md', 'REVIEW.md', 'CORRECT.md', 'loop.sh', 
 SKILL = os.path.join(KITSRC, 'SKILL.md')
 # T-1520 (AEF's review of T-1516, msg b5d90d48): the designer skill ships beside it, verbatim, one SKILL.md per directory.
 DESIGNER_SKILL = os.path.join(ROOT, 'skills', 'workflow-designer', 'SKILL.md')
+# T-1551 (T-1548 GO, build 3 of 3): the designer command and the one repo module it imports, verbatim, beside the skill
+# that tells an agent when to use it. designer.mjs imports './_cdp-profile.mjs', so the two ship in one directory.
+DESIGNER_CMD = ('designer.mjs', '_cdp-profile.mjs')
 CALIBRATION = ('SOURCE.md', 'clean.bpmn', 'planted.bpmn', 'expected.json')
 # T-1418: a purpose-built exemplar that follows every rule of the guide. It was the corpus map task-lifecycle.bpmn,
 # which carries no source: citations, counter ids and v1.0 io: the first file a vendor copies taught what the guide forbids.
@@ -232,6 +238,8 @@ def build_into(d, version):
     shutil.copyfile(SKILL, os.path.join(d, 'SKILL.md'))
     os.makedirs(os.path.join(d, 'designer'))
     shutil.copyfile(DESIGNER_SKILL, os.path.join(d, 'designer', 'SKILL.md'))
+    for name in DESIGNER_CMD:
+        shutil.copyfile(os.path.join(ROOT, 'tools', name), os.path.join(d, 'designer', name))
     for name in LOOP_FILES:
         shutil.copyfile(os.path.join(KITSRC, name), os.path.join(d, name))
     os.chmod(os.path.join(d, 'loop.sh'), 0o755)
