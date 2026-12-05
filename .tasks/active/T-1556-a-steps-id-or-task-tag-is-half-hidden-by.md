@@ -51,7 +51,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T03:44:49Z
-last_update: 2026-12-05T21:03:16Z
+last_update: 2026-12-05T21:15:52Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -189,7 +189,7 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
   1. In `docs/reports/T-1556-evidence/` open, for each map (`audit`, `ladder`, `inception`) and each width (1024, 1440, 1920): `<map>-uncleaned-before-<w>.png` and `<map>-uncleaned-after-<w>.png`. Both show the same file, the map as it was saved before this task (stacked steps 12 px apart); nobody pressed Clean layout
   2. In each "before": the ids named in `## Visual Verification` are cut by the box of the step below (that is the defect on a map nobody cleans)
   3. In each "after": every id under or beside a stacked step is whole; each stands directly beside or above/below its own step, so that it is clear which step it belongs to; none lies on a flow line, an arrowhead, a flow label or another id
-  4. Nothing else differs between "before" and "after" except what `## Visual Verification` names (in `ladder`: two flows drawn differently, 832 T-1459, judged there)
+  4. Nothing else differs between "before" and "after" except what `## Visual Verification` names in the row "ladder, inception uncleaned-after | flows, and what moved with them": in `ladder` three flows, one flow label and one gateway's name and id; in `inception` three flows and two flow labels. All of that is 832 T-1459's change and is judged there; here it only has to be what that row says
   **Expected:** every id readable in every "after", and attributable to its step
   **If not:** name the screenshot, the id, and what covers it or which step it could be mistaken for
 ## Verification
@@ -422,7 +422,7 @@ not cleaned; "before" in the designer at the last commit, "after" in the designe
 | ladder uncleaned-after | ids of A, B, C, D | ok | ok | ok | agt_3_doctrine directly right of A and agt_5_doctrine directly right of C, each at its box's lower edge and inside its height; agt_4_doctrine directly left of B, the same way (B's outgoing flow turns down on its right); agt_6_doctrine under D, whole (the end event is 18 px below in this file) |
 | inception uncleaned-before | ids under Complete GO / NO-GO | clipped | clipped | clipped | frw_5_complete, frw_6_complete cut |
 | inception uncleaned-after | ids of the three Complete steps | ok | ok | ok | frw_5_complete above its box; frw_6_complete directly left of Complete NO-GO, at its lower edge and inside its height; frw_4_complete under its box |
-| ladder, inception uncleaned-after | flows | ok | ok | ok | "worth codifying" enters D's left with its arrowhead, "defer" leaves the gateway's bottom; the three flows out of "Decision?" no longer cross: T-1459, judged there |
+| ladder, inception uncleaned-after | flows, and what moved with them (all of it T-1459's change, judged there; not this criterion's) | ok | ok | ok | ladder: "worth codifying" enters D's left with its arrowhead and its label stands under its run; "defer" leaves the gateway's bottom; the NAME and id of the gateway they leave ("[DOCTRINE] mine episodic -> codification value?") stand right of the gateway (before: upper left of it), because the gateway's right side is free now; "same class 2+ times" leaves the "which rung?" gateway 4 px further left and its label 2 px left (an automatic end keeps a full pitch from a hand-routed one). inception: the three flows out of "Decision?" no longer cross, their labels "go" and "defer" moved with them. The last two ladder items were found by the reviewer in round 2; "0 names" above counts what THIS rule moves (it moves ids only) |
 
 **Review of criterion 2, round 1 (2026-12-05, `fw reviewer judge T-1556 --criterion 2`, rung 5, revision
 8bcd11489): amber.** Whole and readable: met in all nine shots. Not on a flow, an arrowhead, a label or another
@@ -442,6 +442,19 @@ Read control by control after the retake, each at the width named: `audit-unclea
 `ladder-uncleaned-after-1440`, `inception-uncleaned-after-1024`, `inception-uncleaned-after-1440`,
 `inception-uncleaned-before-1440`, `ladder-uncleaned-before-1440`. At 1024 the audit shots are scrolled 25 px left
 of the stack's centre, so that the ids left and right of the boxes are all inside the window (410 px of canvas).
+
+**Review of criterion 2, round 2 (2026-12-05, rung 5, revision 80ea9d65f): amber.** The ids: met in all nine
+shots, the round-1 finding gone ("every moved id lies inside its own box's height and 12 px or more above the next
+box's top"). Not met: step 4 as written. Two differences in the ladder shots were not named (the gateway's name
+moved; a third flow moved 4 px), both T-1459's. Named now in the table row above, and step 4 points to that row.
+No code changed for this round.
+
+**Criterion 1 and today's drawing.** Criterion 1 was judged green on round 2's shots (revision a0edf0ebc). Since
+then the positions of the three maps have not changed (`_t1556-corpus-positions.py --check`: all at Clean's
+positions), but the DRAWING of two of them has, by T-1459: on the ladder map the flows "worth codifying" and "defer"
+and the place of D's id; on inception-lifecycle the three flows out of "Decision?". Those two maps as drawn now are
+in T-1459's review (`docs/reports/T-1459-evidence/ladder-after-*`, `inception-after-fit-*`); the audit map is drawn
+as it was in round 2. The `<map>-after-*` shots of criterion 1 are kept as judged and are not retaken.
 
 **STATE 2026-12-05 evening:** the red leg below is fixed by T-1459 (`_t1069` M1-M4 green with its self-test);
 criterion 2 added for the id rule above; then the browser tier and core, the push, and the note to AEF.
