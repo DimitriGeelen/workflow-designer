@@ -6584,7 +6584,7 @@ function buildEdgeGroups() {
     let nat0 = null;
     try {
       nat0 = routeOrthogonalSegment(sAnchor, tAnchor, sDir, tDir, src, tgt, { routingHints: e.routingHints, detourY: e.detourY });
-    } catch (err) { /* fall back to far-anchor keys, as below */ }
+    } catch (err) { aefRecordFault('edge-groups-natural', err); }   // the far-anchor keys stay, as below; a router throw is a bug worth a record (T-821)
     if (nat0 && nat0.polyline && !lp && src !== tgt && !(e.waypoints && e.waypoints.length) && !boundaryHostOf(src) &&
         ownBoxCrossings(nat0.polyline, src, tgt)) {
       const own = ownBoxFreeSides(e, src, tgt, sDir, tDir);
