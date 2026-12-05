@@ -382,6 +382,29 @@ The ids: met at every width. Three findings, each acted on:
    `audit-before-stacklow-1024.png` added.
 All "after" shots were taken again on the changed positions; the corpus commit of round 1 was reverted and made anew.
 
+**Review, round 2 (2026-12-05, rung 5, revision a0edf0ebc): green on all three seats** (claude-code, codex,
+antigravity), applied by `fw reviewer verdict apply` (V-20261205-a5c10141).
+
+**STATE AT THE END OF THE SESSION (2026-12-05 ~16:45Z, budget at amber): NOT closed, NOT pushed.**
+The browser gate at 23e0c3b3f is RED on the pool AND here, one leg, the same on both (so real, not load):
+`_t1069-authority-marker-clearance-cdp`, M1 and M2: **error-escalation-ladder / n_d, the authority marker
+("⚠ no auth", "◆ ext") is crossed by the step's own incoming flow e_15** ("worth codifying → Level D").
+- Why (read from the positions, not yet measured in the page): step D moved down 18 px (302.3 to 320.1) while the
+  gateway g_assess it comes from moved 6.9 (centre y about 305 to 312). Before, the flow entered D's left side just
+  under its top; now its line (y about 312) is above D's top (320.1), so it comes in from above, at the left end of
+  the top edge, where the marker is drawn (x + 2, y - 3).
+- Core was not run for this tree (the chain stops at a red browser gate). The person-sees gate does not hold this
+  check: it passed (exit 0).
+- The review's green is on screenshots that show this map (ladder-after-*): the crossing is small and neither I nor
+  three reviewers saw it. The harness did.
+- Local commits not on origin: 1231e1d0a, deb4f28b8 (revert), 8d4563e65, bcb8ef92c, a0edf0ebc (the three corpus
+  maps), 23e0c3b3f, and this record. Origin is at 27abaa770 (T-1554 closed).
+**Next session, in this order:** (1) measure in the page where e_15 enters n_d before and after, and where the marker
+is; (2) fix where it is: the marker's own clearance rule (T-1069 shortens or moves a marker for its node's edges:
+does it look at a flow arriving on the top edge?), not another spacing number; (3) if positions or drawing change,
+the three maps again through `tools/_t1556-corpus-positions.py`, shots again, and review round 3 (the verdict is
+bound to the revision); (4) browser then core on a quiet host; push; tell AEF the three maps' positions changed.
+
 ## RCA
 
 **Symptom:** the id under a step was half hidden by the box of the step below it, wherever Clean layout had stacked
