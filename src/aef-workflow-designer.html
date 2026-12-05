@@ -14392,7 +14392,9 @@ function exportFontCss(root) {
   const files = new Map();   // family + file + range -> { family, style, src, range, weights }
   for (const sheet of document.styleSheets) {
     let rules;
-    try { rules = sheet.cssRules; } catch (_) { continue; }   // a sheet the page may not read: not ours
+    // a sheet the page may not read is not ours, and its fonts cannot be carried: recorded, so a picture that then
+    // lacks a font is explained
+    try { rules = sheet.cssRules; } catch (e) { aefRecordFault('export-fonts', e); continue; }
     for (const r of rules) {
       if (!(r instanceof CSSFontFaceRule)) continue;
       const family = r.style.getPropertyValue('font-family').trim().replace(/^["']|["']$/g, '');

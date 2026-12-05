@@ -121,6 +121,7 @@ unchanged in look; `designer.mjs export` reports the fonts as carried.
 
 ### Human
 - [ ] [REVIEW] Exported pictures show the designer's fonts and nothing else changed
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1554 --criterion 1`), on the pictures listed in `## Visual Verification`
   **Steps:**
   1. Open the before/after PNG pairs listed in this task's `## Visual Verification` (three maps, 1x and 2x)
   2. In each "after": labels are in Outfit (geometric, round `a` and `g`), ids in JetBrains Mono; no text overflows its box, no label is cut, arrowheads and colours are as in "before"
