@@ -1,11 +1,18 @@
 ---
 id: T-1552
-name: "be.1 tag missing on the GitHub mirror: a tag pushed with --follow-tags reached origin, not GitHub"
+name: "be.1 tag missing on the GitHub mirror: a tag pushed with --follow-tags reached
+  origin, not GitHub"
 description: >
-  Greenfield (msg 359611a7, 2026-12-04 ~19:20 CET): designer-v0.55.0-be.1 is on origin (OneDev) but not on github.com/DimitriGeelen/workflow-designer; bleeding-edge f569ca068 is. The OneDev mirror job has a TagCreateTrigger, so its tag run failed or never fired. Nothing in a release job checks that the tag reached the mirror, which is where Greenfield pins from. Get the tag mirrored (never push GitHub directly, T-823) and make every release job wait for and check the tag on the mirror.
+  Greenfield (msg 359611a7, 2026-12-04 ~19:20 CET): designer-v0.55.0-be.1 is on origin
+  (OneDev) but not on github.com/DimitriGeelen/workflow-designer; bleeding-edge f569ca068
+  is. The OneDev mirror job has a TagCreateTrigger, so its tag run failed or never
+  fired. Nothing in a release job checks that the tag reached the mirror, which is
+  where Greenfield pins from. Get the tag mirrored (never push GitHub directly, T-823)
+  and make every release job wait for and check the tag on the mirror.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +45,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-04T21:53:47Z
-last_update: 2026-12-04T21:53:47Z
-date_finished: null
+last_update: '2026-12-05T00:06:33Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +57,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-05T00:06:33Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 1
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=1 (body:episodic-only); F2=0 (no-signal); F4=0 (basis: task body —
+      no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1552: be.1 tag missing on the GitHub mirror: a tag pushed with --follow-tags reached origin, not GitHub
@@ -57,20 +84,35 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** Greenfield, msg 359611a7 (2026-12-04 ~19:20 CET): their owner agreed to pin 0.55.0-be.1, and
+the download gave 404. On github.com/DimitriGeelen/workflow-designer (where Greenfield pins from) the newest tag was
+designer-v0.54.0; `designer-v0.55.0-be.1` is on origin (OneDev) only. GitHub's bleeding-edge did follow (7f37ef859
+within seconds of a push, 2026-12-04 ~23:00Z). The same day the mirror did not carry master's forced update either
+(T-1543, job 196 step 5).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** every earlier tag was pushed on its own (`git push origin <tag>`, release job `do_push`) and
+arrived on GitHub. This one reached origin in ONE push with the branch (the handover's `git push --follow-tags`, after
+job 194 stopped before its push; T-1547). The mirror job (`.onedev-buildspec.yml`: BranchUpdateTrigger and
+TagCreateTrigger) ran for the branch; its run for the tag failed or never fired. NOT confirmed: OneDev's build log is
+not readable from here (the operator's look). The structural flaw is ours either way: a release counted as done at
+"the tag is on origin", and nothing looked at GitHub, where one consumer downloads.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** the tag reaches GitHub (the operator's re-run in OneDev; never a direct push, T-823), and a tag missing on
+GitHub can no longer go unseen: a release job stops on it, and every session start says it.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** release jobs of both channels wait for their tag on GitHub after the push and fail loudly when it
+does not arrive (a stable one before it moves master or publishes the GitHub Release); the session-start alerts name
+every designer tag and channel branch that origin has and GitHub has not; Greenfield told when the tag is there.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] `tools/release-job.py`: both job kinds have, right after the push, a step that waits (up to 10 min) for the tag on GitHub on the pushed tag's COMMIT (the mirror writes lightweight tags, so tag objects never match: found by running the first version against GitHub, where designer-v0.54.0 failed) and fails with what to do when it does not arrive; in a stable job it comes before the master step and the GitHub Release; `tests/test_t1542_release_channels.py` C7 checks the step and its place in both kinds
+- [x] `tools/_t1552-mirror-lag.sh` compares origin with GitHub (designer-v* tags, bleeding-edge, master): prints `MIRROR: CURRENT` or `MIRROR: BEHIND` with each missing or different ref by name, `NOT CHECKED: <reason>` (exit 2) when either side cannot be read; tested with stand-in remotes (`tests/test_t1552_mirror_lag.py`, core: current, a missing tag, a different branch, an unreadable side)
+- [x] `scripts/session-start-alerts.sh` prints that line every session (today: BEHIND, naming designer-v0.55.0-be.1 and master; also designer-v0.13.0 and designer-v0.14.0, absent on GitHub since October, unseen until now)
+- [ ] Greenfield told on gf-designer-edit-2026-12-02 once `git ls-remote` on GitHub shows designer-v0.55.0-be.1 (needs the operator's re-run in OneDev)
+- [ ] Core green before the push
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -256,6 +298,10 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t1542_release_channels.py
+python3 tests/test_t1552_mirror_lag.py
+grep -q 'tests/test_t1552_mirror_lag.py' tests/run-bridge-tests.sh
+git ls-remote https://github.com/DimitriGeelen/workflow-designer.git refs/tags/designer-v0.55.0-be.1 > /tmp/.t1552-tag.out && grep -q 71d47ec8b /tmp/.t1552-tag.out
 
 ## RCA
 
@@ -353,3 +399,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1552-be1-tag-missing-on-the-github-mirror-a-t.md
 - **Context:** Initial task creation
+
+### 2026-12-05T00:06:31Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

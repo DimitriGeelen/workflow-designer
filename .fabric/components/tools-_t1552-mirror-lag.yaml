@@ -1,0 +1,21 @@
+id: tools/_t1552-mirror-lag.sh
+name: _t1552-mirror-lag
+type: script
+subsystem: instruments
+location: tools/_t1552-mirror-lag.sh
+tags: []
+
+purpose: "_t1552-mirror-lag.sh — does GitHub hold what origin holds? (832 T-1552)"
+purpose_source: header-comment
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-05
+created_by: unknown

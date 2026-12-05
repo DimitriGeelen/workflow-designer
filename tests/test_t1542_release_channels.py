@@ -17,6 +17,10 @@ stand-in leaving a marker when it is consulted, and refusing when told to):
      stable has the field-evidence check, two calibrations, the gate, a master push WITHOUT force and the GitHub
      Release; a channel/version mismatch and a version not newer than ./VERSION are refused
 
+  C8 (T-1552) the generated do_mirror against stand-in mirrors: the tag naming origin's commit passes, as an annotated
+     tag and as the lightweight tag the mirror really writes; a missing tag and a tag on another commit fail, each
+     named; both job kinds wait for the tag on GitHub right after the push (C7)
+
 Exit 0 all pass, 1 a check failed.
 """
 import importlib.util
@@ -190,9 +194,59 @@ st_ok = (js.returncode == 0 and syntax(js.stdout) and 'FIELD-EVIDENCE-$V.md' in 
 bad1 = g('be', '--version', nxt_st, '--prev', PREV, '--task', 'T-1542', '--why', 'x', '--print')
 bad2 = g('stable', '--version', PREV, '--prev', PREV, '--task', 'T-1542', '--why', 'x', '--print')   # not newer than PREV
 bad3 = g('stable', '--version', '0.55.0', '--prev', '0.55.0-be.2', '--task', 'T-1542', '--why', 'x', '--print')   # newer: allowed
-leg(be_ok and st_ok and bad1.returncode != 0 and bad2.returncode != 0 and bad3.returncode == 0,
-    'C7 release-job.py: a be job and a stable job, each as its channel needs; mismatch and not-newer refused; a stable after its be cuts allowed',
-    'be=%s stable=%s mismatch_refused=%s notnewer_refused=%s stable_after_be=%s' % (be_ok, st_ok, bad1.returncode != 0, bad2.returncode != 0, bad3.returncode == 0))
+
+
+# T-1552: both kinds wait for the tag on GitHub right after the push; a stable one before it moves master or publishes
+def step_order(text):
+    return [m.group(1) for m in re.finditer(r"^\s+step(?:_outward|_operator)? \".*\" '(do_\w+)", text, re.M)]
+
+
+ob, os_ = step_order(jb.stdout), step_order(js.stdout)
+mirror_ok = (ob[-2:] == ['do_push', 'do_mirror']
+             and os_[-4:] == ['do_push', 'do_mirror', 'do_master', 'do_gh_release'])
+leg(be_ok and st_ok and mirror_ok and bad1.returncode != 0 and bad2.returncode != 0 and bad3.returncode == 0,
+    'C7 release-job.py: a be job and a stable job, each as its channel needs, each waiting for its tag on GitHub right after the push; mismatch and not-newer refused; a stable after its be cuts allowed',
+    'be=%s stable=%s mirror_step=%s (be %s, stable %s) mismatch_refused=%s notnewer_refused=%s stable_after_be=%s'
+    % (be_ok, st_ok, mirror_ok, ob[-2:], os_[-4:], bad1.returncode != 0, bad2.returncode != 0, bad3.returncode == 0))
+
+# C8 (T-1552): the generated do_mirror, run against stand-in mirrors: the tag there on origin's commit passes (annotated,
+# and lightweight as OneDev's mirror writes it: comparing tag objects failed every real release); a missing tag and a
+# tag on another commit fail, each saying which, and that nothing is pushed to GitHub directly
+tmp8 = tempfile.mkdtemp(prefix='t1552-mirror-')
+try:
+    def sh(cmd, cwd):
+        return subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True)
+    work = os.path.join(tmp8, 'work')
+    os.makedirs(work)
+    ident = '-c user.name=t -c user.email=t@example.invalid'
+    sh('git init -q . && git %s commit -q --allow-empty -m one && git %s tag -a designer-v%s -m rel' % (ident, ident, nxt_be), work)
+    job = os.path.join(tmp8, 'job.sh')
+    open(job, 'w').write(jb.stdout)
+    mirrors = {}
+    for name in ('has', 'light', 'lacks', 'other'):
+        mirrors[name] = os.path.join(tmp8, name + '.git')
+        sh('git init -q --bare %s' % mirrors[name], tmp8)
+    sh('git push -q %s designer-v%s' % (mirrors['has'], nxt_be), work)
+    sh('git push -q %s "designer-v%s^{commit}:refs/tags/designer-v%s"' % (mirrors['light'], nxt_be, nxt_be), work)
+    other = os.path.join(tmp8, 'otherwork')
+    os.makedirs(other)
+    sh('git init -q . && git %s commit -q --allow-empty -m two && git %s tag -a designer-v%s -m other && git push -q %s designer-v%s'
+       % (ident, ident, nxt_be, mirrors['other'], nxt_be), other)
+
+    def mirror(name):
+        p = subprocess.run(['bash', '-c', '. "$1"; do_mirror', 'x', job], cwd=work, capture_output=True, text=True,
+                           env=dict(os.environ, T1552_MIRROR=mirrors[name], T1552_MIRROR_TRIES='2', T1552_MIRROR_WAIT='0'))
+        return p.returncode, p.stdout + p.stderr
+    r_has, r_light, r_lacks, r_other = mirror('has'), mirror('light'), mirror('lacks'), mirror('other')
+    light_is_light = sh('git cat-file -t refs/tags/designer-v%s' % nxt_be, mirrors['light']).stdout.strip() == 'commit'
+    leg(r_has[0] == 0 and 'is on GitHub at commit' in r_has[1]
+        and light_is_light and r_light[0] == 0 and 'is on GitHub at commit' in r_light[1]
+        and r_lacks[0] != 0 and 'is not on GitHub after' in r_lacks[1] and 'never push GitHub directly' in r_lacks[1]
+        and r_other[0] != 0 and 'another commit under this tag' in r_other[1],
+        'C8 do_mirror: the tag on origin\'s commit passes (annotated, and lightweight as the mirror writes it); a missing tag and a tag on another commit fail, each named',
+        'has=%s light=%s (lightweight=%s) lacks=%s other=%s' % (r_has[0], r_light[0], light_is_light, (r_lacks[0], r_lacks[1][:90]), (r_other[0], r_other[1][:90])))
+finally:
+    shutil.rmtree(tmp8, ignore_errors=True)
 
 print('all legs passed' if not fails else '%d leg(s) FAILED' % fails)
 sys.exit(1 if fails else 0)

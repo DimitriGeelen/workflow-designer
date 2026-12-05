@@ -694,6 +694,7 @@ orphan_legs=(
   "core|tests/test_t876_corpus_kind.py|a corpus map lost its workflow kind (aef:workflowMeta/@kind in the rendered BPMN or workflowMeta.kind in its YAML source), so AEF's resolver reads it as unset again, or the check can no longer fail (T-876)"
   "core|tests/test_t1411_probe_spawn_wait.py|the T-568 probe again gives the Watchtower it starts only seconds, so under load core goes red here and green on the pool (a disagreement), or it waits on a process that already exited (T-1411)"
   "core|tests/test_t1145_decision_handover_guard.py|the Stop hook no longer blocks a reply that hands the operator an unready inception's decision link, blocks a ready or link-free reply, loops, or fails closed (T-1145)"
+  "core|tests/test_t1552_mirror_lag.py|the GitHub-mirror check no longer names a designer tag or channel branch GitHub lacks or holds on another commit, reads an unreadable side as current, compares tag objects again (every release differs), or the session-start alerts no longer print it (run 'python3 tests/test_t1552_mirror_lag.py'; T-1552)"
 )
 # T-1288: each entry is its own leg, its tier the entry's first field (five of these drive a browser).
 _orphan_leg() {

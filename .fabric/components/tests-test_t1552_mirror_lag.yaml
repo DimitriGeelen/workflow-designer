@@ -1,0 +1,21 @@
+id: tests/test_t1552_mirror_lag.py
+name: test_t1552_mirror_lag
+type: script
+subsystem: tests
+location: tests/test_t1552_mirror_lag.py
+tags: []
+
+purpose: "T-1552 — tools/_t1552-mirror-lag.sh: does GitHub hold what origin holds (designer tags, bleeding-edge, master)?"
+purpose_source: docstring
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-05
+created_by: unknown

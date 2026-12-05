@@ -13,6 +13,10 @@ Two sections, runme first so a failing mail check can never hide it:
   4. AEF designer pin (T-1187): AEF is the designer's main consumer (operator, 2026-10-17); a release is
      done only when AEF serves it. One line from tools/_t1187-aef-pin-lag.sh: CURRENT, BEHIND N, or
      NOT CHECKED. Informational: it never changes the exit code, which stays the mail check's.
+  4a. GitHub mirror (T-1552): consumers download from GitHub, which OneDev's mirror job feeds from origin. One line
+     from tools/_t1552-mirror-lag.sh: CURRENT, BEHIND naming each designer tag or channel branch GitHub lacks or
+     holds on another commit, or NOT CHECKED. designer-v0.55.0-be.1 never reached GitHub and nothing looked
+     (Greenfield's download gave 404). Informational, like the pin line.
   4b. AEF host contract (T-1289): the designer's /api endpoints AEF's Watchtower does not answer, from
      tools/_t1289-host-contract.py. A missing endpoint means a designer feature is dead inside AEF.
      Informational, like the pin line.
@@ -298,6 +302,18 @@ def aef_pin():
     print("AEF designer pin: %s" % line)
 
 
+def mirror_lag():
+    """T-1552: does GitHub hold what origin holds (designer tags, bleeding-edge, master)? One line; never fails the run."""
+    tool = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "_t1552-mirror-lag.sh")
+    try:
+        r = subprocess.run(["bash", tool], capture_output=True, text=True, timeout=90)
+        line = (r.stdout.strip().splitlines() or ["NOT CHECKED: no output"])[-1]
+        line = line[len("MIRROR: "):] if line.startswith("MIRROR: ") else line
+    except (OSError, subprocess.TimeoutExpired) as e:
+        line = "NOT CHECKED: %s" % e
+    print("GitHub mirror: %s" % line)
+
+
 def aef_host_contract():
     """T-1289: the designer's server endpoints AEF's Watchtower does not answer. One line; never fails the run."""
     # Spelled root/"tools"/name so _t451's census sees the call (T-1191).
@@ -407,6 +423,7 @@ def main(argv=None):
     # runme-alerts test drives; under full-suite load they pushed one call past that test's subprocess timeout.
     if os.environ.get("ALERTS_SKIP_LIVE_CHECKS") != "1":
         aef_pin()
+        mirror_lag()
         aef_host_contract()
         stale_review_docs()
         identity_coverage()
