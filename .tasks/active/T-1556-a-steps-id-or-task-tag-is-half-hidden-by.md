@@ -51,7 +51,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T03:44:49Z
-last_update: 2026-12-05T20:38:02Z
+last_update: 2026-12-05T21:03:16Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -417,17 +417,31 @@ not cleaned; "before" in the designer at the last commit, "after" in the designe
 | state | control | 1024 | 1440 | 1920 | note |
 |-------|---------|------|------|------|------|
 | audit uncleaned-before | ids under the five checks | clipped | clipped | clipped | four ids cut by the box below (as in `audit-before-stack-*`) |
-| audit uncleaned-after | ids of the five checks | ok | ok | ok | frw_1_compliance above its box; frw_5_traceability, frw_2_discovery, frw_3_enforcement left of their box's lower corner, on the id line's own height, between the incoming flows and clear of them; frw_4_learning under its box (nothing below it) |
+| audit uncleaned-after | ids of the five checks | ok | ok | ok | frw_1_compliance above its box; frw_5_traceability directly right of Traceability, at its lower edge and inside its height, under that step's outgoing flow and clear of it; frw_2_discovery and frw_3_enforcement directly left of their boxes, inside the box's height, under the incoming flow and clear of it; frw_4_learning under its box (nothing below it) |
 | ladder uncleaned-before | ids under A, B, C | clipped | clipped | clipped | agt_3_doctrine, agt_4_doctrine cut; agt_5_doctrine stands right of C (a flow crossed its place) |
-| ladder uncleaned-after | ids of A, B, C, D | ok | ok | ok | agt_3, agt_4, agt_5 right of their box's lower corner; agt_6_doctrine under D, whole (the end event is 18 px below in this file) |
+| ladder uncleaned-after | ids of A, B, C, D | ok | ok | ok | agt_3_doctrine directly right of A and agt_5_doctrine directly right of C, each at its box's lower edge and inside its height; agt_4_doctrine directly left of B, the same way (B's outgoing flow turns down on its right); agt_6_doctrine under D, whole (the end event is 18 px below in this file) |
 | inception uncleaned-before | ids under Complete GO / NO-GO | clipped | clipped | clipped | frw_5_complete, frw_6_complete cut |
-| inception uncleaned-after | ids of the three Complete steps | ok | ok | ok | frw_5_complete above its box; frw_6_complete right of its box's lower corner; frw_4_complete under its box |
+| inception uncleaned-after | ids of the three Complete steps | ok | ok | ok | frw_5_complete above its box; frw_6_complete directly left of Complete NO-GO, at its lower edge and inside its height; frw_4_complete under its box |
 | ladder, inception uncleaned-after | flows | ok | ok | ok | "worth codifying" enters D's left with its arrowhead, "defer" leaves the gateway's bottom; the three flows out of "Decision?" no longer cross: T-1459, judged there |
 
-Read control by control: `audit-uncleaned-after-1024`, `audit-uncleaned-after-1440`, `ladder-uncleaned-after-1440`,
-`inception-uncleaned-before-1440`, `inception-uncleaned-after-1440`. At 1024 the audit and ladder shots are scrolled
-90 px left and 40 px right of the stack's centre so that the ids beside the boxes are inside the window (the first
-1024 shots had `frw_5_traceability` under the sticky lane header; retaken).
+**Review of criterion 2, round 1 (2026-12-05, `fw reviewer judge T-1556 --criterion 2`, rung 5, revision
+8bcd11489): amber.** Whole and readable: met in all nine shots. Not on a flow, an arrowhead, a label or another
+id: met. **Attribution: not met for six ids** (ladder agt_3, agt_4, agt_5; inception frw_6_complete; audit
+frw_5_traceability, frw_3_enforcement): they stood diagonally off their box's lower corner, in the 12 px gap, level
+with the TOP edge of the next step, so each could be taken for the next step's id (measured by the reviewer: 6-7 px
+under their own box, overlapping the next box's top by 1-2 px in height). Cause: of the places an id tries, the only
+ones clear of flows were the two off the lower corner, which are exactly in the gap. **Acted on:** two places are
+tried before those: directly right and directly left of the box, at its lower edge and INSIDE its height
+(`clearLabelsOfFlows`, tasks only), so the id reads as its own step's. Caption positions before/after on all corpus
+maps and fixtures: 7 ids move (the six, and `agt_6_doctrine` on the corpus ladder map, from off D's corner to beside
+D); no name, no type tag, no other id. Harness `_t1556-stack-room-cdp` all legs, label-clearance and the
+person-sees gate (exit 0) on that source. All "uncleaned-after" shots taken again.
+
+Read control by control after the retake, each at the width named: `audit-uncleaned-after-1024`,
+`audit-uncleaned-after-1440`, `audit-uncleaned-after-1920` (the stack enlarged 3x), `ladder-uncleaned-after-1024`,
+`ladder-uncleaned-after-1440`, `inception-uncleaned-after-1024`, `inception-uncleaned-after-1440`,
+`inception-uncleaned-before-1440`, `ladder-uncleaned-before-1440`. At 1024 the audit shots are scrolled 25 px left
+of the stack's centre, so that the ids left and right of the boxes are all inside the window (410 px of canvas).
 
 **STATE 2026-12-05 evening:** the red leg below is fixed by T-1459 (`_t1069` M1-M4 green with its self-test);
 criterion 2 added for the id rule above; then the browser tier and core, the push, and the note to AEF.

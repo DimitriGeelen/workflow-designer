@@ -5514,6 +5514,11 @@ function clearLabelsOfFlows() {
         [n.x + d.w - inset + 4, sideUp, 'start'], [n.x + d.w - inset + 4, sideDown, 'start'],
         [n.x + inset - 4, sideUp, 'end'], [n.x + inset - 4, sideDown, 'end'],
         [cx, above, 'middle'], [cx + 6, above, 'start'], [cx - 6, above, 'end'],
+        // T-1556 (review of criterion 2): beside the box's lower corner but INSIDE the box's own height, so that the
+        // block reads as this step's. The two places after it stand diagonally off the corner, level with the top
+        // edge of whatever is below: in a stack an id there was taken for the next step's (six ids on three maps).
+        // Tasks only: a gateway's or an event's name block has the places beside its shape above.
+        ...(isBelow(n) ? [] : [[n.x + d.w + 4, bot - DESC - h, 'start'], [n.x - 4, bot - DESC - h, 'end']]),
         [n.x + d.w + 8, below, 'start'], [n.x - 8, below, 'end'],
       ];
     };
