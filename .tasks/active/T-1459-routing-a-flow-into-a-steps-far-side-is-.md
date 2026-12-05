@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-20T09:44:24Z
-last_update: '2026-11-20T11:02:37Z'
+last_update: 2026-12-05T20:34:40Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -108,14 +108,31 @@ worse (no new crossing of a step, no new lane exit, no straight flow bent).
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] Across the 24 corpus maps and the Greenfield fixture at 1440, no drawn flow has a segment (other than its first
+- [x] Across the 24 corpus maps and the Greenfield fixture at 1440, no drawn flow has a segment (other than its first
       and last stub) inside its own source's or target's box; 'dry-run' among them, inside its lane. A leg in
       `tools/_t1456-routing-lanes-sides-cdp.mjs` checks it, and the KNOWN entry for 'dry-run' is removed.
-- [ ] Every drawn flow compared before/after on the corpus: no new step crossing, lane exit, close end pair, or bent
-      straight flow; the number changed is recorded.
+      (C2: 0 of 340 flows; 0.55.0-be.1 fails it with 5 flows. C1 no longer excuses 'dry-run': L 0.)
+- [x] Every drawn flow compared before/after on the corpus: no new step crossing, lane exit, close end pair, or bent
+      straight flow; the number changed is recorded. (18 of 340 corpus flows change; 0 new step cuts; 0 straight
+      flows bent; `_t1456` C1 L 0, S 0; flow-over-flow crossings 13 before, 11 after: see "Counts, final".)
+- [x] Nothing is written to the document: a flow drawn on other sides keeps its stored port and bends (model and
+      saved XML), the routing panel says so, and the stored port applies again once its route is clear (`_t1456` C3).
 - [ ] `bash tools/person-sees-gate.sh` exits 0 and the browser tier is green.
+- [ ] An independent reviewer judged the before/after screenshots green (`fw reviewer judge T-1459 --criterion 1`),
+      before the core gate is run for the push.
 
 ### Human
+- [ ] [REVIEW] The five flows that ran through their own step now enter and leave it visibly, and nothing else on those maps is worse
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1459 --criterion 1`), on the screenshots listed in `## Visual Verification`
+  **Steps:**
+  1. In `docs/reports/T-1459-evidence/` open, for each of `ladder` (error-escalation-ladder), `taskgate` (task-gate) and `upgrade` (upgrade-process) and each width (1024, 1440, 1920): `<map>-before-fit-<w>.png` and `<map>-after-fit-<w>.png`, then `<map>-before-focus-<w>.png` and `<map>-after-focus-<w>.png`
+  2. In each "after": the flow named in `## Visual Verification` for that map ends ON the outline of its step with an arrowhead that can be seen, and starts on the outline of its source; no part of it runs under its own source or target. In each "before" it runs into the box (that is the defect)
+  3. In each "after": no two arrowheads on one point; every flow label on its own flow and readable; no id under another step's box (ladder: `agt_6_doctrine` stands right of step D's lower corner, not under the end event)
+  4. `inception-before-fit-<w>.png` / `inception-after-fit-<w>.png` and `harvest-before-fit-<w>.png` / `harvest-after-fit-<w>.png`: the flows leaving "Decision?" (inception) and arriving at the join (harvest) no longer cross each other; nothing else differs
+  5. `ladder-after-panel-<w>.png`: the flow "worth codifying → Level D" is selected; the Routing section shows Target port S and, under it, a note that says where the flow is drawn and why; the note is whole and readable, no control is cut or covered
+  **Not judged here:** flows crossing each other where they did in "before" too; in `taskgate-after-*` the flow "agent remediates" crosses two other flows on its way down (named in `## Visual Verification`: every clean route between those two steps crosses them); a flow label that changes place when its flow is selected (in "before" too; 832 T-1560)
+  **Expected:** in every "after" each of the five flows is whole from outline to outline with its arrowhead; nothing that was right in "before" is worse in "after"
+  **If not:** name the screenshot, the flow or element, and what is hidden, cut, covered or worse
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -299,6 +316,53 @@ worse (no new crossing of a step, no new lane exit, no straight flow bent).
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q "function ownBoxCrossings" src/aef-workflow-designer.html
+grep -q "function ownBoxFreeSides" src/aef-workflow-designer.html
+grep -q "function turnTie" src/aef-workflow-designer.html
+grep -q "C2 \[" tools/_t1456-routing-lanes-sides-cdp.mjs
+grep -q "^const KNOWN = {};" tools/_t1456-routing-lanes-sides-cdp.mjs
+grep -q "T-1459" docs/releases/RELEASE-NOTES-0.55.0.md
+test -f docs/reports/T-1459-evidence/ladder-after-focus-1440.png
+node tools/_t1456-routing-lanes-sides-cdp.mjs > /tmp/.t1459-t1456.out 2>&1 && grep -q "all legs passed" /tmp/.t1459-t1456.out
+
+## Visual Verification
+
+Screenshots in `docs/reports/T-1459-evidence/`, each at 1024, 1440 and 1920 (`<map>-<state>-<width>.png`). "before"
+is the designer at the last commit before this change, "after" the designer now; the map files are the same in both
+(no position changed). Each shot in a fresh page with empty storage.
+
+- `<map>-before-fit-<w>` / `<map>-after-fit-<w>`: Fit whole diagram. Maps `ladder` (error-escalation-ladder),
+  `taskgate` (task-gate), `upgrade` (upgrade-process), `inception` (inception-lifecycle), `harvest` (harvest-pipeline)
+- `<map>-before-focus-<w>` / `<map>-after-focus-<w>`: at the opening zoom, scrolled to the step the flow enters
+  (`ladder`: step D; `taskgate`: Create task; `upgrade`: Report planned changes)
+- `ladder-after-panel-<w>`: the flow "worth codifying → Level D" selected, its Routing section open
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| ladder before-focus | flow "worth codifying → Level D" | hidden | hidden | hidden | runs 9 px above step D's top edge and into the box at its top centre; no arrowhead to be seen |
+| ladder before-focus | flow "defer" | hidden | hidden | hidden | starts at the gateway's top corner and runs down through the gateway |
+| ladder after-focus | "worth codifying → Level D" | ok | ok | ok | leaves the gateway's bottom corner, enters D's left side 8 px under "systemic", each with its own arrowhead; label under its run, whole |
+| ladder after-focus | "defer" | ok | ok | ok | leaves the gateway's bottom corner left of "worth codifying" (they do not cross), ends on the end event's left with its arrowhead |
+| ladder after-focus | ids under A, B, C, D | ok | ok | ok | all whole; D's (`agt_6_doctrine`) stands right of D's lower corner, clear of the end event 10 px under D (where it also stood before, then because of the flow) |
+| ladder after-panel | Routing section: source/target lines, Source port, Target port (S), the note, the tip, Reset routing / Clear ports / Reverse | ok | ok | ok | the note reads "Drawn from the bottom of its source to the left of its target: with the port or bends stored for it, this connection would run through its own step. They are kept, and apply again when the steps are moved so that the route is clear."; five lines, whole; buttons below it reachable |
+| taskgate before-fit | "agent remediates"; the unnamed flow Log Tier-2 bypass → Allow | hidden | hidden | hidden | "agent remediates" runs ON the "re-issue" line along the pool's bottom and up through Create task; the other dives into the Allow circle from above, its arrowhead inside the circle |
+| taskgate after-fit | "agent remediates" | ok | ok | ok | leaves Block's top, runs under the lane line, down and into Create task's right side 12 px above that step's outgoing flow; its run lies 10 px under the lane's top line and its label, which stands above the run, lies ON that lane line (the label's pad interrupts the line; the text is whole). It crosses "no active task" and "captured / completed" on its way down (new crossings: every clean route between these two steps crosses them) |
+| taskgate after-fit | Log Tier-2 bypass → Allow | ok | ok | ok | leaves Log's top left of the incoming "human authorises" (no crossing), ends on Allow's top beside "exempt path / safe cmd", two arrowheads 8 px apart |
+| upgrade before-focus | "dry-run" | hidden | hidden | hidden | loops over the step outside its lane and comes down through the box to its bottom edge |
+| upgrade after-focus | "dry-run", "apply" | ok | ok | ok | "dry-run" leaves the gateway's top, one bend, enters the step's left side with its arrowhead, inside its lane; "apply" leaves the gateway's right corner on its centre (4 px higher than before: it has that side to itself now) |
+| inception after-fit | the three flows out of "Decision?" | ok | ok | ok | go / no-go / defer fan out without crossing (before: "go" crossed the two others) |
+| harvest after-fit | the two flows into the top of the join (from "Harvest patterns" and "Harvest learnings") | ok | ok | ok | they arrive side by side, one inside the other, without crossing (before: crossed once) |
+| all after | toolbar, palette, properties panel, Mode badge | ok | ok | ok | untouched by this change |
+
+Read control by control: `ladder-after-focus-1440`, `ladder-after-panel-1440`, `ladder-after-fit-1024`,
+`taskgate-before-fit-1920`, `taskgate-after-fit-1920`, `taskgate-after-focus-1440`, `upgrade-after-focus-1024`,
+`inception-before-fit-1920`, `inception-after-fit-1920`; and at 2x, exported by `tools/designer.mjs export --png 2`:
+the three maps before and after (ladder around step D; task-gate whole; upgrade-process around the gateway). The
+other widths of each state are held by the measurement: `_t1456` C1-C3 (in the map's own geometry, which does not
+depend on the window width) and the person-sees gate at 1024/1440/1920 (exit 0 on this source).
+
+Seen and not this task's: selecting a flow moves flow labels (the selected "worth codifying" label stands above its
+run in `ladder-after-panel-*`, under it in `ladder-after-focus-*`); present before this change, on every flow: T-1560.
 
 ## RCA
 
@@ -315,6 +379,27 @@ worse (no new crossing of a step, no new lane exit, no straight flow bent).
      The completion gate (T-1550, G-019) blocks --status work-completed when
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
+
+**Symptom:** five flows in three corpus maps ran through their own source or target. The box hid that part of the
+line and the arrowhead, so the flow seemed to stop at the step's edge, or to enter it from the wrong side; one of
+them ('worth codifying') came to run over its step's authority marker when T-1556 moved the step.
+
+**Root cause:** every "does this route cut a step" test in the router (`polylineCrossesNodes`,
+`countNodeCrossings`) skips the flow's own two ends, because a route must touch them. Nothing else asked whether the
+route goes THROUGH them. So three paths led to the same picture: the loop fallback (bars only above or below both
+steps) coming down through the target to a far-side end; a stored port facing away from the other step; and stored
+bends, which switch off the loop and every check ("hints always win").
+
+**Why structurally allowed:** the crossing checks of the "what a person sees" gate measure a flow against OTHER
+steps, labels and flows; a flow against its own step was no check's subject. `_t1456` listed 'dry-run' as KNOWN
+(2026-11-20) and counted nothing else of the class; four more flows were in the corpus unseen, one since the map
+was first drawn. Found only when another change made one of them touch something that IS measured (the authority
+marker, `_t1069`).
+
+**Prevention:** `_t1456` C2 counts every drawn flow's length inside its own source and target shape on all corpus
+maps (0; fails on 0.55.0-be.1 with the five); C3 holds that nothing is written and that a stored port applies again.
+The KNOWN list is empty. Learning recorded: a check that excludes "its own ends" needs a second check for exactly
+those ends.
 
 ## Evolution
 
@@ -385,6 +470,52 @@ guard. Measured on all 340 drawn corpus flows:
 - Still wrong: session-capture, 'nothing uncaptured' is MISSING from Triage observation inbox's N group in the
   prototype (present in src), so e6 is alone in the group and lands on the centre point, on the arrowhead (0.0 px).
   Cause not found; first suspect is the re-entry flag's try/finally around the grouping loop. Next attempt starts there.
+
+**2026-12-05: built, by another design than the prototype.** Why now: T-1556 (stack spacing) moved step D of
+error-escalation-ladder 18 px down, and its incoming flow 'worth codifying', which had always been drawn through D's
+box, came to run 9 px above D's top edge and over its authority marker (`_t1069` M1/M2 red on the pool and here).
+- **Measured first (all 24 corpus maps, drawn paths):** five flows run through their own step, by three causes:
+  1. a loop that passes over the target and comes down through it to a far-side end: upgrade-process 'dry-run',
+     task-gate 'agent remediates' (the two the prototype knew);
+  2. a stored port that faces away from the other step: error-escalation-ladder 'defer' (source pinned N, the end
+     event below), task-gate's unnamed flow Log Tier-2 bypass -> Allow (target pinned S, the loop above);
+  3. a stored port plus stored bends from an older arrangement: 'worth codifying' (target pinned S; stored bends
+     switch every safety off in the router, "hints always win").
+  The prototype's design (count own-box crossings in the loop fallback) reaches cause 1 only.
+- **Design:** one rule before routing, like the T-1090 L sides: when a flow's route on its own sides passes through
+  its own source or target (`ownBoxCrossings`, measured against the shape, not its bounding box), it is DRAWN on the
+  pair of sides whose plain route passes through no step at all (`ownBoxFreeSides`: inside the lanes it connects,
+  then fewest bends, then fewest sides changed, then a pinned side kept, then shortest). The choice is made once, in
+  `buildEdgeGroups`, and cached with the side groups (`_edgeOwnSides`), so the spread, the id caption's "flow at
+  bottom centre" rule and the authority marker all see the sides that are drawn. Stored ports and bends stay in the
+  document and take effect again when the steps stand so that their route is clean. No pair clean: drawn as before.
+- **Rejected:** keeping a pinned side at any price ('defer' would loop round its gateway with four bends and cross
+  two flows); "fewest sides changed" first ('dry-run' would stay outside its lane, landing on the target's top).
+- **Found on the way, same side of step D:** an end with stored bends stays on the side's centre but took a place in
+  the even spread, so an automatic end beside it landed 4 px away (two arrowheads read as one). Automatic ends now
+  keep a full pitch (8 px) from a hand-routed end. Seven corpus flows move by 4 px for that.
+- **Counts:** before/after of every drawn corpus flow (365 incl. the three T-1556 fixtures): 12 change for the own-box
+  rule (the 5 flows and 7 neighbours whose side they left or joined), 7 more for the spread rule; none bent that was
+  straight, no new lane exit (`_t1456` C1: L 0, S 0), `_t1069` M1/M2 0.
+- **Guard:** `_t1456` leg C2 (0 of 340 flows through their own step; 0.55.0-be.1 fails it with the 5 flows); the
+  KNOWN entry for 'dry-run' is removed.
+- **Corrected while measuring (same day):**
+  1. The own-step test first read the RAW route, which carries a 22 px stub at each end: between two steps 9 px apart
+     (Greenfield: 'Open Order' above 'Open VO') the stubs reach into each other's box although the drawn line is one
+     straight 9 px segment, and two straight flows were bent into U-turns. The test now reads the route as drawn
+     (`simplifyRoutedPolyline`) and counts length inside the shape (over 2 px).
+  2. Two ends leaving one side on the same line were ordered by their ids. On the ladder gateway's bottom side that
+     put 'worth codifying' left of 'defer' and they crossed. `turnTie` orders such ends by where they turn. It also
+     removes four crossings that were in the corpus before (inception-lifecycle 3, harvest-pipeline 1).
+- **Counts, final (designer at the last commit vs now, all drawn flows):** 18 of 340 corpus flows change (ladder 3,
+  task-gate 6, upgrade-process 2, harvest-pipeline 3, inception-lifecycle 2, assumption-validation 1,
+  tier0-escalation 1), 0 in the Greenfield fixture. Steps cut by a flow: none new. Straight flows bent: none.
+  Flow-over-flow crossings on the corpus: 13 before, 11 after (4 gone; 2 new, both 'agent remediates' in task-gate
+  crossing 'no active task' and 'captured / completed' on its way down: before, it ran ON the 're-issue' line and
+  through its target instead).
+- **Positions:** no corpus map moves (`tools/_t1556-corpus-positions.py --check`: all at Clean's positions).
+- **Not built:** routing a pinned side round the step when no room is left for it (the ladder's step D has 10 px to
+  the end event under it; a bottom entry needs a 22 px stub). The flow is drawn on a clean side and the panel says so.
 
 ## Decisions
 

@@ -11,7 +11,14 @@
 //   C1 [24 corpus maps + the fixture, 1440] L = automatically routed same-lane flows outside their lane although a bar
 //      inside it cuts no step; S = incoming ends within 8 px of an outgoing start on the same side of one step: both
 //      0. Flows that leave for a reason (a route the author set; a lane where every bar cuts a step) are listed.
-// Teeth: T1456_EDITOR=<the 0.44.0 designer> fails F1/F2 (and C1 where the corpus had the faults).
+//   C2 [same] T-1459: no flow is drawn through its own source or target (more than 1 px of the drawn path inside the
+//      step's own shape). The box hid that part of the line and the arrowhead with it: 'dry-run' (upgrade-process),
+//      'agent remediates' and one unnamed flow (task-gate), 'worth codifying' and 'defer' (error-escalation-ladder)
+//   C3 [error-escalation-ladder] T-1459: nothing is written. 'worth codifying' keeps its stored bottom port and bends
+//      (in the model and in the saved XML), is drawn into the step's left side, the routing panel says so, and once
+//      the gateway stands below the step the flow enters the bottom side again
+// Teeth: T1456_EDITOR=<the 0.44.0 designer> fails F1/F2 (and C1 where the corpus had the faults);
+// T1456_EDITOR=<the 0.55.0-be.1 designer> fails C2 (5 flows) and C3.
 import { readFileSync, mkdirSync, mkdtempSync, copyFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { tmpdir, homedir } from 'node:os';
@@ -30,7 +37,7 @@ const CORPUS = process.env.T1456_MAPS ? process.env.T1456_MAPS.split(',') : read
 const REPORT = !!process.env.T1456_REPORT;
 // Known faults of ANOTHER class, each with its own task: listed by the leg, not counted. Remove an entry when its task
 // lands (the leg then counts it again). 'map|flow name' -> task.
-const KNOWN = { 'upgrade-process|dry-run': 'T-1459 (a flow into the far side of its target drawn as a loop, through the target box)' };
+const KNOWN = {};   // 'upgrade-process|dry-run' (T-1459) was here until T-1459 landed
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const leg = (ok, name, detail) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); if (!ok) fails++; };
@@ -113,7 +120,28 @@ const MEASURE = `(function(){
              outs: outs.map(f => ({ side: f.sa, at: [Math.round(f.a.x), Math.round(f.a.y)] })),
              minGap: Math.min(Infinity, ...ins.flatMap(i => outs.filter(o => o.sa === i.sb).map(o => Math.hypot(i.b.x - o.a.x, i.b.y - o.a.y)))) };
   }
-  return { L, S, excused, wel: welInfo, prod, flows: flows.length };
+  // T-1459: O counts a flow drawn THROUGH its own source or target (the box hides that part of the line, and the
+  // arrowhead with it). The length of the drawn path inside the step's own shape, 2 px in from its outline (a flow
+  // ends ON the outline, and a line past the corner of a gateway's box is not through the gateway): over 1 px counts.
+  // The waypoints of a hand-routed flow are the author's and are listed, not counted.
+  const O = [], authoredO = [];
+  const insideLen = (n, pl) => { const d = dims(n), cx = n.x + d.w / 2, cy = n.y + d.h / 2, hw = d.w / 2 - 2, hh = d.h / 2 - 2;
+    const kind = /Gateway$/.test(n.type) ? 'diamond' : /Event$/.test(n.type) ? 'circle' : 'box';
+    const inside = (x, y) => { const dx = Math.abs(x - cx), dy = Math.abs(y - cy);
+      return kind === 'diamond' ? dx / hw + dy / hh < 1 : kind === 'circle' ? Math.hypot(dx, dy) < hw : dx < hw && dy < hh; };
+    let len = 0;
+    for (let i = 0; i < pl.length - 1; i++) { const a = pl[i], b = pl[i + 1], L = Math.hypot(b.x - a.x, b.y - a.y), k = Math.max(1, Math.ceil(L));
+      for (let j = 0; j < k; j++) { const t = (j + 0.5) / k; if (inside(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) len += L / k; } }
+    return len; };
+  for (const f of flows) {
+    if (f.s === f.t) continue;
+    const ls = insideLen(f.s, f.pl), lt = insideLen(f.t, f.pl);
+    if (ls <= 1 && lt <= 1) continue;
+    const e = state.edges.find(x => x.id === f.id);
+    const what = f.id + ' ' + (f.name || f.s.name + '->' + f.t.name).slice(0, 40) + ': ' + [ls > 1 ? Math.round(ls) + ' px inside its source' : '', lt > 1 ? Math.round(lt) + ' px inside its target' : ''].filter(Boolean).join(', ');
+    if (e.waypoints && e.waypoints.length) authoredO.push(what + ' (waypoints set by the author)'); else O.push(what);
+  }
+  return { L, S, O, authoredO, excused, wel: welInfo, prod, flows: flows.length };
 })()`;
 // T-1257: removeProfileDir also removes Chrome's own per-launch org.chromium.Chromium.* dir (found through the
 // profile's SingletonSocket link); a plain rmSync of the profile left one behind per load (_t1257 red, 2026-11-20).
@@ -161,7 +189,7 @@ try {
         `F3 [greenfield @${W}] at Productieorder the incoming and outgoing ends are on different sides or >= 12 px apart, and the incoming flow stays straight (T-1457)`,
         p ? `in ${p.ins.map(i => i.side + ' ' + i.at.join(',') + ' (' + i.pts + ' points)').join('; ')}; out ${p.outs.map(o => o.side + ' ' + o.at.join(',')).join('; ')}; nearest same-side gap ${Number.isFinite(p.minGap) ? p.minGap.toFixed(1) + ' px' : 'none (different sides)'}` : 'no step Productieorder');
   }
-  let Lsum = 0, Ssum = 0; const per = [], exc = [];
+  let Lsum = 0, Ssum = 0, flowsSum = 0; const per = [], exc = [], own = [], ownAuth = [];
   for (const map of [...CORPUS, 'greenfield.bpmn']) {
     const m = await open(map, 1440);
     const tag = map.replace('.bpmn', '');
@@ -169,11 +197,39 @@ try {
     m.L = m.L.filter(x => !KNOWN[tag + '|' + x.name]).map(x => x.what);
     for (const x of known) exc.push(tag + ': ' + x.what + ' (known: ' + KNOWN[tag + '|' + x.name] + ')');
     Lsum += m.L.length; Ssum += m.S.length; for (const x of m.excused) exc.push(tag + ': ' + x);
+    flowsSum += m.flows; for (const x of m.O) own.push(tag + ': ' + x); for (const x of m.authoredO) ownAuth.push(tag + ': ' + x);
     if (m.L.length || m.S.length) per.push(`${map.replace('.bpmn', '')} L${m.L.length} S${m.S.length}`);
     if (REPORT) for (const x of [...m.L.map(v => 'L ' + v), ...m.S.map(v => 'S ' + v)]) console.log(`      ${map}: ${x}`);
   }
   leg(Lsum === 0 && Ssum === 0, `C1 [${CORPUS.length} corpus maps + the fixture @1440] no same-lane flow leaves its lane (L), no incoming end within 8 px of an outgoing start on one side (S)`,
       `L ${Lsum}, S ${Ssum}${per.length ? ': ' + per.join('; ') : ''}; leaving the lane excused: ${exc.length ? exc.join(' | ') : 'none'}`);
+  leg(own.length === 0 && flowsSum > 300, `C2 [${CORPUS.length} corpus maps + the fixture @1440] no flow is drawn through its own source or target (T-1459)`,
+      `${own.length} of ${flowsSum} flows${own.length ? ': ' + own.slice(0, 6).join(' | ') + (own.length > 6 ? ` … (+${own.length - 6})` : '') : ''}${ownAuth.length ? '; hand-routed, listed: ' + ownAuth.join(' | ') : ''}`);
+  // C3 (T-1459): what is stored stays stored, the panel says what is drawn, and the stored port applies again
+  if (CORPUS.includes('error-escalation-ladder.bpmn')) {
+    await open('error-escalation-ladder.bpmn', 1440);
+    step = 'C3';
+    const c3 = await ev(`(function(){
+      const e = state.edges.find(x => x.name && x.name.indexOf('worth codifying') === 0), t = state.nodes.find(n => n.id === e.target), s = state.nodes.find(n => n.id === e.source);
+      const end = () => { const pl = polylineFromPath(document.querySelector('#g-edges g.edge[data-id="' + e.id + '"] path.edge-path').getAttribute('d')), b = pl[pl.length - 1], d = dims(t);
+        return Math.abs(b.x - t.x) < 1 ? 'left' : Math.abs(b.y - (t.y + d.h)) < 1 ? 'bottom' : Math.abs(b.y - t.y) < 1 ? 'top' : Math.abs(b.x - (t.x + d.w)) < 1 ? 'right' : 'none'; };
+      const xml0 = buildBpmnXml(state);
+      const out = { port: e.targetPort, bends: Object.keys(e.routingHints || {}).length, end0: end(), stored: xml0.indexOf('<aef:anchors targetPort="S"') >= 0 };
+      onEdgeClick(e);
+      const note = document.querySelector('[data-own-sides]');
+      out.note = note ? note.textContent : ''; out.noteSides = note ? note.getAttribute('data-own-sides') : '';
+      // the gateway moved below the step, and the end event that stood right under the step moved out of the way:
+      // the flow can come up into the step's bottom side, as stored
+      const below = state.nodes.find(n => n !== t && n !== s && n.x < t.x + dims(t).w && n.x + dims(n).w > t.x && n.y > t.y && n.y < t.y + dims(t).h + 40);
+      if (below) below.x = t.x + dims(t).w + 200;
+      s.y = t.y + dims(t).h + 120; delete e.routingHints; renderAll();
+      out.end1 = end(); out.own1 = typeof _edgeOwnSides !== 'undefined' && _edgeOwnSides.has(e.id);
+      onEdgeClick(e); out.note1 = !!document.querySelector('[data-own-sides]');
+      return out; })()`);
+    leg(c3.port === 'S' && c3.bends === 2 && c3.stored && c3.end0 === 'left' && c3.noteSides.length === 2 && /would run through its own step/.test(c3.note) && c3.end1 === 'bottom' && !c3.own1 && !c3.note1,
+        `C3 [error-escalation-ladder @1440] 'worth codifying' keeps its stored bottom port and bends, is drawn into the step's left side with a line in the panel saying so, and enters the bottom again once its route is clear`,
+        `stored port ${c3.port}, bends ${c3.bends}, in the saved XML ${c3.stored}; drawn end ${c3.end0}; panel: "${c3.note.slice(0, 60)}…"; gateway moved below: end ${c3.end1}, panel line ${c3.note1}`);
+  }
 } catch (e) {
   leg(false, 'harness error', `${String(e && e.message || e).slice(0, 300)} (during: ${step})`);
   // A page that stopped answering: pause its JavaScript and print where it is (our code or the browser's).

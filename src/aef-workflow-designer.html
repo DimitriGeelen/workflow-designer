@@ -4558,11 +4558,12 @@ function renderNodes() {
   // straight through it; those captions move just right of the line instead.
   const bottomFlow = new Set();
   if (labelPrefs.showIds && lensDeco('ids')) {
+    buildEdgeGroups();   // T-1459: a flow drawn on other sides than its stored ones counts where it is drawn
     for (const e of state.edges) {
       const s = findNode(e.source), t = findNode(e.target);
-      const lp = lShapePorts(e, s, t);
-      if ((lp && lp.s === 'S') || e.sourcePort === 'S') bottomFlow.add(e.source);
-      if ((lp && lp.t === 'S') || e.targetPort === 'S') bottomFlow.add(e.target);
+      const lp = lShapePorts(e, s, t) || _edgeOwnSides.get(e.id);
+      if (lp ? lp.s === 'S' : e.sourcePort === 'S') bottomFlow.add(e.source);
+      if (lp ? lp.t === 'S' : e.targetPort === 'S') bottomFlow.add(e.target);
     }
   }
   const authDeclared = mapDeclaresAuthority();      // T-1092
@@ -5453,6 +5454,18 @@ function clearLabelsOfFlows() {
         for (const h of heads) if (inter(r, h)) { c += 10; hard++; }
         for (const o of others) if (inter(r, o)) { c += 10; hard++; }
         for (const s of shapes) if (inter(r, s)) c += 30;
+        // T-1556: a step's id caption under ANOTHER step's box is half hidden, which is worse than a line through it:
+        // it counts as crossed, so the caption looks for a clear place (the stack spacing keeps stacked steps clear;
+        // this holds for every other neighbour, and for a map nobody has cleaned). Measured on the drawn text against
+        // the box itself, with no margin: a caption that is merely near a box stays where it is.
+        if (!isBelow(n) && t.getAttribute('class') === 'node-id-badge') {
+          const b = t.getBBox();
+          for (const o of state.nodes) {
+            if (o === n) continue;
+            const od = dims(o);
+            if (Math.min(b.x + b.width, o.x + od.w) - Math.max(b.x, o.x) > 0.5 && Math.min(b.y + b.height, o.y + od.h) - Math.max(b.y, o.y) > 0.5) { hard++; break; }
+          }
+        }
         // T-1447: a note's line, text or bracket is crossed like a flow or another label
         for (const [a, b] of notesOb.segs) if (segHits(a, b, r)) { c += 10; hard++; }
         for (const o of notesOb.boxes) if (inter(r, o)) { c += 10; hard++; }
@@ -6509,17 +6522,40 @@ function nodeSideLength(node, side) {
 let _edgeGroupCache = null;
 let _edgeGroupCacheKey = '';
 
+// T-1459: two ends that leave one side on the same line (the same first turn, so the same sortKey) were ordered by
+// their ids, and crossed each other when the id order was the wrong one (error-escalation-ladder, the gateway's bottom
+// side: 'worth codifying' turns right after 24 px, 'defer' after 76; with 'worth codifying' on the left its run cut
+// 'defer'). An end that turns belongs on the side it turns TO, beside one that runs straight on; and of two ends that
+// turn the same way, the one that runs further before it turns belongs nearer the middle. This gives that order as a
+// number: 0 for an end that never turns; positive for a turn toward larger x (or y), smaller the further the end runs
+// first; negative, mirrored, for a turn the other way.
+// `poly` starts at the end in question (the route reversed for a target end); `dir` is that end's side.
+function turnTie(poly, dir) {
+  const along = (dir === 'N' || dir === 'S') ? 'y' : 'x', across = along === 'y' ? 'x' : 'y';
+  const a = poly[0];
+  for (let k = 1; k < poly.length; k++) {
+    if (Math.abs(poly[k][across] - a[across]) > 0.5) return Math.sign(poly[k][across] - a[across]) * (1e6 - Math.abs(poly[k - 1][along] - a[along]));
+  }
+  return 0;
+}
 let _edgeGroupBuilding = false;   // T-1456: re-entry guard (building the groups routes every flow; see barRunsAlongFlows)
 let _edgeNatPolys = new Map();      // T-1456: each flow's natural route (no spread, no channels), cached with the groups
 let _edgeNatPhase2 = false;         // T-1456 round 3: re-keying with the alongside cost, reading _edgeNatPolys as built
 function buildEdgeGroups() {
   // simple cache key based on edges + node positions (good enough for the demo)
-  const key = state.edges.map(e => `${e.id}|${e.source}|${e.target}|${e.sourcePort || ''}|${e.targetPort || ''}`).join(';') +
+  // T-1459: the stored bends, detour and waypoints are part of the key: the sides a flow is drawn on (ownSides below)
+  // and the order of the ends on a side both depend on them, so a group built before a bend was dragged must not serve
+  // the map after it (the same document must give the same sides whatever was drawn before, T-423).
+  const routeKey = e => (e.routingHints ? Object.entries(e.routingHints).map(([k, v]) => k + ':' + v).join(',') : '') + '|' +
+    (typeof e.detourY === 'number' ? e.detourY : '') + '|' + (e.waypoints ? e.waypoints.length : 0) + '|' + (e.forceStraight ? 1 : 0);
+  const key = state.edges.map(e => `${e.id}|${e.source}|${e.target}|${e.sourcePort || ''}|${e.targetPort || ''}|${routeKey(e)}`).join(';') +
               '||' + state.nodes.map(n => `${n.id}|${n.x}|${n.y}|${n.lane}`).join(';');
   if (_edgeGroupCache && _edgeGroupCacheKey === key) return _edgeGroupCache;
 
   const groups = new Map();
   const natPolys = new Map();
+  const ownSides = new Map();   // T-1459
+  _edgeOwnSides = ownSides;     // read by the router while phase 2 routes (a flow drawn on other sides ignores its stored bends)
   const ends = [];   // T-1456 round 3: what phase 2 needs to re-key each edge
   _edgeGroupBuilding = true;
   try {
@@ -6530,16 +6566,35 @@ function buildEdgeGroups() {
 
     // Determine each end's side by computing where the anchor would naturally be.
     // T-1090: the same L sides computeEdgeGeometry uses, so spread groups match the drawing.
-    const lp = lShapePorts(e, src, tgt);
-    const sAnchor = lp ? portPointAt(src, lp.s) : anchorPoint(src, e.sourcePort, centerOf(tgt));
-    const tAnchor = lp ? portPointAt(tgt, lp.t) : anchorPoint(tgt, e.targetPort, centerOf(src));
-    const sDir = lp ? lp.s : exitDirection(src, sAnchor, e.sourcePort || 'auto');
-    const tDir = lp ? lp.t : exitDirection(tgt, tAnchor, e.targetPort || 'auto');
+    let lp = lShapePorts(e, src, tgt);
+    let sAnchor = lp ? portPointAt(src, lp.s) : anchorPoint(src, e.sourcePort, centerOf(tgt));
+    let tAnchor = lp ? portPointAt(tgt, lp.t) : anchorPoint(tgt, e.targetPort, centerOf(src));
+    let sDir = lp ? lp.s : exitDirection(src, sAnchor, e.sourcePort || 'auto');
+    let tDir = lp ? lp.t : exitDirection(tgt, tAnchor, e.targetPort || 'auto');
+    // T-1459: on these sides the route passes through the flow's own source or target: it is drawn on sides where it
+    // does not, and those are the sides it is grouped on (so the spread, and everything that reads the groups, match
+    // the drawing). Not for hand-routed flows (waypoints), a boundary event's flow, or a flow from a step to itself.
+    // The natural route is computed once and serves both this test and the ordering below.
+    let ownEdge = null;   // the plain edge the router gets for a flow drawn on other sides
+    let nat0 = null;
+    try {
+      nat0 = routeOrthogonalSegment(sAnchor, tAnchor, sDir, tDir, src, tgt, { routingHints: e.routingHints, detourY: e.detourY });
+    } catch (err) { /* fall back to far-anchor keys, as below */ }
+    if (nat0 && nat0.polyline && !lp && src !== tgt && !(e.waypoints && e.waypoints.length) && !boundaryHostOf(src) &&
+        ownBoxCrossings(nat0.polyline, src, tgt)) {
+      const own = ownBoxFreeSides(e, src, tgt, sDir, tDir);
+      if (own) {
+        ownSides.set(e.id, own);
+        lp = own; ownEdge = {}; nat0 = null;
+        sAnchor = portPointAt(src, own.s); tAnchor = portPointAt(tgt, own.t); sDir = own.s; tDir = own.t;
+      }
+    }
 
     // For sort key: when spreading along an E/W side we order by Y (target's Y for source-side, source's Y for target-side).
     // When spreading along N/S side, we order by X.
     let sKey = (sDir === 'E' || sDir === 'W') ? tAnchor.y : tAnchor.x;
     let tKey = (tDir === 'E' || tDir === 'W') ? sAnchor.y : sAnchor.x;
+    let sTie = 0, tTie = 0;   // T-1459: the order of two ends that leave a side on the same line, see turnTie
     // T-097: an edge whose straight corridor is blocked loops over/under its
     // obstacle, so its EFFECTIVE departure differs from where its target sits
     // (context-memory g_capture: two same-row targets loop up, one goes
@@ -6548,14 +6603,15 @@ function buildEdgeGroups() {
     // the mid-bar y for T2, the detour y for loop-overs, the anchor y for
     // straight runs. Computed without spread/channels; cached with the group.
     try {
-      const nat = routeOrthogonalSegment(sAnchor, tAnchor, sDir, tDir, src, tgt,
-        { routingHints: e.routingHints, detourY: e.detourY });
+      const nat = nat0 || routeOrthogonalSegment(sAnchor, tAnchor, sDir, tDir, src, tgt,
+        ownEdge || { routingHints: e.routingHints, detourY: e.detourY });
       const poly = nat.polyline;
       if (poly) natPolys.set(e.id, poly);
       if (poly && poly.length >= 4) {
         const first = poly[2], last = poly[poly.length - 3];
         sKey = (sDir === 'E' || sDir === 'W') ? first.y : first.x;
         tKey = (tDir === 'E' || tDir === 'W') ? last.y : last.x;
+        sTie = turnTie(poly, sDir); tTie = turnTie(poly.slice().reverse(), tDir);
       }
     } catch (err) { /* fall back to far-anchor keys */ }
 
@@ -6563,7 +6619,7 @@ function buildEdgeGroups() {
     const tGroupKey = `${e.target}:${tDir}`;
     if (!groups.has(sGroupKey)) groups.set(sGroupKey, []);
     if (!groups.has(tGroupKey)) groups.set(tGroupKey, []);
-    const sEnt = { edgeId: e.id, role: 'source', sortKey: sKey }, tEnt = { edgeId: e.id, role: 'target', sortKey: tKey };
+    const sEnt = { edgeId: e.id, role: 'source', sortKey: sKey, tie: sTie }, tEnt = { edgeId: e.id, role: 'target', sortKey: tKey, tie: tTie };
     groups.get(sGroupKey).push(sEnt);
     groups.get(tGroupKey).push(tEnt);
     ends.push({ e, src, tgt, sAnchor, tAnchor, sDir, tDir, sEnt, tEnt });
@@ -6586,13 +6642,14 @@ function buildEdgeGroups() {
           const first = poly[2], last = poly[poly.length - 3];
           x.sEnt.sortKey = (x.sDir === 'E' || x.sDir === 'W') ? first.y : first.x;
           x.tEnt.sortKey = (x.tDir === 'E' || x.tDir === 'W') ? last.y : last.x;
+          x.sEnt.tie = turnTie(poly, x.sDir); x.tEnt.tie = turnTie(poly.slice().reverse(), x.tDir);
         }
       } catch (err) { aefRecordFault('edge-groups-rekey', err); }   // phase 1's keys stay
     }
   } finally { _edgeNatPhase2 = false; }
   // Stable sort each group by sortKey
   for (const list of groups.values()) {
-    list.sort((a, b) => a.sortKey - b.sortKey || a.edgeId.localeCompare(b.edgeId));
+    list.sort((a, b) => a.sortKey - b.sortKey || (a.tie || 0) - (b.tie || 0) || a.edgeId.localeCompare(b.edgeId));
   }
   _edgeGroupCache = groups;
   _edgeGroupCacheKey = key;
@@ -6612,13 +6669,14 @@ function spreadOffset(edge, role, dir, node) {
   // Explicit port pins already bypassed spread upstream via anchors.
   // User-routed edges (waypoints/hints/detour) keep their pre-T-097 middle
   // anchors — their geometry was placed against the converging attach point.
-  if (routingPrefs.attach === 'middle' &&
+  const groups = buildEdgeGroups();
+  // T-1459: a flow drawn on other sides than its own is routed as an automatic one, so it takes its place in the spread.
+  if (routingPrefs.attach === 'middle' && !_edgeOwnSides.has(edge.id) &&
       ((edge.waypoints && edge.waypoints.length > 0) ||
        (edge.routingHints && Object.keys(edge.routingHints).length > 0) ||
        typeof edge.detourY === 'number')) return 0;
   const nodeId = role === 'source' ? edge.source : edge.target;
   const groupKey = `${nodeId}:${dir}`;
-  const groups = buildEdgeGroups();
   const list = groups.get(groupKey);
   if (!list || list.length <= 1) return 0;
   const idx = list.findIndex(x => x.edgeId === edge.id && x.role === role);
@@ -6636,6 +6694,23 @@ function spreadOffset(edge, role, dir, node) {
   // first turn, the group's sortKey, lies on the centre line) keep their places; when none does, the outgoing ones do.
   // Every other end moves out beside them, at least an arrowhead (12 px) from the nearest, on the side its order puts
   // it.
+  // T-1459: a hand-routed end (waypoints, stored bends, a stored detour) stays on the side's centre (above), yet it
+  // took a place in the even spread, so on a side with one such end and one automatic end the automatic one landed
+  // half a pitch (4 px) beside it: two arrowheads read as one (error-escalation-ladder, step D: 'systemic' with a
+  // stored bend, 'worth codifying' beside it). The automatic ends now keep a full pitch from the centre, on the side
+  // their order puts them, as long as that fits on the side.
+  if (routingPrefs.attach === 'middle') {
+    const handRouted = x => { const z = state.edges.find(q => q.id === x.edgeId);
+      return !!z && !_edgeOwnSides.has(z.id) && ((z.waypoints && z.waypoints.length > 0) || (z.routingHints && Object.keys(z.routingHints).length > 0) || typeof z.detourY === 'number'); };
+    const held = list.map(handRouted);
+    if (held.some(Boolean)) {
+      const first = held.indexOf(true), last = held.lastIndexOf(true);
+      const before = list.filter((x, k) => !held[k] && k < first), after = list.filter((x, k) => !held[k] && k > first);
+      const bi = before.indexOf(list[idx]), ai = after.indexOf(list[idx]);
+      const far = Math.max(before.length, after.length) * spacing;
+      if (far <= cap / 2) return bi >= 0 ? -(before.length - bi) * spacing : (ai + 1) * spacing;
+    }
+  }
   const outs = list.filter(x => x.role === 'source'), ins = list.filter(x => x.role === 'target');
   if (routingPrefs.attach === 'middle' && outs.length && ins.length) {
     const dd = dims(node), c = (dir === 'E' || dir === 'W') ? node.y + dd.h / 2 : node.x + dd.w / 2;   // the side's centre line
@@ -7154,6 +7229,86 @@ function orthoLoopBack(spA, spB, dirA, dirB, src, tgt, edge) {
 // polylineCrossesNodes). Same axis-aligned segment-vs-rect test, same margin default.
 // Used by the obstacle router (T-114) to accept a reroute only if it strictly reduces
 // the number of nodes cut.
+// T-1459: how many of the flow's OWN end steps a route passes through. polylineCrossesNodes and countNodeCrossings
+// skip the flow's own ends, so a route through its own target counted as clean: a loop over the target that came down
+// through it to a far-side end (upgrade-process 'dry-run'), a stored port facing away from the other step
+// (error-escalation-ladder 'defer'), stored bends placed against an older arrangement ('worth codifying'). The box
+// hides that part of the line and the arrowhead with it.
+// Measured on the route AS DRAWN (simplifyRoutedPolyline, the same call the drawing makes): the raw route carries a
+// 22 px stub at each end, and between two steps that stand closer than that the stubs reach into each other's box
+// while the drawn line is one short straight segment (Greenfield: 'Open Order' 9 px above 'Open VO'). More than 2 px
+// of the drawn line inside the step's own SHAPE counts, 1 px in from its outline: a flow ends ON the outline, and a
+// line past the corner of a gateway's bounding box is not through the gateway.
+function ownBoxCrossings(points, src, tgt) {
+  if (!points || points.length < 2 || !src || !tgt) return 0;
+  let pts = points;
+  try { pts = simplifyRoutedPolyline(points, src, tgt) || points; } catch (err) { aefRecordFault('route:own-box', err); }
+  let hits = 0;
+  for (const n of [src, tgt]) {
+    const d = dims(n), cx = n.x + d.w / 2, cy = n.y + d.h / 2, hw = d.w / 2 - 1, hh = d.h / 2 - 1;
+    const kind = /Gateway$/.test(n.type) ? 'diamond' : /Event$/.test(n.type) ? 'circle' : 'box';
+    let len = 0;
+    for (let i = 0; i < pts.length - 1 && len <= 2; i++) {
+      const a = pts[i], b = pts[i + 1];
+      // the part of the (axis-aligned) segment inside the shape's bounding box
+      const x1 = Math.max(Math.min(a.x, b.x), cx - hw), x2 = Math.min(Math.max(a.x, b.x), cx + hw);
+      const y1 = Math.max(Math.min(a.y, b.y), cy - hh), y2 = Math.min(Math.max(a.y, b.y), cy + hh);
+      if (x1 > x2 || y1 > y2) continue;
+      const L = (x2 - x1) + (y2 - y1);
+      if (kind === 'box') { len += L; continue; }
+      const k = Math.max(1, Math.ceil(L));
+      for (let j = 0; j < k; j++) {
+        const t = (j + 0.5) / k, dx = Math.abs(x1 + (x2 - x1) * t - cx), dy = Math.abs(y1 + (y2 - y1) * t - cy);
+        if (kind === 'diamond' ? dx / hw + dy / hh < 1 : Math.hypot(dx, dy) < hw) len += L / k;
+      }
+    }
+    if (len > 2) hits++;
+  }
+  return hits;
+}
+
+// T-1459: the sides a flow is DRAWN on when, on its own sides, its route passes through its own source or target
+// (ownBoxCrossings above). Every pair of sides is routed plainly (no stored bends, no stored detour: those were placed
+// against the sides that fail); a pair counts only if its route passes through no step at all, its own ends included.
+// Of those: a route inside the lanes the flow connects, then the fewest bends, then the fewest sides changed, then a
+// pinned side kept, then the shortest. A pinned side is not kept at any price: 'defer', pinned to leave its gateway
+// upward for an end event below, would loop round the gateway with four bends. null when no pair is clean
+// (the flow is then drawn as before). Like the T-1090 L sides, nothing is written to the document: the stored ports and
+// bends stay, and take effect again when the steps stand so that their route is clean. Map-only and deterministic
+// (T-423): the same document gives the same sides on a canvas and headless.
+let _edgeOwnSides = new Map();   // edge id -> { s, t }, built and cached with the side groups (buildEdgeGroups)
+function ownBoxFreeSides(e, src, tgt, sDir, tDir) {
+  const pinS = !!e.sourcePort && e.sourcePort !== 'auto', pinT = !!e.targetPort && e.targetPort !== 'auto';
+  // the lanes the flow connects, as orthoLoopBack bounds its bars (T-1456); no lane info: unbounded
+  const la = findLane(src.lane), lb = findLane(tgt.lane);
+  const laneLo = la && lb ? Math.min(laneTop(src.lane), laneTop(tgt.lane)) : -Infinity;
+  const laneHi = la && lb ? Math.max(laneTop(src.lane) + la.height, laneTop(tgt.lane) + lb.height) : Infinity;
+  let best = null;
+  for (const s of ROUTER_SIDES) for (const t of ROUTER_SIDES) {
+    const A = portPointAt(src, s), B = portPointAt(tgt, t);
+    let poly;
+    try { poly = routeOrthogonalSegment(A, B, s, t, src, tgt, {}).polyline; }
+    catch (err) { aefRecordFault('route:own-box', err); continue; }
+    if (!poly || poly.length < 2 || ownBoxCrossings(poly, src, tgt) || countNodeCrossings(poly, src, tgt)) continue;
+    // The route must be one of THESE sides: the router's last resort (T-114) picks faces of its own, and its route
+    // would be credited to a pair it does not use.
+    const leaves = (p, q) => Math.abs(q.x - p.x) >= Math.abs(q.y - p.y) ? (q.x >= p.x ? 'E' : 'W') : (q.y >= p.y ? 'S' : 'N');
+    const p1 = poly[1], pz = poly[poly.length - 2], p0 = poly[0], pn = poly[poly.length - 1];
+    if (Math.abs(p0.x - A.x) + Math.abs(p0.y - A.y) > 0.5 || Math.abs(pn.x - B.x) + Math.abs(pn.y - B.y) > 0.5 ||
+        leaves(p0, p1) !== s || leaves(pn, pz) !== t) continue;
+    let len = 0;
+    for (let i = 0; i < poly.length - 1; i++) len += Math.abs(poly[i + 1].x - poly[i].x) + Math.abs(poly[i + 1].y - poly[i].y);
+    const c = { s, t, out: poly.some(q => q.y < laneLo || q.y > laneHi) ? 1 : 0, bends: polylineBends(poly),
+                moved: (s !== sDir ? 1 : 0) + (t !== tDir ? 1 : 0),
+                pins: (pinS && s !== sDir ? 1 : 0) + (pinT && t !== tDir ? 1 : 0), len };
+    const k = x => [x.out, x.bends, x.moved, x.pins, Math.round(x.len)];
+    const ck = k(c), bk = best ? k(best) : null;
+    let better = !best;
+    for (let i = 0; !better && i < ck.length; i++) { if (ck[i] !== bk[i]) { better = ck[i] < bk[i]; break; } }
+    if (better) best = c;
+  }
+  return best ? { s: best.s, t: best.t } : null;
+}
 function countNodeCrossings(points, src, tgt, margin = 4) {
   const hit = new Set();
   for (let i = 0; i < points.length - 1; i++) {
@@ -7493,6 +7648,9 @@ function simplifyRoutedPolyline(pl, src, tgt) {
 }
 
 function routeOrthogonalSegment(anchorA, anchorB, dirA, dirB, src, tgt, edge) {
+  // T-1459: a flow drawn on other sides than its own (its own route ran through its own step) is routed plainly: its
+  // stored bends and detour were placed against the sides it is not drawn on.
+  if (edge && edge.id != null && _edgeOwnSides.has(edge.id)) edge = { id: edge.id, _chanS: edge._chanS, _chanT: edge._chanT };
   // Corridor channel stubs (T-097): a sibling's stub may be extended by its
   // channel rank. Clamp so an extended stub never runs past the far anchor's
   // own stub zone — cramped spans fall back to the base stub.
@@ -7610,8 +7768,9 @@ function routePathFromPoints(points, src, tgt, hasManualWaypoints, edge) {
   // the ports — if not provided (legacy callers), fall back to auto inference.
   const srcPort = edge?.sourcePort || 'auto';
   const tgtPort = edge?.targetPort || 'auto';
-  const dirA = exitDirection(src, points[0], srcPort);
-  const dirB = exitDirection(tgt, points[points.length - 1], tgtPort);
+  const ownS = !hasManualWaypoints && edge && edge.id != null ? _edgeOwnSides.get(edge.id) : null;   // T-1459
+  const dirA = ownS ? ownS.s : exitDirection(src, points[0], srcPort);
+  const dirB = ownS ? ownS.t : exitDirection(tgt, points[points.length - 1], tgtPort);
 
   if (hasManualWaypoints) {
     // With manual waypoints: route each segment between consecutive points
@@ -7673,7 +7832,10 @@ function computeEdgeGeometry(e, src, tgt) {
     : e.sourcePort;
   // T-1090: a cross-lane auto flow takes its L sides; the ports stay 'auto' on the edge
   // (nothing is written to the document) — only the anchors move.
-  const lp = lShapePorts(e, src, tgt);
+  // T-1459: or the sides it is drawn on because its own would take it through its own step (built with the groups).
+  buildEdgeGroups();
+  const ownS = _edgeOwnSides.get(e.id) || null;
+  const lp = lShapePorts(e, src, tgt) || ownS;
 
   let sp = lp ? portPointAt(src, lp.s) : anchorPoint(src, srcPortEff, firstWp ? firstWp : centerOf(tgt));
   let tp = lp ? portPointAt(tgt, lp.t) : anchorPoint(tgt, e.targetPort, lastWp ? lastWp : centerOf(src));
@@ -7685,9 +7847,9 @@ function computeEdgeGeometry(e, src, tgt) {
   const tOff = spreadOffset(e, 'target', tDir, tgt);
   sp = applySpread(sp, sDir, sOff);
   tp = applySpread(tp, tDir, tOff);
-  const hasRouteOverride = wps.length > 0 ||
+  const hasRouteOverride = !ownS && (wps.length > 0 ||
     (e.routingHints && Object.keys(e.routingHints).length > 0) ||
-    typeof e.detourY === 'number';
+    typeof e.detourY === 'number');
   e._chanS = hasRouteOverride ? 0 : channelExtra(e, 'source', sDir, src);
   e._chanT = hasRouteOverride ? 0 : channelExtra(e, 'target', tDir, tgt);
   if (!lp && sOff === 0 && tOff === 0 && wps.length === 0 &&
@@ -8565,6 +8727,17 @@ function _renderPropsInto(props, details) {
       renderAll();
     }, 'pin connection to a side of the target node'));
 
+    // T-1459: say so when the flow is not drawn on its stored sides
+    buildEdgeGroups();
+    const ownDrawn = _edgeOwnSides.get(e.id);
+    if (ownDrawn && ((e.sourcePort && e.sourcePort !== 'auto') || (e.targetPort && e.targetPort !== 'auto') || (e.routingHints && Object.keys(e.routingHints).length))) {
+      const SIDE = { N: 'top', S: 'bottom', E: 'right', W: 'left' };
+      const note = document.createElement('div');
+      note.className = 'routing-tip';
+      note.setAttribute('data-own-sides', ownDrawn.s + ownDrawn.t);
+      note.textContent = `Drawn from the ${SIDE[ownDrawn.s]} of its source to the ${SIDE[ownDrawn.t]} of its target: with the port or bends stored for it, this connection would run through its own step. They are kept, and apply again when the steps are moved so that the route is clear.`;
+      secR.appendChild(note);
+    }
     const tipText = 'Click a port dot on either node to pin that endpoint. Drag an endpoint handle onto a node to re-anchor; drop on the same node to snap to its nearest port. Drag the dashed midpoint dot to add a bend.';
     const tip = document.createElement('div');
     tip.className = 'routing-tip';

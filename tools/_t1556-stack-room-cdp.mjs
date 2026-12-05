@@ -4,7 +4,12 @@
 // T-1554 reviewer, who read "no label is cut" literally). Two maps as they were saved before the fix are the fixtures
 // (tests/fixtures/t1556/*-cramped.bpmn).
 //
-//   S0 the fixtures show the defect as saved: 4 and 2 ids under another step's box (the measure sees it)
+//   S0 the fixtures hold the defect as saved: 4 and 3 ids have no room at their place under the box (the measure sees
+//      it). Judged at the id's HOME place (centred under its box) against its stack-mates, as are S1, S2, S4 and S8,
+//      because of S9:
+//   S9 as saved, before any Clean layout, no id is DRAWN under another step's box: a covered id stands beside its
+//      step (the caption rule; it also holds for a neighbour that is not part of the stack, and for a map nobody
+//      cleans)
 //   S1 one Clean layout at each stack setting (compact, auto, roomy) leaves no id under another step's box, and
 //      stacked steps at least 16 px apart (compact 16, auto 18, roomy 28 on the audit map, where there is room)
 //   S2 a stack that cannot take its pitch (the ladder map: an end event right below it) still ends with every id
@@ -20,7 +25,7 @@
 //      to stand on the line; the lane fit now gives a stack member the room it has toward the next step)
 //   S6 the measure sees type tags too: Greenfield's sample as opened has its two type tags (⟨task⟩) under the boxes above
 //      them (T-1557's case: another tool's positions), and one Clean layout leaves none
-// Teeth: T1556_SRC=<dist 0.55.0-be.1> fails S1 (compact, auto), S2, S4 and S8. The version reviewed in round 1
+// Teeth: T1556_SRC=<dist 0.55.0-be.1> fails S9, S1 (compact, auto), S2, S4 and S8. The version reviewed in round 1
 // (auto 20, no room toward the lane line) fails S1, S7 and S8.
 import { readFileSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -52,6 +57,25 @@ const HELPERS = `window.__t1556 = {
       var g = t.closest('g[data-id]'), own = t.getAttribute('data-nl') || (g && g.getAttribute('data-id'));
       state.nodes.forEach(function(n){ if (n.id === own || n.uid === own) return; var d = dims(n);
         var ox = Math.min(b.x + b.width - 0.5, n.x + d.w) - Math.max(b.x + 0.5, n.x), oy = Math.min(b.y + b.height - 0.5, n.y + d.h) - Math.max(b.y + 0.5, n.y);
+        if (ox > 0 && oy > 0) out.push(t.textContent + ' under ' + n.id); }); });
+    return out; },
+  // the same, for each task's id at its HOME place (centred under its own box), wherever it is drawn now, against the
+  // other steps of its own stack: since the caption rule (an id under another step's box looks for a clear place) a
+  // cramped stack no longer SHOWS covered ids, so the spacing legs judge the place the id has when nothing is in its
+  // way. Only stack-mates: the spacing is the stack's rule; toward any other neighbour (the ladder's end event 10 px
+  // under step D) the caption rule alone keeps the id readable (S9, and leg 8 of the label-clearance check)
+  coveredHome: function(){ var out = [], stackOf = {};
+    state.lanes.forEach(function(l){ branchStacksInLane(l.id).forEach(function(st, k){ st.forEach(function(n){ stackOf[n.id] = l.id + '#' + k; }); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('#canvas text.node-id-badge'), function(t){
+      if (t.closest('#g-sticky-lanes')) return; var b = t.getBBox(); if (!b.width) return;
+      var g = t.closest('g[data-id]'), own = t.getAttribute('data-nl') || (g && g.getAttribute('data-id'));
+      var me = state.nodes.find(function(n){ return n.id === own || n.uid === own; }) ||
+               state.nodes.find(function(n){ return displayIdOf(n) === t.textContent; });   // a task's id carries no link to its step
+      // a gateway's or an event's id stands under its name, which has rules of its own: tasks only
+      if (!me || /Event$|Gateway$|^linkEvent|^event/.test(me.type)) return;
+      var md = dims(me), x1 = me.x + md.w / 2 - b.width / 2, y1 = b.y + (me.y + md.h + 12 - (+t.getAttribute('y')));
+      state.nodes.forEach(function(n){ if (n === me || !stackOf[me.id] || stackOf[n.id] !== stackOf[me.id]) return; var d = dims(n);
+        var ox = Math.min(x1 + b.width - 0.5, n.x + d.w) - Math.max(x1 + 0.5, n.x), oy = Math.min(y1 + b.height - 0.5, n.y + d.h) - Math.max(y1 + 0.5, n.y);
         if (ox > 0 && oy > 0) out.push(t.textContent + ' under ' + n.id); }); });
     return out; },
   ids: function(){ return document.querySelectorAll('#canvas text.node-id-badge').length; },
@@ -111,9 +135,11 @@ try {
   };
 
   // S0
-  await open(AUDIT); const a0 = await ev(`__t1556.covered()`), aIds = await ev(`__t1556.ids()`);
-  await open(LADDER); const l0 = await ev(`__t1556.covered()`);
-  leg(a0.length === 4 && l0.length === 2 && aIds >= 10, 'S0 the fixtures show the defect as saved: 4 and 2 ids under another step\'s box',
+  await open(AUDIT); const a0 = await ev(`__t1556.coveredHome()`), a0d = await ev(`__t1556.covered()`), aIds = await ev(`__t1556.ids()`);
+  await open(LADDER); const l0 = await ev(`__t1556.coveredHome()`), l0d = await ev(`__t1556.covered()`);
+  leg(a0d.length === 0 && l0d.length === 0 && aIds >= 10, 'S9 as saved, before any Clean layout, no id is DRAWN under another step\'s box: the covered ones stand beside their step',
+    `audit drawn under a box ${a0d.length} (${a0d.join('; ')}); ladder ${l0d.length} (${l0d.join('; ')})`);
+  leg(a0.length === 4 && l0.length === 3 && aIds >= 10, 'S0 the fixtures hold the defect as saved: 4 and 3 ids have no room at their place under the box, the next step of their stack is in it',
     `audit ${a0.length} of ${aIds} ids (${a0.join('; ')}); ladder ${l0.length} (${l0.join('; ')})`);
 
   // S1
@@ -121,7 +147,7 @@ try {
   for (const p of ['compact', 'auto', 'roomy']) {
     await open(AUDIT, p);
     const moved = await ev(`cleanLayout()`);
-    s1[p] = { moved, covered: await ev(`__t1556.covered()`), gaps: await ev(`__t1556.gaps(${JSON.stringify(AUDIT_STACK)})`) };
+    s1[p] = { moved, covered: (await ev(`__t1556.covered()`)).concat(await ev(`__t1556.coveredHome()`)), gaps: await ev(`__t1556.gaps(${JSON.stringify(AUDIT_STACK)})`) };
   }
   const want = { compact: 16, auto: 18, roomy: 28 };
   leg(Object.entries(s1).every(([p, r]) => r.covered.length === 0 && r.moved > 0 && r.gaps.length === 4 && r.gaps.every(g => Math.abs(g - want[p]) < 0.6)),
@@ -130,7 +156,7 @@ try {
 
   // S2
   await open(LADDER);
-  const m1 = await ev(`cleanLayout()`), c1 = await ev(`__t1556.covered()`), g1 = await ev(`__t1556.gaps(${JSON.stringify(LADDER_STACK)})`);
+  const m1 = await ev(`cleanLayout()`), c1 = (await ev(`__t1556.covered()`)).concat(await ev(`__t1556.coveredHome()`)), g1 = await ev(`__t1556.gaps(${JSON.stringify(LADDER_STACK)})`);
   const snap1 = await ev(`__t1556.snap()`), m2 = await ev(`cleanLayout()`), snap2 = await ev(`__t1556.snap()`);
   leg(m1 > 0 && c1.length === 0 && g1.every(g => g >= 15.5) && m2 === 0 && snap1 === snap2,
     'S2 a stack with an end event right below it ends with every id whole in ONE press: a second Clean layout moves nothing',
@@ -148,7 +174,7 @@ try {
   const hidden = await ev(`__t1556.ids()`);
   await ev(`cleanLayout()`);
   await ev(`(function(){ labelPrefs.showIds = true; renderAll(); return true; })()`);
-  const c4 = await ev(`__t1556.covered()`), shown = await ev(`__t1556.ids()`);
+  const c4 = (await ev(`__t1556.covered()`)).concat(await ev(`__t1556.coveredHome()`)), shown = await ev(`__t1556.ids()`);
   leg(hidden === 0 && shown >= 10 && c4.length === 0, 'S4 the room is kept when ids are off during the layout: switched on afterwards, none is covered',
     `ids drawn while off ${hidden}, after ${shown}; covered ${c4.length} (${c4.join('; ')})`);
 
@@ -165,8 +191,8 @@ try {
   const e7 = await ev(`__t1556.ends('n_join')`);
   const clear = { audit: await ev(`__t1556.idClear()`) };
   await open(LADDER); await ev(`cleanLayout()`); clear.ladder = await ev(`__t1556.idClear()`);
-  await open(INCEPTION); const i0 = await ev(`__t1556.covered()`); await ev(`cleanLayout()`);
-  clear.inception = await ev(`__t1556.idClear()`); const i1 = await ev(`__t1556.covered()`);
+  await open(INCEPTION); const i0 = await ev(`__t1556.coveredHome()`); await ev(`cleanLayout()`);
+  clear.inception = await ev(`__t1556.idClear()`); const i1 = (await ev(`__t1556.covered()`)).concat(await ev(`__t1556.coveredHome()`));
   leg(e7.flows === 5 && e7.points === 5 && e7.shared === 0, 'S7 after Clean layout the five flows into the audit map\'s join arrive on five different points, and no two flow ends of a step share a point',
     `flows ${e7.flows}, points ${e7.points}, shared ends on the map ${e7.shared}`);
   leg(i0.length === 2 && i1.length === 0 && Object.values(clear).every(a => a.length >= 3 && a[0][0] >= 2),

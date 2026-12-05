@@ -68,16 +68,39 @@ carries the skill for working with the designer.
     its ids whole. Before, it was left cramped.
   - **One press settles the map:** Clean layout repeats its passes until nothing moves. Before, such a map could move
     again on a second press.
+  - **An id under another step's box moves beside its step:** where a step's id would still lie under another step
+    (a neighbour that is not part of the stack, or a map nobody has cleaned), the id is drawn at a clear place beside
+    its step, as it already was when a flow crossed it. Drawing only; no position changes.
   - **Known beside it, filed:** from 20 px the router can put two flows on one line into a join (T-1558; the roomy
     setting does today), which is why auto is 18; the id of a step that is not stacked can still stand on its lane's
     bottom line (T-1559).
-  - **Guard:** browser leg `_t1556-stack-room-cdp` (S0-S8) and leg 8 of the label-clearance check in the "what a
-    person sees" gate (no id or type tag under another step's box, on every corpus map). 0.55.0-be.1 fails S1, S2, S4.
+  - **Guard:** browser leg `_t1556-stack-room-cdp` (S0-S9) and leg 8 of the label-clearance check in the "what a
+    person sees" gate (no id or type tag under another step's box, on every corpus map). 0.55.0-be.1 fails S9, S1,
+    S2, S4 and S8.
+- **A flow no longer runs through its own step (T-1459; found by a routing measure, and again when T-1556 moved a
+  step).** Five flows in three of AEF's maps ran through the step they start from or end in. The box hid that part
+  of the line and the arrowhead: upgrade-process "dry-run", task-gate "agent remediates" and its flow from "Log Tier-2
+  bypass" to "Allow", error-escalation-ladder "worth codifying" and "defer".
+  - **Now:** when a flow's route would pass through its own source or target, the flow is drawn on the sides where
+    its route passes through no step. It ends on the step's outline, with its arrowhead.
+  - **A stored port or stored bends are kept.** If they are what takes the flow through its step, the flow is drawn
+    on other sides, the Routing section says so in one sentence, and they apply again when the steps are moved so
+    that the route is clear. Nothing is written to the map for this.
+  - **Two smaller rules, found on the same maps:** an automatic flow end keeps 8 px from a hand-routed end on the
+    same side (it stood 4 px beside it, two arrowheads read as one); and two ends that leave a side on one line are
+    ordered by where they turn, so they do not cross (they were ordered by their ids).
+  - **What moves:** 18 of the 340 flows in AEF's 24 maps are drawn differently (in seven maps). No step is cut, no
+    straight flow is bent. Flows crossing flows: 13 before, 11 after.
+  - **Guard:** browser leg `test_t1456_routing_lanes_sides`, legs C2 (no flow through its own step, on every corpus
+    map) and C3 (nothing written; the stored port applies again). 0.55.0-be.1 fails both.
 
 ## What changes in stored maps
 
-- **Nothing changes in what a save writes.** No change touches the save path of a map nobody edits, and the
-  byte-identity goldens are unchanged.
+- **`0.55.0-be.1`: nothing changes in what a save writes.** No change touches the save path of a map nobody edits,
+  and the byte-identity goldens are unchanged.
+- **Next cut: the waypoints of some flows (T-1459).** A save writes each flow's drawn route as `di:waypoint` lines.
+  For a flow that is now drawn differently (18 in AEF's maps, see above) those lines differ on the next save, and
+  only those. Positions, ids, ports and stored bends are written as before.
 - **After an edit that moves steps:** on a phase row with gaps up to 10 px, the phase boundaries can now move with the
   steps (T-1535). Before, that row stayed where it was.
 - **After Clean layout (next cut):** a stack of parallel steps that stood closer than the new spacing is respaced, and
