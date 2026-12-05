@@ -21,8 +21,9 @@
 // --png [scale] what Export > PNG downloads (renderPng(scale); the menu offers 1, 2 and 4, any scale from 0.1 to 8 is
 // taken, default 1). The page's fonts are awaited and the map drawn once more before the picture is taken, as it is for
 // a person who looks before exporting. --out is required. exit 0 written, 2 error. --json prints {designer_version,
-// nodes, format, scale, width, height, bytes, out, fonts: {asked, missing}, notes, offline_blocked}. An exported picture
-// names its fonts and does not carry them; a note says which of them this host cannot draw.
+// nodes, format, scale, width, height, bytes, out, fonts: {asked, carried, missing}, notes, offline_blocked}. A picture
+// from a designer up to 0.55.0-be.1 names its fonts and does not carry them (T-1554): a note says which of them this
+// host cannot draw. Later designers put the fonts inside the picture.
 //
 // Rules (Greenfield's and AEF's, T-1548): offline (a fresh browser profile; every request that is not file:, data: or
 // blob: fails); the input is never written (--out equal to the input is refused); without --out nothing is written.
@@ -314,11 +315,12 @@ function roundtrip(o) {
   });
 }
 
-// Which of the fonts a picture asks for this host cannot draw. An exported picture names its fonts and does not carry
-// them: the designer draws a PNG from the SVG as an image, and an image sees the host's fonts only, never the page's
-// embedded ones (measured 2026-12-05: on a host without Outfit the PNG's labels come out in the host's sans). So the
-// probe draws a line of text as an SVG image twice, once asking for the family and once for the fallback alone: the
-// same pixels mean the family is not there.
+// Which of the fonts a picture asks for it carries, and which of the rest this host cannot draw. Up to 0.55.0-be.1 an
+// exported picture named its fonts and did not carry them: the designer draws a PNG from the SVG as an image, and an
+// image sees only the fonts inside it and the host's, never the page's (measured 2026-12-05: on a host without Outfit
+// the PNG's labels came out in the host's sans). From the cut after it the picture carries them as @font-face rules
+// (T-1554). For a family it does not carry, the probe draws a line of text as an SVG image twice, once asking for the
+// family and once for the fallback alone: the same pixels mean the family is not on this host.
 const FONT_PROBE = `(async function(svgText){
   var fams = {};
   (svgText.replace(/&quot;/g, "'").match(/font-family:[^;"]*/g) || []).forEach(function(f){
@@ -331,13 +333,15 @@ const FONT_PROBE = `(async function(svgText){
       var g = c.getContext('2d'); g.drawImage(img, 0, 0); res(c.toDataURL()); };
     img.onerror = function(){ res(null); };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); }
-  var missing = [], names = Object.keys(fams).sort();
+  var missing = [], carried = [], names = Object.keys(fams).sort();
+  var faces = (svgText.match(/@font-face\s*\{[^}]*\}/g) || []).join(' ').toLowerCase();
   for (var i = 0; i < names.length; i++) {
+    if (faces.indexOf("font-family:'" + names[i].toLowerCase() + "'") >= 0 || faces.indexOf('font-family:"' + names[i].toLowerCase() + '"') >= 0) { carried.push(names[i]); continue; }
     var withIt = await draw("'" + names[i] + "', serif"), alone = await draw('serif');
     var withMono = await draw("'" + names[i] + "', monospace"), mono = await draw('monospace');
     if (withIt && withIt === alone && withMono === mono) missing.push(names[i]);
   }
-  return { asked: names, missing: missing };
+  return { asked: names, carried: carried, missing: missing };
 })`;
 
 // The picture the Export menu gives (T-1550). The designer's own two functions, nothing drawn here.
@@ -359,7 +363,8 @@ function exportPicture(o) {
       const svg = await m.evalJs(`'<?xml version="1.0" encoding="UTF-8"?>\\n' + buildExportSvg().svg`);
       if (typeof svg !== 'string' || svg.indexOf('<svg') < 0) fail(`designer ${version} produced no SVG`);
       bytes = Buffer.from(svg, 'utf8');
-      if (fonts.asked.length) notes.push(`the SVG names its fonts (${fonts.asked.join(', ')}) and does not carry them: a viewer without them draws its own`
+      const bare = fonts.asked.filter(f => !fonts.carried.includes(f));
+      if (bare.length) notes.push(`the SVG names fonts it does not carry (${bare.join(', ')}): a viewer without them draws its own`
         + (fonts.missing.length ? `; this host has no ${fonts.missing.join(', ')}` : ''));
     } else {
       if (fonts.missing.length) notes.push(`this host has no ${fonts.missing.join(', ')}: the PNG's text is drawn with the host's fallback fonts, not the designer's `

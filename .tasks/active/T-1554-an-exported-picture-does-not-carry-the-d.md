@@ -1,13 +1,25 @@
 ---
 id: T-1554
-name: "An exported picture does not carry the designer's fonts: PNG text is drawn with the host's fallback fonts"
+name: "An exported picture does not carry the designer's fonts: PNG text is drawn
+  with the host's fallback fonts"
 description: >
-  Found building T-1550 (2026-12-05), by looking at an exported PNG: the map on screen is drawn with the designer's embedded fonts (Outfit, JetBrains Mono, @font-face data URIs in the page), but Export > PNG draws buildExportSvg()'s SVG as an image, and an image sees only the host's fonts. On a host without Outfit (this one; most consumers' machines) every label comes out in the host's sans and every id in its monospace, while the text was laid out by measuring Outfit: other letter widths than the boxes were sized for. Export > SVG has the same gap in any viewer without the fonts. The same in a browser by hand as through designer.mjs export (byte-identical, T-1550). Likely fix: embed the used @font-face rules in the exported SVG (a change of exported bytes: goldens, UI review on screenshots). Until then designer.mjs export says which fonts the host lacks.
+  Found building T-1550 (2026-12-05), by looking at an exported PNG: the map on screen
+  is drawn with the designer's embedded fonts (Outfit, JetBrains Mono, @font-face
+  data URIs in the page), but Export > PNG draws buildExportSvg()'s SVG as an image,
+  and an image sees only the host's fonts. On a host without Outfit (this one; most
+  consumers' machines) every label comes out in the host's sans and every id in its
+  monospace, while the text was laid out by measuring Outfit: other letter widths
+  than the boxes were sized for. Export > SVG has the same gap in any viewer without
+  the fonts. The same in a browser by hand as through designer.mjs export (byte-identical,
+  T-1550). Likely fix: embed the used @font-face rules in the exported SVG (a change
+  of exported bytes: goldens, UI review on screenshots). Until then designer.mjs export
+  says which fonts the host lacks.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [designer, export, bug]
 components: []
 related_tasks: []
@@ -38,8 +50,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T01:23:06Z
-last_update: 2026-12-05T01:23:06Z
-date_finished: null
+last_update: '2026-12-05T03:28:05Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +62,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-05T03:28:05Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 2
+    rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
+      D4=0 (no-signal); F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=2 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L2:keyword=export)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1554: An exported picture does not carry the designer's fonts: PNG text is drawn with the host's fallback fonts
@@ -57,20 +89,44 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** found building T-1550 (2026-12-05) by looking at an exported PNG of
+tests/fixtures/aef-bpmn/s4-exemplar.bpmn: the labels are in the host's sans and the ids in its monospace, not in the
+designer's Outfit and JetBrains Mono. Greenfield exports PNGs several times a week for Word documents (msg b55b0792).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the page embeds its fonts as `@font-face` data URIs (14 rules; variable fonts, so each
+family's data is the same file at every weight). `buildExportSvg()` (T-1440) inlines each element's computed
+`font-family` but not the fonts. Export > PNG draws that SVG as an image, and an image sees only the fonts inside it and
+the host's: on a host without the two families (most consumers') every text is drawn in a fallback, while the designer
+sized boxes and wrapped names by measuring Outfit. Export > SVG has the same gap in any viewer without them; the PDF
+sheet is drawn inside the page and has the fonts.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** an exported picture carries the fonts its text uses, so SVG and PNG look like the map on screen on any host.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** `buildExportSvg()` adds the `@font-face` rules its own text needs (by family and by the
+characters used, one rule per font file), from the page's own rules; a PNG drawn from it shows Outfit and JetBrains
+Mono on a host that has neither; pictures grow by the font data only (about 85 KB for Latin text); the PDF sheet is
+unchanged in look; `designer.mjs export` reports the fonts as carried.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] `buildExportSvg()` embeds, from the page's own `@font-face` rules, exactly the font files its text needs: by first family of each text element and the characters drawn in it (unicode-range), one rule per distinct font file with the weight range it serves; a map with only Latin text carries 2 files, one with extended-Latin names also their ext files; no text, no fonts
+- [x] A PNG exported on a host WITHOUT the two families is drawn in them: measured (the text's pixels equal a reference drawn with the page's fonts, and differ from the fallback drawing) and looked at; the PNG is complete on the first draw (no race between the image's load and its fonts: 20 exports in a row are byte-identical)
+- [x] The exported SVG stays standalone (no external reference), parses as XML, and is deterministic (two exports of one map are byte-identical); size growth is the font data only and is reported in the task
+- [x] The PDF sheets (one page, readable pages) look as before: the inline copy's font rules do not change what is printed — measured on the A4 sheet: its 17 texts are laid out at the same widths with and without the picture's own font rules (F7; they repeat the page's rules); T-1440's PDF legs (step names in the printed PDF, arrowheads resolve inside the sheet) pass unchanged; the readable-pages sheet uses the same `buildExportSvg()` output and was not measured separately
+- [x] `tools/designer.mjs export`: a picture that carries a family does not report it as missing (`fonts: {asked, carried, missing}`); through 0.55.0-be.1 it still reports them missing; `tests/test_t1550_export.py` covers both
+- [x] Tested (`tools/_t1554-export-fonts-cdp.mjs`, a browser leg): the criteria above with teeth (dist 0.55.0-be.1 fails the font legs)
+- [ ] `bash tools/person-sees-gate.sh` exits 0; browser tier and core green before the push; the release notes for 0.55.0 say what changed in exported pictures (bytes and size)
+
+### Human
+- [ ] [REVIEW] Exported pictures show the designer's fonts and nothing else changed
+  **Steps:**
+  1. Open the before/after PNG pairs listed in this task's `## Visual Verification` (three maps, 1x and 2x)
+  2. In each "after": labels are in Outfit (geometric, round `a` and `g`), ids in JetBrains Mono; no text overflows its box, no label is cut, arrowheads and colours are as in "before"
+  3. Compare each "after" with the screenshot of the same map on screen in the designer: the same letter shapes
+  **Expected:** every "after" picture has the designer's two fonts, text fits its boxes as on screen, nothing else differs from "before"
+  **If not:** name the map, the element and what is wrong (cut, overflow, wrong font, missing glyph)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -256,6 +312,40 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node tools/_t1554-export-fonts-cdp.mjs
+node tools/_t1440-picture-export-cdp.mjs
+python3 tests/test_t1550_export.py
+grep -q '^leg browser "_t1554-export-fonts-cdp" _leg_t1554$' tests/run-bridge-tests.sh
+grep -q 'An exported picture carries its fonts (T-1554' docs/releases/RELEASE-NOTES-0.55.0.md
+
+## Visual Verification
+
+What changed is the exported picture, not the screen (the person-sees gate covers the screen). Pictures made on this
+host, which has neither Outfit nor JetBrains Mono installed (measured: `fonts.missing` through 0.55.0-be.1), with
+`node tools/designer.mjs export`: "before" through `dist/aef-workflow-designer-0.55.0-be.1.html`, "after" through
+`src/aef-workflow-designer.html`. Three maps, 1x and 2x, in `docs/reports/T-1554-evidence/`:
+
+- `s4-before-1x.png`, `s4-after-1x.png`, `s4-before-2x.png`, `s4-after-2x.png` (tests/fixtures/aef-bpmn/s4-exemplar.bpmn)
+- `greenfield-before-1x.png`, `greenfield-after-1x.png`, `greenfield-before-2x.png`, `greenfield-after-2x.png` (Greenfield's sample, Dutch labels, phase rows)
+- `audit-before-1x.png`, `audit-after-1x.png`, `audit-before-2x.png`, `audit-after-2x.png` (examples/aef-processes/rendered/audit-process.bpmn, the longest step names)
+- on screen, for the letter shapes: `s4-screen-1440.png`, `audit-screen-1440.png` (the designer at 1440x900, 2x pixels)
+
+| picture | what was read | before | after | note |
+|---------|---------------|--------|-------|------|
+| s4 2x | pool title, lane names, 3 handoff labels, task name, 5 ids | host sans / host mono | Outfit / JetBrains Mono | "ff" ligature in "handoff" and "workflow", single-storey a: Outfit; ids with JetBrains Mono's underscore and zero |
+| s4 2x | boxes, flows, arrowheads, lane bands, colours | ok | ok | identical positions; nothing but text differs |
+| greenfield 1x | 19 task names in their boxes, 2 phase rows (9 names), pool title, flow labels (trigger, wel, niet), gateway name, end event name | fits, close to the edge in 3-line names | fits with margin | no name cut, none over its box; line breaks as before (the designer wrapped for Outfit) |
+| greenfield 1x | ids under each step | host mono | JetBrains Mono | the two Novis steps' "(task)" tags lie under the boxes above them in BOTH: the map's own layout, not this change |
+| audit 1x | 7 task names (up to 4 lines), 2 gateway names, 3 end event names, flow labels | fits | fits | the 4-line names fill their boxes in both; ids under the stacked steps are half behind the next box in BOTH (the map's layout) |
+| audit: after vs on screen | the same step names | - | same letter shapes and the same line breaks as `audit-screen-1440.png` | "Compliance / checks (task / refs, gates, / structure)" in four lines in both |
+
+Measured beside the reading (`tools/_t1554-export-fonts-cdp.mjs`): the PNG's pixels equal a drawing of the same SVG
+with all 14 of the page's font rules and differ from one with none (F3); the first PNG after opening equals each of 20
+(F4); an SVG grows by exactly the font data, 85,574 bytes for each of the three maps (39,654 to 125,228; 158,203 to
+243,777; 86,122 to 171,696), a PNG stays about the same size.
+
+The on-screen shots show a "Restored your unsaved work" banner: the shot script loaded two maps in one browser profile.
+It is not part of the change.
 
 ## RCA
 
@@ -353,3 +443,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1554-an-exported-picture-does-not-carry-the-d.md
 - **Context:** Initial task creation
+
+### 2026-12-05T03:28:04Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

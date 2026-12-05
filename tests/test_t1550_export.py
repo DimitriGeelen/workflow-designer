@@ -7,8 +7,9 @@ from the command line.
      route, HTTP and a ?load= deep link); the SVG of a second, larger map too
   E2 the picture is what the report says: the PNG's own header gives width x height, equal to --json's and to the
      SVG's size times the scale; the default scale is 1; stderr names the designer version, the node count and the size
-  E3 fonts are said, never silently another picture: --json lists the fonts the picture asks for and those this host
-     cannot draw; the SVG's note names the fonts it does not carry; a PNG drawn without them says so
+  E3 fonts are said, never silently another picture: the current designer's picture carries the fonts it asks for
+     (T-1554; --json fonts.carried, no note); through dist 0.55.0-be.1 the SVG's note names the fonts it does not carry
+     and a PNG drawn without them on this host says so
   E4 each failure exits 2 with its reason and writes nothing: no format, both formats, a scale out of range, no --out,
      --out the input, a picture too large to encode, --svg given to roundtrip, a designer from before the export
      (dist 0.43.0), and roundtrip's failures on the shared opening (artifact sha256, 0 nodes)
@@ -34,6 +35,7 @@ TOOL = os.environ.get('T1550_TOOL') or os.path.join(ROOT, 'tools', 'designer.mjs
 REF = os.path.join(ROOT, 'tools', '_t1549-save-reference-cdp.mjs')
 CURRENT = os.path.join(ROOT, 'src', 'aef-workflow-designer.html')
 BEFORE_EXPORT = os.path.join(ROOT, 'dist', 'aef-workflow-designer-0.43.0.html')
+BE1 = os.path.join(ROOT, 'dist', 'aef-workflow-designer-0.55.0-be.1.html')   # the last designer whose pictures do not carry their fonts (T-1554)
 SMALL = os.path.join(ROOT, 'tests', 'fixtures', 'aef-bpmn', 's4-exemplar.bpmn')
 LARGE = os.path.join(ROOT, 'tests', 'fixtures', 'third-party', 'aef-draft-inception-readiness-v2.bpmn')
 WIDE = os.path.join(ROOT, 'tests', 'fixtures', 'greenfield', 'ws-otb-fasen-voorbeeld.bpmn')   # 2897 px wide: 8x is past the canvas limit
@@ -104,15 +106,24 @@ def main():
         leg(e2, 'E2 the PNG\'s own header, --json and the SVG agree on the size (x scale); default scale 1; stderr names version, nodes and size',
             f'svg={sw}x{sh} png1={s1} png2={s2} j2={ {k: j2.get(k) for k in ("width", "height", "scale", "nodes")} } err={err_2.strip()[:90]}')
 
-        # E3
+        # E3: the current designer puts its fonts inside the picture (T-1554); 0.55.0-be.1 names them and does not
         fonts = js.get('fonts') or {}
-        asked, missing = fonts.get('asked', []), fonts.get('missing', [])
-        svg_note = [n for n in js.get('notes', []) if 'does not carry them' in n]
-        png_note = [n for n in j2.get('notes', []) if "drawn with the host's fallback fonts" in n]
-        e3 = ('Outfit' in asked and set(missing) <= set(asked) and len(svg_note) == 1 and all(a in svg_note[0] for a in asked)
-              and (bool(png_note) == bool(missing)) and all(m in png_note[0] for m in missing) if png_note or not missing else False)
-        leg(e3, 'E3 fonts are said: --json lists the fonts asked for and those this host cannot draw; the SVG names the fonts it does not carry; a PNG drawn without them says so',
-            f'asked={asked} missing={missing} svg_note={bool(svg_note)} png_note={bool(png_note)}')
+        asked, carried, missing = fonts.get('asked', []), fonts.get('carried', []), fonts.get('missing', [])
+        font_notes = [n for n in js.get('notes', []) + j2.get('notes', []) if 'font' in n]
+        now_ok = 'Outfit' in asked and 'JetBrains Mono' in asked and sorted(carried) == sorted(asked) and missing == [] and not font_notes
+        osvg, opng = os.path.join(tmp, 'old.svg'), os.path.join(tmp, 'old.png')
+        _, o_s, _ = run('export', SMALL, '--designer', BE1, '--svg', '--out', osvg, '--json')
+        _, o_p, _ = run('export', SMALL, '--designer', BE1, '--png', '--out', opng, '--json')
+        ojs, ojp = (json.loads(o) if o.strip().startswith('{') else {} for o in (o_s, o_p))
+        of = ojs.get('fonts') or {}
+        o_asked, o_missing = of.get('asked', []), of.get('missing', [])
+        svg_note = [n for n in ojs.get('notes', []) if 'names fonts it does not carry' in n]
+        png_note = [n for n in ojp.get('notes', []) if "drawn with the host's fallback fonts" in n]
+        old_ok = ('Outfit' in o_asked and of.get('carried') == [] and set(o_missing) <= set(o_asked)
+                  and len(svg_note) == 1 and all(a in svg_note[0] for a in o_asked)
+                  and bool(png_note) == bool(o_missing) and all(m in png_note[0] for m in o_missing))
+        leg(now_ok and old_ok, 'E3 fonts are said: the current designer\'s picture carries the fonts it asks for (no note); 0.55.0-be.1\'s names them, and a PNG drawn without them on this host says so',
+            f'now: asked={asked} carried={carried} missing={missing} notes={len(font_notes)} | be.1: asked={o_asked} carried={of.get("carried")} missing={o_missing} svg_note={bool(svg_note)} png_note={bool(png_note)}')
 
         # E4
         o = os.path.join(tmp, 'never.png')

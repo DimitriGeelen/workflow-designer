@@ -2713,6 +2713,21 @@ else
 fi
 }
 leg browser "test_t1550_export" _leg_t1550
+_leg_t1554() {
+
+# ── T-1554: an exported picture carries the fonts its text needs (found by looking at a PNG: host sans instead of
+# Outfit). Two font files for Latin text, the ext file only when a name needs it; the PNG's pixels equal a drawing with
+# all the page's font rules and differ from one with none; complete on the first draw, deterministic; the SVG stays
+# standalone; the PDF sheet's text keeps its widths. dist 0.55.0-be.1 fails F1, F2, F3, F6. ~15 s.
+if node "$ROOT/tools/_t1554-export-fonts-cdp.mjs" > "$TMP/leg-_t1554.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "An exported picture no longer carries the fonts its text needs, or carries more than it needs, or is not drawn in them (_t1554-export-fonts-cdp.mjs; T-1554)"
+  show_output "$TMP/leg-_t1554.out" "_t1554-export-fonts-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "_t1554-export-fonts-cdp" _leg_t1554
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried

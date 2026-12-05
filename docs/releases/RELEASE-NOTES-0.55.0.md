@@ -39,6 +39,27 @@ carries the skill for working with the designer.
   `designer/SKILL.md`, the skill for working with the designer, byte for byte (`skills/workflow-designer/SKILL.md`,
   in `SHA256SUMS`). The kit's `SKILL.md` points to it.
 
+### Waiting for the next cut (after `0.55.0-be.1`; not cut yet)
+
+- **An exported picture carries its fonts (T-1554; found by looking at a PNG).** Export > SVG and Export > PNG named
+  the designer's fonts (Outfit, JetBrains Mono) and did not carry them. A PNG is drawn from the SVG as an image, which
+  sees only the fonts inside it and the machine's own, so on a machine without the two fonts every label came out in
+  a fallback font, while the boxes were sized for ours.
+  - **Now:** the SVG holds the font files its text needs, taken from the page: two for Latin text, a third when a name
+    uses extended-Latin letters. A PNG is drawn in them on any machine. Geometry is unchanged.
+  - **Exported bytes change:** an SVG grows by the font data (85.6 KB for Latin text); a PNG has other pixels where
+    there is text and about the same size. The PDF sheets are unchanged.
+  - **Guard:** browser leg `_t1554-export-fonts-cdp` (F1-F7: the PNG's pixels equal a drawing with all the page's font
+    rules and differ from one with none). 0.55.0-be.1 fails F1, F2, F3 and F6.
+- **The designer command, in the kit (T-1549, T-1550, T-1551; AEF's and Greenfield's wishes, T-1548).** The kit adds
+  `designer/designer.mjs` with `designer/_cdp-profile.mjs` beside it (both in `SHA256SUMS`), and `designer/SKILL.md`
+  says when to use it. It drives the real designer headless, offline, and never writes its input:
+  - `node designer.mjs roundtrip <map> --designer <artifact> [--sha256 <hex>] [--out <file>] [--json]`: does a save
+    change the map? Exit 0 identical, 1 differs (with the diff), 2 error.
+  - `node designer.mjs export <map> --designer <artifact> (--svg | --png [scale]) --out <file>`: the bytes the Export
+    menu gives.
+  - It needs Node 22 or newer and a Chromium.
+
 ## What changes in stored maps
 
 - **Nothing changes in what a save writes.** No change touches the save path of a map nobody edits, and the

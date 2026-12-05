@@ -1,0 +1,21 @@
+id: tools/_t1554-export-fonts-cdp.mjs
+name: _t1554-export-fonts-cdp
+type: script
+subsystem: browser-harness
+location: tools/_t1554-export-fonts-cdp.mjs
+tags: []
+
+purpose: "T-1554 — an exported picture carries the fonts its text needs."
+purpose_source: header-comment
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-05
+created_by: unknown

@@ -4,7 +4,7 @@ The stable `designer-v0.55.0` is cut only when every fix in its bleeding-edge cu
 operator decides for the rest (T-1539). This file collects that evidence as it arrives (832 T-1553). The stable job's
 preflight needs it committed.
 
-**State: not ready.** One of five fixes has a field test.
+**State: not ready.** One of the five fixes in be.1 has a field test. Two more items wait for the next cut.
 
 ## Cuts
 
@@ -21,6 +21,8 @@ preflight needs it committed.
 | T-1535: phases up to 10 px apart move as one edge; a row that cannot follow says so | be.1 | none yet | open |
 | T-1537: the notice dock no longer covers a scrolled map | be.1 | none yet | open |
 | T-1520: the authoring kit carries `designer/SKILL.md` | be.1 | none yet | open |
+| T-1554: an exported picture carries its fonts | next cut (not cut yet) | none yet | open |
+| T-1549, T-1550, T-1551: the designer command (roundtrip, export) in the kit | next cut (not cut yet) | none yet | open |
 
 ## Reports
 
