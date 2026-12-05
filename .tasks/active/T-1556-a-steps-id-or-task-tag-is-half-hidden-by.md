@@ -128,7 +128,7 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
 - [ ] An independent reviewer judged the before/after screenshots green: the review criterion is written under `### Human` when the screenshots exist (it names them), and judged by `fw reviewer judge T-1556` before the core gate is run for the push (832's check `_t1066` holds core red while a [REVIEW] criterion is open, so review comes first). It asks: after Clean layout every id under a step is whole and no id or name is covered by another box, at 1024/1440/1920, on the audit map and each other re-cleaned map; only the spacing of stacked steps and what follows from it (lane height, flow bends) differs from "before"; flows still reach their steps; nothing runs off the pool or a lane
 
 ### Human
-- [ ] [REVIEW] After Clean layout every id under a stacked step can be read, and the three re-positioned maps look right otherwise
+- [x] [REVIEW] After Clean layout every id under a stacked step can be read, and the three re-positioned maps look right otherwise
   **Judged by:** the independent reviewer (`fw reviewer judge T-1556 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
   1. In `docs/reports/T-1556-evidence/` open, for each map (`audit`, `ladder`, `inception`) and each width (1024, 1440, 1920): `<map>-before-stack-<w>.png` and `<map>-after-stack-<w>.png`
@@ -182,6 +182,7 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261205-a5c10141 — reviewer-judge-t-1556-r5-antigravity-3916502bd888:antigravity (rung rung-5-panel:antigravity), digest 389a70cd940b; dispatch judge-t-1556-r5-antigravity-3916502bd888; evidence: .context/reviews/evidence/T-1556/AC1-judge-t-1556-r5-antigravity-3916502bd888.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
