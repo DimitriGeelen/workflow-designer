@@ -51,7 +51,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T03:44:49Z
-last_update: 2026-12-05T21:38:15Z
+last_update: 2026-12-05T21:38:28Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -182,7 +182,7 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
-- [x] [REVIEW] On a map nobody has cleaned, an id that would lie under another step's box stands beside its step and can be read
+- [ ] [REVIEW] On a map nobody has cleaned, an id that would lie under another step's box stands beside its step and can be read
   **Judged by:** the independent reviewer (`fw reviewer judge T-1556 --criterion 2`), on the screenshots listed in `## Visual Verification`, "The id's place when a box is in its way"
   **Steps:**
   1. In `docs/reports/T-1556-evidence/` open, for each map (`audit`, `ladder`, `inception`) and each width (1024, 1440, 1920): `<map>-uncleaned-before-<w>.png` and `<map>-uncleaned-after-<w>.png`. Both show the same file, the map as it was saved before this task (stacked steps 12 px apart); nobody pressed Clean layout
@@ -191,7 +191,6 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
   4. Nothing else differs between "before" and "after" except what `## Visual Verification` names in the row "ladder, inception uncleaned-after | flows, and what moved with them": in `ladder` three flows, their three flow labels and one gateway's name and id; in `inception` three flows and two flow labels. All of that is 832 T-1459's change and is judged there; here it only has to be what that row says
   **Expected:** every id readable in every "after", and attributable to its step
   **If not:** name the screenshot, the id, and what covers it or which step it could be mistaken for
-  **Reviewer verdict:** green V-20261205-ab304fcf — reviewer-judge-t-1556-r5-antigravity-9df260e8e938:antigravity (rung rung-5-panel:antigravity), digest ee755e458965; dispatch judge-t-1556-r5-antigravity-9df260e8e938; evidence: .context/reviews/evidence/T-1556/AC2-judge-t-1556-r5-antigravity-9df260e8e938.md; ledger .context/reviews/verdicts.jsonl
 ## Verification
 
 <!-- T-4906: guidance is an HTML comment so GitHub does not render its `#` lines as
