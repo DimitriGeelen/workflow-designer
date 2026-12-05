@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-20T09:44:24Z
-last_update: 2026-12-05T21:06:51Z
+last_update: 2026-12-05T21:15:35Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -390,6 +390,15 @@ in the window. Since round 2 the id of D stands directly beside D (T-1556, its r
 ladder "after" shot was taken again on that source (person-sees gate exit 0 on it).
 Read after the retake, each at the width named: `ladder-after-start-1024`, `ladder-after-focus-1024`,
 `ladder-after-focus-1440`, `ladder-after-panel-note-1024`.
+
+**Review, round 3 (2026-12-05, rung 3, revision 044f5b32b): the reviewer's report says green; the ledger REFUSED
+the verdict.** While the review ran I committed 80ea9d65f under this task (the list of rerouted flows in
+`tools/_t1129-optional-select-empty-cdp.mjs`, after the pool's browser run was red on that leg alone): "T-1459 work
+changed after reviewed revision … review again". A verdict holds for the revision it read, so nothing may be
+committed under a task between `fw reviewer judge` and `fw reviewer verdict apply`. Learning recorded. The report's
+two notes (framing, not counted) are acted on before round 4: `upgrade-*-focus-1024` and `taskgate-*-focus-1024`
+retaken 70 px further left, so the labels "dry-run" and "stale / focus-drift (T-560/T-1730)" are whole in the
+window (read at 1024: both whole).
 
 Seen and not this task's: selecting a flow moves flow labels (the selected "worth codifying" label stands above its
 run in `ladder-after-panel-*`, under it in `ladder-after-focus-*`); present before this change, on every flow: T-1560.

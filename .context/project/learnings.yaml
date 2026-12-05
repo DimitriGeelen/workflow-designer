@@ -3104,3 +3104,9 @@ learnings:
   task: T-1459
   date: 2026-12-05
   context: Added via context agent
+- id: PL-453
+  learning: "Nothing may be committed under a task between 'fw reviewer judge' and 'fw reviewer verdict apply': the ledger refuses a verdict when the task's work changed after the revision the reviewer read (T-1459 round 3: a green report refused because a test-leg list was committed under the task while the review ran). Finish every change first, commit, then judge; use the wait for another task's reading, not for commits."
+  source: P-001
+  task: T-1459
+  date: 2026-12-05
+  context: Added via context agent
