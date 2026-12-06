@@ -461,17 +461,17 @@
         <di:waypoint x="1400.0" y="474.0"/>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_14" bpmnElement="flow_14">
-        <di:waypoint x="1424.0" y="494.0"/>
-        <di:waypoint x="1446.0" y="494.0"/>
-        <di:waypoint x="1446.0" y="463.0"/>
+        <di:waypoint x="1420.0" y="494.0"/>
+        <di:waypoint x="1442.0" y="494.0"/>
+        <di:waypoint x="1442.0" y="463.0"/>
         <di:waypoint x="1498.0" y="463.0"/>
         <di:waypoint x="1498.0" y="432.0"/>
         <di:waypoint x="1520.0" y="432.0"/>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_15" bpmnElement="flow_15">
-        <di:waypoint x="1424.0" y="502.0"/>
-        <di:waypoint x="1454.0" y="502.0"/>
-        <di:waypoint x="1454.0" y="512.0"/>
+        <di:waypoint x="1420.0" y="502.0"/>
+        <di:waypoint x="1450.0" y="502.0"/>
+        <di:waypoint x="1450.0" y="512.0"/>
         <di:waypoint x="1520.0" y="512.0"/>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow_16" bpmnElement="flow_16">

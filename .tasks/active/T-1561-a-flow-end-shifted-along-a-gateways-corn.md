@@ -55,7 +55,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-06T12:56:56Z
-last_update: 2026-12-06T16:30:41Z
+last_update: 2026-12-06T16:54:56Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -111,11 +111,21 @@ gateway) and every other gateway or event with more than one end on a side have 
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] On the 24 corpus maps and both Greenfield fixtures, every drawn flow end on a gateway or an event lies on the shape's outline (within 1 px); measured before and after, with the count of ends that move
-- [ ] Every drawn flow compared before/after: no new step crossing, no new flow crossing, no straight flow bent, no end on another end; the number changed recorded
+- [x] (`_t1561` O1: 0 of 303 ends off; 64 before: 57 from the spread, 7 from the endpoint snap) On the 24 corpus maps and both Greenfield fixtures, every drawn flow end on a gateway or an event lies on the shape's outline (within 1 px); measured before and after, with the count of ends that move
+- [x] (363 flows on the corpus and Greenfield's fixtures; 69 change in 19 maps; flow crossings 9 -> 9, shared ends 3 -> 3, straight flows bent 0, new step cuts 0, new own-step 0) Every drawn flow compared before/after: no new step crossing, no new flow crossing, no straight flow bent, no end on another end; the number changed recorded
 - [ ] A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; the export-identity legs list the rerouted flows by measure; browser and core green on the pool and here before the push
 
 ### Human
+- [ ] [REVIEW] Flow ends on gateways now touch the gateway's outline, and nothing near them reads worse
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1561 --criterion 1`), on the screenshots listed in `## Visual Verification`
+  **Steps:**
+  1. In `docs/reports/T-1561-evidence/` open each pair `<place>-before-x4.png` / `<place>-after-x4.png` (4x export crops): `harvest-join` (harvest-pipeline, the join, the place the T-1459 reviewer named), `error-upper` (error-escalation-ladder, the gateway "which rung?", the other named place), `fabric-card` and `tier0-valid`
+  2. In each "before": at least one arrowhead tip or start mark stands off the diamond's sloping outline (a gap), or inside the diamond
+  3. In each "after": every arrowhead tip and every start mark on these gateways touches the diamond's outline; no two arrowheads more merged than in "before"; every flow still reaches the same gateway on the same side
+  4. `<map>-before-<w>.png` / `<map>-after-<w>.png` at 1024, 1440, 1920 (harvest, ladder, fabric at the opening zoom, scrolled to the gateway): the same at normal size; no label, name or id moved onto a line
+  **Not judged here:** where flows are routed between their ends (unchanged apart from the few pixels at the ends); flow crossings that are in "before" too
+  **Expected:** in every "after", flow ends touch the gateway's outline; nothing else on the maps is worse
+  **If not:** name the screenshot, the flow end, and what is off or worse
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -299,8 +309,48 @@ gateway) and every other gateway or event with more than one end on a side have 
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q "applySpread(sp, sDir, sOff, src)" src/aef-workflow-designer.html
+grep -q "_t1561-ends-on-outline-cdp" tests/run-bridge-tests.sh
+grep -q "T1561_REROUTED" tools/_t1129-optional-select-empty-cdp.mjs
+test -f docs/reports/T-1561-evidence/harvest-join-after-x4.png
+node tools/_t1561-ends-on-outline-cdp.mjs > /tmp/.t1561.out 2>&1 && grep -q "all legs passed" /tmp/.t1561.out
+
+## Visual Verification
+
+`docs/reports/T-1561-evidence/`: "before" is the designer before this change (with T-1560), "after" the designer now.
+
+- `<place>-<before|after>-x4.png`: Export > PNG at 4x, cropped around one gateway (harvest-join, error-upper,
+  fabric-card, tier0-valid)
+- `<map>-<before|after>-<w>.png` (harvest, ladder, fabric) at 1024, 1440 and 1920, the opening zoom, scrolled to the
+  gateway
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| harvest-join before (x4) | the five ends on the join | clipped | clipped | clipped | the lower of the two left arrowheads stands about 5 px off the sloping outline; the two top and the two bottom heads stand off it too |
+| harvest-join after (x4) | the same | ok | ok | ok | every tip touches the outline; the two top heads and the two bottom heads touch each other as before |
+| error-upper after (x4) | "which rung?": arrival from above, start of "same class 2+ times", "systemic" | ok | ok | ok | the start marks on the lower slopes touch the outline |
+| fabric-card, tier0-valid after (x4) | ends on those gateways | ok | ok | ok | on the outline; the T-1558 pairs (two flows from one point) unchanged, that task's subject |
+| harvest, ladder after (1440) | names, ids and flow labels around the gateways | ok | ok | ok | as in "before"; only the ends moved, by up to 8 px |
+
+Read: `harvest-join-before-x4`, `harvest-join-after-x4`, `fabric-card-before-x4`, `fabric-card-after-x4`,
+`error-upper-after-x4`, and the 1440 crops of harvest before and after. The other widths are the same geometry, held
+by `_t1561` O1 in the map's own coordinates; person-sees gate exit 0 on this source.
 
 ## RCA
+
+**Symptom:** where two or more flows end on the same side of a gateway (or an event), all but one end stood off the
+shape's outline, up to 8 px (the T-1459 reviewer: harvest-pipeline's join, error-escalation-ladder's upper gateway).
+
+**Root cause:** the spread placed an end along the side's straight line, the rule for a box. A diamond's side is a
+corner and an event's an arc; nobody had passed the shape to `applySpread`, while the function that projects onto
+the outline (`sideBoundaryPointAt`) existed for straightening. The endpoint snap had the same blind spot on the other
+axis.
+
+**Why structurally allowed:** the crossing and label checks measure what a line crosses, not where it ends; an end in
+open space next to a shape crosses nothing.
+
+**Prevention:** `_t1561` measures every gateway and event end against the shape's outline on 26 maps (0.55.0-be.1
+fails it with 58).
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
