@@ -13,13 +13,13 @@ description: >
   (or enters the near side), never crosses its own end step, stays in its lane. Present
   in 0.44.0.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [src/aef-workflow-designer.html, tools/_t1556-corpus-positions.py, tools/_t1556-stack-room-cdp.mjs]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -48,8 +48,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-20T09:44:24Z
-last_update: 2026-12-06T13:01:17Z
-date_finished:
+last_update: 2026-12-06T13:23:10Z
+date_finished: 2026-12-06T13:23:10Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -117,8 +117,10 @@ worse (no new crossing of a step, no new lane exit, no straight flow bent).
       flows bent; `_t1456` C1 L 0, S 0; flow-over-flow crossings 13 before, 11 after: see "Counts, final".)
 - [x] Nothing is written to the document: a flow drawn on other sides keeps its stored port and bends (model and
       saved XML), the routing panel says so, and the stored port applies again once its route is clear (`_t1456` C3).
-- [ ] `bash tools/person-sees-gate.sh` exits 0 and the browser tier is green.
-- [ ] An independent reviewer judged the before/after screenshots green (`fw reviewer judge T-1459 --criterion 1`),
+- [x] `bash tools/person-sees-gate.sh` exits 0 and the browser tier is green. (Gate exit 0 on the source with the
+      last drawing change; browser tier green on the pool and here at 14f6c4b67, 187 legs each; core green on the
+      pool and here at the pushed head; pushed 2026-12-06, origin f61252944.)
+- [x] An independent reviewer judged the before/after screenshots green (`fw reviewer judge T-1459 --criterion 1`),
       before the core gate is run for the push.
 
 ### Human
@@ -607,3 +609,21 @@ box, came to run 9 px above D's top edge and over its authority marker (`_t1069`
 ### 2026-11-20T11:02:36Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-06T13:23:10Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-00b1c576
+- **Timestamp:** 2026-12-06T13:23:51Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#4 (Agent)** — `bash tools/person-sees-gate.sh` exits 0 and the browser tier is green. (Gate exit 0 on the source with the
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/person-sees-gate.sh in: `bash tools/person-sees-gate.sh` exits 0 and the browser tier is green. (Gate exit 0 on the source with the`

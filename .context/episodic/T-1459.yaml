@@ -1,0 +1,250 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1459: Routing: a flow into a step's far side is drawn as a loop and runs through that step's own box (upgrade-process 'dry-run')
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-06T13:23:58Z
+# ============================================================================
+
+task_id: T-1459
+task_name: "Routing: a flow into a step's far side is drawn as a loop and runs through that step's own box (upgrade-process 'dry-run')"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-11-20T09:44:24Z
+completed: 2026-12-06T13:23:10Z
+duration_days: 16
+updates_count: 3
+first_commit: 2026-11-20T13:37:15+01:00
+last_commit: 2026-12-06T14:01:17+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  context, criteria and prototype findings (own-box crossings fix 'dry-run' and 'agent remediates'; a side-conflict cost needed; a re-entrant group build hung the renderer; one open fault: a flow missing from its side group) — prototype diff kept under docs/reports, not in src. a flow no longer runs through its own step — drawn on the sides whose route passes through no step (own-step test on the route as drawn; sides chosen once with the side groups, so spread, id caption and authority marker follow the drawing); stored ports and bends kept, the Routing section says so, they apply again when the route is clear; automatic ends keep 8 px from a hand-routed end; ends leaving a side on one line ordered by where they turn. T-1556: a task's id under another step's box looks for a clear place (S9; spacing legs judge the id's home place). 18 of 340 corpus flows change, none cut, none bent, flow crossings 13 to 11; _t1456 C2/C3 (0.55.0-be.1 fails both), _t1069 green again; person-sees gate exit 0; shots at 1024/1440/1920; T-1560 filed (selecting a flow moves labels). reviewer verdict. review round 1 amber acted on — the 1024 panel shot ended inside the note (panel scrolled shots added, table corrected), the label of 'worth codifying' was under the lane header in two focus shots (retaken; start shots added), the second harvest change named; _t1556-corpus-positions gets its SIGTERM handler (core leg _t1273 was red on it at the last push attempt). learnings recorded; T-1558 re-measured after the change (its roomy case is gone, three corpus pairs left) and T-1559 gets the neighbouring case (the last step of a stack 10 px above a neighbour). review round 2 amber acted on — the 1024 start shot cut the label (retaken, the label whole), the 1024 focus shot now holds step D and its id; every ladder after-shot retaken on the source with T-1556's id placement; the shots read are named with their widths. the export-identity leg (_t1129 E) lists the 18 flows this change reroutes, by measure (every examples file saved before and after: nothing but these edges' waypoints differ) — the pool's browser run at 8066bdd89 was red on this leg alone. round 3 recorded (report green, verdict refused by the ledger: a commit under the task during the review); two 1024 focus shots retaken further left as the report noted; learning recorded. review round 4 green (V-20261205-b4d2e4a7), applied by fw reviewer verdict apply. the router throw caught while testing a flow against its own step is recorded (aefRecordFault 'edge-groups-natural'), not swallowed — core was red on the pool and here on the swallowed-failure census (_t821, 1 finding); no drawing changes; 0 faults on 37 corpus and foreign maps. round 4's verdict withdrawn by the ledger after the census fix; recorded, round 5 follows. round 5 amber recorded (a flow end shifted along a gateway's corner stands about 5 px off the outline, two places); the operator accepts the trade for this task, the criterion carries the reviewer's restatement, the real fix is filed as T-1561. review round 6 green (V-20261206-128654cb), applied by fw reviewer verdict apply
+
+# Key outcomes
+outcomes:
+  - 'Across the 24 corpus maps and the Greenfield fixture at 1440, no drawn flow has a segment (other than its first'
+  - 'Every drawn flow compared before/after on the corpus: no new step crossing, lane exit, close end pair, or bent'
+  - 'Nothing is written to the document: a flow drawn on other sides keeps its stored port and bends (model and'
+  - '`bash tools/person-sees-gate.sh` exits 0 and the browser tier is green. (Gate exit 0 on the source with the'
+  - 'An independent reviewer judged the before/after screenshots green (`fw reviewer judge T-1459 --criterion 1`),'
+  - '[REVIEW] The five flows that ran through their own step now enter and leave it visibly, and nothing else on those maps is worse; where two flow ends share a gateway''s corner and one keeps a full 8 px from the other, that end may stand up to 8 px clear of the gateway''s outline (harvest: the lower of the two flows into the join''s left side; ladder: the start of "same class 2+ times" at the upper gateway)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'round 5 amber recorded (a flow end shifted along a gateway''s corner stands about 5 px off the outline, two places); the operator accepts the trade for this task, the criterion carries the reviewer''s restatement, the real fix is filed as T-1561'
+    source: git-mined
+  - description: 'round 4''s verdict withdrawn by the ledger after the census fix; recorded, round 5 follows'
+    source: git-mined
+  - description: 'context, criteria and prototype findings (own-box crossings fix ''dry-run'' and ''agent remediates''; a side-conflict cost needed; a re-entrant group build hung the renderer; one open fault: a flow missing from its side group) — prototype diff kept under docs/reports, not in src'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/project/learnings.yaml'
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1459/AC1-judge-t-1459-r3-9a25f63af002.md'
+  - '.context/reviews/evidence/T-1459/AC1-judge-t-1459-r3-9b044381a572.md'
+  - '.context/reviews/evidence/T-1459/AC1-judge-t-1459-r3-a589135bc9e1.md'
+  - '.context/reviews/evidence/T-1459/AC1-judge-t-1459-r3-a7ddd7a56537.md'
+  - '.context/reviews/evidence/T-1459/AC1-judge-t-1459-r3-cf06edfc76d7.md'
+  - '.context/reviews/evidence/T-1459/harvest-after-fit-1920-judge-t-1459-r3-9a25f63af002.png'
+  - '.context/reviews/evidence/T-1459/harvest-after-fit-1920-judge-t-1459-r3-9b044381a572.png'
+  - '.context/reviews/evidence/T-1459/harvest-after-fit-1920-judge-t-1459-r3-a589135bc9e1.png'
+  - '.context/reviews/evidence/T-1459/harvest-after-fit-1920-judge-t-1459-r3-a7ddd7a56537.png'
+  - '.context/reviews/evidence/T-1459/harvest-after-fit-1920-judge-t-1459-r3-cf06edfc76d7.png'
+  - '.context/reviews/evidence/T-1459/harvest-before-fit-1920-judge-t-1459-r3-cf06edfc76d7.png'
+  - '.context/reviews/evidence/T-1459/harvest-join-after-zoom6x-judge-t-1459-r3-a7ddd7a56537.png'
+  - '.context/reviews/evidence/T-1459/harvest-join-left-before-after-zoom12x-judge-t-1459-r3-cf06edfc76d7.png'
+  - '.context/reviews/evidence/T-1459/inception-after-fit-1920-judge-t-1459-r3-9a25f63af002.png'
+  - '.context/reviews/evidence/T-1459/inception-after-fit-1920-judge-t-1459-r3-9b044381a572.png'
+  - '.context/reviews/evidence/T-1459/inception-after-fit-1920-judge-t-1459-r3-a589135bc9e1.png'
+  - '.context/reviews/evidence/T-1459/inception-after-fit-1920-judge-t-1459-r3-a7ddd7a56537.png'
+  - '.context/reviews/evidence/T-1459/inception-after-fit-1920-judge-t-1459-r3-cf06edfc76d7.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-focus-1024-judge-t-1459-r3-9b044381a572.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-focus-1024-judge-t-1459-r3-a589135bc9e1.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-focus-1440-judge-t-1459-r3-9b044381a572.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-focus-1920-judge-t-1459-r3-9a25f63af002.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-focus-1920-judge-t-1459-r3-a7ddd7a56537.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-focus-1920-judge-t-1459-r3-cf06edfc76d7.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-panel-1024-judge-t-1459-r3-9a25f63af002.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-panel-1440-judge-t-1459-r3-9a25f63af002.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-panel-1440-judge-t-1459-r3-9b044381a572.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-panel-note-1024-judge-t-1459-r3-9b044381a572.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-panel-note-1024-judge-t-1459-r3-a589135bc9e1.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-panel-note-1024-judge-t-1459-r3-a7ddd7a56537.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-panel-note-1024-judge-t-1459-r3-cf06edfc76d7.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-start-1024-judge-t-1459-r3-9b044381a572.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-start-1024-judge-t-1459-r3-a589135bc9e1.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-start-1024-judge-t-1459-r3-a7ddd7a56537.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-start-1024-judge-t-1459-r3-cf06edfc76d7.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-start-1024-zoom4x-judge-t-1459-r3-a589135bc9e1.png'
+  - '.context/reviews/evidence/T-1459/ladder-after-start-1440-judge-t-1459-r3-a589135bc9e1.png'
+  - '.context/reviews/evidence/T-1459/ladder-before-focus-1920-judge-t-1459-r3-9a25f63af002.png'
+  - '.context/reviews/evidence/T-1459/ladder-before-focus-1920-judge-t-1459-r3-cf06edfc76d7.png'
+  - '.context/reviews/evidence/T-1459/ladder-upper-gateway-after-zoom16x-judge-t-1459-r3-a7ddd7a56537.png'
+  - '.context/reviews/evidence/T-1459/ladder-upper-gateway-before-after-zoom3x-judge-t-1459-r3-cf06edfc76d7.png'
+  - '.context/reviews/evidence/T-1459/ladder-upper-gateway-bottom-before-after-zoom10x-judge-t-1459-r3-cf06edfc76d7.png'
+  - '.context/reviews/evidence/T-1459/taskgate-after-fit-1920-judge-t-1459-r3-9a25f63af002.png'
+  - '.context/reviews/evidence/T-1459/taskgate-after-fit-1920-judge-t-1459-r3-9b044381a572.png'
+  - '.context/reviews/evidence/T-1459/taskgate-after-focus-1440-judge-t-1459-r3-9b044381a572.png'
+  - '.context/reviews/evidence/T-1459/taskgate-after-focus-1920-judge-t-1459-r3-a589135bc9e1.png'
+  - '.context/reviews/evidence/T-1459/taskgate-after-focus-1920-judge-t-1459-r3-a7ddd7a56537.png'
+  - '.context/reviews/evidence/T-1459/taskgate-after-focus-1920-judge-t-1459-r3-cf06edfc76d7.png'
+  - '.context/reviews/evidence/T-1459/upgrade-after-focus-1440-judge-t-1459-r3-9a25f63af002.png'
+  - '.context/reviews/evidence/T-1459/upgrade-after-focus-1440-judge-t-1459-r3-9b044381a572.png'
+  - '.context/reviews/evidence/T-1459/upgrade-after-focus-1920-judge-t-1459-r3-a589135bc9e1.png'
+  - '.context/reviews/evidence/T-1459/upgrade-after-focus-1920-judge-t-1459-r3-a7ddd7a56537.png'
+  - '.context/reviews/evidence/T-1459/upgrade-after-focus-1920-judge-t-1459-r3-cf06edfc76d7.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1459-routing-a-flow-into-a-steps-far-side-is-.md'
+  - '.tasks/active/T-1558-two-flows-end-on-the-same-point-of-a-ste.md'
+  - '.tasks/active/T-1559-the-id-under-a-step-at-the-bottom-of-a-l.md'
+  - '.tasks/active/T-1560-selecting-a-flow-moves-flow-labels-the-s.md'
+  - '.tasks/active/T-1561-a-flow-end-shifted-along-a-gateways-corn.md'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'docs/reports/T-1459-evidence/harvest-after-fit-1024.png'
+  - 'docs/reports/T-1459-evidence/harvest-after-fit-1440.png'
+  - 'docs/reports/T-1459-evidence/harvest-after-fit-1920.png'
+  - 'docs/reports/T-1459-evidence/harvest-before-fit-1024.png'
+  - 'docs/reports/T-1459-evidence/harvest-before-fit-1440.png'
+  - 'docs/reports/T-1459-evidence/harvest-before-fit-1920.png'
+  - 'docs/reports/T-1459-evidence/inception-after-fit-1024.png'
+  - 'docs/reports/T-1459-evidence/inception-after-fit-1440.png'
+  - 'docs/reports/T-1459-evidence/inception-after-fit-1920.png'
+  - 'docs/reports/T-1459-evidence/inception-before-fit-1024.png'
+  - 'docs/reports/T-1459-evidence/inception-before-fit-1440.png'
+  - 'docs/reports/T-1459-evidence/inception-before-fit-1920.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-fit-1024.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-fit-1440.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-fit-1920.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-focus-1024.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-focus-1440.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-focus-1920.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-panel-1024.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-panel-1440.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-panel-1920.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-panel-note-1024.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-panel-note-1440.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-panel-note-1920.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-start-1024.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-start-1440.png'
+  - 'docs/reports/T-1459-evidence/ladder-after-start-1920.png'
+  - 'docs/reports/T-1459-evidence/ladder-before-fit-1024.png'
+  - 'docs/reports/T-1459-evidence/ladder-before-fit-1440.png'
+  - 'docs/reports/T-1459-evidence/ladder-before-fit-1920.png'
+  - 'docs/reports/T-1459-evidence/ladder-before-focus-1024.png'
+  - 'docs/reports/T-1459-evidence/ladder-before-focus-1440.png'
+  - 'docs/reports/T-1459-evidence/ladder-before-focus-1920.png'
+  - 'docs/reports/T-1459-evidence/ladder-before-start-1024.png'
+  - 'docs/reports/T-1459-evidence/ladder-before-start-1440.png'
+  - 'docs/reports/T-1459-evidence/ladder-before-start-1920.png'
+  - 'docs/reports/T-1459-evidence/taskgate-after-fit-1024.png'
+  - 'docs/reports/T-1459-evidence/taskgate-after-fit-1440.png'
+  - 'docs/reports/T-1459-evidence/taskgate-after-fit-1920.png'
+  - 'docs/reports/T-1459-evidence/taskgate-after-focus-1024.png'
+  - 'docs/reports/T-1459-evidence/taskgate-after-focus-1440.png'
+  - 'docs/reports/T-1459-evidence/taskgate-after-focus-1920.png'
+  - 'docs/reports/T-1459-evidence/taskgate-before-fit-1024.png'
+  - 'docs/reports/T-1459-evidence/taskgate-before-fit-1440.png'
+  - 'docs/reports/T-1459-evidence/taskgate-before-fit-1920.png'
+  - 'docs/reports/T-1459-evidence/taskgate-before-focus-1024.png'
+  - 'docs/reports/T-1459-evidence/taskgate-before-focus-1440.png'
+  - 'docs/reports/T-1459-evidence/taskgate-before-focus-1920.png'
+  - 'docs/reports/T-1459-evidence/upgrade-after-fit-1024.png'
+  - 'docs/reports/T-1459-evidence/upgrade-after-fit-1440.png'
+  - 'docs/reports/T-1459-evidence/upgrade-after-fit-1920.png'
+  - 'docs/reports/T-1459-evidence/upgrade-after-focus-1024.png'
+  - 'docs/reports/T-1459-evidence/upgrade-after-focus-1440.png'
+  - 'docs/reports/T-1459-evidence/upgrade-after-focus-1920.png'
+  - 'docs/reports/T-1459-evidence/upgrade-before-fit-1024.png'
+  - 'docs/reports/T-1459-evidence/upgrade-before-fit-1440.png'
+  - 'docs/reports/T-1459-evidence/upgrade-before-fit-1920.png'
+  - 'docs/reports/T-1459-evidence/upgrade-before-focus-1024.png'
+  - 'docs/reports/T-1459-evidence/upgrade-before-focus-1440.png'
+  - 'docs/reports/T-1459-evidence/upgrade-before-focus-1920.png'
+  - 'docs/reports/T-1459-prototype/prototype.diff'
+  - 'src/aef-workflow-designer.html'
+  - 'tools/_t1129-optional-select-empty-cdp.mjs'
+  - 'tools/_t1456-routing-lanes-sides-cdp.mjs'
+  - 'tools/_t1556-corpus-positions.py'
+  - 'tools/_t1556-stack-room-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-11-20T13:37:15'
+    action: 'T-1459: context, criteria and prototype findings (own-box crossings fix ''dry-run'' and ''agent remediates''; a side-conflict cost needed; a re-entrant group build hung the renderer; one open fault: a flow missing from its side group) — prototype diff kept under docs/reports, not in src'
+  - time: '2026-12-05T21:34:40'
+    action: 'T-1459: a flow no longer runs through its own step — drawn on the sides whose route passes through no step (own-step test on the route as drawn; sides chosen once with the side groups, so spread, id caption and authority marker follow the drawing); stored ports and bends kept, the Routing section says so, they apply again when the route is clear; automatic ends keep 8 px from a hand-routed end; ends leaving a side on one line ordered by where they turn. T-1556: a task''s id under another step''s box looks for a clear place (S9; spacing legs judge the id''s home place). 18 of 340 corpus flows change, none cut, none bent, flow crossings 13 to 11; _t1456 C2/C3 (0.55.0-be.1 fails both), _t1069 green again; person-sees gate exit 0; shots at 1024/1440/1920; T-1560 filed (selecting a flow moves labels)'
+  - time: '2026-12-05T21:38:20'
+    action: 'T-1459: reviewer verdict'
+  - time: '2026-12-05T21:41:08'
+    action: 'T-1459: review round 1 amber acted on — the 1024 panel shot ended inside the note (panel scrolled shots added, table corrected), the label of ''worth codifying'' was under the lane header in two focus shots (retaken; start shots added), the second harvest change named; _t1556-corpus-positions gets its SIGTERM handler (core leg _t1273 was red on it at the last push attempt)'
+  - time: '2026-12-05T21:43:35'
+    action: 'T-1459: learnings recorded; T-1558 re-measured after the change (its roomy case is gone, three corpus pairs left) and T-1559 gets the neighbouring case (the last step of a stack 10 px above a neighbour)'
+  - time: '2026-12-05T21:44:34'
+    action: 'T-1459: reviewer verdict'
+  - time: '2026-12-05T22:03:38'
+    action: 'T-1459: review round 2 amber acted on — the 1024 start shot cut the label (retaken, the label whole), the 1024 focus shot now holds step D and its id; every ladder after-shot retaken on the source with T-1556''s id placement; the shots read are named with their widths'
+  - time: '2026-12-05T22:06:51'
+    action: 'T-1459: the export-identity leg (_t1129 E) lists the 18 flows this change reroutes, by measure (every examples file saved before and after: nothing but these edges'' waypoints differ) — the pool''s browser run at 8066bdd89 was red on this leg alone'
+  - time: '2026-12-05T22:15:35'
+    action: 'T-1459: round 3 recorded (report green, verdict refused by the ledger: a commit under the task during the review); two 1024 focus shots retaken further left as the report noted; learning recorded'
+  - time: '2026-12-05T22:19:35'
+    action: 'T-1459: reviewer verdict'
+  - time: '2026-12-05T22:27:24'
+    action: 'T-1459: review round 4 green (V-20261205-b4d2e4a7), applied by fw reviewer verdict apply'
+  - time: '2026-12-05T23:32:42'
+    action: 'T-1459: the router throw caught while testing a flow against its own step is recorded (aefRecordFault ''edge-groups-natural''), not swallowed — core was red on the pool and here on the swallowed-failure census (_t821, 1 finding); no drawing changes; 0 faults on 37 corpus and foreign maps'
+  - time: '2026-12-05T23:33:38'
+    action: 'T-1459: round 4''s verdict withdrawn by the ledger after the census fix; recorded, round 5 follows'
+  - time: '2026-12-05T23:40:28'
+    action: 'T-1459: reviewer verdict'
+  - time: '2026-12-06T13:57:42'
+    action: 'T-1459: round 5 amber recorded (a flow end shifted along a gateway''s corner stands about 5 px off the outline, two places); the operator accepts the trade for this task, the criterion carries the reviewer''s restatement, the real fix is filed as T-1561'
+  - time: '2026-12-06T14:00:41'
+    action: 'T-1459: reviewer verdict'
+  - time: '2026-12-06T14:01:17'
+    action: 'T-1459: review round 6 green (V-20261206-128654cb), applied by fw reviewer verdict apply'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 17 commit(s), 23258 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 23258
+  commits: 18
+  files_changed: 136
+  lines_added: 2186
+  lines_removed: 92
+  footprint_refreshed_at: '2026-12-06T13:24:05Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1459-routing-a-flow-into-a-steps-far-side-is-.md
+generated_by: context-agent-hybrid
