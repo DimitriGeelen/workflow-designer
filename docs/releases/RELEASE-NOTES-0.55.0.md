@@ -109,6 +109,11 @@ carries the skill for working with the designer.
   - **Now:** such a redraw ends with the same passes as a full one; a click moves nothing but the selection's marks.
     A map with notes also opens exactly as it is drawn on every later render (one id on Greenfield's sample moves).
   - **Guard:** browser leg `_t1560-select-moves-nothing-cdp` (K1-K4). 0.55.0-be.1 fails K1 and K3.
+- **Flow ends touch a gateway's or an event's outline (T-1561; named by a reviewer of T-1459).** Where several flows
+  end on one side of a gateway, all but one stood up to 8 px off the diamond (the spread treated the side as a straight
+  line, as on a box). 64 of 303 such ends in AEF's maps and Greenfield's samples.
+  - **Now:** every such end lies on the outline. 69 flows in 19 maps move by a few pixels at their ends; nothing else.
+  - **Guard:** browser leg `_t1561-ends-on-outline-cdp` (O1, O2). 0.55.0-be.1 fails O1.
 
 ## What changes in stored maps
 

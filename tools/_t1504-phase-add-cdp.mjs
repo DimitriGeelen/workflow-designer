@@ -237,9 +237,13 @@ try {
   // T-1557 (a deliberate change): the sample's lanes open at the file's own heights; the lines that differ for that are
   // blanked on both sides (tools/_t1557-reopened-mask.mjs, listed by measure); every other byte still has to match.
   const mr = x => x == null ? null : maskReopened('ws-otb-fasen-voorbeeld', nu(x));
-  leg(readerStarter0 != null && nu(starterSave0) === nu(readerStarter0) && readerStripped0 != null && mr(strippedSave0) === mr(readerStripped0),
+  // T-1561 (a deliberate change): flow ends on a gateway or an event lie on its outline, so the starter map's save
+  // writes other waypoints for exactly these two flows (measured: the starter saved before and after; nothing else
+  // differed). Their waypoints are blanked on both sides; every other byte still has to match.
+  const ms = x => x == null ? null : nu(x).replace(/(<bpmndi:BPMNEdge\b[^>]*\sbpmnElement="(flow_11|flow_13)"[^>]*>)[\s\S]*?(<\/bpmndi:BPMNEdge>)/g, '$1(T-1561)$3');
+  leg(readerStarter0 != null && ms(starterSave0) === ms(readerStarter0) && readerStripped0 != null && mr(strippedSave0) === mr(readerStripped0),
     `B6 a map nobody adds phases to saves exactly as the released reader saves it (starter, stripped sample)`,
-    JSON.stringify({ starter: nu(starterSave0) === nu(readerStarter0), stripped: mr(strippedSave0) === mr(readerStripped0) }));
+    JSON.stringify({ starter: ms(starterSave0) === ms(readerStarter0), stripped: mr(strippedSave0) === mr(readerStripped0) }));
 
   if (process.env.T1504_SHOTS) {
     const D = process.env.T1504_SHOTS; mkdirSync(D, { recursive: true });

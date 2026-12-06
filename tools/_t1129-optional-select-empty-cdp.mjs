@@ -151,12 +151,23 @@ async function main() {
       'harvest-pipeline': ['flow_17', 'flow_18', 'flow_20'], 'inception-lifecycle': ['flow_8', 'flow_10'],
       'task-gate': ['flow_3', 'flow_5', 'flow_8', 'flow_10', 'flow_11', 'flow_12'], 'tier0-escalation': ['flow_6'],
       'upgrade-process': ['flow_2', 'flow_3'] };
+    // T-1561 (2026-12-06, a deliberate change): a flow end on a gateway or an event is put on the shape's outline, so a
+    // save writes other waypoints for exactly these flows (every examples/ file saved before and after; nothing but
+    // these edges' waypoints differed).
+    const T1561_REROUTED = { 'assumption-validation': ['flow_5'], 'audit-process': ['flow_2', 'flow_3', 'flow_4', 'flow_7', 'flow_8', 'flow_9', 'flow_11', 'flow_14', 'flow_15'],
+      'customer-refund': ['flow_3'], 'error-escalation-ladder': ['flow_3', 'flow_4', 'flow_6', 'flow_15', 'flow_16'],
+      'harvest-pipeline': ['flow_12', 'flow_14', 'flow_15', 'flow_17', 'flow_18', 'flow_20', 'flow_21', 'flow_22', 'flow_26'],
+      'inception-lifecycle': ['flow_8', 'flow_10'], 'inception-review': ['flow_9', 'flow_11'], 'release-pipeline': ['flow_14', 'flow_15', 'flow_16', 'flow_17'],
+      'resume-status': ['flow_5', 'flow_6'], 'revisit-due-scan': ['flow_4', 'flow_5'], 'session-handover': ['flow_4'],
+      'task-gate': ['flow_3', 'flow_5', 'flow_8', 'flow_11'], 'task-lifecycle': ['flow_2', 'flow_4', 'flow_11', 'flow_12'],
+      'tier0-escalation': ['flow_6', 'flow_8', 'flow_9'], 'upgrade-process': ['flow_9', 'flow_10'],
+      'verification-gate': ['flow_2', 'flow_3', 'flow_5', 'flow_6', 'flow_7', 'flow_11', 'flow_13'] };
     const maskRerouted = (f, x) => {
       const name = f.replace(/^.*\//, '').replace(/\.bpmn$/, '');
-      const ids = (T1456_REROUTED[name] || []).concat(T1459_REROUTED[name] || []);
+      const ids = (T1456_REROUTED[name] || []).concat(T1459_REROUTED[name] || [], T1561_REROUTED[name] || []);
       if (!ids.length) return x;
       return x.replace(/(<bpmndi:BPMNEdge\b[^>]*\sbpmnElement="([^"]+)"[^>]*>)([\s\S]*?)(<\/bpmndi:BPMNEdge>)/g,
-        (all, open, id, body, close) => ids.includes(id) ? open + body.replace(/(?:<di:waypoint\b[^>]*\/>\s*)+/, '<di:waypoint (rerouted, T-1456 or T-1459)/>') + close : all);
+        (all, open, id, body, close) => ids.includes(id) ? open + body.replace(/(?:<di:waypoint\b[^>]*\/>\s*)+/, '<di:waypoint (rerouted, T-1456, T-1459 or T-1561)/>') + close : all);
     };
     const noPool = f => !/<(?:[A-Za-z0-9_]+:)?participant\b/.test(readFileSync(f, 'utf8'));
     const dropPool = (f, x) => noPool(f) ? x.replace(/\n?[ \t]*<bpmn:collaboration\b[\s\S]*?<\/bpmn:collaboration>\n?/, '\n').replace(/\spoolProvenance="[^"]*"/, '') : x;
