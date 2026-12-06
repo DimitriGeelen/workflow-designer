@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-20T09:44:24Z
-last_update: 2026-12-05T22:33:38Z
+last_update: 2026-12-06T12:57:41Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -122,7 +122,7 @@ worse (no new crossing of a step, no new lane exit, no straight flow bent).
       before the core gate is run for the push.
 
 ### Human
-- [ ] [REVIEW] The five flows that ran through their own step now enter and leave it visibly, and nothing else on those maps is worse
+- [ ] [REVIEW] The five flows that ran through their own step now enter and leave it visibly, and nothing else on those maps is worse; where two flow ends share a gateway's corner and one keeps a full 8 px from the other, that end may stand up to 8 px clear of the gateway's outline (harvest: the lower of the two flows into the join's left side; ladder: the start of "same class 2+ times" at the upper gateway)
   **Judged by:** the independent reviewer (`fw reviewer judge T-1459 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
   1. In `docs/reports/T-1459-evidence/` open, for each of `ladder` (error-escalation-ladder), `taskgate` (task-gate) and `upgrade` (upgrade-process) and each width (1024, 1440, 1920): `<map>-before-fit-<w>.png` and `<map>-after-fit-<w>.png`, then `<map>-before-focus-<w>.png` and `<map>-after-focus-<w>.png`
@@ -357,9 +357,9 @@ is the designer at the last commit before this change, "after" the designer now;
 | upgrade after-focus | "dry-run", "apply" | ok | ok | ok | "dry-run" leaves the gateway's top, one bend, enters the step's left side with its arrowhead, inside its lane; "apply" leaves the gateway's right corner on its centre (4 px higher than before: it has that side to itself now) |
 | inception after-fit | the three flows out of "Decision?" | ok | ok | ok | go / no-go / defer fan out without crossing (before: "go" crossed the two others) |
 | harvest after-fit | the two flows into the top of the join (from "Harvest patterns" and "Harvest learnings") | ok | ok | ok | they arrive side by side, one inside the other, without crossing (before: crossed once) |
-| harvest after-fit | the two flows into the LEFT side of the join | ok | ok | ok | they end 8 px apart with two arrowheads (before: 4 px, the heads nearly one): the rule that an automatic end keeps a full pitch from a hand-routed end. Named by the reviewer in round 1; it was missing here |
+| harvest after-fit | the two flows into the LEFT side of the join | ok | ok | ok | they end 8 px apart with two arrowheads (before: 4 px, the heads nearly one): the rule that an automatic end keeps a full pitch from a hand-routed end. Named by the reviewer in round 1; it was missing here. The lower of the two no longer touches the join: its arrowhead ends about 5 px short of the diamond's sloping outline (round 5's finding; in "before" both heads were on the corner). Accepted by the operator for this task, the real fix is T-1561 |
 | ladder after-panel-note | the note, the tip, Reset routing / Clear ports / Reverse | ok | ok | ok | panel scrolled to the note: five lines whole, the tip and the three buttons under it. At 1024 the UNSCROLLED shot (`ladder-after-panel-1024`) ends inside the note's fourth line: the panel is shorter than the section there and scrolls (its scrollbar is in the shot) |
-| ladder after-start | the two flows leaving the lower gateway; the label "worth codifying → Level D" | ok | ok | ok | "defer" left, "worth codifying" right, both from the bottom corner, not crossing; their start marks stand about 4 px beside the corner's point (two ends spread on a diamond's corner, as at the upper gateway before and after); the label whole on its run |
+| ladder after-start | the two flows leaving the lower gateway; the label "worth codifying → Level D" | ok | ok | ok | "defer" left, "worth codifying" right, both from the bottom corner, not crossing; their start marks stand about 4 px beside the corner's point (two ends spread on a diamond's corner). At the UPPER gateway "same class 2+ times" now leaves 9 px beside "systemic" (4 px in "before") and its start mark stands about 5 px clear of the diamond: not the same as before, as this row first said (round 5's finding; accepted for this task, T-1561); the label whole on its run |
 | all after | toolbar, palette, properties panel, Mode badge | ok | ok | ok | untouched by this change |
 
 Read control by control: `ladder-after-focus-1440`, `ladder-after-panel-1440`, `ladder-after-fit-1024`,
@@ -379,7 +379,7 @@ The five flows, the ids, the labels, inception and harvest: met at every width. 
 3. Note: in the focus shots at 1024 and 1440 the label "worth codifying → Level D" lay under the sticky lane
    header (scroll position). Focus shots retaken further left; `ladder-*-start-<w>` added (read at 1024).
 4. Note: the start marks of the two flows at the gateway's bottom corner stand about 4 px beside the corner's
-   point. Named above; the same at the upper gateway before and after.
+   point. Named above. (This note first said "the same at the upper gateway before and after": wrong, see round 5.)
 
 **Review, round 2 (2026-12-05, rung 3, revision 8066bdd89): amber.** Everything met except one shot:
 `ladder-after-start-1024.png` showed the label as "worth codifying →", its end under the properties panel, so at
@@ -407,6 +407,17 @@ around the route that is tested against the flow's own step had no record and no
 recorded on the 24 corpus maps and 13 foreign fixtures after open, Clean layout and its undo). That is a change of
 this task's code after the reviewed revision, so the verdict is void and round 5 judges the same shots again. The
 census should have been run before the first review: it is a core leg and takes a second.
+
+**Review, round 5 (2026-12-05 late, rung 3, revision 14f6c4b67): amber.** Everything met but one trade the
+reviewer named: with the 8 px rule, a flow end that shares a gateway's corner with a hand-routed end is shifted
+further along the corner and stands about 5 px clear of the diamond's sloping outline (harvest: the lower flow into
+the join's left corner; ladder: the start of "same class 2+ times" at the upper gateway). The two ends are clearly
+two now (better); one no longer touches its shape (worse). The reviewer offered a fix or the operator's acceptance,
+with a restatement. **Operator, 2026-12-06:** asked to choose between accepting the trade (my recommendation), switching
+the rule off on gateways, and the real fix now, answered "proceed as you see fit". Taken as acceptance of the
+recommendation: the criterion carries the reviewer's restatement word for word, the two rows above say what the
+shots show, and the real fix (draw a shifted end up to the gateway's outline, which also cures the old 4 px gaps)
+is T-1561. No code and no shots changed for round 6.
 
 Seen and not this task's: selecting a flow moves flow labels (the selected "worth codifying" label stands above its
 run in `ladder-after-panel-*`, under it in `ladder-after-focus-*`); present before this change, on every flow: T-1560.
