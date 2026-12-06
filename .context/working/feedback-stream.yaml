@@ -25111,3 +25111,21 @@ scan_id: R-00b1c576
 task_id: T-1459
 payload:
   task_file: .tasks/active/T-1459-routing-a-flow-into-a-steps-far-side-is-.md
+---
+kind: scan_emitted
+timestamp: '2026-12-06T13:24:40Z'
+scan_id: R-9a3d6abf
+task_id: T-1556
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-06T13:24:40Z'
+scan_id: R-9a3d6abf
+task_id: T-1556
+payload:
+  task_file: .tasks/active/T-1556-a-steps-id-or-task-tag-is-half-hidden-by.md

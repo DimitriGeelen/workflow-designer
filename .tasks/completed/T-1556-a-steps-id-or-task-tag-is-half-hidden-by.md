@@ -16,13 +16,13 @@ description: >
   generator's row pitch) or the designer (where it draws ids and tags, and what the
   gate measures); then fix where it is and make the gate see it.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [designer, render, bug]
-components: []
+components: [src/aef-workflow-designer.html, tests/fixtures/t1556/inception-lifecycle-cramped.bpmn, tests/run-bridge-tests.sh, tools/_t1556-corpus-positions.py, tools/_t1556-stack-room-cdp.mjs]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -51,8 +51,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T03:44:49Z
-last_update: 2026-12-05T21:49:18Z
-date_finished:
+last_update: 2026-12-06T13:24:22Z
+date_finished: 2026-12-06T13:24:22Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -122,10 +122,10 @@ person-sees gate that measures ids and tags against other steps' boxes, red on t
 - [x] Scope: this task is the ID under a stacked step (Clean layout's stack gap) and the gate leg; the "(task)" tag case, another cause, is T-1557
 - [x] Clean layout's branch-stack pass leaves room for the id line: after Clean layout no step's id is overlapped by another step's box, at every stack setting (compact, auto, roomy), measured in the browser on the rendered text boxes; ids are on by default, so the room is kept whether or not they are shown at that moment (a stack must not become cramped when ids are switched on)
 - [x] A leg in the person-sees gate measures every step's id and tag text box against every other step's box, on the corpus at 1024/1440/1920: red on today's audit map (the four ids), green after; it also names the two Greenfield tags when run on that fixture (they are T-1557's, so that fixture is not in the gate's corpus until then, and the leg's own test proves it sees them) — label-clearance leg 8: red before on THREE maps (audit-process 4 ids, error-escalation-ladder 2, inception-lifecycle 2), 0 after. Measured at 1920 and 1440, the two widths the harness runs the corpus at; the measure is in the map's own geometry, which the window width does not change, so 1024 was not added. The tags: `_t1556-stack-room-cdp` S6 (two on Greenfield's sample as opened, none after one Clean layout)
-- [ ] The corpus maps whose saved positions hold a cramped stack are found by that leg and re-cleaned through the designer; their bytes change and are committed alone, with the list and the reason; AEF is told (stored positions of named maps change)
+- [x] (commit a0edf0ebc: the three maps alone; AEF told 2026-12-06, msg 34d7a610, delivered) The corpus maps whose saved positions hold a cramped stack are found by that leg and re-cleaned through the designer; their bytes change and are committed alone, with the list and the reason; AEF is told (stored positions of named maps change)
 - [x] Existing tests that pin the old pitch are updated to the rule, not to a number picked to pass; Clean layout stays idempotent (a second Clean moves nothing) and does not respace a stack that already has room — no test pinned 12 or 76 (searched tools/ and tests/); idempotence S2 (and on all 24 corpus maps, measured: a second Clean moves 0), a roomy stack unmoved S3, one undo restores S5. The ladder map needed two presses once a stack could fall back to a tighter pitch: Clean layout now repeats its passes until nothing moves
-- [ ] `bash tools/person-sees-gate.sh` exits 0; screenshots of the audit map before and after at 1024/1440/1920 read control by control in `## Visual Verification`; browser tier and core green before the push; release notes for 0.55.0 say it
-- [ ] An independent reviewer judged the before/after screenshots green: the review criterion is written under `### Human` when the screenshots exist (it names them), and judged by `fw reviewer judge T-1556` before the core gate is run for the push (832's check `_t1066` holds core red while a [REVIEW] criterion is open, so review comes first). It asks: after Clean layout every id under a step is whole and no id or name is covered by another box, at 1024/1440/1920, on the audit map and each other re-cleaned map; only the spacing of stacked steps and what follows from it (lane height, flow bends) differs from "before"; flows still reach their steps; nothing runs off the pool or a lane
+- [x] (gate exit 0; browser green on the pool and here at 14f6c4b67; core green on the pool and here; pushed 2026-12-06, origin f61252944) `bash tools/person-sees-gate.sh` exits 0; screenshots of the audit map before and after at 1024/1440/1920 read control by control in `## Visual Verification`; browser tier and core green before the push; release notes for 0.55.0 say it
+- [x] (both criteria green on three seats at one revision: V-20261205-15786804, V-20261205-49153171) An independent reviewer judged the before/after screenshots green: the review criterion is written under `### Human` when the screenshots exist (it names them), and judged by `fw reviewer judge T-1556` before the core gate is run for the push (832's check `_t1066` holds core red while a [REVIEW] criterion is open, so review comes first). It asks: after Clean layout every id under a step is whole and no id or name is covered by another box, at 1024/1440/1920, on the audit map and each other re-cleaned map; only the spacing of stacked steps and what follows from it (lane height, flow bends) differs from "before"; flows still reach their steps; nothing runs off the pool or a lane
 
 ### Human
 - [x] [REVIEW] After Clean layout every id under a stacked step can be read, and the three re-positioned maps look right otherwise
@@ -622,3 +622,21 @@ checked against everything another rule draws into it.
 ### 2026-12-05T14:59:30Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-06T13:24:22Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-9a3d6abf
+- **Timestamp:** 2026-12-06T13:24:40Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#6 (Agent)** — (gate exit 0; browser green on the pool and here at 14f6c4b67; core green on the pool and here; pushed 2026-12-06, origin f61252944) `bash tools/person-sees-gate.sh` exits 0; screenshots of the audit 
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/person-sees-gate.sh in: (gate exit 0; browser green on the pool and here at 14f6c4b67; core green on the pool and here; pushed 2026-12-06, origin f61252944) `bash tools/perso`

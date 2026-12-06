@@ -1,0 +1,325 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1556: A step's id or (task) tag is half hidden by the box of the step below it when steps are stacked close (audit-process: 4 ids; Greenfield sample: 2 tags)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-06T13:24:48Z
+# ============================================================================
+
+task_id: T-1556
+task_name: "A step's id or (task) tag is half hidden by the box of the step below it when steps are stacked close (audit-process: 4 ids; Greenfield sample: 2 tags)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-05T03:44:49Z
+completed: 2026-12-06T13:24:22Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-05T17:03:40+01:00
+last_commit: 2026-12-05T22:49:18+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  Clean layout leaves the id under a stacked step its room — 16/20/28 px, a tighter fallback for a hemmed-in stack, passes repeated until nothing moves. three corpus maps get Clean layout's positions, and nothing else — their stacked steps' ids were under the next box. person-sees gate exit 0 (275 s); the review criterion written, naming the before/after screenshots. reviewer verdict. review round 1 (amber) acted on — auto gap 18 not 20, a stacked step's id keeps its room toward the lane line, two checks for the findings. reviewer verdict (codex seat codex, recorded by the runtime). reviewer verdict (antigravity seat antigravity, recorded by the runtime). review round 2 green on all three seats (claude-code, codex, antigravity), applied by fw reviewer verdict apply. browser gate red on the pool and here at 23e0c3b3f (authority marker of the ladder map's step D crossed by its own incoming flow, _t1069 M1/M2) — not closed, not pushed; state and next steps recorded. criterion 2 and evidence for the id's place when another step's box is in its way — shots of the three maps as saved before the task, uncleaned, before/after at 1024/1440/1920; why the rule is in the drawing and not in the stack spacing; state updated (the red leg is fixed by T-1459). review of criterion 2 amber acted on — an id that has to move stands directly beside its own step, at the box's lower edge and inside its height, before the places off the lower corner are tried (six ids on the three uncleaned maps could be taken for the next step's); 7 ids move, no name or tag; harness, label clearance and person-sees gate green on this source; uncleaned-after shots retaken and read at each width. criterion 2 round 2 recorded (ids met; two ladder differences of T-1459 were not named: named now, step 4 points to the row); criterion 1 and today's drawing stated. criterion 2 round 3 recorded; the reviewer's restatement taken (the 'defer' label named, three flow labels in ladder). criterion 2 green on three seats (V-20261205-ab304fcf), applied; the ledger withdrew criterion 1's verdict (the work changed since a0edf0ebc), so all of criterion 1's shots are taken again (before: 0.55.0-be.1 on the maps as saved before; after: the designer now on the maps as saved now), its steps say what they show, T-1459's routing differences named as not judged here; shots read are listed with their widths. criterion 2's verdict withdrawn by the ledger too (criterion 1's new shots are work changed after its revision); both criteria go to the reviewer together, on one revision. both criteria green on three seats (claude-code, codex, antigravity) at one revision, applied by fw reviewer verdict apply (V-20261205-15786804, V-20261205-49153171)
+
+# Key outcomes
+outcomes:
+  - 'Scope: this task is the ID under a stacked step (Clean layout''s stack gap) and the gate leg; the "(task)" tag case, another cause, is T-1557'
+  - 'Clean layout''s branch-stack pass leaves room for the id line: after Clean layout no step''s id is overlapped by another step''s box, at every stack setting (compact, auto, roomy), measured in the browser on the rendered text boxes; ids are on by default, so the room is kept whether or not they are shown at that moment (a stack must not become cramped when ids are switched on)'
+  - 'A leg in the person-sees gate measures every step''s id and tag text box against every other step''s box, on the corpus at 1024/1440/1920: red on today''s audit map (the four ids), green after; it also names the two Greenfield tags when run on that fixture (they are T-1557''s, so that fixture is not in the gate''s corpus until then, and the leg''s own test proves it sees them) — label-clearance leg 8: red before on THREE maps (audit-process 4 ids, error-escalation-ladder 2, inception-lifecycle 2), 0 after. Measured at 1920 and 1440, the two widths the harness runs the corpus at; the measure is in the map''s own geometry, which the window width does not change, so 1024 was not added. The tags: `_t1556-stack-room-cdp` S6 (two on Greenfield''s sample as opened, none after one Clean layout)'
+  - '(commit a0edf0ebc: the three maps alone; AEF told 2026-12-06, msg 34d7a610, delivered) The corpus maps whose saved positions hold a cramped stack are found by that leg and re-cleaned through the designer; their bytes change and are committed alone, with the list and the reason; AEF is told (stored positions of named maps change)'
+  - 'Existing tests that pin the old pitch are updated to the rule, not to a number picked to pass; Clean layout stays idempotent (a second Clean moves nothing) and does not respace a stack that already has room — no test pinned 12 or 76 (searched tools/ and tests/); idempotence S2 (and on all 24 corpus maps, measured: a second Clean moves 0), a roomy stack unmoved S3, one undo restores S5. The ladder map needed two presses once a stack could fall back to a tighter pitch: Clean layout now repeats its passes until nothing moves'
+  - '(gate exit 0; browser green on the pool and here at 14f6c4b67; core green on the pool and here; pushed 2026-12-06, origin f61252944) `bash tools/person-sees-gate.sh` exits 0; screenshots of the audit map before and after at 1024/1440/1920 read control by control in `## Visual Verification`; browser tier and core green before the push; release notes for 0.55.0 say it'
+  - '(both criteria green on three seats at one revision: V-20261205-15786804, V-20261205-49153171) An independent reviewer judged the before/after screenshots green: the review criterion is written under `### Human` when the screenshots exist (it names them), and judged by `fw reviewer judge T-1556` before the core gate is run for the push (832''s check `_t1066` holds core red while a [REVIEW] criterion is open, so review comes first). It asks: after Clean layout every id under a step is whole and no id or name is covered by another box, at 1024/1440/1920, on the audit map and each other re-cleaned map; only the spacing of stacked steps and what follows from it (lane height, flow bends) differs from "before"; flows still reach their steps; nothing runs off the pool or a lane'
+  - '[REVIEW] After Clean layout every id under a stacked step can be read, and the three re-positioned maps look right otherwise'
+  - '[REVIEW] On a map nobody has cleaned, an id that would lie under another step''s box stands beside its step and can be read'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'criterion 2 and evidence for the id''s place when another step''s box is in its way — shots of the three maps as saved before the task, uncleaned, before/after at 1024/1440/1920; why the rule is in the drawing and not in the stack spacing; state updated (the red leg is fixed by T-1459)'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/project/learnings.yaml'
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1556/AC1-judge-t-1556-r3-9da9bea268f8.md'
+  - '.context/reviews/evidence/T-1556/AC1-judge-t-1556-r5-antigravity-3916502bd888.md'
+  - '.context/reviews/evidence/T-1556/AC1-judge-t-1556-r5-antigravity-efc38f66cc36.md'
+  - '.context/reviews/evidence/T-1556/AC1-judge-t-1556-r5-claude-code-5a91daf33d6a.md'
+  - '.context/reviews/evidence/T-1556/AC1-judge-t-1556-r5-claude-code-e83d391eb498.md'
+  - '.context/reviews/evidence/T-1556/AC1-judge-t-1556-r5-codex-2eaafbabadd9.md'
+  - '.context/reviews/evidence/T-1556/AC1-judge-t-1556-r5-codex-61123ffb8b46.md'
+  - '.context/reviews/evidence/T-1556/AC2-judge-t-1556-r5-antigravity-9df260e8e938.md'
+  - '.context/reviews/evidence/T-1556/AC2-judge-t-1556-r5-antigravity-efc38f66cc36.md'
+  - '.context/reviews/evidence/T-1556/AC2-judge-t-1556-r5-claude-code-3856c396062b.md'
+  - '.context/reviews/evidence/T-1556/AC2-judge-t-1556-r5-claude-code-7b2504bc676e.md'
+  - '.context/reviews/evidence/T-1556/AC2-judge-t-1556-r5-claude-code-8067269fee96.md'
+  - '.context/reviews/evidence/T-1556/AC2-judge-t-1556-r5-claude-code-e7969d682534.md'
+  - '.context/reviews/evidence/T-1556/AC2-judge-t-1556-r5-claude-code-e83d391eb498.md'
+  - '.context/reviews/evidence/T-1556/AC2-judge-t-1556-r5-codex-2eaafbabadd9.md'
+  - '.context/reviews/evidence/T-1556/AC2-judge-t-1556-r5-codex-83a209365ece.md'
+  - '.context/reviews/evidence/T-1556/audit-after-stack-1024-judge-t-1556-r3-9da9bea268f8.png'
+  - '.context/reviews/evidence/T-1556/audit-after-stack-1440-stack-x3-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/audit-after-stack-1920-enlarged-judge-t-1556-r5-claude-code-5a91daf33d6a.png'
+  - '.context/reviews/evidence/T-1556/audit-after-stack-1920-join-enlarged-judge-t-1556-r3-9da9bea268f8.png'
+  - '.context/reviews/evidence/T-1556/audit-after-stack-1920-judge-t-1556-r3-9da9bea268f8.png'
+  - '.context/reviews/evidence/T-1556/audit-after-stack-1920-judge-t-1556-r5-claude-code-5a91daf33d6a.png'
+  - '.context/reviews/evidence/T-1556/audit-after-stack-join-1024-1920-stacklow-x5-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/audit-after-stacklow-1024-judge-t-1556-r5-claude-code-5a91daf33d6a.png'
+  - '.context/reviews/evidence/T-1556/audit-after-stacklow-1024-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/audit-before-stack-1920-join-enlarged-judge-t-1556-r3-9da9bea268f8.png'
+  - '.context/reviews/evidence/T-1556/audit-before-stack-1920-judge-t-1556-r3-9da9bea268f8.png'
+  - '.context/reviews/evidence/T-1556/audit-before-stack-1920-judge-t-1556-r5-claude-code-5a91daf33d6a.png'
+  - '.context/reviews/evidence/T-1556/audit-stack-1024-join-before-after-enlarged-judge-t-1556-r5-claude-code-5a91daf33d6a.png'
+  - '.context/reviews/evidence/T-1556/audit-uncleaned-1024-before-over-after-x3-judge-t-1556-r5-claude-code-7b2504bc676e.png'
+  - '.context/reviews/evidence/T-1556/audit-uncleaned-1440-before-left-after-right-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/audit-uncleaned-after-1024-judge-t-1556-r5-claude-code-3856c396062b.png'
+  - '.context/reviews/evidence/T-1556/audit-uncleaned-after-1024-judge-t-1556-r5-claude-code-8067269fee96.png'
+  - '.context/reviews/evidence/T-1556/audit-uncleaned-after-1440-judge-t-1556-r5-claude-code-e7969d682534.png'
+  - '.context/reviews/evidence/T-1556/audit-uncleaned-after-1440-stack-enlarged-judge-t-1556-r5-claude-code-e7969d682534.png'
+  - '.context/reviews/evidence/T-1556/audit-uncleaned-after-1440-stack-x3-judge-t-1556-r5-claude-code-8067269fee96.png'
+  - '.context/reviews/evidence/T-1556/audit-uncleaned-after-1920-judge-t-1556-r5-claude-code-7b2504bc676e.png'
+  - '.context/reviews/evidence/T-1556/audit-uncleaned-before-1440-judge-t-1556-r5-claude-code-e7969d682534.png'
+  - '.context/reviews/evidence/T-1556/audit-uncleaned-lower-stack-3-widths-before-left-after-right-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/inception-after-stack-1440-defer-enlarged-judge-t-1556-r3-9da9bea268f8.png'
+  - '.context/reviews/evidence/T-1556/inception-after-stack-1440-judge-t-1556-r3-9da9bea268f8.png'
+  - '.context/reviews/evidence/T-1556/inception-after-stack-1440-judge-t-1556-r5-claude-code-5a91daf33d6a.png'
+  - '.context/reviews/evidence/T-1556/inception-before-stack-1440-judge-t-1556-r3-9da9bea268f8.png'
+  - '.context/reviews/evidence/T-1556/inception-before-stack-1440-judge-t-1556-r5-claude-code-5a91daf33d6a.png'
+  - '.context/reviews/evidence/T-1556/inception-fit-1920-after-over-before-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/inception-stack-1024-after-over-before-x3-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/inception-stack-1920-before-after-enlarged-judge-t-1556-r5-claude-code-5a91daf33d6a.png'
+  - '.context/reviews/evidence/T-1556/inception-uncleaned-1024-lower-before-left-after-right-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/inception-uncleaned-1440-before-over-after-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/inception-uncleaned-1440-before-over-after-x3-judge-t-1556-r5-claude-code-7b2504bc676e.png'
+  - '.context/reviews/evidence/T-1556/inception-uncleaned-after-1440-judge-t-1556-r5-claude-code-3856c396062b.png'
+  - '.context/reviews/evidence/T-1556/inception-uncleaned-after-1440-judge-t-1556-r5-claude-code-e7969d682534.png'
+  - '.context/reviews/evidence/T-1556/inception-uncleaned-after-1440-stack-enlarged-judge-t-1556-r5-claude-code-e7969d682534.png'
+  - '.context/reviews/evidence/T-1556/inception-uncleaned-after-1440-stack-x3-judge-t-1556-r5-claude-code-8067269fee96.png'
+  - '.context/reviews/evidence/T-1556/inception-uncleaned-before-1440-judge-t-1556-r5-claude-code-e7969d682534.png'
+  - '.context/reviews/evidence/T-1556/ladder-after-fit-1920-enlarged-judge-t-1556-r5-claude-code-5a91daf33d6a.png'
+  - '.context/reviews/evidence/T-1556/ladder-after-fit-1920-judge-t-1556-r5-claude-code-5a91daf33d6a.png'
+  - '.context/reviews/evidence/T-1556/ladder-after-stack-1440-judge-t-1556-r3-9da9bea268f8.png'
+  - '.context/reviews/evidence/T-1556/ladder-after-stack-1920-judge-t-1556-r5-claude-code-5a91daf33d6a.png'
+  - '.context/reviews/evidence/T-1556/ladder-before-stack-1920-judge-t-1556-r5-claude-code-5a91daf33d6a.png'
+  - '.context/reviews/evidence/T-1556/ladder-fit-1920-after-over-before-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/ladder-stack-1920-after-left-before-right-x3-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-1024-before-over-after-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-1920-before-over-after-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-1920-before-over-after-x2-judge-t-1556-r5-claude-code-7b2504bc676e.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-1920-defer-label-before-over-after-enlarged-judge-t-1556-r5-claude-code-3856c396062b.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-1920-differences-marked-judge-t-1556-r5-claude-code-7b2504bc676e.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-1920-flows-before-over-after-enlarged-judge-t-1556-r5-claude-code-8067269fee96.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-after-1024-judge-t-1556-r5-claude-code-7b2504bc676e.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-after-1440-judge-t-1556-r5-claude-code-e7969d682534.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-after-1440-stack-enlarged-judge-t-1556-r5-claude-code-e7969d682534.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-after-1440-stack-x3-judge-t-1556-r5-claude-code-8067269fee96.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-after-1920-judge-t-1556-r5-claude-code-3856c396062b.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-after-1920-judge-t-1556-r5-claude-code-8067269fee96.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-after-1920-stack-x2-judge-t-1556-r5-claude-code-3856c396062b.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-after-D-id-3-widths-x4-judge-t-1556-r5-claude-code-e83d391eb498.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-before-1440-judge-t-1556-r5-claude-code-e7969d682534.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-before-1920-judge-t-1556-r5-claude-code-3856c396062b.png'
+  - '.context/reviews/evidence/T-1556/ladder-uncleaned-before-1920-judge-t-1556-r5-claude-code-8067269fee96.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.editor-versions/audit-process/index.json'
+  - '.editor-versions/audit-process/v4.bpmn'
+  - '.editor-versions/audit-process/v4.png'
+  - '.editor-versions/error-escalation-ladder/index.json'
+  - '.editor-versions/error-escalation-ladder/v6.bpmn'
+  - '.editor-versions/error-escalation-ladder/v6.png'
+  - '.fabric/components/tests-fixtures-t1556-inception-lifecycle-cramped.yaml'
+  - '.fabric/components/tools-_t1556-corpus-positions.yaml'
+  - '.fabric/components/tools-_t1556-stack-room-cdp.yaml'
+  - '.tasks/active/T-1556-a-steps-id-or-task-tag-is-half-hidden-by.md'
+  - '.tasks/active/T-1557-a-foreign-steps-task-tag-is-covered-by-t.md'
+  - '.tasks/active/T-1558-two-flows-end-on-the-same-point-of-a-ste.md'
+  - '.tasks/active/T-1559-the-id-under-a-step-at-the-bottom-of-a-l.md'
+  - 'docs/releases/FIELD-EVIDENCE-0.55.0.md'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'docs/reports/T-1556-evidence/audit-after-1024.png'
+  - 'docs/reports/T-1556-evidence/audit-after-1440.png'
+  - 'docs/reports/T-1556-evidence/audit-after-1920.png'
+  - 'docs/reports/T-1556-evidence/audit-after-fit-1024.png'
+  - 'docs/reports/T-1556-evidence/audit-after-fit-1440.png'
+  - 'docs/reports/T-1556-evidence/audit-after-fit-1920.png'
+  - 'docs/reports/T-1556-evidence/audit-after-stack-1024.png'
+  - 'docs/reports/T-1556-evidence/audit-after-stack-1440.png'
+  - 'docs/reports/T-1556-evidence/audit-after-stack-1920.png'
+  - 'docs/reports/T-1556-evidence/audit-after-stacklow-1024.png'
+  - 'docs/reports/T-1556-evidence/audit-before-1024.png'
+  - 'docs/reports/T-1556-evidence/audit-before-1440.png'
+  - 'docs/reports/T-1556-evidence/audit-before-1920.png'
+  - 'docs/reports/T-1556-evidence/audit-before-fit-1024.png'
+  - 'docs/reports/T-1556-evidence/audit-before-fit-1440.png'
+  - 'docs/reports/T-1556-evidence/audit-before-fit-1920.png'
+  - 'docs/reports/T-1556-evidence/audit-before-stack-1024.png'
+  - 'docs/reports/T-1556-evidence/audit-before-stack-1440.png'
+  - 'docs/reports/T-1556-evidence/audit-before-stack-1920.png'
+  - 'docs/reports/T-1556-evidence/audit-before-stacklow-1024.png'
+  - 'docs/reports/T-1556-evidence/audit-uncleaned-after-1024.png'
+  - 'docs/reports/T-1556-evidence/audit-uncleaned-after-1440.png'
+  - 'docs/reports/T-1556-evidence/audit-uncleaned-after-1920.png'
+  - 'docs/reports/T-1556-evidence/audit-uncleaned-before-1024.png'
+  - 'docs/reports/T-1556-evidence/audit-uncleaned-before-1440.png'
+  - 'docs/reports/T-1556-evidence/audit-uncleaned-before-1920.png'
+  - 'docs/reports/T-1556-evidence/inception-after-1024.png'
+  - 'docs/reports/T-1556-evidence/inception-after-1440.png'
+  - 'docs/reports/T-1556-evidence/inception-after-1920.png'
+  - 'docs/reports/T-1556-evidence/inception-after-fit-1024.png'
+  - 'docs/reports/T-1556-evidence/inception-after-fit-1440.png'
+  - 'docs/reports/T-1556-evidence/inception-after-fit-1920.png'
+  - 'docs/reports/T-1556-evidence/inception-after-stack-1024.png'
+  - 'docs/reports/T-1556-evidence/inception-after-stack-1440.png'
+  - 'docs/reports/T-1556-evidence/inception-after-stack-1920.png'
+  - 'docs/reports/T-1556-evidence/inception-before-1024.png'
+  - 'docs/reports/T-1556-evidence/inception-before-1440.png'
+  - 'docs/reports/T-1556-evidence/inception-before-1920.png'
+  - 'docs/reports/T-1556-evidence/inception-before-fit-1024.png'
+  - 'docs/reports/T-1556-evidence/inception-before-fit-1440.png'
+  - 'docs/reports/T-1556-evidence/inception-before-fit-1920.png'
+  - 'docs/reports/T-1556-evidence/inception-before-stack-1024.png'
+  - 'docs/reports/T-1556-evidence/inception-before-stack-1440.png'
+  - 'docs/reports/T-1556-evidence/inception-before-stack-1920.png'
+  - 'docs/reports/T-1556-evidence/inception-uncleaned-after-1024.png'
+  - 'docs/reports/T-1556-evidence/inception-uncleaned-after-1440.png'
+  - 'docs/reports/T-1556-evidence/inception-uncleaned-after-1920.png'
+  - 'docs/reports/T-1556-evidence/inception-uncleaned-before-1024.png'
+  - 'docs/reports/T-1556-evidence/inception-uncleaned-before-1440.png'
+  - 'docs/reports/T-1556-evidence/inception-uncleaned-before-1920.png'
+  - 'docs/reports/T-1556-evidence/ladder-after-1024.png'
+  - 'docs/reports/T-1556-evidence/ladder-after-1440.png'
+  - 'docs/reports/T-1556-evidence/ladder-after-1920.png'
+  - 'docs/reports/T-1556-evidence/ladder-after-fit-1024.png'
+  - 'docs/reports/T-1556-evidence/ladder-after-fit-1440.png'
+  - 'docs/reports/T-1556-evidence/ladder-after-fit-1920.png'
+  - 'docs/reports/T-1556-evidence/ladder-after-stack-1024.png'
+  - 'docs/reports/T-1556-evidence/ladder-after-stack-1440.png'
+  - 'docs/reports/T-1556-evidence/ladder-after-stack-1920.png'
+  - 'docs/reports/T-1556-evidence/ladder-before-1024.png'
+  - 'docs/reports/T-1556-evidence/ladder-before-1440.png'
+  - 'docs/reports/T-1556-evidence/ladder-before-1920.png'
+  - 'docs/reports/T-1556-evidence/ladder-before-fit-1024.png'
+  - 'docs/reports/T-1556-evidence/ladder-before-fit-1440.png'
+  - 'docs/reports/T-1556-evidence/ladder-before-fit-1920.png'
+  - 'docs/reports/T-1556-evidence/ladder-before-stack-1024.png'
+  - 'docs/reports/T-1556-evidence/ladder-before-stack-1440.png'
+  - 'docs/reports/T-1556-evidence/ladder-before-stack-1920.png'
+  - 'docs/reports/T-1556-evidence/ladder-uncleaned-after-1024.png'
+  - 'docs/reports/T-1556-evidence/ladder-uncleaned-after-1440.png'
+  - 'docs/reports/T-1556-evidence/ladder-uncleaned-after-1920.png'
+  - 'docs/reports/T-1556-evidence/ladder-uncleaned-before-1024.png'
+  - 'docs/reports/T-1556-evidence/ladder-uncleaned-before-1440.png'
+  - 'docs/reports/T-1556-evidence/ladder-uncleaned-before-1920.png'
+  - 'examples/aef-processes/rendered/audit-process.bpmn'
+  - 'examples/aef-processes/rendered/error-escalation-ladder.bpmn'
+  - 'examples/aef-processes/rendered/inception-lifecycle.bpmn'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/fixtures/t1556/audit-process-cramped.bpmn'
+  - 'tests/fixtures/t1556/error-escalation-ladder-cramped.bpmn'
+  - 'tests/fixtures/t1556/inception-lifecycle-cramped.bpmn'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1256-label-clearance-cdp.mjs'
+  - 'tools/_t1556-corpus-positions.py'
+  - 'tools/_t1556-stack-room-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-05T17:03:40'
+    action: 'T-1556: Clean layout leaves the id under a stacked step its room — 16/20/28 px, a tighter fallback for a hemmed-in stack, passes repeated until nothing moves'
+  - time: '2026-12-05T17:03:50'
+    action: 'T-1556: three corpus maps get Clean layout''s positions, and nothing else — their stacked steps'' ids were under the next box'
+  - time: '2026-12-05T17:05:57'
+    action: 'T-1556: person-sees gate exit 0 (275 s); the review criterion written, naming the before/after screenshots'
+  - time: '2026-12-05T17:09:35'
+    action: 'T-1556: reviewer verdict'
+  - time: '2026-12-05T17:26:31'
+    action: 'T-1556: review round 1 (amber) acted on — auto gap 18 not 20, a stacked step''s id keeps its room toward the lane line, two checks for the findings'
+  - time: '2026-12-05T17:26:40'
+    action: 'T-1556: three corpus maps get Clean layout''s positions, and nothing else — their stacked steps'' ids were under the next box'
+  - time: '2026-12-05T17:29:18'
+    action: 'T-1556: reviewer verdict'
+  - time: '2026-12-05T17:30:41'
+    action: 'T-1556: reviewer verdict (codex seat codex, recorded by the runtime)'
+  - time: '2026-12-05T17:34:08'
+    action: 'T-1556: reviewer verdict (antigravity seat antigravity, recorded by the runtime)'
+  - time: '2026-12-05T17:34:36'
+    action: 'T-1556: review round 2 green on all three seats (claude-code, codex, antigravity), applied by fw reviewer verdict apply'
+  - time: '2026-12-05T17:58:50'
+    action: 'T-1556: browser gate red on the pool and here at 23e0c3b3f (authority marker of the ladder map''s step D crossed by its own incoming flow, _t1069 M1/M2) — not closed, not pushed; state and next steps recorded'
+  - time: '2026-12-05T21:38:03'
+    action: 'T-1556: criterion 2 and evidence for the id''s place when another step''s box is in its way — shots of the three maps as saved before the task, uncleaned, before/after at 1024/1440/1920; why the rule is in the drawing and not in the stack spacing; state updated (the red leg is fixed by T-1459)'
+  - time: '2026-12-05T21:47:58'
+    action: 'T-1556: reviewer verdict'
+  - time: '2026-12-05T22:03:16'
+    action: 'T-1556: review of criterion 2 amber acted on — an id that has to move stands directly beside its own step, at the box''s lower edge and inside its height, before the places off the lower corner are tried (six ids on the three uncleaned maps could be taken for the next step''s); 7 ids move, no name or tag; harness, label clearance and person-sees gate green on this source; uncleaned-after shots retaken and read at each width'
+  - time: '2026-12-05T22:11:28'
+    action: 'T-1556: reviewer verdict'
+  - time: '2026-12-05T22:15:52'
+    action: 'T-1556: criterion 2 round 2 recorded (ids met; two ladder differences of T-1459 were not named: named now, step 4 points to the row); criterion 1 and today''s drawing stated'
+  - time: '2026-12-05T22:22:37'
+    action: 'T-1556: reviewer verdict'
+  - time: '2026-12-05T22:27:40'
+    action: 'T-1556: criterion 2 round 3 recorded; the reviewer''s restatement taken (the ''defer'' label named, three flow labels in ladder)'
+  - time: '2026-12-05T22:29:48'
+    action: 'T-1556: reviewer verdict'
+  - time: '2026-12-05T22:30:56'
+    action: 'T-1556: reviewer verdict (codex seat codex, recorded by the runtime)'
+  - time: '2026-12-05T22:34:36'
+    action: 'T-1556: reviewer verdict (antigravity seat antigravity, recorded by the runtime)'
+  - time: '2026-12-05T22:38:15'
+    action: 'T-1556: criterion 2 green on three seats (V-20261205-ab304fcf), applied; the ledger withdrew criterion 1''s verdict (the work changed since a0edf0ebc), so all of criterion 1''s shots are taken again (before: 0.55.0-be.1 on the maps as saved before; after: the designer now on the maps as saved now), its steps say what they show, T-1459''s routing differences named as not judged here; shots read are listed with their widths'
+  - time: '2026-12-05T22:38:28'
+    action: 'T-1556: criterion 2''s verdict withdrawn by the ledger too (criterion 1''s new shots are work changed after its revision); both criteria go to the reviewer together, on one revision'
+  - time: '2026-12-05T22:42:08'
+    action: 'T-1556: reviewer verdict'
+  - time: '2026-12-05T22:42:12'
+    action: 'T-1556: reviewer verdict'
+  - time: '2026-12-05T22:43:58'
+    action: 'T-1556: reviewer verdict (codex seat codex, recorded by the runtime)'
+  - time: '2026-12-05T22:48:10'
+    action: 'T-1556: reviewer verdict (antigravity seat antigravity, recorded by the runtime)'
+  - time: '2026-12-05T22:49:18'
+    action: 'T-1556: both criteria green on three seats (claude-code, codex, antigravity) at one revision, applied by fw reviewer verdict apply (V-20261205-15786804, V-20261205-49153171)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 31 commit(s), 2019 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [designer, render, bug]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 2019
+  commits: 32
+  files_changed: 245
+  lines_added: 6340
+  lines_removed: 899
+  footprint_refreshed_at: '2026-12-06T13:24:56Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1556-a-steps-id-or-task-tag-is-half-hidden-by.md
+generated_by: context-agent-hybrid
