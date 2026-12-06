@@ -53,7 +53,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T14:58:21Z
-last_update: 2026-12-06T13:51:35Z
+last_update: 2026-12-06T13:53:06Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -153,6 +153,17 @@ measured yet: no fixture has that).
 - [ ] An independent reviewer judged the screenshots green (`fw reviewer judge T-1557`), every change committed before the dispatch, nothing committed under this task until the verdict is applied.
 
 ### Human
+- [ ] [REVIEW] A map from another tool opens with every step inside its lane and every type tag and id readable
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1557 --criterion 1`), on the screenshots listed in `## Visual Verification`
+  **Steps:**
+  1. In `docs/reports/T-1557-evidence/` open, for each width (1024, 1440, 1920): `greenfield-before-focus-<w>.png` and `greenfield-after-focus-<w>.png`. Both show Greenfield's sample as the file is, just opened, scrolled to the steps "Open Order", "Order compleet", "Open VO (verkooporder)" and "Verkooporder compleet"; "before" in the designer of the last cut (0.55.0-be.1), "after" in the designer now
+  2. In each "before": the type tags "⟨task⟩" of "Open VO" and "Verkooporder compleet" lie under the boxes above them, those boxes hang over the lower edge of lane Tacton, and the notice says "3 nodes were drawn outside their declared lane — moved back into place" (that is the defect)
+  3. In each "after": the four steps are each wholly inside their own lane; the two type tags are whole and stand above their own steps; every id under or beside these four steps is whole; the notice has no "moved back" line
+  4. `greenfield-before-fit-<w>.png` / `greenfield-after-fit-<w>.png`: in "after" every step is inside its lane and nothing is outside the pool
+  5. `caseagile-before-fit-<w>.png` / `caseagile-after-fit-<w>.png` (a third-party file): in "after" no two steps overlap and each is inside its lane (in "before" three steps in the lower lane lie on top of each other)
+  **Not judged here:** how flows are routed and where flow labels stand; the other lines of the notice, and that the map "could use Clean layout"; text cut by the window's edge or by the sticky lane header at a given scroll position; the size of text in the "fit" shots (they are for the layout)
+  **Expected:** in every "after": each step inside its lane, the two type tags and the ids of the four steps whole, no steps on top of each other
+  **If not:** name the screenshot, the step or text, and what covers or cuts it
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -336,8 +347,69 @@ measured yet: no fixture has that).
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q "fileLaneHeight" src/aef-workflow-designer.html
+grep -q "_t1557-foreign-lanes-cdp" tests/run-bridge-tests.sh
+grep -q "T-1557" docs/releases/RELEASE-NOTES-0.55.0.md
+test -f docs/reports/T-1557-evidence/greenfield-after-focus-1440.png
+node tools/_t1557-foreign-lanes-cdp.mjs > /tmp/.t1557.out 2>&1 && grep -q "all legs passed" /tmp/.t1557.out
+node tools/_t358-byteid-thirdparty.mjs > /tmp/.t1557-t358.out 2>&1 && grep -q "11 identical, 0 drifted" /tmp/.t1557-t358.out
+
+## Visual Verification
+
+Screenshots in `docs/reports/T-1557-evidence/`, each at 1024, 1440 and 1920 (`<map>-<state>-<width>.png`). "before"
+is the designer of the last cut (0.55.0-be.1), "after" the designer now; the file is the same and is only opened
+(no Clean layout, no edit). Each shot in a fresh page with empty storage; the notices are left as they open.
+
+- `greenfield-<before|after>-focus-<w>`: Greenfield's sample at the opening zoom, scrolled to "Open VO (verkooporder)"
+- `greenfield-<before|after>-fit-<w>`: Fit whole diagram
+- `greenfield-<before|after>-open-<w>`: as it opens, not scrolled
+- `caseagile-<before|after>-fit-<w>`: the third-party file caseagile-local-ns, Fit whole diagram
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| greenfield before-focus | type tags of "Open VO" and "Verkooporder compleet" | hidden | hidden | hidden | each under the box above it ("Open Order", "Order compleet"), which hangs 24 px over lane Tacton's lower edge; the two lower steps stand 9 px under them |
+| greenfield before-focus | the notice | ok | ok | ok | first line: "3 nodes were drawn outside their declared lane — moved back into place" |
+| greenfield after-focus | the four steps and their lanes | ok | ok | ok | "Open Order" and "Order compleet" wholly in Tacton, "Open VO" and "Verkooporder compleet" wholly in Novis, a lane's width of room between the two rows as in the file |
+| greenfield after-focus | type tags ⟨task⟩ and ids of the four steps | ok | ok | ok | both tags whole above their steps; nov_1_open and nov_2_verkooporder under their boxes; tac_6_open right of the flow that leaves "Open Order" at its bottom centre; tac_7_order right of "Order compleet" |
+| greenfield after-focus | the notice | ok | ok | ok | no "moved back" line; the other three lines as before (the save note, the Clean layout offer, "declares no authority") |
+| greenfield after-fit | four lanes, every step, the pool | ok | ok | ok | lanes 170 each as in the file; every step inside its lane; the phases above the pool as before; nothing outside the pool |
+| greenfield after-open | toolbar, palette, properties panel, notices, Mode badge | ok | ok | ok | every control whole and reachable, the notice's three cards with their ✕ (read at 1024, the narrowest; the change touches none of these) |
+| caseagile before-fit | the steps of the lower lane | overlap | overlap | overlap | 11 steps "moved back": "Select 3rd party platforms", "Publish job advertisement on homepage" and "Publish job on 3rd party platforms" lie on top of each other |
+| caseagile after-fit | every step, both lanes | ok | ok | ok | laid out as the file drew it (lanes 402 and 420), no two steps overlap, each inside its lane |
+
+Read, each at the width named: `greenfield-before-focus-1024`, `greenfield-before-focus-1440`,
+`greenfield-after-focus-1024`, `greenfield-after-focus-1440`, `greenfield-after-focus-1920`,
+`greenfield-after-fit-1920`, `greenfield-after-open-1024`, `caseagile-before-fit-1440`, `caseagile-after-fit-1440`.
+The other widths of each state are held by the measurement, which does not depend on the window:
+`_t1557-foreign-lanes-cdp` L1-L7 (lanes, steps moved, steps outside their lane, captions under another step) and
+the person-sees gate (exit 0 on this source).
+
+Seen and not this task's: in `caseagile-after-fit-*` a dotted line with the file's own bends runs from "Write job
+description" up, across and down to "Complete job advertisement" (a data link of the file, kept as the file drew
+it now that those steps are not moved); the notice counts 2 links "kept … not shown yet" where "before" counted 4.
 
 ## RCA
+
+**Symptom:** in a map made by another tool, type tags lay under the box of the step above (Greenfield's sample:
+two), steps hung over their lane's lower edge, and on open the notice said steps had been "moved back into their
+lane" (Greenfield 3, kitchen-sink 5, caseagile 11, there with three steps on top of each other).
+
+**Root cause:** the import read every shape's outline from the file (`dc:Bounds`), the lanes' too, and used the
+outline of every shape except the lanes: a lane's height came only from `aef:laneMeta`, which only the designer
+writes, else 130. So the steps stood where the file put them for its own lanes while the lanes were redrawn
+shorter, and the correction for "a step drawn outside its declared lane" then moved steps into a space that was
+never theirs.
+
+**Why structurally allowed:** the import's lane check judged a step by its CENTRE, so a step hanging 24 px over
+its lane's edge passed (T-1460), and no check measured a caption against another step's box until T-1556's leg 8,
+which runs on the corpus, where every lane has a laneMeta height. Greenfield's sample was in the fixtures, in no
+"what a person sees" check. The byte-identity legs on foreign fixtures held the wrong picture in place: they
+compare with the previous release.
+
+**Prevention:** `_t1557-foreign-lanes-cdp` (L1-L7) opens both Greenfield fixtures and two third-party files and
+counts lanes against the file, steps moved, steps outside their lane box by box, and captions under another step;
+0.55.0-be.1 fails five legs. Learning recorded: when a reader takes a file's geometry for some elements, it has to
+take it for the containers too, or say that it does not.
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).

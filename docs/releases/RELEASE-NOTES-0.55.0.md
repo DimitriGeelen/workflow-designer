@@ -93,6 +93,16 @@ carries the skill for working with the designer.
     straight flow is bent. Flows crossing flows: 13 before, 11 after.
   - **Guard:** browser leg `test_t1456_routing_lanes_sides`, legs C2 (no flow through its own step, on every corpus
     map) and C3 (nothing written; the stored port applies again). 0.55.0-be.1 fails both.
+- **A map from another tool opens as the file drew it (T-1557, T-1460; found on Greenfield's sample).** A file from
+  another tool gives each lane an outline. The designer read it and did not use it: every such lane was 130 px
+  high, while the steps kept the places the file gave them for its own, taller lanes. Steps hung over their lane's
+  lower edge, the designer moved others "back into their lane" right under them, and a type tag lay under the box
+  above.
+  - **Now:** a lane with no height of ours takes the height of its own outline in the file. On Greenfield's sample
+    (lanes 170 in the file) nothing is moved on open, every step is inside its lane, and both covered type tags are
+    readable. On the two third-party test files 5 and 11 steps are no longer moved.
+  - **Maps the designer saved** carry their lane heights and open as before. AEF's maps are unaffected.
+  - **Guard:** browser leg `_t1557-foreign-lanes-cdp` (L1-L7). 0.55.0-be.1 fails five of them.
 
 ## What changes in stored maps
 
@@ -101,6 +111,9 @@ carries the skill for working with the designer.
 - **Next cut: the waypoints of some flows (T-1459).** A save writes each flow's drawn route as `di:waypoint` lines.
   For a flow that is now drawn differently (18 in AEF's maps, see above) those lines differ on the next save, and
   only those. Positions, ids, ports and stored bends are written as before.
+- **Next cut: the first save of a map from another tool (T-1557).** It writes the lane heights the file drew
+  (`aef:laneMeta height`) where it wrote 130, and the file's own positions for the steps that are no longer moved on
+  open; for those steps it keeps the file's own shapes and bends. A map already saved by the designer is unaffected.
 - **After an edit that moves steps:** on a phase row with gaps up to 10 px, the phase boundaries can now move with the
   steps (T-1535). Before, that row stayed where it was.
 - **After Clean layout (next cut):** a stack of parallel steps that stood closer than the new spacing is respaced, and

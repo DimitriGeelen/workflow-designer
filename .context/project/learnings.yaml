@@ -3110,3 +3110,9 @@ learnings:
   task: T-1459
   date: 2026-12-05
   context: Added via context agent
+- id: PL-454
+  learning: "When an importer takes a file's geometry for some elements (steps) it must take it for their containers too (lanes), or say that it does not: the designer read every outline in a foreign file and used all but the lanes', so steps stood for 170 px lanes inside 130 px ones, were 'moved back' onto each other, and tags were covered (T-1557). And byte-identity legs against the previous release hold a wrong picture in place: a deliberate change needs their differences listed by measure, not the legs loosened."
+  source: P-001
+  task: T-1557
+  date: 2026-12-06
+  context: Added via context agent

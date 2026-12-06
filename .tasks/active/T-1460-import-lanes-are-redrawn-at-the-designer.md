@@ -57,7 +57,13 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** see the description (T-1456's probe).
+**2026-12-06: this task's case is gone with T-1557** (a lane without a height of ours takes the height of its own
+outline in the file). Measured on this task's fixture, nooteboom-offerte-tot-order-with-notes: lanes 170 x 4 as in
+the file, 0 steps with their box outside their lane (7 before, Opportunity/Solution and Redesign among them), 0
+steps moved on open (`tools/_t1557-foreign-lanes-cdp.mjs` L4). What is NOT done here: the import's lane check still
+judges a step by its centre; with the file's heights no fixture reaches it any more, a file whose lanes have no
+outline still could. Close this task when T-1557 is pushed, or keep it for the centre-or-box question alone.
 
 **Problem / hypothesis:** <what we think is wrong and why>
 
