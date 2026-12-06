@@ -24,7 +24,7 @@ description: >
 status: started-work
 workflow_type: build
 current_node: frw_1_start
-owner: agent
+owner: human
 horizon: now
 tags: [designer, router, bug]
 components: []
@@ -125,7 +125,7 @@ beside it, on the step's outline.
 - [ ] A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; the export-identity legs list the rerouted flows by measure; browser and core green on the pool and here before the push
 
 ### Human
-- [x] [REVIEW] Two flows that started from one point now start from two, and nothing near them reads worse
+- [ ] [REVIEW] Two flows that started from one point now start from two, and nothing near them reads worse
   **Judged by:** the independent reviewer (`fw reviewer judge T-1558 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
   1. In `docs/reports/T-1558-evidence/` open each pair `<place>-before-x4.png` / `<place>-after-x4.png` (Export > PNG at 4x, cropped): `fabric-card` (fabric-blast-radius, "fabric card exists for file?"), `escalation-match` (the escalation map's "Matches a destructive pattern?"), `verification-owner` (verification-gate, "owner == human?")
@@ -179,7 +179,6 @@ beside it, on the step's outline.
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
-  **Reviewer verdict:** green V-20261206-40613d6d — reviewer-judge-t-1558-r3-4e07481d0b34:reviewer (rung rung-3-termlink-single-reviewer), digest b54c41f7e7f4; dispatch judge-t-1558-r3-4e07481d0b34; evidence: .context/reviews/evidence/T-1558/AC1-judge-t-1558-r3-4e07481d0b34.md, .context/reviews/evidence/T-1558/fabric-card-after-x4-judge-t-1558-r3-4e07481d0b34.png, .context/reviews/evidence/T-1558/escalation-match-after-x4-judge-t-1558-r3-4e07481d0b34.png, .context/reviews/evidence/T-1558/verification-owner-after-x4-judge-t-1558-r3-4e07481d0b34.png, .context/reviews/evidence/T-1558/escalation-1440-gateways-after-zoom-judge-t-1558-r3-4e07481d0b34.png, .context/reviews/evidence/T-1558/verification-1920-agent-gateway-left-corner-after-zoom-judge-t-1558-r3-4e07481d0b34.png; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
