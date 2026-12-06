@@ -162,12 +162,17 @@ async function main() {
       'task-gate': ['flow_3', 'flow_5', 'flow_8', 'flow_11'], 'task-lifecycle': ['flow_2', 'flow_4', 'flow_11', 'flow_12'],
       'tier0-escalation': ['flow_6', 'flow_8', 'flow_9'], 'upgrade-process': ['flow_9', 'flow_10'],
       'verification-gate': ['flow_2', 'flow_3', 'flow_5', 'flow_6', 'flow_7', 'flow_11', 'flow_13'] };
+    // T-1558 (2026-12-06, a deliberate change): no two flow ends of one step on one point; listed by measure as above.
+    const T1558_REROUTED = { 'audit-process': ['flow_2', 'flow_3', 'flow_4'], 'customer-refund': ['flow_3', 'flow_5'],
+      'error-escalation-ladder': ['flow_6', 'flow_7'], 'fabric-blast-radius': ['flow_6'], 'harvest-pipeline': ['flow_12', 'flow_14', 'flow_15'],
+      'session-handover': ['flow_4', 'flow_5'], 'task-gate': ['flow_5', 'flow_8'], 'tier0-escalation': ['flow_3'],
+      'upgrade-process': ['flow_9', 'flow_10'], 'verification-gate': ['flow_3'] };
     const maskRerouted = (f, x) => {
       const name = f.replace(/^.*\//, '').replace(/\.bpmn$/, '');
-      const ids = (T1456_REROUTED[name] || []).concat(T1459_REROUTED[name] || [], T1561_REROUTED[name] || []);
+      const ids = (T1456_REROUTED[name] || []).concat(T1459_REROUTED[name] || [], T1561_REROUTED[name] || [], T1558_REROUTED[name] || []);
       if (!ids.length) return x;
       return x.replace(/(<bpmndi:BPMNEdge\b[^>]*\sbpmnElement="([^"]+)"[^>]*>)([\s\S]*?)(<\/bpmndi:BPMNEdge>)/g,
-        (all, open, id, body, close) => ids.includes(id) ? open + body.replace(/(?:<di:waypoint\b[^>]*\/>\s*)+/, '<di:waypoint (rerouted, T-1456, T-1459 or T-1561)/>') + close : all);
+        (all, open, id, body, close) => ids.includes(id) ? open + body.replace(/(?:<di:waypoint\b[^>]*\/>\s*)+/, '<di:waypoint (rerouted, T-1456, T-1459, T-1561 or T-1558)/>') + close : all);
     };
     const noPool = f => !/<(?:[A-Za-z0-9_]+:)?participant\b/.test(readFileSync(f, 'utf8'));
     const dropPool = (f, x) => noPool(f) ? x.replace(/\n?[ \t]*<bpmn:collaboration\b[\s\S]*?<\/bpmn:collaboration>\n?/, '\n').replace(/\spoolProvenance="[^"]*"/, '') : x;

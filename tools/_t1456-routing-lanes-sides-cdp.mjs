@@ -19,6 +19,8 @@
 //      the gateway stands below the step the flow enters the bottom side again
 // Teeth: T1456_EDITOR=<the 0.44.0 designer> fails F1/F2 (and C1 where the corpus had the faults);
 // T1456_EDITOR=<the 0.55.0-be.1 designer> fails C2 (5 flows) and C3.
+//   C4 [same] T-1558: no two flow ends of one step on one point (three pairs before: fabric-blast-radius,
+//      tier0-escalation, verification-gate); the designer before T-1558 fails it
 import { readFileSync, mkdirSync, mkdtempSync, copyFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { tmpdir, homedir } from 'node:os';
@@ -141,7 +143,13 @@ const MEASURE = `(function(){
     const what = f.id + ' ' + (f.name || f.s.name + '->' + f.t.name).slice(0, 40) + ': ' + [ls > 1 ? Math.round(ls) + ' px inside its source' : '', lt > 1 ? Math.round(lt) + ' px inside its target' : ''].filter(Boolean).join(', ');
     if (e.waypoints && e.waypoints.length) authoredO.push(what + ' (waypoints set by the author)'); else O.push(what);
   }
-  return { L, S, O, authoredO, excused, wel: welInfo, prod, flows: flows.length };
+  // T-1558: P counts two flow ends of one step on one point (rounded to the pixel), whatever their roles
+  const P = [], seenEnd = {};
+  for (const f of flows) for (const [n, q] of [[f.s, f.a], [f.t, f.b]]) {
+    const k = n.id + '@' + Math.round(q.x) + ',' + Math.round(q.y);
+    if (seenEnd[k]) P.push(n.id + ' ' + seenEnd[k] + '+' + f.id + ' at ' + Math.round(q.x) + ',' + Math.round(q.y)); else seenEnd[k] = f.id;
+  }
+  return { L, S, O, P, authoredO, excused, wel: welInfo, prod, flows: flows.length };
 })()`;
 // T-1257: removeProfileDir also removes Chrome's own per-launch org.chromium.Chromium.* dir (found through the
 // profile's SingletonSocket link); a plain rmSync of the profile left one behind per load (_t1257 red, 2026-11-20).
@@ -189,7 +197,7 @@ try {
         `F3 [greenfield @${W}] at Productieorder the incoming and outgoing ends are on different sides or >= 12 px apart, and the incoming flow stays straight (T-1457)`,
         p ? `in ${p.ins.map(i => i.side + ' ' + i.at.join(',') + ' (' + i.pts + ' points)').join('; ')}; out ${p.outs.map(o => o.side + ' ' + o.at.join(',')).join('; ')}; nearest same-side gap ${Number.isFinite(p.minGap) ? p.minGap.toFixed(1) + ' px' : 'none (different sides)'}` : 'no step Productieorder');
   }
-  let Lsum = 0, Ssum = 0, flowsSum = 0; const per = [], exc = [], own = [], ownAuth = [];
+  let Lsum = 0, Ssum = 0, flowsSum = 0; const per = [], exc = [], own = [], ownAuth = [], same = [];
   for (const map of [...CORPUS, 'greenfield.bpmn']) {
     const m = await open(map, 1440);
     const tag = map.replace('.bpmn', '');
@@ -198,6 +206,7 @@ try {
     for (const x of known) exc.push(tag + ': ' + x.what + ' (known: ' + KNOWN[tag + '|' + x.name] + ')');
     Lsum += m.L.length; Ssum += m.S.length; for (const x of m.excused) exc.push(tag + ': ' + x);
     flowsSum += m.flows; for (const x of m.O) own.push(tag + ': ' + x); for (const x of m.authoredO) ownAuth.push(tag + ': ' + x);
+    for (const x of m.P) same.push(tag + ': ' + x);
     if (m.L.length || m.S.length) per.push(`${map.replace('.bpmn', '')} L${m.L.length} S${m.S.length}`);
     if (REPORT) for (const x of [...m.L.map(v => 'L ' + v), ...m.S.map(v => 'S ' + v)]) console.log(`      ${map}: ${x}`);
   }
@@ -205,6 +214,8 @@ try {
       `L ${Lsum}, S ${Ssum}${per.length ? ': ' + per.join('; ') : ''}; leaving the lane excused: ${exc.length ? exc.join(' | ') : 'none'}`);
   leg(own.length === 0 && flowsSum > 300, `C2 [${CORPUS.length} corpus maps + the fixture @1440] no flow is drawn through its own source or target (T-1459)`,
       `${own.length} of ${flowsSum} flows${own.length ? ': ' + own.slice(0, 6).join(' | ') + (own.length > 6 ? ` … (+${own.length - 6})` : '') : ''}${ownAuth.length ? '; hand-routed, listed: ' + ownAuth.join(' | ') : ''}`);
+  leg(same.length === 0, `C4 [${CORPUS.length} corpus maps + the fixture @1440] no two flow ends of one step share a point (T-1558)`,
+      same.length ? same.slice(0, 5).join(' | ') : `0 of ${flowsSum} flows`);
   // C3 (T-1459): what is stored stays stored, the panel says what is drawn, and the stored port applies again
   if (CORPUS.includes('error-escalation-ladder.bpmn')) {
     await open('error-escalation-ladder.bpmn', 1440);

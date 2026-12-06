@@ -6685,10 +6685,25 @@ function spreadOffset(edge, role, dir, node) {
   // anchors — their geometry was placed against the converging attach point.
   const groups = buildEdgeGroups();
   // T-1459: a flow drawn on other sides than its own is routed as an automatic one, so it takes its place in the spread.
-  if (routingPrefs.attach === 'middle' && !_edgeOwnSides.has(edge.id) &&
-      ((edge.waypoints && edge.waypoints.length > 0) ||
-       (edge.routingHints && Object.keys(edge.routingHints).length > 0) ||
-       typeof edge.detourY === 'number')) return 0;
+  const isHand = z => !!z && !_edgeOwnSides.has(z.id) &&
+      ((z.waypoints && z.waypoints.length > 0) || (z.routingHints && Object.keys(z.routingHints).length > 0) || typeof z.detourY === 'number');
+  // T-1558: the side's centre line, and whether an AUTOMATIC end on this side runs straight across (its route's first
+  // turn, the group's sortKey, lies on the centre line). Such an end is snapped back onto the centre line wherever the
+  // spread put it (endpointStraightSnap), so it owns the centre.
+  const sideCentre = (nd, d) => { const dd = dims(nd); return (d === 'E' || d === 'W') ? nd.y + dd.h / 2 : nd.x + dd.w / 2; };
+  const straightAuto = (lst, c) => (lst || []).some(x => Math.abs(x.sortKey - c) <= 1 && !isHand(state.edges.find(q => q.id === x.edgeId)));
+  if (routingPrefs.attach === 'middle' && isHand(edge)) {
+    // T-1558: a hand-routed end keeps the centre, unless an automatic end there runs straight across: that one will be
+    // snapped onto the centre line, so the two drew from one point (fabric-blast-radius, tier0-escalation,
+    // verification-gate). The hand-routed end then stands a pitch beside the centre, on the side its route turns to.
+    const hl = groups.get(`${role === 'source' ? edge.source : edge.target}:${dir}`) || [];
+    const me = hl.find(x => x.edgeId === edge.id && x.role === role), c = sideCentre(node, dir);
+    if (me && Math.abs(me.sortKey - c) > 1 && straightAuto(hl, c)) {
+      const half = nodeSideLength(node, dir) * 0.7 / 2, step = Math.min(channelPitch(), half);
+      return me.sortKey > c ? step : -step;
+    }
+    return 0;
+  }
   const nodeId = role === 'source' ? edge.source : edge.target;
   const groupKey = `${nodeId}:${dir}`;
   const list = groups.get(groupKey);
@@ -6717,6 +6732,11 @@ function spreadOffset(edge, role, dir, node) {
     const handRouted = x => { const z = state.edges.find(q => q.id === x.edgeId);
       return !!z && !_edgeOwnSides.has(z.id) && ((z.waypoints && z.waypoints.length > 0) || (z.routingHints && Object.keys(z.routingHints).length > 0) || typeof z.detourY === 'number'); };
     const held = list.map(handRouted);
+    // T-1558: an end that runs straight across keeps the centre line (it is snapped onto it anyway); the hand-routed
+    // ends have moved beside it (above)
+    const cc = sideCentre(node, dir);
+    if (held.some(Boolean) && Math.abs(list[idx].sortKey - cc) <= 1 &&
+        list.every((x, k) => !held[k] || Math.abs(x.sortKey - cc) > 1)) return 0;   // only when every hand-routed end turns away
     if (held.some(Boolean)) {
       const first = held.indexOf(true), last = held.lastIndexOf(true);
       const before = list.filter((x, k) => !held[k] && k < first), after = list.filter((x, k) => !held[k] && k > first);
@@ -6726,7 +6746,9 @@ function spreadOffset(edge, role, dir, node) {
     }
   }
   const outs = list.filter(x => x.role === 'source'), ins = list.filter(x => x.role === 'target');
-  if (routingPrefs.attach === 'middle' && outs.length && ins.length) {
+  // T-1558: not only a side that mixes incoming and outgoing ends. Two ends of one role, one of which runs straight
+  // across and is snapped onto the centre line, landed on one point the same way (verification-gate g_sovereign).
+  if (routingPrefs.attach === 'middle' && list.length > 1) {
     const dd = dims(node), c = (dir === 'E' || dir === 'W') ? node.y + dd.h / 2 : node.x + dd.w / 2;   // the side's centre line
     let fixed = list.filter(x => Math.abs(x.sortKey - c) <= 1);
     // Only where the fault is: where the ends actually land (a straight end snapped onto the centre line, every
@@ -6734,17 +6756,22 @@ function spreadOffset(edge, role, dir, node) {
     // spread stays (re-spreading every mixed side moved a flow label onto a line: aef-task-lifecycle 'shelved').
     const landed = list.map((x, k) => ({ x, at: fixed.includes(x) ? 0 : (k - (n - 1) / 2) * actualSpacing }));
     let closest = Infinity;
-    for (const a of landed) for (const b of landed) if (a.x.role === 'target' && b.x.role === 'source') closest = Math.min(closest, Math.abs(a.at - b.at));
+    for (const a of landed) for (const b of landed) if (a !== b) closest = Math.min(closest, Math.abs(a.at - b.at));
     if (closest >= spacing - 0.5) return (idx - (n - 1) / 2) * actualSpacing;
     if (!fixed.length) fixed = outs;
     // 12, not 16: 16 widened every such side and pushed a flow label onto a line (aef-task-lifecycle 'shelved', T-1456)
-    const half = (fixed.length - 1) / 2 * spacing, limit = cap / 2, ARROW = 12;
+    const half = (fixed.length - 1) / 2 * spacing, limit = cap / 2;
+    let ARROW = 12;
     const first = list.indexOf(fixed[0]), last = list.indexOf(fixed[fixed.length - 1]);
     const me = list[idx];
     const before = list.filter((x, k) => k < first && !fixed.includes(x)), after = list.filter((x, k) => k > last && !fixed.includes(x));
     const between = list.filter((x, k) => k > first && k < last && !fixed.includes(x));
     const fi = fixed.findIndex(x => x.edgeId === edge.id && x.role === role);
-    const ruleFits = [before.length, after.length + between.length].every(m => !m || half + ARROW + (m - 1) * spacing <= limit);
+    const fitsWith = g => [before.length, after.length + between.length].every(m => !m || half + g + (m - 1) * spacing <= limit);
+    // T-1558: a gateway's side is short (the spread uses 70 % of 70 % of it): an arrowhead's 12 px does not fit, the
+    // pitch does. Between two ends of ONE role (no arrowhead meets a start mark) the pitch is room enough; only then.
+    if (!fitsWith(ARROW) && fitsWith(spacing) && !(outs.length && ins.length)) ARROW = spacing;
+    const ruleFits = fitsWith(ARROW);
     if (fi >= 0 && ruleFits) return (fi - (fixed.length - 1) / 2) * spacing;
     // The k-th of m ends moved to one side: an arrowhead beyond the fixed block, then a pitch apart. Only where that
     // fits on the side: a short side (task-gate 'Block - exit 2': three ends on 48 px) keeps the even spread below,

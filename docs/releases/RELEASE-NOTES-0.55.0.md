@@ -114,6 +114,11 @@ carries the skill for working with the designer.
   line, as on a box). 64 of 303 such ends in AEF's maps and Greenfield's samples.
   - **Now:** every such end lies on the outline. 69 flows in 19 maps move by a few pixels at their ends; nothing else.
   - **Guard:** browser leg `_t1561-ends-on-outline-cdp` (O1, O2). 0.55.0-be.1 fails O1.
+- **Two flows no longer start from one point (T-1558; found by a reviewer of T-1556).** On three of AEF's maps two
+  flows left a gateway from the same point and read as one line that splits. When one of them runs straight across,
+  it keeps the corner's centre and the other starts a pitch (8 px) beside it, on the outline. 17 flows in 9 maps move
+  a few pixels at an end.
+  - **Guard:** browser leg `test_t1456_routing_lanes_sides`, leg C4 (no two ends of one step on one point).
 
 ## What changes in stored maps
 

@@ -1,13 +1,31 @@
 ---
 id: T-1558
-name: "Two flows end on the same point of a step's side when the router snaps both onto its centre line (tier0-escalation, verification-gate; audit-process at wider stack spacing)"
+name: "Two flows end on the same point of a step's side when the router snaps both
+  onto its centre line (tier0-escalation, verification-gate; audit-process at wider
+  stack spacing)"
 description: >
-  Found on T-1556's review (2026-12-05, dispatch judge-t-1556-r3-9da9bea268f8, finding 1): with stacked steps 20 px apart, audit-process's flow Compliance -> Join arrived at the join's centre port, on top of Learning -> Join for its whole last run (692..820, y 362.4), and one of the five ports stood empty. Measured: the natural exit side of Compliance flips from E to S once it stands a little higher above the join (exitDirection by box aspect: at 20 px, not at 18), its route then reads as a nearly straight run into the join and is snapped onto the centre line (straightening, STRAIGHTEN_TOL), where the flow from the lowest step already is. In the grouping it sits in n_compliance:S while it is drawn leaving E. Not new: at the 'roomy' stack setting the released designer does it on the same map, and the committed corpus has one such pair in tier0-escalation and one in verification-gate (measure: two flows of one node whose end points round to the same pixel). T-1556 chose 18 px, where audit-process keeps five arrivals, and holds that with _t1556-stack-room-cdp S7. To fix here: an end is not snapped onto a point another end of that side already holds (it keeps its spread port), and the side an end is grouped under is the side it is drawn on; then a corpus-wide leg: no two flow ends on one point.
+  Found on T-1556's review (2026-12-05, dispatch judge-t-1556-r3-9da9bea268f8, finding
+  1): with stacked steps 20 px apart, audit-process's flow Compliance -> Join arrived
+  at the join's centre port, on top of Learning -> Join for its whole last run (692..820,
+  y 362.4), and one of the five ports stood empty. Measured: the natural exit side
+  of Compliance flips from E to S once it stands a little higher above the join (exitDirection
+  by box aspect: at 20 px, not at 18), its route then reads as a nearly straight run
+  into the join and is snapped onto the centre line (straightening, STRAIGHTEN_TOL),
+  where the flow from the lowest step already is. In the grouping it sits in n_compliance:S
+  while it is drawn leaving E. Not new: at the 'roomy' stack setting the released
+  designer does it on the same map, and the committed corpus has one such pair in
+  tier0-escalation and one in verification-gate (measure: two flows of one node whose
+  end points round to the same pixel). T-1556 chose 18 px, where audit-process keeps
+  five arrivals, and holds that with _t1556-stack-room-cdp S7. To fix here: an end
+  is not snapped onto a point another end of that side already holds (it keeps its
+  spread port), and the side an end is grouped under is the side it is drawn on; then
+  a corpus-wide leg: no two flow ends on one point.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [designer, router, bug]
 components: []
 related_tasks: []
@@ -38,8 +56,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T16:14:54Z
-last_update: 2026-12-05T16:14:54Z
-date_finished: null
+last_update: 2026-12-06T18:09:39Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +68,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-06T17:53:49Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 1
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
+      D4=0 (no-signal); F-RECALL=0 (no-signal); F2=1 (body/components:component-fabric-incidental);
+      F4=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F3=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal); F1=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1558: Two flows end on the same point of a step's side when the router snaps both onto its centre line (tier0-escalation, verification-gate; audit-process at wider stack spacing)
@@ -65,20 +103,38 @@ verification-gate g_sovereign e_02+e_03 at 173,204), all three two OUTGOING flow
 cleaned at the roomy setting: five flows into the join on five points now (before: two on 820,362.4), two of them
 entering the join's top and bottom. So the roomy case of this task is gone; the three corpus pairs are what is left.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis (measured 2026-12-06):** in all three pairs two OUTGOING flows leave one side of a step or
+gateway: one runs straight across to a step on the centre line, the other turns. The spread puts them a pitch apart,
+then the straight one is snapped back onto the centre line (a flow that runs straight across keeps it), and the
+turning one is drawn from that same point (fabric-blast-radius g_card e6+e7: e6 hand-routed, kept on the centre by
+the spread; tier0-escalation n_match e_03+e_04; verification-gate g_sovereign e_02+e_03). T-1456 already keeps a
+straight end on the centre line and moves the others an arrowhead beside it, but only on a side where incoming and
+outgoing ends mix.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** no two flow ends of one step on one point.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** on such a side the straight flow keeps the centre line and the turning flow starts a pitch
+beside it, on the step's outline.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] (`_t1456` C4: 0 of 340 flows; the source before this change fails it with the three pairs) On the 24 corpus maps and both Greenfield fixtures, no two flow ends of one step share a point (3 pairs today)
+- [x] (363 flows; 17 change in 9 maps; flow crossings 9 -> 9, straight flows bent 0, new step cuts 0, new own-step 0; `_t1561` O1 and `_t1456` C1-C3 green; `_t1560` and `_t1069` green) Every drawn flow compared before/after: no new step crossing, flow crossing, bent straight flow, flow through its own step, or end off a gateway's outline; the number changed recorded
+- [ ] A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; the export-identity legs list the rerouted flows by measure; browser and core green on the pool and here before the push
 
 ### Human
+- [ ] [REVIEW] Two flows that started from one point now start from two, and nothing near them reads worse
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1558 --criterion 1`), on the screenshots listed in `## Visual Verification`
+  **Steps:**
+  1. In `docs/reports/T-1558-evidence/` open each pair `<place>-before-x4.png` / `<place>-after-x4.png` (Export > PNG at 4x, cropped): `fabric-card` (fabric-blast-radius, "fabric card exists for file?"), `escalation-match` (the escalation map's "Matches a destructive pattern?"), `verification-owner` (verification-gate, "owner == human?")
+  2. In each "before": two flows leave the gateway's right corner from one and the same point, so they read as one line splitting later
+  3. In each "after": the two flows leave from two points on the gateway's outline, each with its own start mark; the one that runs straight across keeps the corner's centre
+  4. `<map>-before-<w>.png` / `<map>-after-<w>.png` (fabric, escalation, verification) at 1024, 1440 and 1920, the opening zoom, scrolled to the gateway: the same at normal size; every name, id and flow label whole and on its own flow or shape (on the escalation map the gateway's name moved left, clear of the turning flow's new line)
+  **Not judged here:** where flows run between their ends; crossings present in "before" too
+  **Expected:** in every "after", no two flows start or end on one point; nothing that was right in "before" is worse
+  **If not:** name the screenshot, the flows and what is shared, covered or worse
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -262,8 +318,48 @@ entering the join's top and bottom. So the roomy case of this task is gone; the 
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q "T-1558: a hand-routed end keeps the centre" src/aef-workflow-designer.html
+grep -q "C4 \[" tools/_t1456-routing-lanes-sides-cdp.mjs
+grep -q "T1558_REROUTED" tools/_t1129-optional-select-empty-cdp.mjs
+test -f docs/reports/T-1558-evidence/verification-owner-after-x4.png
+
+## Visual Verification
+
+`docs/reports/T-1558-evidence/`: "before" is the designer before this change (with T-1561), "after" the designer now.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| fabric-card before (x4) | "has card" and "no card" leaving the gateway | overlap | overlap | overlap | both from the right tip; "has card" splits off upward 22 px later |
+| fabric-card after (x4) | the same | ok | ok | ok | "no card" straight from the tip; "has card" from a point 8 px up the upper slope, its own start mark |
+| escalation-match after (x4) | "destructive match" and "no match" | ok | ok | ok | "destructive match" straight from the tip; "no match" from the lower slope, then down; the gateway's name now right-aligned left of its centre, clear of that line |
+| verification-owner after (x4) | "agent-owned" and "human-owned (R-033)" | ok | ok | ok | "agent-owned" straight from the tip; "human-owned" from the upper slope |
+| all three maps, after at 1024/1440/1920 | names, ids, flow labels | ok | ok | ok | whole; only the ends moved (by up to 8 px) and the one gateway name |
+
+Read: the six x4 crops; `verification-after-1440`. Held at every width by `_t1456` C4 (map coordinates). Person-sees
+gate exit 0 on this source.
+
+**How it was found (2026-12-06):** first hypothesis (the straight-end rule of T-1456 applies only to sides mixing
+incoming and outgoing ends) was wrong for two of the three: there one of the two flows is hand-routed (a stored bend
+or detour), keeps the centre, and the automatic one, moved a pitch away by T-1459's rule, was snapped back onto the
+centre by the straight-line snap. The third (verification-gate) was the first hypothesis, plus a gateway side too
+short for the 12 px arrowhead gap. Fixed: (1) a hand-routed end moves a pitch toward the side its route turns to when
+an automatic end on that side runs straight across, which keeps the centre; (2) the straight-end rule applies to any
+side, and between ends of one role uses the pitch when 12 px does not fit.
 
 ## RCA
+
+**Symptom:** two flows drawn from one point of a gateway, reading as one line that splits later (fabric-blast-radius,
+the escalation map, verification-gate).
+
+**Root cause:** three placement rules each right alone: the spread (ends a pitch apart), hand-routed ends kept on the
+centre, and the straight-line snap (a nearly straight flow is drawn as one straight line). Together they put a
+straight flow back on the centre where a hand-routed or spread sibling already stood. T-1456's rule for exactly this
+was limited to sides that mix incoming and outgoing ends.
+
+**Why structurally allowed:** the routing checks counted an incoming end close to an outgoing start (T-1456 S), not
+two ends of one role; T-1556's review saw it at another stack spacing and filed it.
+
+**Prevention:** `_t1456` C4 counts any two flow ends of one step on one point on every corpus map and the fixture.
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
@@ -359,3 +455,7 @@ entering the join's top and bottom. So the roomy case of this task is gone; the 
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1558-two-flows-end-on-the-same-point-of-a-ste.md
 - **Context:** Initial task creation
+
+### 2026-12-06T17:53:48Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
