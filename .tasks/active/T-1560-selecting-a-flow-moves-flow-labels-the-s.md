@@ -50,7 +50,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T20:32:25Z
-last_update: 2026-12-06T15:43:21Z
+last_update: 2026-12-06T15:46:18Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -112,7 +112,7 @@ moved it off a line or another label. 25 other call sites redraw flows only (edi
 - [ ] A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; browser and core green on the pool and here before the push
 
 ### Human
-- [ ] [REVIEW] Selecting a flow leaves every label where it was, and the one id that now stands elsewhere on opening reads well
+- [x] [REVIEW] Selecting a flow leaves every label where it was, and the one id that now stands elsewhere on opening reads well
   **Judged by:** the independent reviewer (`fw reviewer judge T-1560 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
   1. In `docs/reports/T-1560-evidence/` open, for each width (1024, 1440, 1920): `verification-before-open-<w>`, `verification-before-selected-<w>`, `verification-after-open-<w>`, `verification-after-selected-<w>`. All four show verification-gate at the opening zoom, scrolled to the gateway "Agent ACs all checked? (P-010)"; "selected" is the same map after one click on the flow from the start event to the first gateway (it is drawn highlighted). "before" is the designer before this change, "after" the designer now
@@ -166,6 +166,7 @@ moved it off a line or another label. 25 other call sites redraw flows only (edi
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261206-e0312964 — reviewer-judge-t-1560-r3-beb700d63327:reviewer (rung rung-3-termlink-single-reviewer), digest b9b8db5a9043; dispatch judge-t-1560-r3-beb700d63327; evidence: .context/reviews/evidence/T-1560/AC1-judge-t-1560-r3-beb700d63327.md, .context/reviews/evidence/T-1560/verification-before-open-1440-judge-t-1560-r3-beb700d63327.png, .context/reviews/evidence/T-1560/verification-before-selected-1440-judge-t-1560-r3-beb700d63327.png, .context/reviews/evidence/T-1560/verification-after-open-1440-judge-t-1560-r3-beb700d63327.png, .context/reviews/evidence/T-1560/verification-after-selected-1440-judge-t-1560-r3-beb700d63327.png, .context/reviews/evidence/T-1560/verification-after-selected-1024-judge-t-1560-r3-beb700d63327.png, .context/reviews/evidence/T-1560/notes-after-open-1440-judge-t-1560-r3-beb700d63327.png, .context/reviews/evidence/T-1560/notes-before-open-1440-judge-t-1560-r3-beb700d63327.png; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
