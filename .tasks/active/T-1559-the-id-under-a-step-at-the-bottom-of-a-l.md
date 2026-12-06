@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T16:18:42Z
-last_update: 2026-12-05T16:18:42Z
+last_update: 2026-12-06T18:20:10Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -64,6 +64,20 @@ than the id's 14.5 px. Holding the stack back until it clears that neighbour was
 cramped (the stack has no way to push a neighbour down), so the id is now drawn beside its step there (the caption
 rule of T-1556, `clearLabelsOfFlows`). If this task gives the lane fit an id's room for every step, the same room
 toward a neighbour below belongs to it: then that id can stand under its step again.
+
+**Prototype, 2026-12-06 (operator asked for all four pre-cut items; NOT in src, kept in
+`docs/reports/T-1559-prototype/t1559.patch`, against src at T-1558's first commit):** a DRAWING rule instead of the
+lane-fit change. In `clearLabelsOfFlows` a task's id over its lane's line (or an event's / gateway's name block that
+runs past it) counts as crossed, so the caption moves to a clear place beside its step (the places T-1556 added),
+and no lane grows. Measured on the corpus and Greenfield's fixtures: ids on or over a lane line 29 -> 1 (the one left,
+promotion-pipeline frw_6_generate, only touches the lane's top line). Texts moved: 28 ids, 4 event names (git-commit-
+flow and session-capture start events: name block moved above / re-wrapped), and as a consequence the pool no longer
+bulges below the last lane for such an id: in 11 maps that lane's vertical label and the "add lane" strip move up
+3.5-7 px, and on 2 maps (error-escalation-ladder, release-pipeline) the last lane's long label is shortened by a few
+more characters. Positions and saved bytes: unchanged (drawing only). Shots before/after at 1024/1440/1920 in
+`docs/reports/T-1559-evidence/` (taken with the patch applied; not yet read). Next: read the shots, especially the two
+event names and the shortened lane labels, decide whether the label shortening is acceptable or the lane label
+should be fitted to the lane rather than to the pool's bulge, then criteria, harness leg, review, gates.
 
 **Problem / hypothesis:** <what we think is wrong and why>
 

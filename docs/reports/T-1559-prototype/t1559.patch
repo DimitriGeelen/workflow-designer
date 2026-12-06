@@ -1,0 +1,16 @@
+diff --git a/src/aef-workflow-designer.html b/src/aef-workflow-designer.html
+index 35cd5a4f6..b09890397 100644
+--- a/src/aef-workflow-designer.html
++++ b/src/aef-workflow-designer.html
+@@ -5473,6 +5473,11 @@ function clearLabelsOfFlows() {
+           if (r.x1 < PX || r.x2 > PX + pw || r.y1 < bandTop || r.y2 > POOL_Y + ph) c += 1;
+           if (r.x1 < PX + LANE_HEADER) c += 2;
+           if (lane && (r.y1 < lane.y1 - 1 || r.y2 > lane.y2 + 1)) c += 3;
++          // T-1559: a TASK's id over its lane's line is cut by it (the line runs through the text). It counts as crossed,
++          // so the id moves beside its step (the places T-1556 added), rather than every lane growing for it. Measured on
++          // the text itself (r carries a pad of 1); a text that only touches the line (within half a pixel) stays.
++          // An event's or a gateway's name block (its id last) the same way: it ran past the lane's line too.
++          if (lane && (isBelow(n) || t.getAttribute('class') === 'node-id-badge') && (r.y2 - PAD > lane.y2 + 0.5 || r.y1 + PAD < lane.y1 - 0.5)) hard++;
+         }
+       }
+       return { c, hard };
