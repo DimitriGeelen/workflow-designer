@@ -24,6 +24,7 @@ import net from 'node:net';
 import { makeProfileDir } from './_cdp-profile.mjs';
 import { pageWsUrl } from './_cdp-attach.mjs';
 import { cdp } from './_cdp-client.mjs';
+import { maskReopened } from './_t1557-reopened-mask.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EDITOR = process.env.T1447_EDITOR ? resolve(ROOT, process.env.T1447_EDITOR) : join(ROOT, 'src', 'aef-workflow-designer.html');
@@ -165,8 +166,11 @@ try {
   const maskRerouted = x => typeof x === 'string' ? x.replace(/(<bpmndi:BPMNEdge\b[^>]*\sbpmnElement="([^"]+)"[^>]*>)([\s\S]*?)(<\/bpmndi:BPMNEdge>)/g,
     (all, open, id, body, close) => REROUTED.includes(id) ? open + body.replace(/(?:<di:waypoint\b[^>]*\/>\s*)+/, '<di:waypoint (rerouted, T-1456)/>') + close : all) : x;
   const maskUuid = x => typeof x === 'string' ? maskRerouted(x.replace(/(<aef:workflowMeta\b[^>]*\suuid=")[^"]*"/, '$1…"')) : x;
-  const save = maskUuid(await ev(`buildBpmnXml(state)`));
-  const base = maskRerouted(baseSave);
+  // T-1557 (a deliberate change): the fixture's lanes open at the file's own heights (170, were 130) and its three
+  // steps are no longer "moved back into their lane"; those lines are blanked on both sides (_t1557-reopened-mask.mjs).
+  const reopened = x => maskReopened('nooteboom-offerte-tot-order-with-notes', x);
+  const save = reopened(maskUuid(await ev(`buildBpmnXml(state)`)));
+  const base = reopened(maskRerouted(baseSave));
   if (save !== base) { let i = 0; while (i < save.length && save[i] === base[i]) i++; console.log('N5 first difference at ' + i + ': new ' + JSON.stringify(save.slice(i - 60, i + 60)) + ' | 0.44.0 ' + JSON.stringify(base.slice(i - 60, i + 60))); }
   leg('N5', typeof save === 'string' && save.length > 1000 && save === base, 'save writes the same bytes as 0.44.0 (the import-minted uuid masked; T-1456 re-routed flows: coordinates masked)', `${save && save.length} vs ${base && base.length} B`);
 

@@ -23,6 +23,7 @@ import { makeProfileDir, removeProfileDir } from './_cdp-profile.mjs';
 import { pageWsUrl } from './_cdp-attach.mjs';
 import { cdp } from './_cdp-client.mjs';
 import { clearShot } from './_cdp-clear-shot.mjs';
+import { maskReopened } from './_t1557-reopened-mask.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EDITOR = process.env.T1514_EDITOR || join(ROOT, 'src', 'aef-workflow-designer.html');
@@ -208,6 +209,9 @@ try {
   // F4: the F2 save changes only group Bounds x/width and the moved step (its shape, its flows' routes, its position)
   // the sample declares no aef:workflowMeta, so every open mints a uuid: set it aside when comparing two opens
   const nu = x => x.replace(/(<aef:workflowMeta\b[^>]*\suuid=")[^"]*"/, '$1U"');
+  // T-1557 (a deliberate change): the sample's lanes open at the file's own heights; the lines that differ for that are
+  // blanked on both sides (tools/_t1557-reopened-mask.mjs, listed by measure); every other byte still has to match.
+  const mr = x => maskReopened('ws-otb-fasen-voorbeeld', nu(x));
   const part = (x, a) => { const k = x.indexOf('<bpmndi:BPMNDiagram'); return a ? x.slice(0, k) : x.slice(k); };
   const lines = x => x.split('\n');
   const semGone = lines(part(save0, true)).filter(l => !new Set(lines(part(save2, true))).has(l));
@@ -221,9 +225,9 @@ try {
   if (existsSync(join(doc, 'reader.html'))) { await open('reader.html'); await adopt(save2); await frames(); rd = edges(await snap()); }
   const e2 = edges(S2);
   const sameE = (a, b) => a && Object.keys(e2).every(k => a[k] && E(a[k][0], e2[k][0]) && E(a[k][1], e2[k][1]));
-  leg(save0 === save0b && !!readerSave && nu(readerSave) === nu(save0) && semOk && gOk && sameE(here) && sameE(rd),
+  leg(save0 === save0b && !!readerSave && mr(readerSave) === mr(save0) && semOk && gOk && sameE(here) && sameE(rd),
     `F4 no edit changes nothing (byte-identical to the released designer); the F2 save changes only the moved step and the groups' x/width; read back the same here and by the released reader`,
-    JSON.stringify({ noEdit: save0 === save0b, asReader: !!readerSave && nu(readerSave) === nu(save0), semStray: semGone.filter(l => !/aef:position|n_2d825dab/.test(l)).map(l => l.trim().slice(0, 90)).slice(0, 3), groupsYH: gOk, here: sameE(here), reader: sameE(rd) }));
+    JSON.stringify({ noEdit: save0 === save0b, asReader: !!readerSave && mr(readerSave) === mr(save0), semStray: semGone.filter(l => !/aef:position|n_2d825dab/.test(l)).map(l => l.trim().slice(0, 90)).slice(0, 3), groupsYH: gOk, here: sameE(here), reader: sameE(rd) }));
   // F5 nothing is guessed: (a) a move that puts a phase's steps out of order leaves the row as it was; (b) a phase that
   // holds no steps keeps its edges, and so does the edge it shares (the follow rule called directly, as the edits do)
   await open('designer.html'); await adopt(xml); await frames();

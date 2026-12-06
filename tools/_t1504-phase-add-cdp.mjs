@@ -23,6 +23,7 @@ import net from 'node:net';
 import { makeProfileDir, removeProfileDir } from './_cdp-profile.mjs';
 import { pageWsUrl } from './_cdp-attach.mjs';
 import { cdp } from './_cdp-client.mjs';
+import { maskReopened } from './_t1557-reopened-mask.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EDITOR = process.env.T1504_EDITOR || join(ROOT, 'src', 'aef-workflow-designer.html');
@@ -233,9 +234,12 @@ try {
   // B6
   // the workflowMeta uuid is minted at each open of a map that has none (both versions), so it is left out of the compare
   const nu = x => x == null ? null : x.replace(/\buuid="[0-9a-f-]{36}"/g, 'uuid="*"');
-  leg(readerStarter0 != null && nu(starterSave0) === nu(readerStarter0) && readerStripped0 != null && nu(strippedSave0) === nu(readerStripped0),
+  // T-1557 (a deliberate change): the sample's lanes open at the file's own heights; the lines that differ for that are
+  // blanked on both sides (tools/_t1557-reopened-mask.mjs, listed by measure); every other byte still has to match.
+  const mr = x => x == null ? null : maskReopened('ws-otb-fasen-voorbeeld', nu(x));
+  leg(readerStarter0 != null && nu(starterSave0) === nu(readerStarter0) && readerStripped0 != null && mr(strippedSave0) === mr(readerStripped0),
     `B6 a map nobody adds phases to saves exactly as the released reader saves it (starter, stripped sample)`,
-    JSON.stringify({ starter: nu(starterSave0) === nu(readerStarter0), stripped: nu(strippedSave0) === nu(readerStripped0) }));
+    JSON.stringify({ starter: nu(starterSave0) === nu(readerStarter0), stripped: mr(strippedSave0) === mr(readerStripped0) }));
 
   if (process.env.T1504_SHOTS) {
     const D = process.env.T1504_SHOTS; mkdirSync(D, { recursive: true });

@@ -20,6 +20,7 @@ import net from 'node:net';
 import { makeProfileDir, removeProfileDir } from './_cdp-profile.mjs';
 import { pageWsUrl } from './_cdp-attach.mjs';
 import { cdp } from './_cdp-client.mjs';
+import { maskReopened } from './_t1557-reopened-mask.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EDITOR = process.env.T1507_EDITOR || join(ROOT, 'src', 'aef-workflow-designer.html');
@@ -115,8 +116,12 @@ try {
   await fresh(); const g0 = await save(gf0); await fresh(); const kk0 = await save(ks0);
   let rg = null, rk = null;
   if (existsSync(join(doc, 'reader.html'))) { await fresh('reader.html'); rg = await save(gf0); await fresh('reader.html'); rk = await save(ks0); }
-  leg(!!rg && nu(rg) === nu(g0) && nu(rk) === nu(kk0), 'L4 both fixtures without foreign lane data save byte-identically to the released designer',
-    JSON.stringify({ reader: !!rg, gf: !!rg && nu(rg) === nu(g0), ks: !!rk && nu(rk) === nu(kk0) }));
+  // T-1557 (a deliberate change): lanes open at the file's own heights, so the save writes those heights and no longer
+  // the positions of steps "moved back into their lane". Exactly those lines are blanked on both sides
+  // (tools/_t1557-reopened-mask.mjs lists them, by measure); every other byte still has to match.
+  const mg = x => maskReopened('ws-otb-fasen-voorbeeld', nu(x)), mk = x => maskReopened('kitchen-sink', nu(x));
+  leg(!!rg && mg(rg) === mg(g0) && mk(rk) === mk(kk0), 'L4 both fixtures without foreign lane data save byte-identically to the released designer (T-1557: lane heights and the steps no longer moved on open set aside)',
+    JSON.stringify({ reader: !!rg, gf: !!rg && mg(rg) === mg(g0), ks: !!rk && mk(rk) === mk(kk0) }));
 } catch (e) {
   leg(false, 'harness error', String(e && e.message || e).slice(0, 300));
 } finally {
