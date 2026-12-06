@@ -2777,6 +2777,21 @@ else
 fi
 }
 leg browser "_t1557-foreign-lanes-cdp" _leg_t1557
+_leg_t1560() {
+
+# ── T-1560: selecting a flow moves no label. A click on a flow redrew the flows only, while the label passes run at the
+# end of renderNodes, so every flow label went back to its first place (19 of 24 corpus maps, every click). And a note's
+# line was read as slid against the previous render's captions, so the notes sample opened differently from its next
+# render. 24 corpus maps + both Greenfield fixtures. dist 0.55.0-be.1 fails K1 and K3. ~60 s.
+if node "$ROOT/tools/_t1560-select-moves-nothing-cdp.mjs" > "$TMP/leg-_t1560.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "Selecting a flow, or a redraw that changes nothing, moves a label again (_t1560-select-moves-nothing-cdp.mjs; T-1560)"
+  show_output "$TMP/leg-_t1560.out" "_t1560-select-moves-nothing-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "_t1560-select-moves-nothing-cdp" _leg_t1560
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried

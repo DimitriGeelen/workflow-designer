@@ -103,6 +103,12 @@ carries the skill for working with the designer.
     readable. On the two third-party test files 5 and 11 steps are no longer moved.
   - **Maps the designer saved** carry their lane heights and open as before. AEF's maps are unaffected.
   - **Guard:** browser leg `_t1557-foreign-lanes-cdp` (L1-L7). 0.55.0-be.1 fails five of them.
+- **Selecting a flow no longer moves other labels (T-1560).** A click on a flow, and some settings and panel edits,
+  redrew the flows without the passes that keep flow labels off lines and off each other. On 19 of AEF's 24 maps every
+  click moved between 1 and 12 labels, often onto a line or another label.
+  - **Now:** such a redraw ends with the same passes as a full one; a click moves nothing but the selection's marks.
+    A map with notes also opens exactly as it is drawn on every later render (one id on Greenfield's sample moves).
+  - **Guard:** browser leg `_t1560-select-moves-nothing-cdp` (K1-K4). 0.55.0-be.1 fails K1 and K3.
 
 ## What changes in stored maps
 

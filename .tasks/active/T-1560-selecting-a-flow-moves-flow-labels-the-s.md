@@ -1,13 +1,25 @@
 ---
 id: T-1560
-name: "Selecting a flow moves flow labels: the selection redraw places them without the clearance pass"
+name: "Selecting a flow moves flow labels: the selection redraw places them without
+  the clearance pass"
 description: >
-  Found while taking T-1459's screenshots (2026-12-05), present at 27abaa770 too. error-escalation-ladder: clicking the flow 'same class 2+ times' (onEdgeClick) moves the label 'worth codifying -> Level D' (x 704.9 to 606.2 at the last release; y 373.1 to 354.1 now), moves 'suggestion menu -> agent decides' (548,180 to 518,160), and the two-line label 'auto-trigger diagnose' is no longer found under its text. Hypothesis: onEdgeClick redraws the flows (renderEdges) without the label clearance passes that renderAll runs after them (clearLabelsOfFlows, clearFlowLabels), so every label the clearance had moved jumps back to its first place while a flow is selected, and can lie on a line or another label. Expected: selecting a flow changes nothing but the selection's own marks. Measure first over the corpus: how many labels move on a selection.
+  Found while taking T-1459's screenshots (2026-12-05), present at 27abaa770 too.
+  error-escalation-ladder: clicking the flow 'same class 2+ times' (onEdgeClick) moves
+  the label 'worth codifying -> Level D' (x 704.9 to 606.2 at the last release; y
+  373.1 to 354.1 now), moves 'suggestion menu -> agent decides' (548,180 to 518,160),
+  and the two-line label 'auto-trigger diagnose' is no longer found under its text.
+  Hypothesis: onEdgeClick redraws the flows (renderEdges) without the label clearance
+  passes that renderAll runs after them (clearLabelsOfFlows, clearFlowLabels), so
+  every label the clearance had moved jumps back to its first place while a flow is
+  selected, and can lie on a line or another label. Expected: selecting a flow changes
+  nothing but the selection's own marks. Measure first over the corpus: how many labels
+  move on a selection.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +50,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T20:32:25Z
-last_update: 2026-12-05T20:32:25Z
-date_finished: null
+last_update: 2026-12-06T15:29:50Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +62,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-06T15:16:12Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1560: Selecting a flow moves flow labels: the selection redraw places them without the clearance pass
@@ -57,22 +89,39 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** found while taking T-1459's screenshots (2026-12-05); the operator asked to fix it before
+the 0.55.0-be.2 cut (2026-12-06, "2 all").
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis (measured 2026-12-06):** clicking each flow in turn on the 24 corpus maps: on 19 maps EVERY
+selection moves at least one label (1 to 12 labels per click; verification-gate 12). Cause, read in the code:
+`onEdgeClick` calls `renderEdges()` and `renderProperties()` only. The passes that place flow labels and move
+names and ids off flows (`adjustEdgeLabelPlacements`, `clearLabelsOfFlows`, `clearFlowLabels`, ...) run at the end
+of `renderNodes()`, so a flows-only redraw puts every flow label back at its first place, where the clearance had
+moved it off a line or another label. 25 other call sites redraw flows only (edits in the panel, drags).
 
-**Goal:** <what we are trying to achieve>
+**Goal:** selecting a flow, or any redraw that changes nothing on the map, changes no label's place.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** clicking a flow marks it selected and moves nothing else; labels stand where they stood.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] (`_t1560` K1: 0 of 363 selections on 26 maps, both Greenfield fixtures included) On all 24 corpus maps and the Greenfield fixture, selecting each flow in turn leaves every flow label, name and id where it was (0 of 340 selections move a label; 19 of 24 maps today)
+- [x] (22 call sites now call `renderEdgesSettled()`: the six routing settings, the panel's label and routing edits, open details, the phase settings, node and flow clicks, waypoint removal, adding a flow, instance selection; the two left as they were are the mousemove frames of a node drag and a flow drag, which end in `renderAll()` on mouseup) The other places that redraw flows only are each either the same fix or named with why not (a drag in progress may redraw flows alone for speed; when the drag ends, labels are settled)
+- [ ] A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; browser and core green on the pool and here before the push
 
 ### Human
+- [ ] [REVIEW] Selecting a flow leaves every label where it was, and the one id that now stands elsewhere on opening reads well
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1560 --criterion 1`), on the screenshots listed in `## Visual Verification`
+  **Steps:**
+  1. In `docs/reports/T-1560-evidence/` open, for each width (1024, 1440, 1920): `verification-before-open-<w>`, `verification-before-selected-<w>`, `verification-after-open-<w>`, `verification-after-selected-<w>`. All four show verification-gate at the opening zoom, scrolled to the gateway "Agent ACs all checked? (P-010)"; "selected" is the same map after one click on the flow from the start event to the first gateway (it is drawn highlighted). "before" is the designer before this change, "after" the designer now
+  2. Between `verification-before-open` and `verification-before-selected`: flow labels have moved, several onto lines or onto each other (that is the defect)
+  3. Between `verification-after-open` and `verification-after-selected`: no label, name or id has moved; the only differences are the selected flow's highlight, its handles, and the properties panel
+  4. `notes-before-open-<w>` / `notes-after-open-<w>` (Greenfield's notes sample as it opens, scrolled to "Opportunity / Solution – Product"): in "after" the id tac_1_opportunity stands centred under its step and the note's dotted line meets the step beside it; in "before" the id stood left of the step's lower corner. Both readable; "after" is what the designer now shows on every render, opening included
+  **Not judged here:** where the flow labels stand as such (the placement rules are unchanged: only that a click no longer moves them); a label cut by the window's edge or the sticky lane header
+  **Expected:** in every "after" pair nothing but the selection's own marks differs; the id in `notes-after-open` is whole and clearly its step's
+  **If not:** name the screenshot and the label that moved or reads badly
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -256,8 +305,48 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q "function renderEdgesSettled" src/aef-workflow-designer.html
+grep -q "_t1560-select-moves-nothing-cdp" tests/run-bridge-tests.sh
+test -f docs/reports/T-1560-evidence/verification-after-selected-1440.png
+node tools/_t1560-select-moves-nothing-cdp.mjs > /tmp/.t1560.out 2>&1 && grep -q "all legs passed" /tmp/.t1560.out
+
+## Visual Verification
+
+Screenshots in `docs/reports/T-1560-evidence/`, each at 1024, 1440 and 1920. "before" is the designer before this
+change (with T-1557), "after" the designer now; each shot in a fresh page with empty storage.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| verification before-selected | flow labels around "Agent ACs all checked?" | overlap | overlap | overlap | after one click: "agent-owned", "sovereignty bypassed (Tier-2)" and "human authorises" stand on one line on top of each other; "human-owned" on a line; "verify cmd exit 0" over the next gateway |
+| verification after-open | the same labels | ok | ok | ok | each on its own flow, clear of lines and of each other |
+| verification after-selected | the same labels | ok | ok | ok | exactly as in after-open; the selected flow highlighted with its handles; the properties panel shows the flow (Label, Condition, Routing) |
+| notes before-open | id tac_1_opportunity | ok | ok | ok | left of the step's lower corner, the note's line at the step's bottom centre |
+| notes after-open | id tac_1_opportunity, the note's line | ok | ok | ok | centred under its step, whole; the note's dotted line meets the step's bottom right of the id |
+| all after | toolbar, palette, panel, notices, Mode badge | ok | ok | ok | unchanged by this task |
+
+Read, each at the width named: `verification-before-selected-1440`, `verification-after-selected-1440`,
+`verification-after-open-1440`, `verification-after-selected-1024`, `verification-after-selected-1920`,
+`notes-after-open-1440`; the notes pair also at 2x before/after in the scratchpad. Held at every width by
+`_t1560` K1-K3, which reads the map's own coordinates.
+
+**Measured:** text positions at opening on the 24 corpus maps, both Greenfield fixtures and the 11 third-party
+fixtures, before and after: 1 of 2060 texts moves (the id above). Person-sees gate exit 0.
 
 ## RCA
+
+**Symptom:** a click on a flow moved other flow labels, often onto lines or onto each other (19 of 24 corpus maps,
+every click; up to 12 labels on verification-gate). Found while taking T-1459's screenshots.
+
+**Root cause:** the label passes (place flow labels, move names and ids off flows) read the drawn flows and run at the
+end of `renderNodes()`. 24 places redrew the flows alone (`renderEdges()`), which recreates every flow label at its
+first place and never runs the passes. Second, smaller: a note's line was read as `fitNoteEnds` had last slid it
+against the previous render's captions, so the first render of a map with notes differed from the next.
+
+**Why structurally allowed:** every "what a person sees" check measures the map as opened. None clicked anything
+and measured again, so a redraw path that skips a pass was invisible to all of them.
+
+**Prevention:** `_t1560` clicks every flow on 26 maps and compares every label; it also compares the opening render
+with a later full render, and a routing setting set to its own value. 0.55.0-be.1 fails K1 and K3. Learning recorded.
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
@@ -353,3 +442,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1560-selecting-a-flow-moves-flow-labels-the-s.md
 - **Context:** Initial task creation
+
+### 2026-12-06T15:16:12Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

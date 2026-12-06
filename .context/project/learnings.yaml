@@ -3116,3 +3116,9 @@ learnings:
   task: T-1557
   date: 2026-12-06
   context: Added via context agent
+- id: PL-455
+  learning: "A pass that runs at the end of one render function (label placement at the end of renderNodes) is skipped by every caller that redraws only part of the canvas (24 renderEdges-only calls): measure the map after an interaction, not only as opened, and give partial redraws one named entry that ends in the same passes (T-1560: a flow click moved labels on 19 of 24 maps for months)."
+  source: P-001
+  task: T-1560
+  date: 2026-12-06
+  context: Added via context agent

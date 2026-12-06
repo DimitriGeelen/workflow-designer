@@ -3462,31 +3462,31 @@ try {
 function setRoutingAttach(mode) {
   routingPrefs.attach = mode;
   try { localStorage.setItem('aefRoutingPrefs', JSON.stringify(routingPrefs)); } catch (e) { aefRecordFault('prefs-persist:routing', e); }
-  renderEdges();
+  renderEdgesSettled();
 }
 function setCrossLaneRouting(mode) {
   routingPrefs.crossLane = mode === 'Z' ? 'Z' : 'L';
   try { localStorage.setItem('aefRoutingPrefs', JSON.stringify(routingPrefs)); } catch (e) { aefRecordFault('prefs-persist:routing', e); }
   _edgeGroupCache = null;   // side groups depend on it
-  renderEdges();
+  renderEdgesSettled();
 }
 function setCrossLaneFirst(form) {   // T-1110
   routingPrefs.crossLaneFirst = form === 'horizontal' ? 'horizontal' : 'vertical';
   try { localStorage.setItem('aefRoutingPrefs', JSON.stringify(routingPrefs)); } catch (e) { aefRecordFault('prefs-persist:routing', e); }
   _edgeGroupCache = null;
-  renderEdges();
+  renderEdgesSettled();
 }
 function setStraightenTol(px) {
   routingPrefs.straightenTol = Math.max(0, Math.min(40, Math.round(px) || 0));
   try { localStorage.setItem('aefRoutingPrefs', JSON.stringify(routingPrefs)); } catch (e) { aefRecordFault('prefs-persist:routing', e); }
-  renderEdges();
+  renderEdgesSettled();
 }
 // Channel separation (T-098, survey option 2): pitch of the T-097 fan/join
 // corridor channels — 0 restores the pre-T-097 converging look.
 function setChannelSep(px) {
   routingPrefs.channelSep = [0, 4, 8].includes(px) ? px : 8;
   try { localStorage.setItem('aefRoutingPrefs', JSON.stringify(routingPrefs)); } catch (e) { aefRecordFault('prefs-persist:routing', e); }
-  renderEdges();
+  renderEdgesSettled();
 }
 // Routing margin (T-106, survey option 3): extra clearance (0/8/16px) added to
 // the loop-back periphery band (orthoLoopBack) so detour bars sit in a reserved
@@ -3495,7 +3495,7 @@ function setChannelSep(px) {
 function setRoutingMargin(px) {
   routingPrefs.routingMargin = [0, 8, 16].includes(px) ? px : 8;
   try { localStorage.setItem('aefRoutingPrefs', JSON.stringify(routingPrefs)); } catch (e) { aefRecordFault('prefs-persist:routing', e); }
-  renderEdges();
+  renderEdgesSettled();
 }
 
 // Magnetic drag snapping (T-074) — editor-local (localStorage), same seam
@@ -5959,6 +5959,15 @@ function wrapText(s, max) {
   return out;
 }
 
+// T-1560: a redraw of the flows that is not part of a drag in progress. The passes that place flow labels and move names
+// and ids off flows run at the end of renderNodes() (they read the drawn flows), so a flows-only redraw put every flow
+// label back at its first place: one click on a flow moved 1 to 12 labels on 19 of the 24 corpus maps. Flows first,
+// then the nodes and their passes: the order renderAll() uses, so a click or a setting changes nothing it did not
+// change. A drag in progress still redraws as it did (each frame), and its mouseup ends in renderAll().
+function renderEdgesSettled() {
+  renderEdges();
+  renderNodes();
+}
 function renderEdges() {
   renderCollab();   // T-1120: kept pools + message flows; on every edge redraw, so a flow follows a dragged node
   renderData();     // T-1369: documents and their associations, on every edge redraw, so a line follows a dragged task
@@ -8536,7 +8545,7 @@ function openDetails(uid) {
   if (!(selection && selection.kind === 'node' && selection.id === uid)) {
     selection = { kind: 'node', id: uid };
     multiSelect = new Set([uid]);
-    renderNodes(); renderEdges();
+    renderEdgesSettled();
   }
   _detailsUid = uid;
   $('details-modal').classList.add('visible');
@@ -8699,7 +8708,7 @@ function _renderPropsInto(props, details) {
     if (!e) { selection = null; renderProperties(); return; }
     props.appendChild(propsHeader('sequence flow', displayIdOf(e), () => deleteEdge(e.id)));
     const sec = section('Flow');
-    sec.appendChild(field('Label', e.name || '', v => { e.name = v; renderEdges(); }));
+    sec.appendChild(field('Label', e.name || '', v => { e.name = v; renderEdgesSettled(); }));
     sec.appendChild(field('Condition', e.condition || '', v => { e.condition = v; }, { mono: true, textarea: true, hint: 'expression · evaluated by exclusive gateway' }));
     props.appendChild(sec);
 
@@ -8785,7 +8794,7 @@ function _renderPropsInto(props, details) {
         delete e.detourY;
         delete e.routingHints;
         delete e.forceStraight;
-        renderEdges();
+        renderEdgesSettled();
         renderProperties();
       };
       btnRow.appendChild(resetBtn);
@@ -9121,7 +9130,7 @@ function _renderPropsInto(props, details) {
     for (const r of rows) if (Math.abs(r - cy) < Math.abs(rowY - cy)) rowY = r;
     n.y = rowY - dims(n).h / 2;
     refreshDisplayIds();
-    renderNodes(); renderEdges();
+    renderEdgesSettled();
     renderProperties();
   }));
   // T-1241: the lens narrows the BPMN section to the fields it names (matched on the label's own text, before its hint).
@@ -11003,14 +11012,14 @@ svg.addEventListener('mousemove', e => {
       });
 
       // Step 4: re-render edges so the dragged edge follows the cursor live.
-      renderEdges();
+      renderEdgesSettled();
       updateStatus();
       // Update canvas cursor to signal commit vs cancel
       svg.classList.toggle('drag-endpoint-snap', !!edgeDrag.snapNodeId);
       svg.classList.toggle('drag-endpoint-float', !edgeDrag.snapNodeId);
     } else if (edgeDrag.kind === 'waypoint') {
       edge.waypoints[edgeDrag.idx] = { x: pt.x, y: pt.y };
-      renderEdges();
+      renderEdgesSettled();
     } else if (edgeDrag.kind === 'add-waypoint') {
       // Pending insert — only commits on first real move; turns into a waypoint drag.
       const dist = Math.hypot(pt.x - edgeDrag.startX, pt.y - edgeDrag.startY);
@@ -11026,13 +11035,13 @@ svg.addEventListener('mousemove', e => {
           offX: edgeDrag.offX,
           offY: edgeDrag.offY,
         };
-        renderEdges();
+        renderEdgesSettled();
       }
     } else if (edgeDrag.kind === 'loop-detour') {
       // Move the cross-bar of a loop-back edge up or down. The clamp to lane
       // bounds is enforced inside orthoLoopBack() via edge.detourY.
       edge.detourY = pt.y - edgeDrag.offY;
-      renderEdges();
+      renderEdgesSettled();
     } else if (edgeDrag.kind === 'segment') {
       // Segment drag — perpendicular nudge updates edge.routingHints[role].
       // Edge stays auto-routed: the router applies hints on each render. No
@@ -11043,7 +11052,7 @@ svg.addEventListener('mousemove', e => {
       const perpDelta = edgeDrag.perpAxis === 'y' ? dy : dx;
       edge.routingHints = edge.routingHints || {};
       edge.routingHints[edgeDrag.role] = edgeDrag.baselineHint + perpDelta;
-      renderEdges();
+      renderEdgesSettled();
     }
   }
   if (laneResizeDrag) {
@@ -12474,21 +12483,21 @@ function onNodeClick(n, e) {
       // if there was no primary yet, this node becomes it
       if (!selection || selection.kind !== 'node') selection = { kind: 'node', id: n.id };
     }
-    renderNodes(); renderEdges(); renderProperties();
+    renderEdgesSettled(); renderProperties();
     return;
   }
   // Plain click — primary selection, single-node selection set
   selection = { kind: 'node', id: n.id };
   multiSelect = new Set([n.id]);
   revealPropsForSelection();
-  renderNodes(); renderEdges(); renderProperties();
+  renderEdgesSettled(); renderProperties();
 }
 function onEdgeClick(e) {
   if (mode === 'connect') return;
   selection = { kind: 'edge', id: e.id };
   multiSelect = new Set();
   revealPropsForSelection();
-  renderEdges(); renderProperties();
+  renderEdgesSettled(); renderProperties();
 }
 
 // T-136: hit-test which edge line sits under a client point, ignoring the endpoint
@@ -12602,12 +12611,12 @@ function onSegmentMouseDown(ev, edge, role, perpAxis, mx, my) {
 function removeWaypoint(edge, idx) {
   if (!edge.waypoints) return;
   edge.waypoints.splice(idx, 1);
-  renderEdges();
+  renderEdgesSettled();
 }
 
 function clearWaypoints(edge) {
   edge.waypoints = [];
-  renderEdges();
+  renderEdgesSettled();
 }
 
 // Re-run the orthogonal router for `edge` and extract the middle corner points
@@ -12860,7 +12869,7 @@ function addEdge(source, target, opts) {
   }
   state.edges.push(edge);
   refreshDisplayIds();
-  renderEdges();
+  renderEdgesSettled();
 }
 // T-1345: before nodes are deleted, move what sits inside a deleted subprocess into its nearest surviving container
 // (the process, or the outer subprocess), so nothing is deleted with it unasked and no node names a container that is
@@ -13156,7 +13165,7 @@ function selectInstance(task) {
   computeInstanceOverlay();
   renderInstancePicker();
   // T-1428: edges too, in renderAll's order: a recorded route marks the edges the instance took.
-  if (state) { renderEdges(); renderNodes(); }
+  if (state) { renderEdgesSettled(); }
 }
 // T-1438: node display id -> the task ids of the live instances on it (state NODE only), sorted; cached per snapshot
 // (a render pass asks once per node).
@@ -17189,7 +17198,11 @@ function noteObstacles() {
   const g = $('g-notes'), out = { segs: [], boxes: [] };
   if (!g) return out;
   for (const p of g.querySelectorAll('path[data-note-assoc]')) {
-    const pl = [...String(p.getAttribute('d')).matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(m => ({ x: +m[1], y: +m[2] }));   // "x,y" pairs
+    // T-1560: the line as the notes layer drew it (data-d0), not as fitNoteEnds last slid its ends. fitNoteEnds slides an
+    // end off the captions of the PREVIOUS render (renderNotes runs before the captions are placed), so reading the slid
+    // line made a caption's place depend on what had been drawn before: Greenfield's notes sample placed an id one way
+    // on opening and another on the next render (tac_1_opportunity, 53 px apart).
+    const pl = [...String(p.getAttribute('data-d0') || p.getAttribute('d')).matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(m => ({ x: +m[1], y: +m[2] }));   // "x,y" pairs
     for (let i = 0; i < pl.length - 1; i++) out.segs.push([pl[i], pl[i + 1]]);
   }
   for (const n of g.querySelectorAll('g[data-note]')) {
