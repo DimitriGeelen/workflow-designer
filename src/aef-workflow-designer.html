@@ -17923,7 +17923,11 @@ function fitNoteEnds() {
         if (!capNearEnd(cand)) { pts[at] = cand; moved = true; break; }
       }
     }
-    if (moved) p.setAttribute('d', 'M' + pts.map(q => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' L'));
+    // T-1560: written every time, from the line as drawn (data-d0) with only this pass's moves. Written only when an end
+    // moved, a line kept the end an EARLIER pass had slid against other captions (renderNotes runs it before the
+    // captions of this render are placed): Greenfield's note (4) ended on the id it was meant to clear.
+    p.setAttribute('d', 'M' + pts.map(q => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' L'));
+    void moved;
   }
 }
 // T-1120: the DI the export writes for the kept pools — computed by collabLayout, so it equals the canvas.

@@ -50,7 +50,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T20:32:25Z
-last_update: 2026-12-06T15:29:50Z
+last_update: 2026-12-06T15:43:21Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -118,7 +118,7 @@ moved it off a line or another label. 25 other call sites redraw flows only (edi
   1. In `docs/reports/T-1560-evidence/` open, for each width (1024, 1440, 1920): `verification-before-open-<w>`, `verification-before-selected-<w>`, `verification-after-open-<w>`, `verification-after-selected-<w>`. All four show verification-gate at the opening zoom, scrolled to the gateway "Agent ACs all checked? (P-010)"; "selected" is the same map after one click on the flow from the start event to the first gateway (it is drawn highlighted). "before" is the designer before this change, "after" the designer now
   2. Between `verification-before-open` and `verification-before-selected`: flow labels have moved, several onto lines or onto each other (that is the defect)
   3. Between `verification-after-open` and `verification-after-selected`: no label, name or id has moved; the only differences are the selected flow's highlight, its handles, and the properties panel
-  4. `notes-before-open-<w>` / `notes-after-open-<w>` (Greenfield's notes sample as it opens, scrolled to "Opportunity / Solution – Product"): in "after" the id tac_1_opportunity stands centred under its step and the note's dotted line meets the step beside it; in "before" the id stood left of the step's lower corner. Both readable; "after" is what the designer now shows on every render, opening included
+  4. `notes-before-open-<w>` / `notes-after-open-<w>` (Greenfield's notes sample as it opens, scrolled to "Opportunity / Solution – Product"): in "after" the note's dotted line runs straight up to the step's bottom edge, and the id tac_1_opportunity stands under the step just left of that line (its right end about 16 px left of the line), whole, overhanging the step's left edge a little; in "before" the id stood left of the step's lower corner and the line ended slanted. "after" is what the designer now shows on every render, opening included
   **Not judged here:** where the flow labels stand as such (the placement rules are unchanged: only that a click no longer moves them); a label cut by the window's edge or the sticky lane header
   **Expected:** in every "after" pair nothing but the selection's own marks differs; the id in `notes-after-open` is whole and clearly its step's
   **If not:** name the screenshot and the label that moved or reads badly
@@ -321,7 +321,15 @@ change (with T-1557), "after" the designer now; each shot in a fresh page with e
 | verification after-open | the same labels | ok | ok | ok | each on its own flow, clear of lines and of each other |
 | verification after-selected | the same labels | ok | ok | ok | exactly as in after-open; the selected flow highlighted with its handles; the properties panel shows the flow (Label, Condition, Routing) |
 | notes before-open | id tac_1_opportunity | ok | ok | ok | left of the step's lower corner, the note's line at the step's bottom centre |
-| notes after-open | id tac_1_opportunity, the note's line | ok | ok | ok | centred under its step, whole; the note's dotted line meets the step's bottom right of the id |
+| notes after-open | id tac_1_opportunity, the note's line | ok | ok | ok | the line runs straight up to the step's bottom edge (x 636); the id under the step, its right end at 620, left of the line, whole |
+
+**Review, round 1 (2026-12-06, rung 3): amber.** Steps 1-3 met (0 changed pixels outside the selected flow in every
+"after" pair). Step 4 did not match the shot: the id was not centred (I had written "centred" without measuring) and
+the note's line ended ON the id, not on the step. Cause: `fitNoteEnds` wrote the line only when it moved an end, so a
+line kept the end an earlier pass (in `renderNotes`, before this render's captions exist) had slid against other
+captions. It now writes the line every time from its drawn form plus this pass's moves: the line is straight to the
+step's bottom, clear of the id. Step 4 and the row above now say what is drawn (measured: line x 636, id 525-620).
+`_t1447` and `_t1560` green on this source.
 | all after | toolbar, palette, panel, notices, Mode badge | ok | ok | ok | unchanged by this task |
 
 Read, each at the width named: `verification-before-selected-1440`, `verification-after-selected-1440`,
