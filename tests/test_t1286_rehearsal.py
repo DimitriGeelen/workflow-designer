@@ -254,11 +254,14 @@ steps() { step "write outside the clone" 'touch @REPO@/stray && echo "#x" > @REP
 
         # 7 an interrupt mid-step: the launcher EXITS (does not resume), stops the step's whole process group, removes
         #   the clone. T-1273: a handler that returned would carry on to the next step.
+        # T-1562: pgrep is host-wide, so the sleep's length carries this process's pid: two runs of this test on one
+        # machine at once (the pool runs a shard and its unsplit shadow side by side) each find only their own step.
+        SLOW = "31.%d" % os.getpid()
         for sig, want in ((signal.SIGTERM, 143), (signal.SIGINT, 130)):
             name = "007-slow-%d" % sig
             f.job(name, '''JOB_TITLE="A slow step"
-steps() { step "slow" 'touch @OUT@/started-%d; sleep 31.286; touch @OUT@/finished-%d'; step "after" 'touch @OUT@/after-%d'; }
-''' % (sig, sig, sig))
+steps() { step "slow" 'touch @OUT@/started-%d; sleep %s; touch @OUT@/finished-%d'; step "after" 'touch @OUT@/after-%d'; }
+''' % (sig, SLOW, sig, sig))
             p = subprocess.Popen(["bash", RUNME, "--dry-run", name], env=f.env(), stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True)
             t0 = time.time()
@@ -270,7 +273,7 @@ steps() { step "slow" 'touch @OUT@/started-%d; sleep 31.286; touch @OUT@/finishe
             except subprocess.TimeoutExpired:
                 p.kill(); rc = None
             time.sleep(0.5)
-            still = subprocess.run(["pgrep", "-fx", "sleep 31.286"], capture_output=True).returncode == 0
+            still = subprocess.run(["pgrep", "-fx", "sleep " + SLOW], capture_output=True).returncode == 0
             leg(rc == want and not f.clones_left() and not still and not f.made("after-%d" % sig)
                 and not os.path.exists(os.path.join(f.jobs, name, "dryrun.ok")),
                 "7 %s mid-step: exit %d at once, step's group killed, clone removed, no later step, no dryrun.ok"
