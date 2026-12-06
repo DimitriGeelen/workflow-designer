@@ -53,7 +53,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T14:58:21Z
-last_update: 2026-12-06T13:53:06Z
+last_update: 2026-12-06T14:15:04Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -153,7 +153,7 @@ measured yet: no fixture has that).
 - [ ] An independent reviewer judged the screenshots green (`fw reviewer judge T-1557`), every change committed before the dispatch, nothing committed under this task until the verdict is applied.
 
 ### Human
-- [ ] [REVIEW] A map from another tool opens with every step inside its lane and every type tag and id readable
+- [x] [REVIEW] A map from another tool opens with every step inside its lane and every type tag and id readable
   **Judged by:** the independent reviewer (`fw reviewer judge T-1557 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
   1. In `docs/reports/T-1557-evidence/` open, for each width (1024, 1440, 1920): `greenfield-before-focus-<w>.png` and `greenfield-after-focus-<w>.png`. Both show Greenfield's sample as the file is, just opened, scrolled to the steps "Open Order", "Order compleet", "Open VO (verkooporder)" and "Verkooporder compleet"; "before" in the designer of the last cut (0.55.0-be.1), "after" in the designer now
@@ -208,6 +208,7 @@ measured yet: no fixture has that).
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261206-48bda449 — reviewer-judge-t-1557-r3-595de50ecbed:reviewer (rung rung-3-termlink-single-reviewer), digest 8b3f0e939648; dispatch judge-t-1557-r3-595de50ecbed; evidence: .context/reviews/evidence/T-1557/AC1-judge-t-1557-r3-595de50ecbed.md, .context/reviews/evidence/T-1557/caseagile-after-fit-1024-judge-t-1557-r3-595de50ecbed.png, .context/reviews/evidence/T-1557/caseagile-after-fit-1440-judge-t-1557-r3-595de50ecbed.png, .context/reviews/evidence/T-1557/caseagile-after-fit-1920-judge-t-1557-r3-595de50ecbed.png, .context/reviews/evidence/T-1557/caseagile-before-fit-1440-judge-t-1557-r3-595de50ecbed.png, .context/reviews/evidence/T-1557/greenfield-after-fit-1024-judge-t-1557-r3-595de50ecbed.png, .context/reviews/evidence/T-1557/greenfield-after-fit-1440-judge-t-1557-r3-595de50ecbed.png, .context/reviews/evidence/T-1557/greenfield-after-fit-1920-judge-t-1557-r3-595de50ecbed.png, .context/reviews/evidence/T-1557/greenfield-after-focus-1024-judge-t-1557-r3-595de50ecbed.png, .context/reviews/evidence/T-1557/greenfield-after-focus-1440-judge-t-1557-r3-595de50ecbed.png, .context/reviews/evidence/T-1557/greenfield-after-focus-1920-judge-t-1557-r3-595de50ecbed.png, .context/reviews/evidence/T-1557/greenfield-before-focus-1440-judge-t-1557-r3-595de50ecbed.png; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
