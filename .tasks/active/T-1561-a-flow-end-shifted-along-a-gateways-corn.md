@@ -55,7 +55,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-06T12:56:56Z
-last_update: 2026-12-06T17:21:47Z
+last_update: 2026-12-06T17:24:17Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -116,7 +116,7 @@ gateway) and every other gateway or event with more than one end on a side have 
 - [ ] A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; the export-identity legs list the rerouted flows by measure; browser and core green on the pool and here before the push
 
 ### Human
-- [ ] [REVIEW] Flow ends on gateways now touch the gateway's outline, and nothing near them reads worse
+- [x] [REVIEW] Flow ends on gateways now touch the gateway's outline, and nothing near them reads worse
   **Judged by:** the independent reviewer (`fw reviewer judge T-1561 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
   1. In `docs/reports/T-1561-evidence/` open each pair `<place>-before-x4.png` / `<place>-after-x4.png` (4x export crops): `harvest-join` (harvest-pipeline, the join, the place the T-1459 reviewer named), `error-upper` (error-escalation-ladder, the gateway "which rung?", the other named place), `fabric-card` and `approval-valid` (the gateway "Valid single-use approval token?" of the escalation map)
@@ -170,6 +170,7 @@ gateway) and every other gateway or event with more than one end on a side have 
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261206-388ab344 — reviewer-judge-t-1561-r3-67d29e94407e:reviewer (rung rung-3-termlink-single-reviewer), digest 3d307db92be4; dispatch judge-t-1561-r3-67d29e94407e; evidence: .context/reviews/evidence/T-1561/AC1-judge-t-1561-r3-67d29e94407e.md, .context/reviews/evidence/T-1561/harvest-join-top-zoom-after-judge-t-1561-r3-67d29e94407e.png, .context/reviews/evidence/T-1561/error-upper-bottom-zoom-after-judge-t-1561-r3-67d29e94407e.png, .context/reviews/evidence/T-1561/approval-valid-right-zoom-after-judge-t-1561-r3-67d29e94407e.png, .context/reviews/evidence/T-1561/ladder-1440-label-after-judge-t-1561-r3-67d29e94407e.png; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
