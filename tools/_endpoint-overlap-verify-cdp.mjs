@@ -77,11 +77,18 @@ async function main() {
       var forkSrc=null; for (var k in bySrc){ if (bySrc[k].length>=2){ forkSrc=k; break; } }
       if (!forkSrc) return null;
       var es=bySrc[forkSrc], A=es[0], B=es[1];
-      A.sourcePort='E'; B.sourcePort='E'; A.waypoints=[]; B.waypoints=[];
+      // T-1558: since then two AUTOMATIC flows on one side never share a point (the spread keeps them apart even when
+      // one runs straight across). A convergence a person makes still exists: both pinned to one port AND hand-routed
+      // (a bend each) keep the side's centre. Built that way, so the probe has its subject again.
+      A.sourcePort='E'; B.sourcePort='E';
+      var midOf=function(e){ var a=centerOf(findNode(e.source)), b=centerOf(findNode(e.target)); return { x:(a.x+b.x)/2, y:(a.y+b.y)/2 }; };
+      A.waypoints=[midOf(A)]; B.waypoints=[midOf(B)];
       renderAll();
       function firstRef(e){ return (e.waypoints&&e.waypoints[0]) ? e.waypoints[0] : centerOf(findNode(e.target)); }
       var P = anchorPoint(findNode(A.source), A.sourcePort, firstRef(A));
-      var poly = B._renderedPolyline || [];
+      // the line as DRAWN: _renderedPolyline is stashed only for flows without waypoints, and B now has one
+      var pB = document.querySelector('#g-edges g.edge[data-id="' + B.id + '"] path.edge-path');
+      var poly = pB ? polylineFromPath(pB.getAttribute('d')) : (B._renderedPolyline || []);
       function closestOnPoly(poly, p){
         var best={d:Infinity,q:{x:p.x,y:p.y}};
         for (var i=0;i<poly.length-1;i++){
