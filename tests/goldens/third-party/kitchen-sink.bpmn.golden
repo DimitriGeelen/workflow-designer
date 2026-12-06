@@ -27,7 +27,7 @@
     <bpmn:laneSet id="LaneSet_1">
       <bpmn:lane id="Lane_1cofr07" name="Lane_1cofr07">
         <bpmn:extensionElements>
-          <aef:laneMeta abbr="lan" authority="none" height="1050"/>
+          <aef:laneMeta abbr="lan" authority="none" height="1160"/>
         </bpmn:extensionElements>
         <bpmn:flowNodeRef>lan_1_business</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>lan_4_activity</bpmn:flowNodeRef>
@@ -83,7 +83,7 @@
       </bpmn:lane>
       <bpmn:lane id="Lane_1vakzes" name="Lane">
         <bpmn:extensionElements>
-          <aef:laneMeta abbr="la2" authority="none" height="401"/>
+          <aef:laneMeta abbr="la2" authority="none" height="340"/>
         </bpmn:extensionElements>
         <bpmn:flowNodeRef>la2_5_activity</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>la2_2_activity</bpmn:flowNodeRef>
@@ -722,7 +722,7 @@
     <bpmn:exclusiveGateway id="la2_gw_gateway" name="Gateway_0238ieb" default="flow_2">
       <bpmn:extensionElements>
         <aef:uid value="u62"/>
-        <aef:position x="738.0" y="1245.5"/>
+        <aef:position x="738.0" y="1475.0"/>
         <x832:origin xmlns:x832="urn:832-workflow-designer:origin:1" originalId="Gateway_0238ieb"/>
       </bpmn:extensionElements>
       <bpmn:outgoing>flow_2</bpmn:outgoing>
@@ -731,7 +731,7 @@
     <bpmn:task id="la2_6_activity" name="Activity_0pfhghz">
       <bpmn:extensionElements>
         <aef:uid value="u63"/>
-        <aef:position x="920.0" y="1237.5"/>
+        <aef:position x="920.0" y="1460.0"/>
         <x832:origin xmlns:x832="urn:832-workflow-designer:origin:1" originalId="Activity_0pfhghz"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_2</bpmn:incoming>
@@ -741,7 +741,7 @@
     <bpmn:task id="la2_8_activity" name="Activity_0gi9n9o">
       <bpmn:extensionElements>
         <aef:uid value="u64"/>
-        <aef:position x="1160.0" y="1237.5"/>
+        <aef:position x="1160.0" y="1460.0"/>
         <x832:origin xmlns:x832="urn:832-workflow-designer:origin:1" originalId="Activity_0gi9n9o"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_3</bpmn:incoming>
@@ -771,7 +771,7 @@
     <bpmn:task id="la2_3_activity" name="Activity_1ndsz41" isForCompensation="true">
       <bpmn:extensionElements>
         <aef:uid value="u67"/>
-        <aef:position x="530.0" y="1237.5"/>
+        <aef:position x="530.0" y="1460.0"/>
         <x832:origin xmlns:x832="urn:832-workflow-designer:origin:1" originalId="Activity_1ndsz41"/>
       </bpmn:extensionElements>
     </bpmn:task>
@@ -859,7 +859,7 @@
     <bpmn:subProcess id="la2_10_activity" name="Activity_1fi82ot" triggeredByEvent="true">
       <bpmn:extensionElements>
         <aef:uid value="u78"/>
-        <aef:position x="1280.0" y="1237.5"/>
+        <aef:position x="1280.0" y="1460.0"/>
         <x832:origin xmlns:x832="urn:832-workflow-designer:origin:1" originalId="Activity_1fi82ot"/>
       </bpmn:extensionElements>
     </bpmn:subProcess>
@@ -923,7 +923,7 @@
   <bpmndi:BPMNDiagram id="BPMNDiagram_process_0k3ryf8">
     <bpmndi:BPMNPlane id="BPMNPlane_process_0k3ryf8" bpmnElement="Collaboration_02tkzm4">
       <bpmndi:BPMNShape id="BPMNShape_Participant_1pudv9f" bpmnElement="Participant_1pudv9f" isHorizontal="true">
-        <dc:Bounds x="30" y="30" width="1540" height="1483"/>
+        <dc:Bounds x="30" y="30" width="1540" height="1532"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_01mo9pp_di" bpmnElement="lan_1_business">
         <dc:Bounds x="220.0" y="120.0" width="100" height="80"/>
@@ -1119,14 +1119,14 @@
         <dc:Bounds x="340.0" y="1050.0" width="310" height="120"/>
         <bpmndi:BPMNLabel/>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_la2_gw_gateway" bpmnElement="la2_gw_gateway">
-        <dc:Bounds x="738.0" y="1245.5" width="48" height="48"/>
+      <bpmndi:BPMNShape id="Gateway_0238ieb_di" bpmnElement="la2_gw_gateway" isMarkerVisible="true">
+        <dc:Bounds x="738.0" y="1475.0" width="50" height="50"/>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_la2_6_activity" bpmnElement="la2_6_activity">
-        <dc:Bounds x="920.0" y="1237.5" width="110" height="64"/>
+      <bpmndi:BPMNShape id="Activity_0pfhghz_di" bpmnElement="la2_6_activity">
+        <dc:Bounds x="920.0" y="1460.0" width="100" height="80"/>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_la2_8_activity" bpmnElement="la2_8_activity">
-        <dc:Bounds x="1160.0" y="1237.5" width="110" height="64"/>
+      <bpmndi:BPMNShape id="Activity_0gi9n9o_di" bpmnElement="la2_8_activity">
+        <dc:Bounds x="1160.0" y="1460.0" width="100" height="80"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1rx7qci_di" bpmnElement="la2_7_activity">
         <dc:Bounds x="1160.0" y="1350.0" width="100" height="80"/>
@@ -1134,8 +1134,8 @@
       <bpmndi:BPMNShape id="BPMNShape_la2_link_event" bpmnElement="la2_link_event">
         <dc:Bounds x="445.0" y="1390.9" width="36" height="36"/>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_la2_3_activity" bpmnElement="la2_3_activity">
-        <dc:Bounds x="530.0" y="1237.5" width="110" height="64"/>
+      <bpmndi:BPMNShape id="Activity_1ndsz41_di" bpmnElement="la2_3_activity">
+        <dc:Bounds x="530.0" y="1460.0" width="100" height="80"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_15v9195_di" bpmnElement="la2_9_activity">
         <dc:Bounds x="1160.0" y="1250.0" width="100" height="80"/>
@@ -1167,26 +1167,24 @@
       <bpmndi:BPMNShape id="Activity_145p4eg_di" bpmnElement="la2_12_activity">
         <dc:Bounds x="1280.0" y="1350.0" width="100" height="80"/>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_la2_10_activity" bpmnElement="la2_10_activity">
-        <dc:Bounds x="1280.0" y="1237.5" width="120" height="64"/>
+      <bpmndi:BPMNShape id="Activity_0ssrgjf_di" bpmnElement="la2_10_activity">
+        <dc:Bounds x="1280.0" y="1460.0" width="100" height="80"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_0802uvc_di" bpmnElement="flow_1">
         <di:waypoint x="813.0" y="1390.0"/>
         <di:waypoint x="920.0" y="1390.0"/>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_flow_2" bpmnElement="flow_2">
-        <di:waypoint x="786.0" y="1269.5"/>
-        <di:waypoint x="920.0" y="1269.5"/>
+      <bpmndi:BPMNEdge id="Flow_0a4nevl_di" bpmnElement="flow_2">
+        <di:waypoint x="788.0" y="1500.0"/>
+        <di:waypoint x="920.0" y="1500.0"/>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_flow_3" bpmnElement="flow_3">
-        <di:waypoint x="975.0" y="1237.5"/>
-        <di:waypoint x="975.0" y="1215.5"/>
-        <di:waypoint x="1215.0" y="1215.5"/>
-        <di:waypoint x="1215.0" y="1237.5"/>
+      <bpmndi:BPMNEdge id="Flow_16zflj8_di" bpmnElement="flow_3">
+        <di:waypoint x="1020.0" y="1500.0"/>
+        <di:waypoint x="1160.0" y="1500.0"/>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="Participant_0q26pjx_di" bpmnElement="Participant_0tuweou" isHorizontal="true"><dc:Bounds x="30" y="1553" width="1540" height="60"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_0mefziq_di" bpmnElement="Flow_0mefziq"><di:waypoint x="782" y="1513"/><di:waypoint x="782" y="1553"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_14s7yr5_di" bpmnElement="Flow_14s7yr5"><di:waypoint x="818" y="1553"/><di:waypoint x="818" y="1513"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_0q26pjx_di" bpmnElement="Participant_0tuweou" isHorizontal="true"><dc:Bounds x="30" y="1602" width="1540" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0mefziq_di" bpmnElement="Flow_0mefziq"><di:waypoint x="782" y="1562"/><di:waypoint x="782" y="1602"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14s7yr5_di" bpmnElement="Flow_14s7yr5"><di:waypoint x="818" y="1602"/><di:waypoint x="818" y="1562"/></bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="DataStoreReference_1wvmfek_di" bpmnElement="DataStoreReference_1wvmfek">
         <dc:Bounds x="196" y="1265" width="50" height="50"/>
         <bpmndi:BPMNLabel>
