@@ -25165,3 +25165,21 @@ scan_id: R-538c32bb
 task_id: T-1560
 payload:
   task_file: .tasks/active/T-1560-selecting-a-flow-moves-flow-labels-the-s.md
+---
+kind: scan_emitted
+timestamp: '2026-12-06T16:22:59Z'
+scan_id: R-09cfe21b
+task_id: T-1562
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-06T16:22:59Z'
+scan_id: R-09cfe21b
+task_id: T-1562
+payload:
+  task_file: .tasks/active/T-1562-testt1286rehearsal-leg-7-sees-another-ru.md

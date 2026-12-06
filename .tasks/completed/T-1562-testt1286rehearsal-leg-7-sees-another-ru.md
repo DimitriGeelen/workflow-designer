@@ -11,11 +11,11 @@ description: >
   four shards), so the full run saw the shard's own rehearsal sleep: still=True. Fix:
   a sleep duration unique to the run (31.<pid>), so pgrep finds only its own.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -46,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-06T15:47:06Z
-last_update: 2026-12-06T15:48:06Z
-date_finished:
+last_update: 2026-12-06T16:22:57Z
+date_finished: 2026-12-06T16:22:57Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -289,6 +289,8 @@ The unsplit shadow ran on pool-w2 while four shards ran there too; the shard tha
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q 'SLOW = "31.%d" % os.getpid()' tests/test_t1286_rehearsal.py
+grep -q '"sleep " + SLOW' tests/test_t1286_rehearsal.py
 
 ## RCA
 
@@ -389,3 +391,16 @@ The unsplit shadow ran on pool-w2 while four shards ran there too; the shard tha
 
 ### 2026-12-06T15:47:28Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-06T16:22:57Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-09cfe21b
+- **Timestamp:** 2026-12-06T16:22:59Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none

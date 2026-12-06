@@ -1,0 +1,79 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1562: test_t1286_rehearsal leg 7 sees another run's sleep: host-wide pgrep for a fixed 'sleep 31.286
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-06T16:23:05Z
+# ============================================================================
+
+task_id: T-1562
+task_name: "test_t1286_rehearsal leg 7 sees another run's sleep: host-wide pgrep for a fixed 'sleep 31.286"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-06T15:47:06Z
+completed: 2026-12-06T16:22:57Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-06T16:48:06+01:00
+last_commit: 2026-12-06T16:48:06+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  test_t1286_rehearsal leg 7 looks only for its own step — the sleep's length carries the test's pid (pgrep is host-wide; the pool's unsplit shadow saw a shard's sleep on the same worker, the split-shadow marker at 40cf82813); two concurrent runs pass; marker read and removed
+
+# Key outcomes
+outcomes:
+  - 'Leg 7 starts and looks for a sleep whose length carries the test process''s pid; the test passes here'
+  - 'Two runs of the test at the same time on this machine both pass leg 7 (both rc=0, legs 7 SIGTERM and SIGINT PASS)'
+  - 'The split-shadow marker is removed after reading, with the reason recorded here: `DIFFER-core-40cf82813b1a-20261206T141506Z` (C3: only `test_t1286_rehearsal` disagreed, full RED / shard green; the full run''s legs 7 saw `still=True` because the shard on the same worker had its own `sleep 31.286` running). Not a designer or gate defect.'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1562-testt1286rehearsal-leg-7-sees-another-ru.md'
+  - 'tests/test_t1286_rehearsal.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-06T16:48:06'
+    action: 'T-1562: test_t1286_rehearsal leg 7 looks only for its own step — the sleep''s length carries the test''s pid (pgrep is host-wide; the pool''s unsplit shadow saw a shard''s sleep on the same worker, the split-shadow marker at 40cf82813); two concurrent runs pass; marker read and removed'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 35 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 35
+  commits: 2
+  files_changed: 5
+  lines_added: 514
+  lines_removed: 8
+  footprint_refreshed_at: '2026-12-06T16:23:07Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1562-testt1286rehearsal-leg-7-sees-another-ru.md
+generated_by: context-agent-hybrid
