@@ -20,13 +20,13 @@ description: >
   more than one end on a corner: measure every drawn corpus flow before and after,
   as T-1459 did.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [src/aef-workflow-designer.html, tests/run-bridge-tests.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -55,8 +55,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-06T12:56:56Z
-last_update: 2026-12-06T17:24:17Z
-date_finished:
+last_update: 2026-12-06T17:50:22Z
+date_finished: 2026-12-06T17:50:22Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -113,7 +113,7 @@ gateway) and every other gateway or event with more than one end on a side have 
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] (`_t1561` O1: 0 of 303 ends off; 64 before: 57 from the spread, 7 from the endpoint snap) On the 24 corpus maps and both Greenfield fixtures, every drawn flow end on a gateway or an event lies on the shape's outline (within 1 px); measured before and after, with the count of ends that move
 - [x] (363 flows on the corpus and Greenfield's fixtures; 69 change in 19 maps; flow crossings 9 -> 9, shared ends 3 -> 3, straight flows bent 0, new step cuts 0, new own-step 0) Every drawn flow compared before/after: no new step crossing, no new flow crossing, no straight flow bent, no end on another end; the number changed recorded
-- [ ] A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; the export-identity legs list the rerouted flows by measure; browser and core green on the pool and here before the push
+- [x] (`_t1561-ends-on-outline-cdp`; gate exit 0; `_t1129` and `_t1504` list the rerouted flows, one third-party golden re-recorded alone; browser and core green on the pool and here at f67db5955; pushed 2026-12-06) A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; the export-identity legs list the rerouted flows by measure; browser and core green on the pool and here before the push
 
 ### Human
 - [x] [REVIEW] Flow ends on gateways now touch the gateway's outline, and nothing near them reads worse
@@ -451,3 +451,16 @@ fails it with 58).
 ### 2026-12-06T16:25:48Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-06T17:50:22Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-95eeb9fa
+- **Timestamp:** 2026-12-06T17:50:36Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none

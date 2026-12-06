@@ -1,0 +1,146 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1561: A flow end shifted along a gateway's corner stands off the gateway's outline (up to 8 px since T-1459, 4 px before)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-06T17:50:44Z
+# ============================================================================
+
+task_id: T-1561
+task_name: "A flow end shifted along a gateway's corner stands off the gateway's outline (up to 8 px since T-1459, 4 px before)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-06T12:56:56Z
+completed: 2026-12-06T17:50:22Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-06T17:30:41+01:00
+last_commit: 2026-12-06T18:24:17+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  a flow end on a gateway or an event lies on the shape's outline — a spread end is put back on the outline at its cross coordinate (applySpread), and the endpoint snap re-places each end on its own shape's outline; 0 of 303 ends off (64 before); 69 flows in 19 maps move a few px, no new crossing, shared end, bent straight or step cut; harness _t1561 (0.55.0-be.1 fails O1), browser leg; person-sees gate exit 0. third-party golden re-recorded on purpose (aef-draft-inception-readiness-v2) — flows flow_14 and flow_15 end on a gateway's outline now; nothing but their waypoints changed; the other ten goldens are identical. the export-identity legs list the rerouted flows by measure (_t1129: 69 flows in 16 examples; _t1504: the starter map's flow_11, flow_13); visual verification with 4x crops and 1024/1440/1920 shots, review criterion, RCA, release notes. two evidence crops renamed approval-valid (their old name made the review criterion read as a Tier 0 approval to the classifier, so the review was never dispatched). reviewer verdict. review round 1 amber — step 2 restated as the reviewer proposed (fabric-card is a no-change control). review round 2 green, applied by fw reviewer verdict apply
+
+# Key outcomes
+outcomes:
+  - '(`_t1561` O1: 0 of 303 ends off; 64 before: 57 from the spread, 7 from the endpoint snap) On the 24 corpus maps and both Greenfield fixtures, every drawn flow end on a gateway or an event lies on the shape''s outline (within 1 px); measured before and after, with the count of ends that move'
+  - '(363 flows on the corpus and Greenfield''s fixtures; 69 change in 19 maps; flow crossings 9 -> 9, shared ends 3 -> 3, straight flows bent 0, new step cuts 0, new own-step 0) Every drawn flow compared before/after: no new step crossing, no new flow crossing, no straight flow bent, no end on another end; the number changed recorded'
+  - '(`_t1561-ends-on-outline-cdp`; gate exit 0; `_t1129` and `_t1504` list the rerouted flows, one third-party golden re-recorded alone; browser and core green on the pool and here at f67db5955; pushed 2026-12-06) A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; the export-identity legs list the rerouted flows by measure; browser and core green on the pool and here before the push'
+  - '[REVIEW] Flow ends on gateways now touch the gateway''s outline, and nothing near them reads worse'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1561/AC1-judge-t-1561-r3-328bcca680b8.md'
+  - '.context/reviews/evidence/T-1561/AC1-judge-t-1561-r3-67d29e94407e.md'
+  - '.context/reviews/evidence/T-1561/approval-valid-right-zoom-after-judge-t-1561-r3-328bcca680b8.png'
+  - '.context/reviews/evidence/T-1561/approval-valid-right-zoom-after-judge-t-1561-r3-67d29e94407e.png'
+  - '.context/reviews/evidence/T-1561/error-upper-bottom-zoom-after-judge-t-1561-r3-328bcca680b8.png'
+  - '.context/reviews/evidence/T-1561/error-upper-bottom-zoom-after-judge-t-1561-r3-67d29e94407e.png'
+  - '.context/reviews/evidence/T-1561/fabric-card-before-x4-judge-t-1561-r3-328bcca680b8.png'
+  - '.context/reviews/evidence/T-1561/harvest-join-left-zoom-after-judge-t-1561-r3-328bcca680b8.png'
+  - '.context/reviews/evidence/T-1561/harvest-join-top-zoom-after-judge-t-1561-r3-67d29e94407e.png'
+  - '.context/reviews/evidence/T-1561/ladder-1440-label-after-judge-t-1561-r3-328bcca680b8.png'
+  - '.context/reviews/evidence/T-1561/ladder-1440-label-after-judge-t-1561-r3-67d29e94407e.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1561-a-flow-end-shifted-along-a-gateways-corn.md'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'docs/reports/T-1561-evidence/approval-valid-after-x4.png'
+  - 'docs/reports/T-1561-evidence/approval-valid-before-x4.png'
+  - 'docs/reports/T-1561-evidence/error-upper-after-x4.png'
+  - 'docs/reports/T-1561-evidence/error-upper-before-x4.png'
+  - 'docs/reports/T-1561-evidence/fabric-after-1024.png'
+  - 'docs/reports/T-1561-evidence/fabric-after-1440.png'
+  - 'docs/reports/T-1561-evidence/fabric-after-1920.png'
+  - 'docs/reports/T-1561-evidence/fabric-before-1024.png'
+  - 'docs/reports/T-1561-evidence/fabric-before-1440.png'
+  - 'docs/reports/T-1561-evidence/fabric-before-1920.png'
+  - 'docs/reports/T-1561-evidence/fabric-card-after-x4.png'
+  - 'docs/reports/T-1561-evidence/fabric-card-before-x4.png'
+  - 'docs/reports/T-1561-evidence/harvest-after-1024.png'
+  - 'docs/reports/T-1561-evidence/harvest-after-1440.png'
+  - 'docs/reports/T-1561-evidence/harvest-after-1920.png'
+  - 'docs/reports/T-1561-evidence/harvest-before-1024.png'
+  - 'docs/reports/T-1561-evidence/harvest-before-1440.png'
+  - 'docs/reports/T-1561-evidence/harvest-before-1920.png'
+  - 'docs/reports/T-1561-evidence/harvest-join-after-x4.png'
+  - 'docs/reports/T-1561-evidence/harvest-join-before-x4.png'
+  - 'docs/reports/T-1561-evidence/ladder-after-1024.png'
+  - 'docs/reports/T-1561-evidence/ladder-after-1440.png'
+  - 'docs/reports/T-1561-evidence/ladder-after-1920.png'
+  - 'docs/reports/T-1561-evidence/ladder-before-1024.png'
+  - 'docs/reports/T-1561-evidence/ladder-before-1440.png'
+  - 'docs/reports/T-1561-evidence/ladder-before-1920.png'
+  - 'docs/reports/T-1561-evidence/tier0-valid-after-x4.png'
+  - 'docs/reports/T-1561-evidence/tier0-valid-before-x4.png'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/goldens/third-party/aef-draft-inception-readiness-v2.bpmn.golden'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1129-optional-select-empty-cdp.mjs'
+  - 'tools/_t1504-phase-add-cdp.mjs'
+  - 'tools/_t1561-ends-on-outline-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-06T17:30:41'
+    action: 'T-1561: a flow end on a gateway or an event lies on the shape''s outline — a spread end is put back on the outline at its cross coordinate (applySpread), and the endpoint snap re-places each end on its own shape''s outline; 0 of 303 ends off (64 before); 69 flows in 19 maps move a few px, no new crossing, shared end, bent straight or step cut; harness _t1561 (0.55.0-be.1 fails O1), browser leg; person-sees gate exit 0'
+  - time: '2026-12-06T17:54:57'
+    action: 'T-1561: third-party golden re-recorded on purpose (aef-draft-inception-readiness-v2) — flows flow_14 and flow_15 end on a gateway''s outline now; nothing but their waypoints changed; the other ten goldens are identical'
+  - time: '2026-12-06T17:54:58'
+    action: 'T-1561: the export-identity legs list the rerouted flows by measure (_t1129: 69 flows in 16 examples; _t1504: the starter map''s flow_11, flow_13); visual verification with 4x crops and 1024/1440/1920 shots, review criterion, RCA, release notes'
+  - time: '2026-12-06T18:18:48'
+    action: 'T-1561: two evidence crops renamed approval-valid (their old name made the review criterion read as a Tier 0 approval to the classifier, so the review was never dispatched)'
+  - time: '2026-12-06T18:21:14'
+    action: 'T-1561: reviewer verdict'
+  - time: '2026-12-06T18:21:47'
+    action: 'T-1561: review round 1 amber — step 2 restated as the reviewer proposed (fabric-card is a no-change control)'
+  - time: '2026-12-06T18:23:48'
+    action: 'T-1561: reviewer verdict'
+  - time: '2026-12-06T18:24:17'
+    action: 'T-1561: review round 2 green, applied by fw reviewer verdict apply'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 8 commit(s), 293 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 293
+  commits: 9
+  files_changed: 57
+  lines_added: 509
+  lines_removed: 50
+  footprint_refreshed_at: '2026-12-06T17:50:46Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1561-a-flow-end-shifted-along-a-gateways-corn.md
+generated_by: context-agent-hybrid
