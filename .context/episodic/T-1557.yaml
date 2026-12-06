@@ -1,0 +1,156 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1557: A foreign step's (task) tag is covered by the box above it (Greenfield sample: nov_1_open, nov_2_verkooporder)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-06T14:59:30Z
+# ============================================================================
+
+task_id: T-1557
+task_name: "A foreign step's (task) tag is covered by the box above it (Greenfield sample: nov_1_open, nov_2_verkooporder)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-05T14:58:21Z
+completed: 2026-12-06T14:59:05Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-05T22:49:35+01:00
+last_commit: 2026-12-06T15:15:04+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  measured on every foreign fixture — lanes taking the file's own outline heights leave nothing to move back, nothing over a lane's edge, both Greenfield tags clear (prototype in the scratchpad, nothing in src); the same root as T-1460. a map from another tool opens with its lanes as tall as the file drew them — a lane without an aef:laneMeta height takes the height of its own outline in the file (was always 130); both Greenfield fixtures, kitchen-sink and caseagile: no step moved back, none over a lane's edge, both Greenfield type tags clear; harness _t1557-foreign-lanes-cdp (L1-L7; 0.55.0-be.1 fails five), browser leg; _t1556 S6 takes its witness from two steps put under the boxes above. third-party goldens re-recorded on purpose (caseagile-local-ns, kitchen-sink) — their lanes now open at the file's own heights, so the import no longer moves steps 'back into their lane' (11 and 5 before, 0 now): the save writes the file's positions, keeps the file's own shapes and bends for the steps that are no longer moved, and writes the lane heights; the other nine third-party goldens are identical. four legs that compare a foreign fixture's save with an older release byte for byte (_t1507 L4, _t1447 N5, _t1504 B6, _t1514 F4) set aside exactly what this change writes differently — the lane heights and the shapes, positions and flows of the steps no longer moved on open, listed by measure in tools/_t1557-reopened-mask.mjs; every other byte still has to match (the pool's browser run at 34c327e0b was red on these four). criteria, visual verification (Greenfield's sample and caseagile before/after at 1024/1440/1920, the shots read listed), review criterion, RCA, release notes, learning; T-1460 says its case is gone. reviewer verdict. review green on the first round (rung 3), applied by fw reviewer verdict apply
+
+# Key outcomes
+outcomes:
+  - '(`_t1557` L1, L6) On import, a lane that has no `aef:laneMeta` height and has an outline in the file (`BPMNShape` with `dc:Bounds`) takes that outline''s height; a lane with a laneMeta height keeps it; a lane with neither is 130 as before.'
+  - '(`_t1557` L2, L4; browser leg `_t1557-foreign-lanes-cdp`; 0.55.0-be.1 fails L1, L2, L4, L5, L7) Both Greenfield fixtures open with no step "moved back into its lane", no step outside its lane (box by box), and no id or type tag under another step''s box; a browser leg holds it and fails on 0.55.0-be.1.'
+  - '(the table under Context; every corpus map has a laneMeta height on every lane, counted) Every foreign fixture measured before and after (lanes, steps moved, steps outside, covered captions); the corpus maps (all carry laneMeta heights) are unchanged, measured.'
+  - '(two third-party goldens re-recorded alone; four byte-identity legs set aside exactly the measured lines, `tools/_t1557-reopened-mask.mjs`; `_t1507` green) Saved bytes: goldens that change because of the lane heights are re-recorded deliberately, in a commit of their own with the reason; nothing of a foreign file is lost on save (T-1507''s census stays green).'
+  - '(`_t1557` L4: 0 steps outside their lane, 7 before) T-1460''s case (steps hanging over a lane''s border on this fixture) is measured gone, and T-1460 says so.'
+  - '(gate exit 0; census 0 findings; browser green on the pool before the review, then browser and core green on the pool and here at d11fd7e83; pushed 2026-12-06) `bash tools/person-sees-gate.sh` exits 0; the swallowed-failure census and the browser tier are green BEFORE the review; screenshots of Greenfield''s sample before and after at 1024/1440/1920, each read at its width, in `## Visual Verification`; release notes say it.'
+  - '(green on the first round, V-20261206-48bda449) An independent reviewer judged the screenshots green (`fw reviewer judge T-1557`), every change committed before the dispatch, nothing committed under this task until the verdict is applied.'
+  - '[REVIEW] A map from another tool opens with every step inside its lane and every type tag and id readable'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'four legs that compare a foreign fixture''s save with an older release byte for byte (_t1507 L4, _t1447 N5, _t1504 B6, _t1514 F4) set aside exactly what this change writes differently — the lane heights and the shapes, positions and flows of the steps no longer moved on open, listed by measure in tools/_t1557-reopened-mask.mjs; every other byte still has to match (the pool''s browser run at 34c327e0b was red on these four)'
+    source: git-mined
+  - description: 'a map from another tool opens with its lanes as tall as the file drew them — a lane without an aef:laneMeta height takes the height of its own outline in the file (was always 130); both Greenfield fixtures, kitchen-sink and caseagile: no step moved back, none over a lane''s edge, both Greenfield type tags clear; harness _t1557-foreign-lanes-cdp (L1-L7; 0.55.0-be.1 fails five), browser leg; _t1556 S6 takes its witness from two steps put under the boxes above'
+    source: git-mined
+  - description: 'measured on every foreign fixture — lanes taking the file''s own outline heights leave nothing to move back, nothing over a lane''s edge, both Greenfield tags clear (prototype in the scratchpad, nothing in src); the same root as T-1460'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/project/learnings.yaml'
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1557/AC1-judge-t-1557-r3-595de50ecbed.md'
+  - '.context/reviews/evidence/T-1557/caseagile-after-fit-1024-judge-t-1557-r3-595de50ecbed.png'
+  - '.context/reviews/evidence/T-1557/caseagile-after-fit-1440-judge-t-1557-r3-595de50ecbed.png'
+  - '.context/reviews/evidence/T-1557/caseagile-after-fit-1920-judge-t-1557-r3-595de50ecbed.png'
+  - '.context/reviews/evidence/T-1557/caseagile-before-fit-1440-judge-t-1557-r3-595de50ecbed.png'
+  - '.context/reviews/evidence/T-1557/greenfield-after-fit-1024-judge-t-1557-r3-595de50ecbed.png'
+  - '.context/reviews/evidence/T-1557/greenfield-after-fit-1440-judge-t-1557-r3-595de50ecbed.png'
+  - '.context/reviews/evidence/T-1557/greenfield-after-fit-1920-judge-t-1557-r3-595de50ecbed.png'
+  - '.context/reviews/evidence/T-1557/greenfield-after-focus-1024-judge-t-1557-r3-595de50ecbed.png'
+  - '.context/reviews/evidence/T-1557/greenfield-after-focus-1440-judge-t-1557-r3-595de50ecbed.png'
+  - '.context/reviews/evidence/T-1557/greenfield-after-focus-1920-judge-t-1557-r3-595de50ecbed.png'
+  - '.context/reviews/evidence/T-1557/greenfield-before-focus-1440-judge-t-1557-r3-595de50ecbed.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1460-import-lanes-are-redrawn-at-the-designer.md'
+  - '.tasks/active/T-1557-a-foreign-steps-task-tag-is-covered-by-t.md'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'docs/reports/T-1557-evidence/caseagile-after-fit-1024.png'
+  - 'docs/reports/T-1557-evidence/caseagile-after-fit-1440.png'
+  - 'docs/reports/T-1557-evidence/caseagile-after-fit-1920.png'
+  - 'docs/reports/T-1557-evidence/caseagile-before-fit-1024.png'
+  - 'docs/reports/T-1557-evidence/caseagile-before-fit-1440.png'
+  - 'docs/reports/T-1557-evidence/caseagile-before-fit-1920.png'
+  - 'docs/reports/T-1557-evidence/greenfield-after-fit-1024.png'
+  - 'docs/reports/T-1557-evidence/greenfield-after-fit-1440.png'
+  - 'docs/reports/T-1557-evidence/greenfield-after-fit-1920.png'
+  - 'docs/reports/T-1557-evidence/greenfield-after-focus-1024.png'
+  - 'docs/reports/T-1557-evidence/greenfield-after-focus-1440.png'
+  - 'docs/reports/T-1557-evidence/greenfield-after-focus-1920.png'
+  - 'docs/reports/T-1557-evidence/greenfield-after-open-1024.png'
+  - 'docs/reports/T-1557-evidence/greenfield-after-open-1440.png'
+  - 'docs/reports/T-1557-evidence/greenfield-after-open-1920.png'
+  - 'docs/reports/T-1557-evidence/greenfield-before-fit-1024.png'
+  - 'docs/reports/T-1557-evidence/greenfield-before-fit-1440.png'
+  - 'docs/reports/T-1557-evidence/greenfield-before-fit-1920.png'
+  - 'docs/reports/T-1557-evidence/greenfield-before-focus-1024.png'
+  - 'docs/reports/T-1557-evidence/greenfield-before-focus-1440.png'
+  - 'docs/reports/T-1557-evidence/greenfield-before-focus-1920.png'
+  - 'docs/reports/T-1557-evidence/greenfield-before-open-1024.png'
+  - 'docs/reports/T-1557-evidence/greenfield-before-open-1440.png'
+  - 'docs/reports/T-1557-evidence/greenfield-before-open-1920.png'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/goldens/third-party/caseagile-local-ns.bpmn.golden'
+  - 'tests/goldens/third-party/kitchen-sink.bpmn.golden'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1447-notes-cdp.mjs'
+  - 'tools/_t1504-phase-add-cdp.mjs'
+  - 'tools/_t1507-lane-kept-cdp.mjs'
+  - 'tools/_t1514-phases-follow-steps-cdp.mjs'
+  - 'tools/_t1556-stack-room-cdp.mjs'
+  - 'tools/_t1557-foreign-lanes-cdp.mjs'
+  - 'tools/_t1557-reopened-mask.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-05T22:49:35'
+    action: 'T-1557: measured on every foreign fixture — lanes taking the file''s own outline heights leave nothing to move back, nothing over a lane''s edge, both Greenfield tags clear (prototype in the scratchpad, nothing in src); the same root as T-1460'
+  - time: '2026-12-06T14:30:45'
+    action: 'T-1557: a map from another tool opens with its lanes as tall as the file drew them — a lane without an aef:laneMeta height takes the height of its own outline in the file (was always 130); both Greenfield fixtures, kitchen-sink and caseagile: no step moved back, none over a lane''s edge, both Greenfield type tags clear; harness _t1557-foreign-lanes-cdp (L1-L7; 0.55.0-be.1 fails five), browser leg; _t1556 S6 takes its witness from two steps put under the boxes above'
+  - time: '2026-12-06T14:31:00'
+    action: 'T-1557: third-party goldens re-recorded on purpose (caseagile-local-ns, kitchen-sink) — their lanes now open at the file''s own heights, so the import no longer moves steps ''back into their lane'' (11 and 5 before, 0 now): the save writes the file''s positions, keeps the file''s own shapes and bends for the steps that are no longer moved, and writes the lane heights; the other nine third-party goldens are identical'
+  - time: '2026-12-06T14:51:35'
+    action: 'T-1557: four legs that compare a foreign fixture''s save with an older release byte for byte (_t1507 L4, _t1447 N5, _t1504 B6, _t1514 F4) set aside exactly what this change writes differently — the lane heights and the shapes, positions and flows of the steps no longer moved on open, listed by measure in tools/_t1557-reopened-mask.mjs; every other byte still has to match (the pool''s browser run at 34c327e0b was red on these four)'
+  - time: '2026-12-06T14:53:06'
+    action: 'T-1557: criteria, visual verification (Greenfield''s sample and caseagile before/after at 1024/1440/1920, the shots read listed), review criterion, RCA, release notes, learning; T-1460 says its case is gone'
+  - time: '2026-12-06T15:14:34'
+    action: 'T-1557: reviewer verdict'
+  - time: '2026-12-06T15:15:04'
+    action: 'T-1557: review green on the first round (rung 3), applied by fw reviewer verdict apply'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 7 commit(s), 1440 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [designer, render, bug]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1440
+  commits: 8
+  files_changed: 60
+  lines_added: 786
+  lines_removed: 156
+  footprint_refreshed_at: '2026-12-06T14:59:37Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1557-a-foreign-steps-task-tag-is-covered-by-t.md
+generated_by: context-agent-hybrid

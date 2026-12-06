@@ -25129,3 +25129,21 @@ scan_id: R-9a3d6abf
 task_id: T-1556
 payload:
   task_file: .tasks/active/T-1556-a-steps-id-or-task-tag-is-half-hidden-by.md
+---
+kind: scan_emitted
+timestamp: '2026-12-06T14:59:20Z'
+scan_id: R-f6f0ab51
+task_id: T-1557
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-06T14:59:20Z'
+scan_id: R-f6f0ab51
+task_id: T-1557
+payload:
+  task_file: .tasks/active/T-1557-a-foreign-steps-task-tag-is-covered-by-t.md

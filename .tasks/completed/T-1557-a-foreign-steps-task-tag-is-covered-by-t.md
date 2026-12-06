@@ -18,13 +18,13 @@ description: >
   the next cut waits for T-1556 and this task. T-1556 adds the gate leg that measures
   tags against other steps' boxes.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [designer, render, bug]
-components: []
+components: [src/aef-workflow-designer.html, tests/run-bridge-tests.sh, tools/_t1556-stack-room-cdp.mjs]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -53,8 +53,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T14:58:21Z
-last_update: 2026-12-06T14:15:04Z
-date_finished:
+last_update: 2026-12-06T14:59:05Z
+date_finished: 2026-12-06T14:59:05Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -144,13 +144,13 @@ measured yet: no fixture has that).
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] On import, a lane that has no `aef:laneMeta` height and has an outline in the file (`BPMNShape` with `dc:Bounds`) takes that outline's height; a lane with a laneMeta height keeps it; a lane with neither is 130 as before.
-- [ ] Both Greenfield fixtures open with no step "moved back into its lane", no step outside its lane (box by box), and no id or type tag under another step's box; a browser leg holds it and fails on 0.55.0-be.1.
-- [ ] Every foreign fixture measured before and after (lanes, steps moved, steps outside, covered captions); the corpus maps (all carry laneMeta heights) are unchanged, measured.
-- [ ] Saved bytes: goldens that change because of the lane heights are re-recorded deliberately, in a commit of their own with the reason; nothing of a foreign file is lost on save (T-1507's census stays green).
-- [ ] T-1460's case (steps hanging over a lane's border on this fixture) is measured gone, and T-1460 says so.
-- [ ] `bash tools/person-sees-gate.sh` exits 0; the swallowed-failure census and the browser tier are green BEFORE the review; screenshots of Greenfield's sample before and after at 1024/1440/1920, each read at its width, in `## Visual Verification`; release notes say it.
-- [ ] An independent reviewer judged the screenshots green (`fw reviewer judge T-1557`), every change committed before the dispatch, nothing committed under this task until the verdict is applied.
+- [x] (`_t1557` L1, L6) On import, a lane that has no `aef:laneMeta` height and has an outline in the file (`BPMNShape` with `dc:Bounds`) takes that outline's height; a lane with a laneMeta height keeps it; a lane with neither is 130 as before.
+- [x] (`_t1557` L2, L4; browser leg `_t1557-foreign-lanes-cdp`; 0.55.0-be.1 fails L1, L2, L4, L5, L7) Both Greenfield fixtures open with no step "moved back into its lane", no step outside its lane (box by box), and no id or type tag under another step's box; a browser leg holds it and fails on 0.55.0-be.1.
+- [x] (the table under Context; every corpus map has a laneMeta height on every lane, counted) Every foreign fixture measured before and after (lanes, steps moved, steps outside, covered captions); the corpus maps (all carry laneMeta heights) are unchanged, measured.
+- [x] (two third-party goldens re-recorded alone; four byte-identity legs set aside exactly the measured lines, `tools/_t1557-reopened-mask.mjs`; `_t1507` green) Saved bytes: goldens that change because of the lane heights are re-recorded deliberately, in a commit of their own with the reason; nothing of a foreign file is lost on save (T-1507's census stays green).
+- [x] (`_t1557` L4: 0 steps outside their lane, 7 before) T-1460's case (steps hanging over a lane's border on this fixture) is measured gone, and T-1460 says so.
+- [x] (gate exit 0; census 0 findings; browser green on the pool before the review, then browser and core green on the pool and here at d11fd7e83; pushed 2026-12-06) `bash tools/person-sees-gate.sh` exits 0; the swallowed-failure census and the browser tier are green BEFORE the review; screenshots of Greenfield's sample before and after at 1024/1440/1920, each read at its width, in `## Visual Verification`; release notes say it.
+- [x] (green on the first round, V-20261206-48bda449) An independent reviewer judged the screenshots green (`fw reviewer judge T-1557`), every change committed before the dispatch, nothing committed under this task until the verdict is applied.
 
 ### Human
 - [x] [REVIEW] A map from another tool opens with every step inside its lane and every type tag and id readable
@@ -509,3 +509,23 @@ take it for the containers too, or say that it does not.
 
 ### 2026-12-06T13:27:48Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-06T14:59:05Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-f6f0ab51
+- **Timestamp:** 2026-12-06T14:59:20Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#4 (Agent)** — (two third-party goldens re-recorded alone; four byte-identity legs set aside exactly the measured lines, `tools/_t1557-reopened-mask.mjs`; `_t1507` green) Saved bytes: goldens that change because of 
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1557-reopened-mask.mjs in: (two third-party goldens re-recorded alone; four byte-identity legs set aside exactly the measured lines, `tools/_t1557-reopened-mask.mjs`; `_t1507` g`
+- **AC#6 (Agent)** — (gate exit 0; census 0 findings; browser green on the pool before the review, then browser and core green on the pool and here at d11fd7e83; pushed 2026-12-06) `bash tools/person-sees-gate.sh` exits 0
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/person-sees-gate.sh in: (gate exit 0; census 0 findings; browser green on the pool before the review, then browser and core green on the pool and here at d11fd7e83; pushed 20`
