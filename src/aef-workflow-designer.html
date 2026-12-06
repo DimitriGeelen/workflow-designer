@@ -6770,8 +6770,17 @@ function spreadOffset(edge, role, dir, node) {
     const fitsWith = g => [before.length, after.length + between.length].every(m => !m || half + g + (m - 1) * spacing <= limit);
     // T-1558: a gateway's side is short (the spread uses 70 % of 70 % of it): an arrowhead's 12 px does not fit, the
     // pitch does. Between two ends of ONE role (no arrowhead meets a start mark) the pitch is room enough; only then.
-    if (!fitsWith(ARROW) && fitsWith(spacing) && !(outs.length && ins.length)) ARROW = spacing;
-    const ruleFits = fitsWith(ARROW);
+    // T-1558 review: on a gateway or an event the spread's limit (70 % of 70 % of the side) leaves 8 px, at which two
+    // start marks on a diamond's slope touch. The shape's own outline has room to half its width less 8 px: use the
+    // full arrowhead gap there when that fits, the pitch only when it does not.
+    const shapeLimit = /Gateway$|Event$/.test(node.type || '') ? dims(node).w / 2 - 8 : limit;
+    const fitsIn = (g, lim) => [before.length, after.length + between.length].every(m => !m || half + g + (m - 1) * spacing <= lim);
+    let useLimit = limit;
+    if (!fitsWith(ARROW) && !(outs.length && ins.length)) {
+      if (fitsIn(ARROW, shapeLimit)) useLimit = shapeLimit;
+      else if (fitsWith(spacing)) ARROW = spacing;
+    }
+    const ruleFits = fitsIn(ARROW, useLimit);
     if (fi >= 0 && ruleFits) return (fi - (fixed.length - 1) / 2) * spacing;
     // The k-th of m ends moved to one side: an arrowhead beyond the fixed block, then a pitch apart. Only where that
     // fits on the side: a short side (task-gate 'Block - exit 2': three ends on 48 px) keeps the even spread below,

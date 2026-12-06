@@ -56,7 +56,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T16:14:54Z
-last_update: 2026-12-06T18:09:39Z
+last_update: 2026-12-06T18:19:29Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -131,7 +131,7 @@ beside it, on the step's outline.
   1. In `docs/reports/T-1558-evidence/` open each pair `<place>-before-x4.png` / `<place>-after-x4.png` (Export > PNG at 4x, cropped): `fabric-card` (fabric-blast-radius, "fabric card exists for file?"), `escalation-match` (the escalation map's "Matches a destructive pattern?"), `verification-owner` (verification-gate, "owner == human?")
   2. In each "before": two flows leave the gateway's right corner from one and the same point, so they read as one line splitting later
   3. In each "after": the two flows leave from two points on the gateway's outline, each with its own start mark; the one that runs straight across keeps the corner's centre
-  4. `<map>-before-<w>.png` / `<map>-after-<w>.png` (fabric, escalation, verification) at 1024, 1440 and 1920, the opening zoom, scrolled to the gateway: the same at normal size; every name, id and flow label whole and on its own flow or shape (on the escalation map the gateway's name moved left, clear of the turning flow's new line)
+  4. `<map>-before-<w>.png` / `<map>-after-<w>.png` (fabric, escalation at 1024, 1440, 1920; verification at 1920, the opening zoom, scrolled to the gateway), and `verification-before-fit-<w>` / `verification-after-fit-<w>` at 1024 and 1440 (Fit whole diagram: at those widths the gateway "owner == human?" stands behind the sticky lane headers at the opening zoom, the map cannot scroll further left): the same at normal size; every name, id and flow label whole and on its own flow or shape (on the escalation map the gateway's name moved left, clear of the turning flow's new line)
   **Not judged here:** where flows run between their ends; crossings present in "before" too
   **Expected:** in every "after", no two flows start or end on one point; nothing that was right in "before" is worse
   **If not:** name the screenshot, the flows and what is shared, covered or worse
@@ -332,10 +332,17 @@ test -f docs/reports/T-1558-evidence/verification-owner-after-x4.png
 | fabric-card before (x4) | "has card" and "no card" leaving the gateway | overlap | overlap | overlap | both from the right tip; "has card" splits off upward 22 px later |
 | fabric-card after (x4) | the same | ok | ok | ok | "no card" straight from the tip; "has card" from a point 8 px up the upper slope, its own start mark |
 | escalation-match after (x4) | "destructive match" and "no match" | ok | ok | ok | "destructive match" straight from the tip; "no match" from the lower slope, then down; the gateway's name now right-aligned left of its centre, clear of that line |
-| verification-owner after (x4) | "agent-owned" and "human-owned (R-033)" | ok | ok | ok | "agent-owned" straight from the tip; "human-owned" from the upper slope |
-| all three maps, after at 1024/1440/1920 | names, ids, flow labels | ok | ok | ok | whole; only the ends moved (by up to 8 px) and the one gateway name |
+| verification-owner after (x4) | "agent-owned" and "human-owned (R-033)" | ok | ok | ok | "agent-owned" straight from the tip; "human-owned" from the upper slope 12 px up, its start mark clear of the other (round 1: 8 px, the two marks touched) |
+| all three maps, after at 1024/1440/1920 | names, ids, flow labels | ok | ok | ok | whole; only the ends moved (by up to 12 px) and the one gateway name |
 
-Read: the six x4 crops; `verification-after-1440`. Held at every width by `_t1456` C4 (map coordinates). Person-sees
+**Review, round 1 (2026-12-06, rung 3): amber.** fabric-card and escalation-match met. verification-gate: (1) the
+1024 and 1440 shots did not show the gateway (behind the lane headers; the map cannot scroll further left): replaced by
+Fit shots at those widths; (2) the two start marks, 8 px apart on the diamond's slope, touched. On a gateway or an
+event the gap between ends of one role now takes the full 12 px when the shape's outline has room (half its width less
+8 px), the pitch only when it does not. Only verification-gate's flow_3 and upgrade-process's flow_9 move for it
+(both already in the export leg's list); `_t1456` C1-C4 and `_t1561` green.
+
+Read: the six x4 crops (verification-owner retaken); `verification-after-1920`. Held at every width by `_t1456` C4 (map coordinates). Person-sees
 gate exit 0 on this source.
 
 **How it was found (2026-12-06):** first hypothesis (the straight-end rule of T-1456 applies only to sides mixing
