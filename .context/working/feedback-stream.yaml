@@ -25201,3 +25201,21 @@ scan_id: R-95eeb9fa
 task_id: T-1561
 payload:
   task_file: .tasks/active/T-1561-a-flow-end-shifted-along-a-gateways-corn.md
+---
+kind: scan_emitted
+timestamp: '2026-12-06T19:19:08Z'
+scan_id: R-b1d5ecca
+task_id: T-1558
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-06T19:19:08Z'
+scan_id: R-b1d5ecca
+task_id: T-1558
+payload:
+  task_file: .tasks/active/T-1558-two-flows-end-on-the-same-point-of-a-ste.md

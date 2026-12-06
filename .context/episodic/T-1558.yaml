@@ -1,0 +1,152 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1558: Two flows end on the same point of a step's side when the router snaps both onto its centre line (tier0-escalation, verification-gate; audit-process at wider stack spacing)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-06T19:19:15Z
+# ============================================================================
+
+task_id: T-1558
+task_name: "Two flows end on the same point of a step's side when the router snaps both onto its centre line (tier0-escalation, verification-gate; audit-process at wider stack spacing)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-05T16:14:54Z
+completed: 2026-12-06T19:19:02Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-06T19:09:39+01:00
+last_commit: 2026-12-06T19:51:46+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  no two flows start or end on one point — a hand-routed end moves a pitch aside when an automatic end on its side runs straight across (that one keeps the centre), and the straight-end rule applies to any side, with the pitch as the gap on a short gateway side between ends of one role; 0 shared ends (3 pairs before); 17 flows in 9 maps move a few px, no new crossing, bent straight or step cut; _t1456 C4, export leg lists the rerouted flows; person-sees gate exit 0; 4x crops and 1024/1440/1920 shots; RCA, release notes. reviewer verdict. review round 1 amber acted on — on a gateway or an event two ends of one role stand the full 12 px apart where the outline has room (8 px start marks touched on verification-gate); verification shots at 1024/1440 as Fit (the gateway is behind the lane headers there). the endpoint-overlap probe (T-136) builds its convergence deliberately — two automatic flows no longer share a point after T-1558, so it pins both to one port and hand-routes them, and reads B's drawn line; probe green, its controls 6/6; review round 2 green applied (V-20261206-40613d6d). verdict withdrawn by the ledger (the probe fix was committed under this task); review again. review round 3 green, applied
+
+# Key outcomes
+outcomes:
+  - '(`_t1456` C4: 0 of 340 flows; the source before this change fails it with the three pairs) On the 24 corpus maps and both Greenfield fixtures, no two flow ends of one step share a point (3 pairs today)'
+  - '(363 flows; 17 change in 9 maps; flow crossings 9 -> 9, straight flows bent 0, new step cuts 0, new own-step 0; `_t1561` O1 and `_t1456` C1-C3 green; `_t1560` and `_t1069` green) Every drawn flow compared before/after: no new step crossing, flow crossing, bent straight flow, flow through its own step, or end off a gateway''s outline; the number changed recorded'
+  - '(`_t1456` C4; gate exit 0; `_t1129` lists the rerouted flows; browser and core green on the pool and here at b9de6ce07; pushed ca3b418aa) A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; the export-identity legs list the rerouted flows by measure; browser and core green on the pool and here before the push'
+  - '[REVIEW] Two flows that started from one point now start from two, and nothing near them reads worse'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'verdict withdrawn by the ledger (the probe fix was committed under this task); review again'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1558/AC1-judge-t-1558-r3-4e07481d0b34.md'
+  - '.context/reviews/evidence/T-1558/AC1-judge-t-1558-r3-da3fe60b923c.md'
+  - '.context/reviews/evidence/T-1558/AC1-judge-t-1558-r3-e28949da35fd.md'
+  - '.context/reviews/evidence/T-1558/escalation-1440-gateways-after-zoom-judge-t-1558-r3-4e07481d0b34.png'
+  - '.context/reviews/evidence/T-1558/escalation-1440-gateways-after-zoom-judge-t-1558-r3-e28949da35fd.png'
+  - '.context/reviews/evidence/T-1558/escalation-match-after-x4-judge-t-1558-r3-4e07481d0b34.png'
+  - '.context/reviews/evidence/T-1558/fabric-card-after-x4-judge-t-1558-r3-4e07481d0b34.png'
+  - '.context/reviews/evidence/T-1558/fabric-card-after-zoom-judge-t-1558-r3-e28949da35fd.png'
+  - '.context/reviews/evidence/T-1558/verification-1920-agent-gateway-left-corner-after-zoom-judge-t-1558-r3-4e07481d0b34.png'
+  - '.context/reviews/evidence/T-1558/verification-1920-gateway-before-after-judge-t-1558-r3-da3fe60b923c.png'
+  - '.context/reviews/evidence/T-1558/verification-1920-owner-after-zoom-judge-t-1558-r3-e28949da35fd.png'
+  - '.context/reviews/evidence/T-1558/verification-after-1024-judge-t-1558-r3-da3fe60b923c.png'
+  - '.context/reviews/evidence/T-1558/verification-after-1440-judge-t-1558-r3-da3fe60b923c.png'
+  - '.context/reviews/evidence/T-1558/verification-after-1920-judge-t-1558-r3-da3fe60b923c.png'
+  - '.context/reviews/evidence/T-1558/verification-owner-after-x4-judge-t-1558-r3-4e07481d0b34.png'
+  - '.context/reviews/evidence/T-1558/verification-owner-after-x4-judge-t-1558-r3-da3fe60b923c.png'
+  - '.context/reviews/evidence/T-1558/verification-owner-after-zoom-judge-t-1558-r3-da3fe60b923c.png'
+  - '.context/reviews/evidence/T-1558/verification-owner-after-zoom-judge-t-1558-r3-e28949da35fd.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1558-two-flows-end-on-the-same-point-of-a-ste.md'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'docs/reports/T-1558-evidence/escalation-after-1024.png'
+  - 'docs/reports/T-1558-evidence/escalation-after-1440.png'
+  - 'docs/reports/T-1558-evidence/escalation-after-1920.png'
+  - 'docs/reports/T-1558-evidence/escalation-before-1024.png'
+  - 'docs/reports/T-1558-evidence/escalation-before-1440.png'
+  - 'docs/reports/T-1558-evidence/escalation-before-1920.png'
+  - 'docs/reports/T-1558-evidence/escalation-match-after-x4.png'
+  - 'docs/reports/T-1558-evidence/escalation-match-before-x4.png'
+  - 'docs/reports/T-1558-evidence/fabric-after-1024.png'
+  - 'docs/reports/T-1558-evidence/fabric-after-1440.png'
+  - 'docs/reports/T-1558-evidence/fabric-after-1920.png'
+  - 'docs/reports/T-1558-evidence/fabric-before-1024.png'
+  - 'docs/reports/T-1558-evidence/fabric-before-1440.png'
+  - 'docs/reports/T-1558-evidence/fabric-before-1920.png'
+  - 'docs/reports/T-1558-evidence/fabric-card-after-x4.png'
+  - 'docs/reports/T-1558-evidence/fabric-card-before-x4.png'
+  - 'docs/reports/T-1558-evidence/verification-after-1024.png'
+  - 'docs/reports/T-1558-evidence/verification-after-1440.png'
+  - 'docs/reports/T-1558-evidence/verification-after-1920.png'
+  - 'docs/reports/T-1558-evidence/verification-after-fit-1024.png'
+  - 'docs/reports/T-1558-evidence/verification-after-fit-1440.png'
+  - 'docs/reports/T-1558-evidence/verification-before-1024.png'
+  - 'docs/reports/T-1558-evidence/verification-before-1440.png'
+  - 'docs/reports/T-1558-evidence/verification-before-1920.png'
+  - 'docs/reports/T-1558-evidence/verification-before-fit-1024.png'
+  - 'docs/reports/T-1558-evidence/verification-before-fit-1440.png'
+  - 'docs/reports/T-1558-evidence/verification-owner-after-x4.png'
+  - 'docs/reports/T-1558-evidence/verification-owner-before-x4.png'
+  - 'src/aef-workflow-designer.html'
+  - 'tools/_endpoint-overlap-verify-cdp.mjs'
+  - 'tools/_t1129-optional-select-empty-cdp.mjs'
+  - 'tools/_t1456-routing-lanes-sides-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-06T19:09:39'
+    action: 'T-1558: no two flows start or end on one point — a hand-routed end moves a pitch aside when an automatic end on its side runs straight across (that one keeps the centre), and the straight-end rule applies to any side, with the pitch as the gap on a short gateway side between ends of one role; 0 shared ends (3 pairs before); 17 flows in 9 maps move a few px, no new crossing, bent straight or step cut; _t1456 C4, export leg lists the rerouted flows; person-sees gate exit 0; 4x crops and 1024/1440/1920 shots; RCA, release notes'
+  - time: '2026-12-06T19:11:47'
+    action: 'T-1558: reviewer verdict'
+  - time: '2026-12-06T19:19:29'
+    action: 'T-1558: review round 1 amber acted on — on a gateway or an event two ends of one role stand the full 12 px apart where the outline has room (8 px start marks touched on verification-gate); verification shots at 1024/1440 as Fit (the gateway is behind the lane headers there)'
+  - time: '2026-12-06T19:21:18'
+    action: 'T-1558: reviewer verdict'
+  - time: '2026-12-06T19:49:02'
+    action: 'T-1558: the endpoint-overlap probe (T-136) builds its convergence deliberately — two automatic flows no longer share a point after T-1558, so it pins both to one port and hand-routes them, and reads B''s drawn line; probe green, its controls 6/6; review round 2 green applied (V-20261206-40613d6d)'
+  - time: '2026-12-06T19:49:16'
+    action: 'T-1558: verdict withdrawn by the ledger (the probe fix was committed under this task); review again'
+  - time: '2026-12-06T19:51:19'
+    action: 'T-1558: reviewer verdict'
+  - time: '2026-12-06T19:51:46'
+    action: 'T-1558: review round 3 green, applied'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 8 commit(s), 1624 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [designer, router, bug]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1624
+  commits: 9
+  files_changed: 62
+  lines_added: 515
+  lines_removed: 48
+  footprint_refreshed_at: '2026-12-06T19:19:16Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1558-two-flows-end-on-the-same-point-of-a-ste.md
+generated_by: context-agent-hybrid

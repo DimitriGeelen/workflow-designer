@@ -21,13 +21,13 @@ description: >
   spread port), and the side an end is grouped under is the side it is drawn on; then
   a corpus-wide leg: no two flow ends on one point.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [designer, router, bug]
-components: []
+components: [src/aef-workflow-designer.html, tools/_endpoint-overlap-verify-cdp.mjs]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -56,8 +56,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T16:14:54Z
-last_update: 2026-12-06T18:51:46Z
-date_finished:
+last_update: 2026-12-06T19:19:02Z
+date_finished: 2026-12-06T19:19:02Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -122,7 +122,7 @@ beside it, on the step's outline.
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] (`_t1456` C4: 0 of 340 flows; the source before this change fails it with the three pairs) On the 24 corpus maps and both Greenfield fixtures, no two flow ends of one step share a point (3 pairs today)
 - [x] (363 flows; 17 change in 9 maps; flow crossings 9 -> 9, straight flows bent 0, new step cuts 0, new own-step 0; `_t1561` O1 and `_t1456` C1-C3 green; `_t1560` and `_t1069` green) Every drawn flow compared before/after: no new step crossing, flow crossing, bent straight flow, flow through its own step, or end off a gateway's outline; the number changed recorded
-- [ ] A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; the export-identity legs list the rerouted flows by measure; browser and core green on the pool and here before the push
+- [x] (`_t1456` C4; gate exit 0; `_t1129` lists the rerouted flows; browser and core green on the pool and here at b9de6ce07; pushed ca3b418aa) A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; the export-identity legs list the rerouted flows by measure; browser and core green on the pool and here before the push
 
 ### Human
 - [x] [REVIEW] Two flows that started from one point now start from two, and nothing near them reads worse
@@ -467,3 +467,16 @@ two ends of one role; T-1556's review saw it at another stack spacing and filed 
 ### 2026-12-06T17:53:48Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-06T19:19:02Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-b1d5ecca
+- **Timestamp:** 2026-12-06T19:19:08Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none
