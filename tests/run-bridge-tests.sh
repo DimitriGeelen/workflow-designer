@@ -2745,6 +2745,22 @@ else
 fi
 }
 leg browser "_t1556-stack-room-cdp" _leg_t1556
+_leg_t1556_corpus() {
+
+# ── T-1556: the three corpus maps whose positions were re-cleaned stay at Clean layout's positions. The positions tool
+# re-cleans each through the real designer and reports what it would change (--check writes nothing): all three must
+# read "already at Clean's positions". A change to Clean layout that moves them shows here, with the maps named, and
+# the same tool then puts the new positions in (positions and lane heights only). ~30 s.
+if python3 "$ROOT/tools/_t1556-corpus-positions.py" --check audit-process error-escalation-ladder inception-lifecycle > "$TMP/leg-_t1556-corpus.out" 2>&1 \
+   && [ "$(grep -c "already at Clean's positions" "$TMP/leg-_t1556-corpus.out")" = "3" ]; then
+  pass=$((pass + 1))
+else
+  report FAIL "A corpus map re-cleaned for T-1556 is no longer at Clean layout's positions (python3 tools/_t1556-corpus-positions.py --check audit-process error-escalation-ladder inception-lifecycle names it; T-1556)"
+  show_output "$TMP/leg-_t1556-corpus.out" "_t1556-corpus-positions.py --check"
+  fail=$((fail + 1))
+fi
+}
+leg browser "_t1556-corpus-positions" _leg_t1556_corpus
 _leg_t1557() {
 
 # ── T-1557: a map from another tool opens with its lanes as tall as the file drew them (the lane's own outline, when it
