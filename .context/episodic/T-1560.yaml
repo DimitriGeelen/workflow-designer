@@ -1,0 +1,131 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1560: Selecting a flow moves flow labels: the selection redraw places them without the clearance pass
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-06T16:16:57Z
+# ============================================================================
+
+task_id: T-1560
+task_name: "Selecting a flow moves flow labels: the selection redraw places them without the clearance pass"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-05T20:32:25Z
+completed: 2026-12-06T16:16:27Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-06T16:29:50+01:00
+last_commit: 2026-12-06T16:46:18+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  selecting a flow moves no label — flows-only redraws outside a drag end in the label passes (renderEdgesSettled, 22 call sites), and note lines are read as drawn, not as slid against the previous render (the opening render is the settled one); 0 of 363 selections move a label on 26 maps (19 of 24 maps before); harness _t1560 K1-K4 (0.55.0-be.1 fails K1, K3), browser leg; person-sees gate exit 0; shots at 1024/1440/1920; RCA, release notes, learning. reviewer verdict. review round 1 amber acted on — a note's line is written every pass from its drawn form (it kept an end an earlier pass had slid against other captions, and ended on the id it should clear); step 4 says what is drawn; notes shots retaken. review round 2 green, applied by fw reviewer verdict apply
+
+# Key outcomes
+outcomes:
+  - '(`_t1560` K1: 0 of 363 selections on 26 maps, both Greenfield fixtures included) On all 24 corpus maps and the Greenfield fixture, selecting each flow in turn leaves every flow label, name and id where it was (0 of 340 selections move a label; 19 of 24 maps today)'
+  - '(22 call sites now call `renderEdgesSettled()`: the six routing settings, the panel''s label and routing edits, open details, the phase settings, node and flow clicks, waypoint removal, adding a flow, instance selection; the two left as they were are the mousemove frames of a node drag and a flow drag, which end in `renderAll()` on mouseup) The other places that redraw flows only are each either the same fix or named with why not (a drag in progress may redraw flows alone for speed; when the drag ends, labels are settled)'
+  - '(`_t1560-select-moves-nothing-cdp`; gate exit 0; browser and core green on the pool and here at 69ef241cd; pushed 2026-12-06) A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; browser and core green on the pool and here before the push'
+  - '[REVIEW] Selecting a flow leaves every label where it was, and the one id that now stands elsewhere on opening reads well'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/project/learnings.yaml'
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1560/AC1-judge-t-1560-r3-18ed33127394.md'
+  - '.context/reviews/evidence/T-1560/AC1-judge-t-1560-r3-beb700d63327.md'
+  - '.context/reviews/evidence/T-1560/notes-after-open-1440-judge-t-1560-r3-beb700d63327.png'
+  - '.context/reviews/evidence/T-1560/notes-after-open-1920-judge-t-1560-r3-18ed33127394.png'
+  - '.context/reviews/evidence/T-1560/notes-before-open-1440-judge-t-1560-r3-beb700d63327.png'
+  - '.context/reviews/evidence/T-1560/notes-before-open-1920-judge-t-1560-r3-18ed33127394.png'
+  - '.context/reviews/evidence/T-1560/verification-after-open-1440-judge-t-1560-r3-18ed33127394.png'
+  - '.context/reviews/evidence/T-1560/verification-after-open-1440-judge-t-1560-r3-beb700d63327.png'
+  - '.context/reviews/evidence/T-1560/verification-after-selected-1024-judge-t-1560-r3-beb700d63327.png'
+  - '.context/reviews/evidence/T-1560/verification-after-selected-1440-judge-t-1560-r3-18ed33127394.png'
+  - '.context/reviews/evidence/T-1560/verification-after-selected-1440-judge-t-1560-r3-beb700d63327.png'
+  - '.context/reviews/evidence/T-1560/verification-before-open-1440-judge-t-1560-r3-beb700d63327.png'
+  - '.context/reviews/evidence/T-1560/verification-before-selected-1440-judge-t-1560-r3-18ed33127394.png'
+  - '.context/reviews/evidence/T-1560/verification-before-selected-1440-judge-t-1560-r3-beb700d63327.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1560-selecting-a-flow-moves-flow-labels-the-s.md'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'docs/reports/T-1560-evidence/notes-after-open-1024.png'
+  - 'docs/reports/T-1560-evidence/notes-after-open-1440.png'
+  - 'docs/reports/T-1560-evidence/notes-after-open-1920.png'
+  - 'docs/reports/T-1560-evidence/notes-before-open-1024.png'
+  - 'docs/reports/T-1560-evidence/notes-before-open-1440.png'
+  - 'docs/reports/T-1560-evidence/notes-before-open-1920.png'
+  - 'docs/reports/T-1560-evidence/verification-after-open-1024.png'
+  - 'docs/reports/T-1560-evidence/verification-after-open-1440.png'
+  - 'docs/reports/T-1560-evidence/verification-after-open-1920.png'
+  - 'docs/reports/T-1560-evidence/verification-after-selected-1024.png'
+  - 'docs/reports/T-1560-evidence/verification-after-selected-1440.png'
+  - 'docs/reports/T-1560-evidence/verification-after-selected-1920.png'
+  - 'docs/reports/T-1560-evidence/verification-before-open-1024.png'
+  - 'docs/reports/T-1560-evidence/verification-before-open-1440.png'
+  - 'docs/reports/T-1560-evidence/verification-before-open-1920.png'
+  - 'docs/reports/T-1560-evidence/verification-before-selected-1024.png'
+  - 'docs/reports/T-1560-evidence/verification-before-selected-1440.png'
+  - 'docs/reports/T-1560-evidence/verification-before-selected-1920.png'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1560-select-moves-nothing-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-06T16:29:50'
+    action: 'T-1560: selecting a flow moves no label — flows-only redraws outside a drag end in the label passes (renderEdgesSettled, 22 call sites), and note lines are read as drawn, not as slid against the previous render (the opening render is the settled one); 0 of 363 selections move a label on 26 maps (19 of 24 maps before); harness _t1560 K1-K4 (0.55.0-be.1 fails K1, K3), browser leg; person-sees gate exit 0; shots at 1024/1440/1920; RCA, release notes, learning'
+  - time: '2026-12-06T16:31:32'
+    action: 'T-1560: reviewer verdict'
+  - time: '2026-12-06T16:43:21'
+    action: 'T-1560: review round 1 amber acted on — a note''s line is written every pass from its drawn form (it kept an end an earlier pass had slid against other captions, and ended on the id it should clear); step 4 says what is drawn; notes shots retaken'
+  - time: '2026-12-06T16:44:44'
+    action: 'T-1560: reviewer verdict'
+  - time: '2026-12-06T16:46:18'
+    action: 'T-1560: review round 2 green, applied by fw reviewer verdict apply'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 5 commit(s), 1184 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1184
+  commits: 6
+  files_changed: 48
+  lines_added: 504
+  lines_removed: 49
+  footprint_refreshed_at: '2026-12-06T16:16:59Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1560-selecting-a-flow-moves-flow-labels-the-s.md
+generated_by: context-agent-hybrid

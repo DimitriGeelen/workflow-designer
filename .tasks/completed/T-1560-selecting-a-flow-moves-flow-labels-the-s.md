@@ -15,13 +15,13 @@ description: >
   nothing but the selection's own marks. Measure first over the corpus: how many labels
   move on a selection.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [src/aef-workflow-designer.html, tests/run-bridge-tests.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -50,8 +50,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T20:32:25Z
-last_update: 2026-12-06T15:46:18Z
-date_finished:
+last_update: 2026-12-06T16:16:27Z
+date_finished: 2026-12-06T16:16:27Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -109,7 +109,7 @@ moved it off a line or another label. 25 other call sites redraw flows only (edi
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] (`_t1560` K1: 0 of 363 selections on 26 maps, both Greenfield fixtures included) On all 24 corpus maps and the Greenfield fixture, selecting each flow in turn leaves every flow label, name and id where it was (0 of 340 selections move a label; 19 of 24 maps today)
 - [x] (22 call sites now call `renderEdgesSettled()`: the six routing settings, the panel's label and routing edits, open details, the phase settings, node and flow clicks, waypoint removal, adding a flow, instance selection; the two left as they were are the mousemove frames of a node drag and a flow drag, which end in `renderAll()` on mouseup) The other places that redraw flows only are each either the same fix or named with why not (a drag in progress may redraw flows alone for speed; when the drag ends, labels are settled)
-- [ ] A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; browser and core green on the pool and here before the push
+- [x] (`_t1560-select-moves-nothing-cdp`; gate exit 0; browser and core green on the pool and here at 69ef241cd; pushed 2026-12-06) A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; browser and core green on the pool and here before the push
 
 ### Human
 - [x] [REVIEW] Selecting a flow leaves every label where it was, and the one id that now stands elsewhere on opening reads well
@@ -455,3 +455,16 @@ with a later full render, and a routing setting set to its own value. 0.55.0-be.
 ### 2026-12-06T15:16:12Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-06T16:16:27Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-538c32bb
+- **Timestamp:** 2026-12-06T16:16:50Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none
