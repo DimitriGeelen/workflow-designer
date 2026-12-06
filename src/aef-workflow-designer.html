@@ -6041,12 +6041,12 @@ function renderEdges() {
         e._chanS = 0; e._chanT = 0;
         const tDir = exitDirection(tgt, tp, e.targetPort || 'auto');
         const tOff = spreadOffset(e, 'target', tDir, tgt);
-        tp = applySpread(tp, tDir, tOff);
+        tp = applySpread(tp, tDir, tOff, tgt);
       } else if (edgeDrag.role === 'target') {
         e._chanS = 0; e._chanT = 0;
         const sDir = exitDirection(src, sp, srcPortEff || 'auto');
         const sOff = spreadOffset(e, 'source', sDir, src);
-        sp = applySpread(sp, sDir, sOff);
+        sp = applySpread(sp, sDir, sOff, src);
       }
       points = [sp, ...wps, tp];
       // Build a temporary edge shape with effective ports for the router.
@@ -6796,10 +6796,18 @@ function channelExtra(edge, role, dir, node) {
 // Apply the spread offset to an anchor point. The offset is perpendicular to
 // the exit direction: for E/W (horizontal exit) we offset in Y; for N/S we
 // offset in X.
-function applySpread(anchor, dir, offset) {
+function applySpread(anchor, dir, offset, node) {
   if (offset === 0) return anchor;
-  if (dir === 'E' || dir === 'W') return { x: anchor.x, y: anchor.y + offset };
-  return { x: anchor.x + offset, y: anchor.y };
+  const moved = (dir === 'E' || dir === 'W') ? { x: anchor.x, y: anchor.y + offset } : { x: anchor.x + offset, y: anchor.y };
+  // T-1561: a gateway's side is a corner of a diamond and an event's an arc, so a point moved along the side's straight
+  // line left the shape's outline (up to the offset: 8 px on a 48 px diamond; 57 of 303 such ends on the corpus). The
+  // moved point is put back on the outline at the same cross coordinate (sideBoundaryPointAt, as straightening does).
+  // A box's side is straight: unchanged. Too far along the side for the shape: left as before.
+  if (node && /Gateway$|Event$/.test(node.type || '')) {
+    const b = sideBoundaryPointAt(node, dir, (dir === 'E' || dir === 'W') ? moved.y : moved.x);
+    if (b) return b;
+  }
+  return moved;
 }
 
 
@@ -7623,6 +7631,17 @@ function endpointStraightSnap(pts, src, tgt, baseCuts) {
   const cand = vertical
     ? [{ x: snap, y: A.y }, { x: snap, y: B.y }]
     : [{ x: A.x, y: snap }, { x: B.x, y: snap }];
+  // T-1561: the ends keep their place on the other axis, which on a gateway or an event was the place on its outline
+  // for the OLD cross coordinate: after the snap such an end stood inside the shape (fabric-blast-radius g_card: 8 px).
+  // Put each end on its own shape's outline at the snapped coordinate.
+  const reOutline = (node, p) => {
+    if (!node || !/Gateway$|Event$/.test(node.type || '')) return p;
+    const d = dims(node);
+    const side = vertical ? (p.y >= node.y + d.h / 2 ? 'S' : 'N') : (p.x >= node.x + d.w / 2 ? 'E' : 'W');
+    const b = sideBoundaryPointAt(node, side, vertical ? p.x : p.y);
+    return b || p;
+  };
+  cand[0] = reOutline(src, cand[0]); cand[1] = reOutline(tgt, cand[1]);
   if (polylineCrossesNodes(cand, src, tgt) <= baseCuts) return cand;
   return pts;
 }
@@ -7859,8 +7878,8 @@ function computeEdgeGeometry(e, src, tgt) {
   const tDir = lp ? lp.t : exitDirection(tgt, tp, e.targetPort || 'auto');
   const sOff = spreadOffset(e, 'source', sDir, src);
   const tOff = spreadOffset(e, 'target', tDir, tgt);
-  sp = applySpread(sp, sDir, sOff);
-  tp = applySpread(tp, tDir, tOff);
+  sp = applySpread(sp, sDir, sOff, src);
+  tp = applySpread(tp, tDir, tOff, tgt);
   const hasRouteOverride = !ownS && (wps.length > 0 ||
     (e.routingHints && Object.keys(e.routingHints).length > 0) ||
     typeof e.detourY === 'number');

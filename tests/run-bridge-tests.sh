@@ -2792,6 +2792,21 @@ else
 fi
 }
 leg browser "_t1560-select-moves-nothing-cdp" _leg_t1560
+_leg_t1561() {
+
+# ── T-1561: a flow end on a gateway or an event lies on the shape's own outline. The spread moved an end along the side's
+# straight line as for a box (a diamond's corner, an event's arc: off the outline by up to 8 px), and the endpoint snap
+# kept an end's old place on the other axis, inside the shape. 57 + 7 of 303 ends on the corpus and Greenfield's
+# fixtures. dist 0.55.0-be.1 fails O1. ~40 s.
+if node "$ROOT/tools/_t1561-ends-on-outline-cdp.mjs" > "$TMP/leg-_t1561.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "A flow end on a gateway or an event stands off the shape's outline again (_t1561-ends-on-outline-cdp.mjs; T-1561)"
+  show_output "$TMP/leg-_t1561.out" "_t1561-ends-on-outline-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "_t1561-ends-on-outline-cdp" _leg_t1561
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried

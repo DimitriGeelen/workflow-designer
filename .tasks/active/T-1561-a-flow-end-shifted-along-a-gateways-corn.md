@@ -1,13 +1,30 @@
 ---
 id: T-1561
-name: "A flow end shifted along a gateway's corner stands off the gateway's outline (up to 8 px since T-1459, 4 px before)"
+name: "A flow end shifted along a gateway's corner stands off the gateway's outline
+  (up to 8 px since T-1459, 4 px before)"
 description: >
-  Found by the reviewer of T-1459 (2026-12-05/06, dispatch round 5). When several flow ends share one corner of a gateway, the spread moves each end sideways from the corner's point but leaves it at the corner's height, so it no longer touches the diamond's sloping outline. Before T-1459 the shift was 4 px (the gap small, the two heads nearly one); T-1459's rule that an automatic end keeps a full 8 px from a hand-routed end made it 5 to 8 px in two places: harvest-pipeline, the lower of the two flows into the join's LEFT corner (its arrowhead ends about 5 px short of the join; 1920 shot: corner 1070,280, tip 1069,285, outline at x 1075); error-escalation-ladder, the start of 'same class 2+ times' at the upper gateway (about 5 px clear). Operator accepted the trade for T-1459 on 2026-12-06 (two heads clearly two; one end not touching), with this task for the real fix. Expected: an end shifted along a gateway's (or an event's) side is drawn up to the shape's own outline (applySpread on a diamond or circle moves the anchor along the outline, not along the bounding box), which also cures the 4 px gaps on every gateway. It moves flow ends on every gateway with more than one end on a corner: measure every drawn corpus flow before and after, as T-1459 did.
+  Found by the reviewer of T-1459 (2026-12-05/06, dispatch round 5). When several
+  flow ends share one corner of a gateway, the spread moves each end sideways from
+  the corner's point but leaves it at the corner's height, so it no longer touches
+  the diamond's sloping outline. Before T-1459 the shift was 4 px (the gap small,
+  the two heads nearly one); T-1459's rule that an automatic end keeps a full 8 px
+  from a hand-routed end made it 5 to 8 px in two places: harvest-pipeline, the lower
+  of the two flows into the join's LEFT corner (its arrowhead ends about 5 px short
+  of the join; 1920 shot: corner 1070,280, tip 1069,285, outline at x 1075); error-escalation-ladder,
+  the start of 'same class 2+ times' at the upper gateway (about 5 px clear). Operator
+  accepted the trade for T-1459 on 2026-12-06 (two heads clearly two; one end not
+  touching), with this task for the real fix. Expected: an end shifted along a gateway's
+  (or an event's) side is drawn up to the shape's own outline (applySpread on a diamond
+  or circle moves the anchor along the outline, not along the bounding box), which
+  also cures the 4 px gaps on every gateway. It moves flow ends on every gateway with
+  more than one end on a corner: measure every drawn corpus flow before and after,
+  as T-1459 did.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +55,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-06T12:56:56Z
-last_update: 2026-12-06T12:56:56Z
-date_finished: null
+last_update: 2026-12-06T16:30:41Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +67,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-06T16:25:49Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 2
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=2 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L2:keyword=export)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1561: A flow end shifted along a gateway's corner stands off the gateway's outline (up to 8 px since T-1459, 4 px before)
@@ -57,20 +94,26 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** see the description (T-1459 review round 5); the operator asked to fix it before the
+0.55.0-be.2 cut (2026-12-06, "2 all").
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis (read in the code):** `applySpread(anchor, dir, offset)` moves a spread end sideways along the
+side's straight line (x for N/S, y for E/W), as for a box. A gateway's side is a corner of a diamond and an event's is
+an arc, so the moved end leaves the outline by up to the offset (8 px on a 48 px diamond: 8 px). `sideBoundaryPointAt`
+already projects a coordinate onto a diamond or circle outline (T-073 straightening uses it), but the spread does not.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** a spread flow end on a gateway or an event lies on the shape's own outline.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** the two places the reviewer named (harvest-pipeline join, error-escalation-ladder upper
+gateway) and every other gateway or event with more than one end on a side have their ends on the outline.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] On the 24 corpus maps and both Greenfield fixtures, every drawn flow end on a gateway or an event lies on the shape's outline (within 1 px); measured before and after, with the count of ends that move
+- [ ] Every drawn flow compared before/after: no new step crossing, no new flow crossing, no straight flow bent, no end on another end; the number changed recorded
+- [ ] A browser leg holds it and fails on 0.55.0-be.1; the person-sees gate exits 0; the export-identity legs list the rerouted flows by measure; browser and core green on the pool and here before the push
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -353,3 +396,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1561-a-flow-end-shifted-along-a-gateways-corn.md
 - **Context:** Initial task creation
+
+### 2026-12-06T16:25:48Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
