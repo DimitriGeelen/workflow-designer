@@ -23,8 +23,9 @@
 //   S8 a stacked step's id stays clear of its lane's border (finding 2): after Clean layout every stacked step's id
 //      stands at least 2 px above its lane's bottom line, on the three maps (inception-lifecycle's frw_4_complete came
 //      to stand on the line; the lane fit now gives a stack member the room it has toward the next step)
-//   S6 the measure sees type tags too: Greenfield's sample as opened has its two type tags (⟨task⟩) under the boxes above
-//      them (T-1557's case: another tool's positions), and one Clean layout leaves none
+//   S6 the measure sees type tags too: Greenfield's sample opens with none covered (T-1557: its lanes are as tall as
+//      the file drew them); with two steps put under the boxes above, as 0.55.0-be.1 opened it, their two type tags
+//      (⟨task⟩) are covered, and one Clean layout leaves none
 // Teeth: T1556_SRC=<dist 0.55.0-be.1> fails S9, S1 (compact, auto), S2, S4 and S8. The version reviewed in round 1
 // (auto 20, no room toward the lane line) fails S1, S7 and S8.
 import { readFileSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
@@ -199,14 +200,16 @@ try {
     'S8 after Clean layout every stacked step\'s id stands at least 2 px above its lane\'s bottom line (audit, ladder, inception); inception\'s two covered ids are whole',
     `inception covered ${i0.length} -> ${i1.length}; lowest stacked id: ` + Object.entries(clear).map(([m, a]) => `${m} ${a.length ? a[0][1] + ' ' + a[0][0] + ' px' : 'none measured'} (${a.length} ids)`).join(', '));
 
-  // S6
+  // S6 (since T-1557 the sample opens with its lanes as tall as the file drew them, so nothing is covered as opened;
+  // the measure's witness is the two steps put where 0.55.0-be.1 put them)
   await open(GREENFIELD);
   const g0 = await ev(`__t1556.covered()`);
+  const gW = await ev(`(function(){ state.nodes.forEach(function(n){ if (/^Open VO|^Verkooporder compleet/.test(n.name || '')) n.y = 355; }); renderAll(); return __t1556.covered(); })()`);
   await ev(`cleanLayout()`);
   const g1c = await ev(`__t1556.covered()`);
-  leg(g0.length === 2 && g0.every(h => /^.task. under /.test(h)) && g1c.length === 0,
-    'S6 the measure sees type tags: Greenfield\'s sample as opened has two type tags (⟨task⟩) under the boxes above them, and one Clean layout leaves none',
-    `as opened ${g0.length} (${g0.join('; ')}); after Clean ${g1c.length}`);
+  leg(g0.length === 0 && gW.length === 2 && gW.every(h => /^.task. under /.test(h)) && g1c.length === 0,
+    'S6 the measure sees type tags: Greenfield\'s sample opens with none covered; with two steps put under the boxes above, their two type tags (⟨task⟩) are covered, and one Clean layout leaves none',
+    `as opened ${g0.length}; steps put under ${gW.length} (${gW.join('; ')}); after Clean ${g1c.length}`);
 } catch (e) {
   leg(false, 'harness error', String(e && e.message || e).slice(0, 400));
 } finally {

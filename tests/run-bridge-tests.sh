@@ -2745,6 +2745,22 @@ else
 fi
 }
 leg browser "_t1556-stack-room-cdp" _leg_t1556
+_leg_t1557() {
+
+# ── T-1557: a map from another tool opens with its lanes as tall as the file drew them (the lane's own outline, when it
+# has no aef:laneMeta height). Before, such lanes were always 130 while the steps kept the file's positions: steps over
+# their lane's edge, others "moved back" under them, a type tag under the box above (Greenfield's sample; T-1460 is the
+# same root). Both Greenfield fixtures, kitchen-sink and caseagile; a save writes the heights and reopens unmoved.
+# dist 0.55.0-be.1 fails L1, L2, L4, L5, L7. ~30 s.
+if node "$ROOT/tools/_t1557-foreign-lanes-cdp.mjs" > "$TMP/leg-_t1557.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "A map from another tool opens with lanes other than the file drew, moves a step on open, or draws a tag under another step (_t1557-foreign-lanes-cdp.mjs; T-1557)"
+  show_output "$TMP/leg-_t1557.out" "_t1557-foreign-lanes-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "_t1557-foreign-lanes-cdp" _leg_t1557
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried

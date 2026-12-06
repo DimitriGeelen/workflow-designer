@@ -1,11 +1,26 @@
 ---
 id: T-1557
-name: "A foreign step's (task) tag is covered by the box above it (Greenfield sample: nov_1_open, nov_2_verkooporder)"
+name: "A foreign step's (task) tag is covered by the box above it (Greenfield sample:
+  nov_1_open, nov_2_verkooporder)"
 description: >
-  Split from T-1556 (2026-12-05; one bug, one task). The tag the designer draws 5 px above a step whose type comes from another tool (.node-foreign-tag, '(task)') is partly covered in tests/fixtures/greenfield/ws-otb-fasen-voorbeeld.bpmn for nov_1_open and nov_2_verkooporder: the boxes of tac_6_open and tac_7_order sit right above them. On screen and in every export (docs/reports/T-1554-evidence/greenfield-*.png). Another cause than T-1556's (Clean layout's stack gap): these positions are the other tool's, and on open the designer says '3 nodes were drawn outside their declared lane — moved back into place', so its own lane correction may have put the upper boxes there. To measure: the file's positions against where the designer draws the four boxes; which of them the lane correction moved; then fix where it is (the correction leaves room for what is drawn above the step below, or the tag moves, or a notice names the covered tags). Operator, 2026-12-05: covered labels are not accepted; the next cut waits for T-1556 and this task. T-1556 adds the gate leg that measures tags against other steps' boxes.
+  Split from T-1556 (2026-12-05; one bug, one task). The tag the designer draws 5
+  px above a step whose type comes from another tool (.node-foreign-tag, '(task)')
+  is partly covered in tests/fixtures/greenfield/ws-otb-fasen-voorbeeld.bpmn for nov_1_open
+  and nov_2_verkooporder: the boxes of tac_6_open and tac_7_order sit right above
+  them. On screen and in every export (docs/reports/T-1554-evidence/greenfield-*.png).
+  Another cause than T-1556's (Clean layout's stack gap): these positions are the
+  other tool's, and on open the designer says '3 nodes were drawn outside their declared
+  lane — moved back into place', so its own lane correction may have put the upper
+  boxes there. To measure: the file's positions against where the designer draws the
+  four boxes; which of them the lane correction moved; then fix where it is (the correction
+  leaves room for what is drawn above the step below, or the tag moves, or a notice
+  names the covered tags). Operator, 2026-12-05: covered labels are not accepted;
+  the next cut waits for T-1556 and this task. T-1556 adds the gate leg that measures
+  tags against other steps' boxes.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [designer, render, bug]
@@ -38,8 +53,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T14:58:21Z
-last_update: 2026-12-05T21:49:35Z
-date_finished: null
+last_update: 2026-12-06T13:30:45Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +65,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-06T13:27:49Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 2
+      F2: 0
+      F4: 2
+      F3: 0
+      F1: 2
+    rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
+      D4=0 (no-signal); F-RECALL=2 (body:lightly-promoted); F2=0 (no-signal); F4=2
+      (basis: task body — no hypothesis, so this score has no claim to be wrong about,L1:keyword=lane);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=2 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L2:keyword=import)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1557: A foreign step's (task) tag is covered by the box above it (Greenfield sample: nov_1_open, nov_2_verkooporder)
@@ -109,8 +144,13 @@ measured yet: no fixture has that).
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] On import, a lane that has no `aef:laneMeta` height and has an outline in the file (`BPMNShape` with `dc:Bounds`) takes that outline's height; a lane with a laneMeta height keeps it; a lane with neither is 130 as before.
+- [ ] Both Greenfield fixtures open with no step "moved back into its lane", no step outside its lane (box by box), and no id or type tag under another step's box; a browser leg holds it and fails on 0.55.0-be.1.
+- [ ] Every foreign fixture measured before and after (lanes, steps moved, steps outside, covered captions); the corpus maps (all carry laneMeta heights) are unchanged, measured.
+- [ ] Saved bytes: goldens that change because of the lane heights are re-recorded deliberately, in a commit of their own with the reason; nothing of a foreign file is lost on save (T-1507's census stays green).
+- [ ] T-1460's case (steps hanging over a lane's border on this fixture) is measured gone, and T-1460 says so.
+- [ ] `bash tools/person-sees-gate.sh` exits 0; the swallowed-failure census and the browser tier are green BEFORE the review; screenshots of Greenfield's sample before and after at 1024/1440/1920, each read at its width, in `## Visual Verification`; release notes say it.
+- [ ] An independent reviewer judged the screenshots green (`fw reviewer judge T-1557`), every change committed before the dispatch, nothing committed under this task until the verdict is applied.
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -393,3 +433,6 @@ measured yet: no fixture has that).
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1557-a-foreign-steps-task-tag-is-covered-by-t.md
 - **Context:** Initial task creation
+
+### 2026-12-06T13:27:48Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

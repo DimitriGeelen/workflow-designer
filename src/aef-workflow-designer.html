@@ -17976,6 +17976,8 @@ function parseBpmnXml(text) {
   // is written down for the document that will eventually carry both, not for one
   // that exists now.
   const sourceCarriedDi = diBounds.size > 0;
+  // T-1557: the height of a lane's own outline in the file, when it gives a usable one (0 otherwise)
+  const fileLaneHeight = id => { const b = id ? diBounds.get(id) : null; return b && b.h >= 20 ? Math.round(b.h) : 0; };
 
   const processes = byBpmn(doc, 'process');
   if (!processes.length) return null;
@@ -18136,7 +18138,12 @@ function parseBpmnXml(text) {
         // (see the laneMeta emitter) because an attribute imported but not emitted is
         // dropped on first save: worse than absent, as it survives review and vanishes in use.
         authoringDefault: laneMeta?.getAttribute('authoringDefault') || null,
-        height: parseInt(laneMeta?.getAttribute('height') || '130', 10),
+        // T-1557: a file from another tool gives no aef:laneMeta, but its lane has an outline (dc:Bounds, read above
+        // with every other shape's). Its HEIGHT is taken from that outline. Before, such a lane was always 130, while
+        // the steps kept the positions the file gave them for its own, taller lanes: steps hung over their lane's
+        // lower edge, the "drawn outside their declared lane" correction moved others up under them, and a type tag
+        // lay under the box above (Greenfield's sample: lanes 170 in the file, 130 here; T-1460 is the same root).
+        height: parseInt(laneMeta?.getAttribute('height') || String(fileLaneHeight(laneEl.getAttribute('id')) || 130), 10),
       });
     }
   }
