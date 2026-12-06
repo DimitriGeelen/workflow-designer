@@ -16,7 +16,7 @@ description: >
 status: started-work
 workflow_type: build
 current_node: frw_1_start
-owner: human
+owner: agent
 horizon: now
 tags: []
 components: []
@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-11-20T09:44:24Z
-last_update: 2026-12-06T12:57:41Z
+last_update: 2026-12-06T13:01:17Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -122,7 +122,7 @@ worse (no new crossing of a step, no new lane exit, no straight flow bent).
       before the core gate is run for the push.
 
 ### Human
-- [ ] [REVIEW] The five flows that ran through their own step now enter and leave it visibly, and nothing else on those maps is worse; where two flow ends share a gateway's corner and one keeps a full 8 px from the other, that end may stand up to 8 px clear of the gateway's outline (harvest: the lower of the two flows into the join's left side; ladder: the start of "same class 2+ times" at the upper gateway)
+- [x] [REVIEW] The five flows that ran through their own step now enter and leave it visibly, and nothing else on those maps is worse; where two flow ends share a gateway's corner and one keeps a full 8 px from the other, that end may stand up to 8 px clear of the gateway's outline (harvest: the lower of the two flows into the join's left side; ladder: the start of "same class 2+ times" at the upper gateway)
   **Judged by:** the independent reviewer (`fw reviewer judge T-1459 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
   1. In `docs/reports/T-1459-evidence/` open, for each of `ladder` (error-escalation-ladder), `taskgate` (task-gate) and `upgrade` (upgrade-process) and each width (1024, 1440, 1920): `<map>-before-fit-<w>.png` and `<map>-after-fit-<w>.png`, then `<map>-before-focus-<w>.png` and `<map>-after-focus-<w>.png`
@@ -178,6 +178,7 @@ worse (no new crossing of a step, no new lane exit, no straight flow bent).
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261206-128654cb — reviewer-judge-t-1459-r3-a7ddd7a56537:reviewer (rung rung-3-termlink-single-reviewer), digest 43dad8a73832; dispatch judge-t-1459-r3-a7ddd7a56537; evidence: .context/reviews/evidence/T-1459/AC1-judge-t-1459-r3-a7ddd7a56537.md, .context/reviews/evidence/T-1459/harvest-after-fit-1920-judge-t-1459-r3-a7ddd7a56537.png, .context/reviews/evidence/T-1459/harvest-join-after-zoom6x-judge-t-1459-r3-a7ddd7a56537.png, .context/reviews/evidence/T-1459/inception-after-fit-1920-judge-t-1459-r3-a7ddd7a56537.png, .context/reviews/evidence/T-1459/ladder-after-focus-1920-judge-t-1459-r3-a7ddd7a56537.png, .context/reviews/evidence/T-1459/ladder-after-panel-note-1024-judge-t-1459-r3-a7ddd7a56537.png, .context/reviews/evidence/T-1459/ladder-after-start-1024-judge-t-1459-r3-a7ddd7a56537.png, .context/reviews/evidence/T-1459/ladder-upper-gateway-after-zoom16x-judge-t-1459-r3-a7ddd7a56537.png, .context/reviews/evidence/T-1459/taskgate-after-focus-1920-judge-t-1459-r3-a7ddd7a56537.png, .context/reviews/evidence/T-1459/upgrade-after-focus-1920-judge-t-1459-r3-a7ddd7a56537.png; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
