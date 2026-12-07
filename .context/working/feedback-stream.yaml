@@ -25255,3 +25255,21 @@ scan_id: R-641eaf08
 task_id: T-1566
 payload:
   task_file: .tasks/active/T-1566-t-1559s-caption-rule-broke-four-browser-.md
+---
+kind: scan_emitted
+timestamp: '2026-12-07T17:01:22Z'
+scan_id: R-ae24df97
+task_id: T-1563
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-07T17:01:22Z'
+scan_id: R-ae24df97
+task_id: T-1563
+payload:
+  task_file: .tasks/active/T-1563-upgrade-aef-v1816-be60---v1816-be99.md

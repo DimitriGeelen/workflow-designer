@@ -9,13 +9,13 @@ description: >
   checks, Watchtower restart; then the agent re-applies 832's local fixes, checks
   the *.bak files, and runs both test tiers before anything is pushed.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [tools/_t542-cost-blast-radius-teeth.py, tools/_t614-budget-threshold-drift.py, tools/_t770-delegation-boundary.py]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -44,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-06T17:04:59Z
-last_update: 2026-12-06T17:08:42Z
-date_finished:
+last_update: 2026-12-07T17:01:19Z
+date_finished: 2026-12-07T17:01:19Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -102,8 +102,8 @@ job; job 199 (be.99) and job 200 (be.100) were retired unrun, job 201 (be.101, b
 - [x] `.framework.yaml` version_sha is `b7092968e03561ac602a08ed3366434ce21018c2` (v1.8.16-be.101), by operator job 201 (all 11 steps rc=0, `done` written 12:54Z)
 - [x] Every declared local fix the upgrade overwrote is resolved (37: 32 clean, 5 hand-merged, dcdd69d62), and `tools/_t517-vendor-divergence.py` reports no STALE entry (44 diverged, 44 declared)
 - [x] Every `*.bak` the upgrade left is diffed against the live file and removed only when nothing would be lost (the operator's rule); task templates settled by `tools/_t1192-upgrade-templates.sh` (job 201 step 8: 2 committed, bbaef9020; inception.md.upstream superseded and removed; both backups summarised under Decisions, removed in d33ea9fa6)
-- [ ] Core and browser tiers green (pool and here, high-risk), and the push passes the T-1288 gate
-- [ ] AEF told on consult-832: fw doctor before/after, both tiers, anything the new Tier 0 rule (T-5592) refused
+- [x] Core and browser tiers green (pool and here, high-risk), and the push passes the T-1288 gate (browser green at d14583f24; core green at 5625b07c8 after three adaptations: _t614 quoted usage notice, _t770 pins to AEF T-5482, _t542 leg 5 to T-3513; the pool gave no core result three runs running, so this machine decided, as the rule allows; pushed 9963c821b..5625b07c8)
+- [x] AEF told on consult-832: fw doctor before/after, both tiers, anything the new Tier 0 rule (T-5592) refused (sent 2026-12-07: 0 FAIL both, WARN 133 -> 134; tiers green; T-5592 refused nothing; drift.sh validate returns 0 after a failed validation reported to them)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -289,6 +289,12 @@ job; job 199 (be.99) and job 200 (be.100) were retired unrun, job 201 (be.101, b
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q '^version_sha: b7092968e03561ac602a08ed3366434ce21018c2' .framework.yaml
+python3 tools/_t517-vendor-divergence.py > /tmp/.t1563a.out 2>&1 && grep -q '^OK' /tmp/.t1563a.out
+test ! -e CLAUDE.md.bak && test ! -e .claude/settings.json.bak
+python3 tools/_t770-delegation-boundary.py --self-test > /tmp/.t1563b.out 2>&1 && grep -q 'SELF-TEST PASSED' /tmp/.t1563b.out
+python3 tools/_t614-budget-threshold-drift.py > /tmp/.t1563c.out 2>&1 && grep -q 'OK' /tmp/.t1563c.out
+test -f .context/runme/201-upgrade-aef-v1.8.16-be.101/done
 
 ## RCA
 
@@ -405,3 +411,21 @@ job; job 199 (be.99) and job 200 (be.100) were retired unrun, job 201 (be.101, b
 
 ### 2026-12-06T17:05:39Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-07T17:01:19Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-ae24df97
+- **Timestamp:** 2026-12-07T17:01:22Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#3 (Agent)** — Every `*.bak` the upgrade left is diffed against the live file and removed only when nothing would be lost (the operator's rule); task templates settled by `tools/_t1192-upgrade-templates.sh` (job 201
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1192-upgrade-templates.sh in: Every `*.bak` the upgrade left is diffed against the live file and removed only when nothing would be lost (the operator's rule); task templates settl`
