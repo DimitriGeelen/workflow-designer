@@ -16,10 +16,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tests/run-bridge-tests.sh
-  type: calls
-- target: tools/_t419-carrier-mutation-check.sh
-  type: calls
-- target: tests/run-bridge-tests.sh
   type: called_by
 - target: tools/_t419-carrier-mutation-check.sh
   type: called_by

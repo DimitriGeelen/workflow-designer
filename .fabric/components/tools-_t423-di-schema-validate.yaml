@@ -20,10 +20,8 @@ depends_on:
   type: reads
 depended_by:
 - target: tests/run-bridge-tests.sh
-  type: calls
-- target: tools/_t423-additive-export-guard.py
   type: called_by
-- target: tests/run-bridge-tests.sh
+- target: tools/_t423-additive-export-guard.py
   type: called_by
 last_verified: 2026-09-16
 created_by: T-697

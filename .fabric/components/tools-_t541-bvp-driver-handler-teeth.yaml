@@ -12,10 +12,6 @@ purpose: 'T-541 teeth — the three product BVP drivers must actually discrimina
 depends_on: []
 depended_by:
 - target: tests/run-bridge-tests.sh
-  type: calls
-- target: tools/_t542-cost-blast-radius-teeth.py
-  type: calls
-- target: tests/run-bridge-tests.sh
   type: called_by
 - target: tools/_t542-cost-blast-radius-teeth.py
   type: called_by

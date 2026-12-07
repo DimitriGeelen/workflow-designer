@@ -33,7 +33,7 @@ depends_on:
   type: calls
 depended_by:
 - target: tools/_t509-instrument-sweep.sh
-  type: calls
+  type: called_by
 last_verified: 2026-09-01
 created_by: T-667
 last_enriched: '2026-09-16'

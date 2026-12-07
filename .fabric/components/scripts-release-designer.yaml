@@ -15,17 +15,9 @@ depends_on:
   type: calls
 - target: tools/_t382-release-lag.py
   type: calls
+- target: tools/_t808-version-parity.sh
+  type: calls
 depended_by:
-- target: tests/test_designer_render.py
-  type: calls
-- target: tests/test_release_immutability.py
-  type: calls
-- target: tools/_t387-manifest-fields.sh
-  type: calls
-- target: tools/_t389-release-envelope.sh
-  type: calls
-- target: tools/_t396-release-tag-state.sh
-  type: calls
 - target: tests/test_designer_render.py
   type: called_by
 - target: tests/test_release_immutability.py

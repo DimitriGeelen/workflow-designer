@@ -16,10 +16,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tools/_t423-additive-export-cdp.mjs
-  type: calls
-- target: tools/_t423-additive-export-teeth.py
-  type: calls
-- target: tools/_t423-additive-export-cdp.mjs
   type: called_by
 - target: tools/_t423-additive-export-teeth.py
   type: called_by

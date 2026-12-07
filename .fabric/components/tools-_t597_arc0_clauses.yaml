@@ -12,10 +12,6 @@ purpose: 'T-597 — evaluate all three Arc-0 exit clauses, including the ones we
 depends_on: []
 depended_by:
 - target: tools/_t596-arc0-exit-gate.sh
-  type: calls
-- target: tools/_t596_arc0_check.py
-  type: calls
-- target: tools/_t596-arc0-exit-gate.sh
   type: called_by
 - target: tools/_t596_arc0_check.py
   type: called_by

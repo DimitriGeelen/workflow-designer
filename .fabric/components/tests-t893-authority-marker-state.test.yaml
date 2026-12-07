@@ -4,18 +4,10 @@ type: script
 subsystem: tests
 location: tests/t893-authority-marker-state.test.mjs
 tags: []
-
-purpose: "TODO: describe what this component does"
-purpose_source: none
-
-depends_on:
-  # Format: - target: <relative-path>
-  #          type: calls|reads|writes|triggers|renders
-  []
-
-depended_by:
-  # Same format as depends_on — filled by enrich.py or manually
-  []
-
+purpose: T-893 — authorityMarkerState() sliced out of the designer and run without a browser. Three states, decided in one
+  pure function; this pins the partition so a fourth state or a collapsed one cannot enter unnoticed.
+purpose_source: header-comment
+depends_on: []
+depended_by: []
 last_verified: 2026-09-28
 created_by: unknown

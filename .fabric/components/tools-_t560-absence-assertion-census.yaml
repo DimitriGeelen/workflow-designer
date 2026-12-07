@@ -14,15 +14,11 @@ depends_on:
   type: reads
 depended_by:
 - target: tools/_t560-absence-census-teeth.py
-  type: calls
-- target: tools/_t669-t590-control-level.py
-  type: calls
-- target: tools/_t669-t590-control-level.py
-  type: called_by
-- target: tools/_t560-absence-census-teeth.py
   type: called_by
 - target: tools/_t669-t590-control-level.py
-  type: imports_by
+  type: called_by
+- target: tools/_t669-t590-control-level.py
+  type: imported_by
 last_verified: 2026-09-03
 created_by: T-673
 last_enriched: '2026-09-16'

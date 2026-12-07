@@ -35,13 +35,17 @@ purpose: 'Measures what the editor does when two carriers want one aef:uid — t
 interfaces:
 - node tools/_t518-uid-collision.mjs — rc 0 measured and matches the pin, rc 1 behaviour changed or control dead, rc 2 REFUSE
 depends_on:
+- target: src/aef-workflow-designer.html
+  type: reads
+- target: tools/gallery-serve.py
+  type: calls
 - src/aef-workflow-designer.html
 - tools/gallery-serve.py
 - examples/aef-processes/rendered
 depended_by:
-- tests/run-bridge-tests.sh
 - target: tests/run-bridge-tests.sh
   type: called_by
 - target: tools/_t515-external-uid-conformance.mjs
   type: called_by
+- tests/run-bridge-tests.sh
 last_enriched: '2026-09-16'

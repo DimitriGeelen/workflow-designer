@@ -4,18 +4,10 @@ type: script
 subsystem: browser-harness
 location: tools/_t1091-sticky-lanes-cdp.mjs
 tags: []
-
-purpose: "TODO: describe what this component does"
-purpose_source: none
-
-depends_on:
-  # Format: - target: <relative-path>
-  #          type: calls|reads|writes|triggers|renders
-  []
-
-depended_by:
-  # Same format as depends_on — filled by enrich.py or manually
-  []
-
+purpose: '_t1091-sticky-lanes-cdp.mjs — verify T-1091: zoomed in and scrolled right, every lane''s name stays at the canvas''s
+  left edge (a copy of each header in #g-sticky-lanes, above nodes and edges), aligned with its own lane; unscrolled nothing…'
+purpose_source: header-comment
+depends_on: []
+depended_by: []
 last_verified: 2026-10-17
 created_by: unknown

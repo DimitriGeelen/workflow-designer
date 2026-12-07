@@ -10,8 +10,6 @@ depends_on:
 - target: tools/concerns-schema.py
   type: calls
 depended_by:
-- target: tools/_t464-derivation-probe.sh
-  type: calls
 - target: tools/_t451-unwired-guard-census.py
   type: called_by
 - target: tools/_t464-derivation-probe.sh

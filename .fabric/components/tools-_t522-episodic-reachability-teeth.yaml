@@ -37,7 +37,7 @@ depends_on:
 - .agentic-framework/agents/task-create/update-task.sh
 - .agentic-framework/agents/context/context.sh
 depended_by:
-- tests/run-bridge-tests.sh
 - target: tests/run-bridge-tests.sh
   type: called_by
+- tests/run-bridge-tests.sh
 last_enriched: '2026-09-16'

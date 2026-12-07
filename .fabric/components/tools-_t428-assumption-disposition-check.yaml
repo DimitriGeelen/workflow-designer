@@ -12,8 +12,6 @@ purpose: _t428-assumption-disposition-check.py — does every assumption still h
 depends_on: []
 depended_by:
 - target: tools/_t428-disposition-mutation-check.sh
-  type: calls
-- target: tools/_t428-disposition-mutation-check.sh
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

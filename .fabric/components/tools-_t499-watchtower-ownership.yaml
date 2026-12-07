@@ -10,8 +10,6 @@ purpose: _t499-watchtower-ownership.sh — does a Watchtower URL belong to THIS 
 depends_on: []
 depended_by:
 - target: tools/_t499-ownership-teeth.py
-  type: calls
-- target: tools/_t499-ownership-teeth.py
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

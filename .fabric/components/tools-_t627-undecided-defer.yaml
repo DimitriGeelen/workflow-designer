@@ -12,8 +12,6 @@ purpose: 'T-627 — find inceptions equipped to be revisited that were never act
 depends_on: []
 depended_by:
 - target: tools/_t637-inception-coverage.sh
-  type: calls
-- target: tools/_t637-inception-coverage.sh
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

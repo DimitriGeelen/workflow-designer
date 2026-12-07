@@ -15,8 +15,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tools/_t367-injection-footprint-teeth.py
-  type: calls
-- target: tools/_t367-injection-footprint-teeth.py
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

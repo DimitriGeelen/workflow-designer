@@ -12,8 +12,6 @@ purpose: _clean-layout-cdp.mjs — headless browser driver for the Clean-layout 
 depends_on: []
 depended_by:
 - target: tools/bake-clean-layout.py
-  type: calls
-- target: tools/bake-clean-layout.py
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

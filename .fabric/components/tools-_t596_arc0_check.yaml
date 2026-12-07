@@ -14,8 +14,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tools/_t596-arc0-exit-gate.sh
-  type: calls
-- target: tools/_t596-arc0-exit-gate.sh
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

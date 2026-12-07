@@ -18,19 +18,11 @@ purpose: 'Single writer for "did this mutation actually land?" in the tools/_t*.
 depends_on: []
 depended_by:
 - target: tools/_t650-an-alias-is-the-command-it-aliases.sh
-  type: calls
+  type: called_by
 - target: tools/_t654-archiving-a-partial-complete-task-must-null-its-horizon.sh
-  type: calls
+  type: called_by
 - target: tools/_t656-review-queue-splits-judgement-from-the-status-flip.sh
-  type: calls
-- target: tools/_t657-vendor-divergence-must-reach-an-audit-line.sh
-  type: calls
-- target: tools/_t658-p011-must-distinguish-killed-from-failed.sh
-  type: calls
-- target: tools/_t659-retention-sweep-must-not-be-agent-staged.sh
-  type: calls
-- target: tools/_t660-actionability-checker-must-have-teeth.sh
-  type: calls
+  type: called_by
 - target: tools/_t657-vendor-divergence-must-reach-an-audit-line.sh
   type: called_by
 - target: tools/_t658-p011-must-distinguish-killed-from-failed.sh

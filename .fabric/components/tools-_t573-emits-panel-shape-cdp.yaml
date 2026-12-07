@@ -4,18 +4,9 @@ type: script
 subsystem: browser-harness
 location: tools/_t573-emits-panel-shape-cdp.mjs
 tags: []
-
-purpose: "TODO: describe what this component does"
-purpose_source: none
-
-depends_on:
-  # Format: - target: <relative-path>
-  #          type: calls|reads|writes|triggers|renders
-  []
-
-depended_by:
-  # Same format as depends_on — filled by enrich.py or manually
-  []
-
+purpose: _t573-emits-panel-shape-cdp.mjs — the Emits panel field authors the RATIFIED shape.
+purpose_source: header-comment
+depends_on: []
+depended_by: []
 last_verified: 2026-09-29
 created_by: unknown

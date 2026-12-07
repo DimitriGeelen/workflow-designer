@@ -22,8 +22,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tools/_t671-arc0-card-gen.py
-  type: reads
-- target: tools/_t671-arc0-card-gen.py
   type: called_by
 - target: tools/_t671-arc0-card-gen.py
   type: read_by

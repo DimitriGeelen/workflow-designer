@@ -31,8 +31,8 @@ depends_on:
 - target: tools/_t520-xml-read.py
   type: calls
 depended_by:
-- tools/_t523-subprocess-nesting.mjs
-- tools/_t523-nesting-teeth.py
 - target: tools/_t523-nesting-teeth.py
   type: called_by
+- tools/_t523-subprocess-nesting.mjs
+- tools/_t523-nesting-teeth.py
 last_enriched: '2026-09-16'

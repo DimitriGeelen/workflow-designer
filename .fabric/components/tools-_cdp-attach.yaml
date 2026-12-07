@@ -12,8 +12,6 @@ purpose: 'T-604 — one definition of "attach to the page target", shared by eve
 depends_on: []
 depended_by:
 - target: tools/_t604-cdp-attach-race.mjs
-  type: calls
-- target: tools/_t604-cdp-attach-race.mjs
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

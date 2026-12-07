@@ -20,10 +20,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tests/run-bridge-tests.sh
-  type: calls
-- target: tools/_t558-hermeticity-census-teeth.py
-  type: calls
-- target: tests/run-bridge-tests.sh
   type: called_by
 - target: tools/_t558-hermeticity-census-teeth.py
   type: called_by

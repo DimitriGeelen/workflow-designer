@@ -12,9 +12,9 @@ purpose: '_t418-producer-attribution.py — is a sender fingerprint on this hub 
 depends_on: []
 depended_by:
 - target: tools/_t418-attribution-teeth.sh
-  type: calls
+  type: called_by
 - target: tools/_t418-mutation-check.sh
-  type: calls
+  type: called_by
 - target: tools/_t420-rail-attribution-gate.py
   type: called_by
 - target: tools/_t451-unwired-guard-census.py
@@ -22,10 +22,6 @@ depended_by:
 - target: tools/_t495-prose-edge-probe.py
   type: called_by
 - target: tools/rail-sweep.py
-  type: called_by
-- target: tools/_t418-attribution-teeth.sh
-  type: called_by
-- target: tools/_t418-mutation-check.sh
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

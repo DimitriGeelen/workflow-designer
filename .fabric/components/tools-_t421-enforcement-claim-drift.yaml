@@ -12,8 +12,6 @@ purpose: '_t421-enforcement-claim-drift.py — find gates the tree SAYS are live
 depends_on: []
 depended_by:
 - target: tools/_t421-drift-mutation-check.sh
-  type: calls
-- target: tools/_t421-drift-mutation-check.sh
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

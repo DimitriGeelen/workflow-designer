@@ -15,18 +15,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tests/run-bridge-tests.sh
-  type: calls
-- target: tools/_t308-export-byte-identity-cdp.mjs
-  type: calls
-- target: tools/_t358-export-determinism.mjs
-  type: calls
-- target: tools/_t364-tie-permutes-ids.mjs
-  type: calls
-- target: tools/_t565-workflowmeta-emission-census.mjs
-  type: calls
-- target: tools/_t581-byteid-baseline-teeth.py
-  type: calls
-- target: tests/run-bridge-tests.sh
   type: called_by
 - target: tools/_t308-export-byte-identity-cdp.mjs
   type: called_by

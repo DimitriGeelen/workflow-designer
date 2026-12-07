@@ -31,17 +31,17 @@ interfaces:
 - python3 tools/_t523-nesting-teeth.py — rc 0 all 6 legs pass, rc 1 a leg failed, rc 2 REFUSE (mutation target moved — nothing
   was evaluated, distinguishable from a pass)
 depends_on:
-- src/aef-workflow-designer.html
-- tools/_t523-subprocess-nesting.mjs
-- tools/_t523-xml-structure.py
 - target: src/aef-workflow-designer.html
   type: calls
 - target: tools/_t523-subprocess-nesting.mjs
   type: calls
 - target: tools/_t523-xml-structure.py
   type: calls
+- src/aef-workflow-designer.html
+- tools/_t523-subprocess-nesting.mjs
+- tools/_t523-xml-structure.py
 depended_by:
-- tests/run-bridge-tests.sh
 - target: tests/run-bridge-tests.sh
   type: called_by
+- tests/run-bridge-tests.sh
 last_enriched: '2026-09-16'

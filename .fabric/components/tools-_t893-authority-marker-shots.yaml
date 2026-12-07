@@ -4,18 +4,10 @@ type: script
 subsystem: instruments
 location: tools/_t893-authority-marker-shots.mjs
 tags: []
-
-purpose: "TODO: describe what this component does"
-purpose_source: none
-
-depends_on:
-  # Format: - target: <relative-path>
-  #          type: calls|reads|writes|triggers|renders
-  []
-
-depended_by:
-  # Same format as depends_on — filled by enrich.py or manually
-  []
-
+purpose: T-893 — element-level screenshots of the authority marker in all three states x all three label sizes, taken in an
+  ISOLATED headless Chromium (own --user-data-dir; never the shared Playwright MCP browser — G-006).
+purpose_source: header-comment
+depends_on: []
+depended_by: []
 last_verified: 2026-09-28
 created_by: unknown

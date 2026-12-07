@@ -14,8 +14,6 @@ depends_on:
   type: reads
 depended_by:
 - target: scripts/release-designer.sh
-  type: calls
-- target: scripts/release-designer.sh
   type: called_by
 - target: tools/_t812-adoption-predicate-controls.py
   type: called_by

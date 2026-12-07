@@ -10,10 +10,6 @@ purpose: announce-release.sh — publish the current release identity to the AEF
 depends_on: []
 depended_by:
 - target: scripts/release-designer.sh
-  type: calls
-- target: tools/_t389-release-envelope.sh
-  type: calls
-- target: scripts/release-designer.sh
   type: called_by
 - target: tools/_t389-release-envelope.sh
   type: called_by

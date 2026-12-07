@@ -9,8 +9,6 @@ purpose: _t436-inbox-route-probe.sh — does the handover actually carry observa
 depends_on: []
 depended_by:
 - target: tools/_t445-partial-state-mutation.sh
-  type: calls
-- target: tools/_t445-partial-state-mutation.sh
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

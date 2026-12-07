@@ -38,24 +38,24 @@ interfaces:
 - python3 tools/_t525-fabric-coverage-teeth.py — rc 0 all 7 legs pass, rc 1 a leg failed, rc 2 REFUSE (the audit emitted no
   coverage line — message shape changed, nothing evaluated, distinguishable from a pass)
 depends_on:
-- .agentic-framework/agents/audit/audit.sh
-- .agentic-framework/bin/fw
 - target: tools/_t549-fabric-coverage-mutation-teeth.py
   type: calls
 - target: tools/_writeset_hermeticity.py
   type: calls
 - target: tools/_writeset_hermeticity.py
-  type: uses
+  type: imports
 - target: .tasks/templates/default.md
   type: calls
 - target: .fabric/watch-patterns.yaml
   type: calls
+- .agentic-framework/agents/audit/audit.sh
+- .agentic-framework/bin/fw
 depended_by:
-- tests/run-bridge-tests.sh
-- target: tools/_t532-hermeticity-scope-census.py
-  type: called_by
 - target: tests/run-bridge-tests.sh
+  type: called_by
+- target: tools/_t532-hermeticity-scope-census.py
   type: called_by
 - target: tools/_t549-fabric-coverage-mutation-teeth.py
   type: called_by
+- tests/run-bridge-tests.sh
 last_enriched: '2026-09-21'

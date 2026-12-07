@@ -32,7 +32,7 @@ depends_on:
 - tools/_t517-vendor-divergence.py
 - git
 depended_by:
-- tests/run-bridge-tests.sh
 - target: tests/run-bridge-tests.sh
   type: called_by
+- tests/run-bridge-tests.sh
 last_enriched: '2026-09-16'

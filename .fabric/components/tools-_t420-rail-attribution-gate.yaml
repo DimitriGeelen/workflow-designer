@@ -14,10 +14,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tools/_t420-gate-mutation-check.sh
-  type: calls
-- target: tools/_t426-gate-misfire-matrix.sh
-  type: calls
-- target: tools/_t420-gate-mutation-check.sh
   type: called_by
 - target: tools/_t426-gate-misfire-matrix.sh
   type: called_by

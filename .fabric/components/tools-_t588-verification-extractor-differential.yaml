@@ -9,8 +9,6 @@ purpose: 'T-588 — differential: upstream''s ## Verification extractor vs ours,
 depends_on: []
 depended_by:
 - target: tools/_t588-differential-teeth.sh
-  type: calls
-- target: tools/_t588-differential-teeth.sh
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

@@ -12,8 +12,6 @@ purpose: _t497-derived-root-census.py — count harnesses that derive a root fro
 depends_on: []
 depended_by:
 - target: tools/_t497-census-controls.sh
-  type: calls
-- target: tools/_t497-census-controls.sh
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

@@ -22,6 +22,8 @@ depends_on:
   type: calls
 - target: docs/research/executable-workflow/arc-0-component-set.txt
   type: calls
+- target: src/aef-workflow-designer.html
+  type: reads
 depended_by: []
 last_verified: 2026-09-03
 created_by: T-671

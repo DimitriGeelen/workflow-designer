@@ -16,10 +16,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tools/_t360-rail-sweep-teeth.py
-  type: calls
-- target: tools/_t379-rendered-as-wire-sweep.py
-  type: calls
-- target: tools/_t360-rail-sweep-teeth.py
   type: called_by
 - target: tools/_t379-rendered-as-wire-sweep.py
   type: called_by

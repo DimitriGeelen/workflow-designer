@@ -18,18 +18,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tests/run-bridge-tests.sh
-  type: calls
-- target: tests/test_forward_fixtures.py
-  type: calls
-- target: tests/test_mapping_standard_conformance.py
-  type: calls
-- target: tools/_t572-bridge-vocabulary-roundtrip-cdp.mjs
-  type: calls
-- target: tests/test_forward_fixtures.py
-  type: uses_by
-- target: tests/test_mapping_standard_conformance.py
-  type: uses_by
-- target: tests/run-bridge-tests.sh
   type: called_by
 - target: tests/test_forward_fixtures.py
   type: called_by
@@ -37,6 +25,10 @@ depended_by:
   type: called_by
 - target: tools/_t572-bridge-vocabulary-roundtrip-cdp.mjs
   type: called_by
+- target: tests/test_forward_fixtures.py
+  type: imported_by
+- target: tests/test_mapping_standard_conformance.py
+  type: imported_by
 last_verified: 2026-09-03
 created_by: T-671
 last_enriched: '2026-09-16'

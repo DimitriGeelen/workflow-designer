@@ -4,18 +4,10 @@ type: script
 subsystem: browser-harness
 location: tools/_t1220-io-extra-attrs-cdp.mjs
 tags: []
-
-purpose: "TODO: describe what this component does"
-purpose_source: none
-
-depends_on:
-  # Format: - target: <relative-path>
-  #          type: calls|reads|writes|triggers|renders
-  []
-
-depended_by:
-  # Same format as depends_on — filled by enrich.py or manually
-  []
-
+purpose: '_t1220-io-extra-attrs-cdp.mjs — T-1220: attributes on <aef:input>/<aef:output> beyond name/type/required survive
+  open and save.'
+purpose_source: header-comment
+depends_on: []
+depended_by: []
 last_verified: 2026-10-19
 created_by: unknown

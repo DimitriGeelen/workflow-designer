@@ -4,18 +4,10 @@ type: script
 subsystem: browser-harness
 location: tools/_t1154-pool-label-fit-cdp.mjs
 tags: []
-
-purpose: "TODO: describe what this component does"
-purpose_source: none
-
-depends_on:
-  # Format: - target: <relative-path>
-  #          type: calls|reads|writes|triggers|renders
-  []
-
-depended_by:
-  # Same format as depends_on — filled by enrich.py or manually
-  []
-
+purpose: '_t1154-pool-label-fit-cdp.mjs — verify T-1154 (OBS-314): the DRAWN pool encloses every rendered node label and id
+  badge on the right, with a margin, while the BPMN export keeps the box-based pool width (no text measurement).'
+purpose_source: header-comment
+depends_on: []
+depended_by: []
 last_verified: 2026-10-17
 created_by: unknown

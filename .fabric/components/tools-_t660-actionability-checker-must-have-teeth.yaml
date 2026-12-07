@@ -3,17 +3,16 @@ name: _t660-actionability-checker-must-have-teeth
 type: script
 subsystem: verification-probes
 location: tools/_t660-actionability-checker-must-have-teeth.sh
-tags: [prober, mutation-testing]
-
-purpose: "Prober: the Human-AC actionability checker must have teeth. Mutation legs assert completeness via tools/lib/mutation-assert.sh (T-661)."
-
+tags:
+- prober
+- mutation-testing
+purpose: 'Prober: the Human-AC actionability checker must have teeth. Mutation legs assert completeness via tools/lib/mutation-assert.sh
+  (T-661).'
 depends_on:
-  - target: tools/lib/mutation-assert.sh
-    type: calls
-
-depended_by:
-  # Same format as depends_on — filled by enrich.py or manually
-  []
-
+- target: tools/lib/mutation-assert.sh
+  type: calls
+- target: tools/_t660-human-ac-actionability.py
+  type: calls
+depended_by: []
 last_verified: 2026-08-31
 created_by: T-661

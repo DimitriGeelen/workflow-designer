@@ -14,10 +14,8 @@ depends_on:
   type: reads
 depended_by:
 - target: tests/test_t125_lane_compaction.py
-  type: calls
-- target: tools/_t451-unwired-guard-census.py
   type: called_by
-- target: tests/test_t125_lane_compaction.py
+- target: tools/_t451-unwired-guard-census.py
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

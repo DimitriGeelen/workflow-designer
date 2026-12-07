@@ -4,18 +4,9 @@ type: script
 subsystem: browser-harness
 location: tools/_t884-live-proof-cdp.mjs
 tags: []
-
-purpose: "TODO: describe what this component does"
-purpose_source: none
-
-depends_on:
-  # Format: - target: <relative-path>
-  #          type: calls|reads|writes|triggers|renders
-  []
-
-depended_by:
-  # Same format as depends_on — filled by enrich.py or manually
-  []
-
+purpose: 'T-884 live proof (AC 9, not in P-011 — PL-285): the REAL corpus through the REAL server.'
+purpose_source: header-comment
+depends_on: []
+depended_by: []
 last_verified: 2026-09-29
 created_by: unknown

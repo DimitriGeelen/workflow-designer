@@ -15,16 +15,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tools/_serve-gallery-verify.py
-  type: calls
-- target: tools/_t350-build-only-probe.sh
-  type: calls
-- target: tools/_t350-teeth.sh
-  type: calls
-- target: tools/_t351-shutdown-probe.sh
-  type: calls
-- target: tools/_t351-teeth.sh
-  type: calls
-- target: tools/_serve-gallery-verify.py
   type: called_by
 - target: tools/_t350-build-only-probe.sh
   type: called_by

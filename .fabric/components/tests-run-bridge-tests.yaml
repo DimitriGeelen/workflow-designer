@@ -267,16 +267,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tests/test_t316_runner_orphans.py
-  type: calls
-- target: tools/_t509-instrument-sweep.sh
-  type: calls
-- target: tools/_t527-capture-invariant.sh
-  type: calls
-- target: tools/_t542-cost-blast-radius-teeth.py
-  type: calls
-- target: tools/_t581-byteid-baseline-teeth.py
-  type: calls
-- target: tests/test_t316_runner_orphans.py
   type: called_by
 - target: tools/_t509-instrument-sweep.sh
   type: called_by

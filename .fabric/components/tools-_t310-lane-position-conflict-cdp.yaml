@@ -18,8 +18,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tests/test_t310_lane_position_conflict.py
-  type: calls
-- target: tests/test_t310_lane_position_conflict.py
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

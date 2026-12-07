@@ -4,18 +4,10 @@ type: script
 subsystem: browser-harness
 location: tools/_t1194-slug-task-id-cdp.mjs
 tags: []
-
-purpose: "TODO: describe what this component does"
-purpose_source: none
-
-depends_on:
-  # Format: - target: <relative-path>
-  #          type: calls|reads|writes|triggers|renders
-  []
-
-depended_by:
-  # Same format as depends_on — filled by enrich.py or manually
-  []
-
+purpose: '_t1194-slug-task-id-cdp.mjs — verify T-1194: deriveSlug skips a leading task id, so "T-001: Orientation ..." gives
+  the slug `orientation` (ids like agt_1_orientation, not agt_1_001); a name that is only a task id keeps its digits; every…'
+purpose_source: header-comment
+depends_on: []
+depended_by: []
 last_verified: 2026-10-17
 created_by: unknown

@@ -12,8 +12,6 @@ purpose: 'Census of DEAD-leg honesty notes in BPMN maps. Convention (pair round 
 depends_on: []
 depended_by:
 - target: tests/test_dead_leg_census.py
-  type: calls
-- target: tests/test_dead_leg_census.py
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

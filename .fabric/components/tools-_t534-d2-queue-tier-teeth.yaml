@@ -12,12 +12,8 @@ purpose: 'T-534 teeth — does the D2 human-review-queue line name only tasks th
 depends_on: []
 depended_by:
 - target: tests/run-bridge-tests.sh
-  type: calls
-- target: tools/_t667-d2-format-derivation-teeth.py
-  type: calls
-- target: tools/_t667-d2-format-derivation-teeth.py
   type: called_by
-- target: tests/run-bridge-tests.sh
+- target: tools/_t667-d2-format-derivation-teeth.py
   type: called_by
 - target: tools/_t667-d2-format-derivation-teeth.py
   type: read_by

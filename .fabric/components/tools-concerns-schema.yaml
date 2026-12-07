@@ -14,10 +14,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tools/_t400-schema-teeth.sh
-  type: calls
-- target: tools/_t464-derivation-probe.sh
-  type: calls
-- target: tools/_t400-schema-teeth.sh
   type: called_by
 - target: tools/_t464-derivation-probe.sh
   type: called_by

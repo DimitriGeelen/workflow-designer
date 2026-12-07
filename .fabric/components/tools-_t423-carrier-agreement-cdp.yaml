@@ -18,10 +18,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tests/run-bridge-tests.sh
-  type: calls
-- target: tools/_t423-carrier-agreement-teeth.py
-  type: calls
-- target: tests/run-bridge-tests.sh
   type: called_by
 - target: tools/_t423-carrier-agreement-teeth.py
   type: called_by

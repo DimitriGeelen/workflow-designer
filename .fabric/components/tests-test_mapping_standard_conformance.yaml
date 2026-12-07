@@ -17,12 +17,10 @@ depends_on:
 - target: tests/test_editor_bridge_meta_parity.py
   type: calls
 - target: tests/test_editor_bridge_meta_parity.py
-  type: uses
+  type: imports
 - target: tools/validate-workflow.py
   type: calls
 depended_by:
-- target: tests/run-bridge-tests.sh
-  type: calls
 - target: tests/run-bridge-tests.sh
   type: called_by
 last_verified: 2026-09-03

@@ -12,8 +12,6 @@ purpose: '_t350-verification-hygiene.py — assert T-350''s own ## Verification 
 depends_on: []
 depended_by:
 - target: tools/_t408-hygiene-teeth.sh
-  type: calls
-- target: tools/_t408-hygiene-teeth.sh
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

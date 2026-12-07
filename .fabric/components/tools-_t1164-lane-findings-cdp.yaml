@@ -4,18 +4,11 @@ type: script
 subsystem: browser-harness
 location: tools/_t1164-lane-findings-cdp.mjs
 tags: []
-
-purpose: "TODO: describe what this component does"
-purpose_source: none
-
-depends_on:
-  # Format: - target: <relative-path>
-  #          type: calls|reads|writes|triggers|renders
-  []
-
-depended_by:
-  # Same format as depends_on — filled by enrich.py or manually
-  []
-
+purpose: '_t1164-lane-findings-cdp.mjs — verify T-1164 (OBS-465): a validator finding that names a LANE ("lane ''<id>''")
+  marks that lane''s header strip (severity + ✖/⚠ pill), its dock row is anchored and selects the lane, and the mark lives
+  only as…'
+purpose_source: header-comment
+depends_on: []
+depended_by: []
 last_verified: 2026-10-17
 created_by: unknown

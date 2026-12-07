@@ -20,16 +20,12 @@ depends_on:
   type: calls
 depended_by:
 - target: tests/run-bridge-tests.sh
-  type: calls
+  type: called_by
 - target: tools/_t495-prose-edge-probe.py
-  type: calls
+  type: called_by
 - target: tools/_t532-hermeticity-scope-census.py
   type: called_by
 - target: tools/_t578-js-comment-edge-census.py
-  type: called_by
-- target: tests/run-bridge-tests.sh
-  type: called_by
-- target: tools/_t495-prose-edge-probe.py
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

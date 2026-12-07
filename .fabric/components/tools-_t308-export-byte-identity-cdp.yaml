@@ -18,10 +18,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tools/_t364-t308-teeth.py
-  type: calls
-- target: tools/_t565-workflowmeta-emission-census.mjs
-  type: calls
-- target: tools/_t364-t308-teeth.py
   type: called_by
 - target: tools/_t565-workflowmeta-emission-census.mjs
   type: called_by

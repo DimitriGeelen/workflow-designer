@@ -4,18 +4,10 @@ type: script
 subsystem: browser-harness
 location: tools/_t884-instance-overlay-cdp.mjs
 tags: []
-
-purpose: "TODO: describe what this component does"
-purpose_source: none
-
-depends_on:
-  # Format: - target: <relative-path>
-  #          type: calls|reads|writes|triggers|renders
-  []
-
-depended_by:
-  # Same format as depends_on — filled by enrich.py or manually
-  []
-
+purpose: T-884 (arc-005 S4) — the instance overlay, driven in an isolated headless Chromium (own --user-data-dir; never the
+  shared MCP browser — G-006) against a static server that serves the designer, the REAL task-lifecycle artefact, and a…
+purpose_source: header-comment
+depends_on: []
+depended_by: []
 last_verified: 2026-09-29
 created_by: unknown

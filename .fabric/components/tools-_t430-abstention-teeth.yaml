@@ -9,8 +9,6 @@ purpose: _t430-abstention-teeth.sh — prove an abstention guard FIRES, not mere
 depends_on: []
 depended_by:
 - target: tools/_t509-instrument-sweep.sh
-  type: calls
-- target: tools/_t509-instrument-sweep.sh
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

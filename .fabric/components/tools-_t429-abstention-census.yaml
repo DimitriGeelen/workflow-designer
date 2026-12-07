@@ -12,8 +12,6 @@ purpose: _t429-abstention-census.py — can any of our suites report success hav
 depends_on: []
 depended_by:
 - target: tools/_t429-guard-teeth.sh
-  type: calls
-- target: tools/_t429-guard-teeth.sh
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

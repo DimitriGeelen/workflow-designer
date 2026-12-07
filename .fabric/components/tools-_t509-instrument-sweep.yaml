@@ -17,13 +17,11 @@ depends_on:
   type: calls
 - target: tools/_t430-abstention-teeth.sh
   type: calls
+- target: tools/_t423-position-carrier-teeth.py
+  type: calls
+- target: tools/_t667-d2-format-derivation-teeth.py
+  type: calls
 depended_by:
-- target: tests/run-bridge-tests.sh
-  type: calls
-- target: tools/_t548-sweep-classification-teeth.py
-  type: calls
-- target: tools/_t551-sweep-capture-teeth.py
-  type: calls
 - target: tests/run-bridge-tests.sh
   type: called_by
 - target: tools/_t548-sweep-classification-teeth.py

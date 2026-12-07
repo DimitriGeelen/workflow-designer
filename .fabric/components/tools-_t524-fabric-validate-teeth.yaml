@@ -36,14 +36,14 @@ interfaces:
 - python3 tools/_t524-fabric-validate-teeth.py — rc 0 all 10 legs pass, rc 1 a leg failed, rc 2 REFUSE (the fabric agent is
   absent — nothing was evaluated, distinguishable from a pass)
 depends_on:
-- .agentic-framework/agents/fabric/fabric.sh
-- .agentic-framework/agents/fabric/lib/drift.sh
 - target: .fabric/watch-patterns.yaml
   type: calls
+- .agentic-framework/agents/fabric/fabric.sh
+- .agentic-framework/agents/fabric/lib/drift.sh
 depended_by:
-- tests/run-bridge-tests.sh
-- target: tools/_t532-hermeticity-scope-census.py
-  type: called_by
 - target: tests/run-bridge-tests.sh
   type: called_by
+- target: tools/_t532-hermeticity-scope-census.py
+  type: called_by
+- tests/run-bridge-tests.sh
 last_enriched: '2026-09-21'

@@ -8,6 +8,8 @@ purpose: _bpmn-claim-cli-verify.py — T-230 / S4b end-to-end guard for `fw bpmn
 depends_on:
 - target: tools/bpmn-cli.py
   type: calls
+- target: tools/gallery-serve.py
+  type: calls
 depended_by: []
 last_verified: 2026-07-22
 created_by: unknown

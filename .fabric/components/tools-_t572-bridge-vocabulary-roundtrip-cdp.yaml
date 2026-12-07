@@ -20,8 +20,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tools/_t572-bridge-vocabulary-teeth.py
-  type: calls
-- target: tools/_t572-bridge-vocabulary-teeth.py
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

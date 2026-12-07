@@ -16,8 +16,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tests/test_editor_behavior.py
-  type: calls
-- target: tests/test_editor_behavior.py
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673

@@ -4,18 +4,9 @@ type: script
 subsystem: browser-harness
 location: tools/_t889-authority-first-class-cdp.mjs
 tags: []
-
-purpose: "TODO: describe what this component does"
-purpose_source: none
-
-depends_on:
-  # Format: - target: <relative-path>
-  #          type: calls|reads|writes|triggers|renders
-  []
-
-depended_by:
-  # Same format as depends_on — filled by enrich.py or manually
-  []
-
+purpose: T-889 AC 1 — `authority` is a FIRST-CLASS editor meta-key, not T-570 carriage.
+purpose_source: header-comment
+depends_on: []
+depended_by: []
 last_verified: 2026-09-27
 created_by: unknown

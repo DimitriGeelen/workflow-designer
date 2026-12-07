@@ -18,12 +18,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tests/run-bridge-tests.sh
-  type: calls
-- target: tests/test_harness_cross_form_agreement.py
-  type: calls
-- target: tests/test_rule_dialect_axis.py
-  type: calls
-- target: tests/run-bridge-tests.sh
   type: called_by
 - target: tests/test_harness_cross_form_agreement.py
   type: called_by

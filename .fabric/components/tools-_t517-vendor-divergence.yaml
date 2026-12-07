@@ -37,12 +37,12 @@ purpose: 'Holds the vendored .agentic-framework/ tree against its vendor baselin
 interfaces:
 - python3 tools/_t517-vendor-divergence.py — rc 0 declared==actual, rc 1 divergence differs, rc 2 REFUSE
 depends_on:
-- .agentic-framework/.vendor-divergence.yaml
-- git
 - target: tools/verification-hygiene.py
   type: calls
+- .agentic-framework/.vendor-divergence.yaml
+- git
 depended_by:
-- tests/run-bridge-tests.sh
 - target: tests/run-bridge-tests.sh
   type: called_by
+- tests/run-bridge-tests.sh
 last_enriched: '2026-09-16'

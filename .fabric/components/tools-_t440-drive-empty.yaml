@@ -12,8 +12,6 @@ depends_on:
   type: calls
 depended_by:
 - target: tools/_t440-zero-population-census.py
-  type: calls
-- target: tools/_t440-zero-population-census.py
   type: called_by
 last_verified: 2026-09-03
 created_by: T-673
