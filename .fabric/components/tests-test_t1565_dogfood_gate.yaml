@@ -1,0 +1,21 @@
+id: tests/test_t1565_dogfood_gate.py
+name: test_t1565_dogfood_gate
+type: script
+subsystem: tests
+location: tests/test_t1565_dogfood_gate.py
+tags: []
+
+purpose: "T-1565 — a designer release is cut only after it was tried on our own maps."
+purpose_source: docstring
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-07
+created_by: unknown

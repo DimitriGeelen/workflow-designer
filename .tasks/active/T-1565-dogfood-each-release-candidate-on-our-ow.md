@@ -1,11 +1,22 @@
 ---
 id: T-1565
-name: "Dogfood each release candidate on our own maps: re-save the 24 AEF process maps through the candidate designer (open, Clean layout, save), read shots at 1024/1440/1920, review, commit with the release; a release-job step"
+name: "Dogfood each release candidate on our own maps: re-save the 24 AEF process
+  maps through the candidate designer (open, Clean layout, save), read shots at 1024/1440/1920,
+  review, commit with the release; a release-job step"
 description: >
-  Operator, 2026-12-07: 'your own workflows are in a very old version ... eat your own dog food. The first thing we do is test out new versions on our own workflow drawings.' 21 of the 24 maps in examples/aef-processes/rendered were last saved 2026-11-14. Harnesses open them and measure, but nobody opens, cleans, saves and looks. Chosen option 1: do it now for the 0.55.0-be.2 cut (after T-1559), then make it a step of tools/release-job.py so it cannot be skipped. Re-saving changes positions and bytes: goldens re-recorded deliberately in their own commit, and AEF gets the new maps (id/position notes) with the release. AEF's own projects under .agentic-framework/.context/designer/projects are AEF's: findings go to AEF, not edits.
+  Operator, 2026-12-07: 'your own workflows are in a very old version ... eat your
+  own dog food. The first thing we do is test out new versions on our own workflow
+  drawings.' 21 of the 24 maps in examples/aef-processes/rendered were last saved
+  2026-11-14. Harnesses open them and measure, but nobody opens, cleans, saves and
+  looks. Chosen option 1: do it now for the 0.55.0-be.2 cut (after T-1559), then make
+  it a step of tools/release-job.py so it cannot be skipped. Re-saving changes positions
+  and bytes: goldens re-recorded deliberately in their own commit, and AEF gets the
+  new maps (id/position notes) with the release. AEF's own projects under .agentic-framework/.context/designer/projects
+  are AEF's: findings go to AEF, not edits.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [designer, release, dogfood]
@@ -38,8 +49,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-07T08:51:08Z
-last_update: 2026-12-07T08:51:08Z
-date_finished: null
+last_update: '2026-12-07T22:15:21Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +61,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-07T22:15:21Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 2
+      F3: 3
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=2 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=lane); F3=3 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L3:path=examples/aef-processes/rendered/*~examples/aef-processes/rendered/);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1565: Dogfood each release candidate on our own maps: re-save the 24 AEF process maps through the candidate designer (open, Clean layout, save), read shots at 1024/1440/1920, review, commit with the release; a release-job step
@@ -366,3 +397,6 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1565-dogfood-each-release-candidate-on-our-ow.md
 - **Context:** Initial task creation
+
+### 2026-12-07T22:15:20Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

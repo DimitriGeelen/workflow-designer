@@ -53,6 +53,7 @@ COMMON_PREFLIGHT = '''    check "on bleeding-edge" '[ "$(git rev-parse --abbrev-
     check "tag $TAG does not exist locally" '! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null'
     check "tag $TAG does not exist on origin" '! git ls-remote --exit-code --tags origin "$TAG" >/dev/null 2>&1'
     check "no $V artifact or kit in dist/ yet" '[ ! -e "$ART" ] && [ ! -e "$KIT" ]'
+    check "$V was dogfooded on our own maps with THIS designer and reviewed green; every corpus map is at Clean layout (T-1565)" 'python3 tools/_t1565-dogfood-gate.py check --version "$V"'
 '''
 
 STABLE_PREFLIGHT = '''    check "field evidence for $V is committed (docs/releases/FIELD-EVIDENCE-$V.md: each fix with its field test, or your decision)" 'git ls-files --error-unmatch docs/releases/FIELD-EVIDENCE-$V.md >/dev/null && git diff --quiet HEAD -- docs/releases/FIELD-EVIDENCE-$V.md'

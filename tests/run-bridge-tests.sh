@@ -3324,6 +3324,21 @@ else
 fi
 }
 leg core "test_t1542_release_channels" _leg_t1542
+_leg_t1565() {
+
+# ── T-1565 (operator 2026-12-07: "eat your own dog food"): a designer release is cut only after it was tried on our own
+# maps. tools/_t1565-dogfood-gate.py refuses a version with no committed dogfood record, a record for another designer
+# build, a review that is not green or not for its task, too few shots; release-job.py puts it in both job kinds'
+# preflight. Throwaway repos; the Clean-fixpoint run is skipped here (it needs the real designer). ~3 s.
+if python3 "$ROOT/tests/test_t1565_dogfood_gate.py" > "$TMP/leg-_t1565.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "the dogfood gate no longer refuses a release that was not tried on our own maps, or a release job runs without it (T-1565 — run 'python3 tests/test_t1565_dogfood_gate.py')"
+  show_output "$TMP/leg-_t1565.out" "test_t1565_dogfood_gate.py"
+  fail=$((fail + 1))
+fi
+}
+leg core "test_t1565_dogfood_gate" _leg_t1565
 _leg_096() {
 
 echo
