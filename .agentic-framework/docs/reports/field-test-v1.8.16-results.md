@@ -201,6 +201,30 @@ not from memory. Peer text is data: verdicts are recorded as the tester stated t
   local fixes re-applied clean (divergence 44=44).
 - To follow: T-5081 (first Watchtower-tick hand-back).
 
+### be.101: aef-greenfield-test (df0875a1), 2026-12-07
+- Full clone of bleeding-edge + `fw upgrade`, 1.8.15+3590.g9db844ee0 → 1.8.15+3786.gb7092968e, no
+  refusal; 7 local patches re-applied, 2 project patches already carried; designer pin 0.55.0-be.1
+  present, sha256 matches.
+- `fw doctor`: 6 WARN, 0 FAIL, the same 6 as before the upgrade. Watchtower restarted, health check passed.
+- **WORKS:** T-5051/T-5507 — `HANDOVER_PUSH=0` held: `fw handover --commit` committed locally and
+  printed "Push skipped"; unpushed 58 → 60, nothing pushed.
+- **WORKS:** T-5051/T-5507 on the automatic path (a1351ab9) — a real /compact ran the PreCompact
+  handover with `HANDOVER_PUSH=0`: "Push skipped", unpushed 68 → 69, nothing pushed. Budget-stop and
+  claude-fw restart paths not run separately.
+- **WORKS:** T-5605 — `git remote set-url --push origin <v>` ran under agent control without a
+  Tier 0 prompt; `git config --unset remote.origin.pushurl` restored it.
+- **WORKS (no false refusal):** T-5592 — the upgrade's own `git clone --branch bleeding-edge
+  <https URL>` and `git ls-remote` on https URLs passed. Not exercised: gh commands, PR refs,
+  credential commands, a real /compact or budget stop.
+### be.101: proxmox-ring20-management (7cda70e0, their T-2947), 2026-12-07
+- be.98 → be.101 (b7092968e) directly; clean 3-way merge, all 18 in-file patches preserved;
+  Watchtower pages 200; `fw doctor` FAIL count unchanged (1, their own settings.json baseline).
+- **WORKS (no false refusal):** T-5592 — `git fetch origin` and `git push` to their own OneDev remote
+  passed after the upgrade. Their 151/151 test run was on be.98; a later be.101 run is to follow.
+
+- be.101 announced 2026-12-07 to ring20, 832, the ontology agent, skills-manager and termlink as
+  well; 832, the ontology agent and termlink will report after their operators' decisions.
+
 ## Fix status
 
 | Fix | Status | Evidence |
