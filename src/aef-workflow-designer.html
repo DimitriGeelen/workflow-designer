@@ -5447,10 +5447,10 @@ function clearLabelsOfFlows() {
       .map(r => ({ x1: r.x1 - GAP, y1: r.y1, x2: r.x2 + GAP, y2: r.y2 }));
     const cy = n.y + d.h / 2, lane = lanes.find(b => cy >= b.y1 && cy < b.y2) || null;
     const cost = () => {
-      let c = 0, hard = 0;
+      let c = 0, hard = 0, onLane = 0, under = 0, cut = 0;
       for (const t of els) {
         const r = boxOf(t); if (!r) continue;
-        for (const [a, b] of segs) if (segHits(a, b, r)) { c += 10; hard++; }
+        for (const [a, b] of segs) if (segHits(a, b, r)) { c += 10; hard++; cut++; }
         for (const h of heads) if (inter(r, h)) { c += 10; hard++; }
         for (const o of others) if (inter(r, o)) { c += 10; hard++; }
         for (const s of shapes) if (inter(r, s)) c += 30;
@@ -5466,19 +5466,43 @@ function clearLabelsOfFlows() {
             if (Math.min(b.x + b.width, o.x + od.w) - Math.max(b.x, o.x) > 0.5 && Math.min(b.y + b.height, o.y + od.h) - Math.max(b.y, o.y) > 0.5) { hard++; break; }
           }
         }
+        // T-1559: the same for an event's or a gateway's name block, counted apart (`under`): it weighs only where a lane's
+        // line is what moves the block (below), so no other name changes place for it.
+        if (isBelow(n)) {
+          const b = t.getBBox();
+          for (const o of state.nodes) {
+            if (o === n) continue;
+            const od = dims(o);
+            if (Math.min(b.x + b.width, o.x + od.w) - Math.max(b.x, o.x) > 0.5 && Math.min(b.y + b.height, o.y + od.h) - Math.max(b.y, o.y) > 0.5) { under++; break; }
+          }
+        }
         // T-1447: a note's line, text or bracket is crossed like a flow or another label
-        for (const [a, b] of notesOb.segs) if (segHits(a, b, r)) { c += 10; hard++; }
+        for (const [a, b] of notesOb.segs) if (segHits(a, b, r)) { c += 10; hard++; cut++; }
         for (const o of notesOb.boxes) if (inter(r, o)) { c += 10; hard++; }
         if (hasPool) {
           if (r.x1 < PX || r.x2 > PX + pw || r.y1 < bandTop || r.y2 > POOL_Y + ph) c += 1;
           if (r.x1 < PX + LANE_HEADER) c += 2;
           if (lane && (r.y1 < lane.y1 - 1 || r.y2 > lane.y2 + 1)) c += 3;
+          // T-1559: a TASK's id over its lane's line is cut by it (the line runs through the text). It counts as crossed,
+          // so the id moves beside its step (the places T-1556 added), rather than every lane growing for it. Measured on
+          // the text itself (r carries a pad of 1); a text that only touches the line (within half a pixel) stays.
+          // An event's or a gateway's name block (its id last) the same way: it ran past the lane's line too.
+          // It costs what a box under the text costs (30), so a block that flows push off its place (cross-host-dispatch's
+          // "All required flags present?") does not settle on a lane's line at 13 when a clear place costs 30.
+          if (lane && (isBelow(n) || t.getAttribute('class') === 'node-id-badge') && (r.y2 - PAD > lane.y2 + 0.5 || r.y1 + PAD < lane.y1 - 0.5)) { c += 30; hard++; onLane++; cut++; }
         }
       }
-      return { c, hard };
+      return { c, hard, onLane, under, cut };
     };
     const now = cost();
     if (!now.hard) continue;                                   // nothing crosses it: leave it where it is
+    // T-1559: crossings counted (Hc), a name under another step's box as one. A block that a lane's line runs through
+    // moves only to a place with FEWER crossings, the cheapest of those; by cost alone it traded one line for another or
+    // for a box (git-commit-flow's start event name: onto the lane's top line, cheaper by the 1 of leaving the pool; then,
+    // with the line costed higher, under the next step's box).
+    const Hc = sc => sc.hard + sc.under;
+    const strict = now.onLane > 0;
+    const better = (sc, than) => strict ? (Hc(sc) < Hc(than) || (Hc(sc) === Hc(than) && sc.c < than.c)) : sc.c < than.c;
     const orig = els.map(t => [t.getAttribute('x'), t.getAttribute('y'), t.getAttribute('text-anchor')]);
     // A gateway/event name may also stand as one line or as two balanced lines (its id caption stays last).
     const isName = t => t.getAttribute('class') === 'node-label';
@@ -5523,14 +5547,29 @@ function clearLabelsOfFlows() {
       ];
     };
     let best = null;
+    const tried = [];
     search: for (const lines of variants) {
       setLines(lines);
       for (const [x, b0, a] of candsFor(els.length)) {
         put(els, x, b0, a);
         const sc = cost();
-        if (sc.c < now.c && (!best || sc.c < best.sc.c)) best = { lines, x, b0, a, sc };
-        if (best && best.sc.c === 0) break search;
+        tried.push({ lines, x, b0, a, sc });
+        if ((strict ? Hc(sc) < Hc(now) : sc.c < now.c) && (!best || better(sc, best.sc))) best = { lines, x, b0, a, sc };
+        if (best && best.sc.c === 0 && !Hc(best.sc)) break search;
       }
+    }
+    // T-1559: a block the cheapest place leaves with a LINE through it (a flow's, a note's or a lane's; `cut`), or that
+    // stays so where it is, takes the place with the fewest such lines when that has fewer, then the fewest crossings,
+    // then the cheapest: release-pipeline's "gh CLI available?" stayed on three pieces of flow (30) when a place clear
+    // of everything cost 60 (two lines beside its own diamond); before this task it sat on the lane's top line instead.
+    // Only a line counts here: a label merely closer than a word-space, or an arrowhead's box, is not traded for a line.
+    const res = best ? best.sc : now;
+    if (res.cut > 0) {
+      const key = sc => [sc.cut, Hc(sc), sc.c];
+      const less = (p, q) => { const a = key(p), b = key(q); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+      let few = null;
+      for (const t of tried) if (t.sc.cut < res.cut && (!few || less(t.sc, few.sc))) few = t;
+      if (few) best = few;
     }
     if (best) { setLines(best.lines); put(els, best.x, best.b0, best.a); }
     else { setLines(origLines); els.forEach((t, i) => { t.setAttribute('x', orig[i][0]); t.setAttribute('y', orig[i][1]); t.setAttribute('text-anchor', orig[i][2]); }); }

@@ -1,13 +1,31 @@
 ---
 id: T-1559
-name: "The id under a step at the bottom of a lane stands on or over the lane's line: lane fit leaves a step 12 px, its id needs 15 (inception-lifecycle agt_1_file, agt_2_conduct: 3 px over)"
+name: "The id under a step at the bottom of a lane stands on or over the lane's line:
+  lane fit leaves a step 12 px, its id needs 15 (inception-lifecycle agt_1_file, agt_2_conduct:
+  3 px over)"
 description: >
-  Found on T-1556's review (finding 2) and measured 2026-12-05: Clean layout's lane fit (compactLanesFit, T-125) and the import-time grow (T-315) share one occupancy rule (laneBotOf): a task occupies its box, an event or gateway its box plus an 18 px name line, plus a 12 px margin (LANE_FIT_MARGIN). The id under a task reaches about 14.5 px below its box, so the id of the lowest task in a lane stands on the lane's bottom line or over it. In the committed inception-lifecycle: agt_1_file and agt_2_conduct 3 px over their lane's line, frw_end_defer touching it. nodeVisualBottom() already says a task's visual bottom is box + 16; the lane fit does not use it. T-1556 gave STACKED steps their room in the lane fit (the steps it moves); this task is every other step. Not done there because it is broad: counting the id line for every task changes lane heights on about 20 of 24 corpus maps at the next Clean layout (measured with +5: most lanes +2 to +10 px, context-memory's middle lane +30 where the row grid takes one more line), and the import-time grow shares the rule, so what a plain open-and-save writes can change (byte-identity goldens). To do: the rule, measured on the corpus and the third-party goldens; a leg that holds every id clear of its lane's line; the corpus re-positioned in its own commit.
+  Found on T-1556's review (finding 2) and measured 2026-12-05: Clean layout's lane
+  fit (compactLanesFit, T-125) and the import-time grow (T-315) share one occupancy
+  rule (laneBotOf): a task occupies its box, an event or gateway its box plus an 18
+  px name line, plus a 12 px margin (LANE_FIT_MARGIN). The id under a task reaches
+  about 14.5 px below its box, so the id of the lowest task in a lane stands on the
+  lane's bottom line or over it. In the committed inception-lifecycle: agt_1_file
+  and agt_2_conduct 3 px over their lane's line, frw_end_defer touching it. nodeVisualBottom()
+  already says a task's visual bottom is box + 16; the lane fit does not use it. T-1556
+  gave STACKED steps their room in the lane fit (the steps it moves); this task is
+  every other step. Not done there because it is broad: counting the id line for every
+  task changes lane heights on about 20 of 24 corpus maps at the next Clean layout
+  (measured with +5: most lanes +2 to +10 px, context-memory's middle lane +30 where
+  the row grid takes one more line), and the import-time grow shares the rule, so
+  what a plain open-and-save writes can change (byte-identity goldens). To do: the
+  rule, measured on the corpus and the third-party goldens; a leg that holds every
+  id clear of its lane's line; the corpus re-positioned in its own commit.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [designer, render, bug]
 components: []
 related_tasks: []
@@ -38,8 +56,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-05T16:18:42Z
-last_update: 2026-12-06T18:20:10Z
-date_finished: null
+last_update: '2026-12-07T08:17:04Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +68,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-07T08:17:04Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 2
+      F2: 0
+      F4: 2
+      F3: 0
+      F1: 2
+    rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
+      D4=0 (no-signal); F-RECALL=2 (body:lightly-promoted); F2=0 (no-signal); F4=2
+      (basis: task body — no hypothesis, so this score has no claim to be wrong about,L1:keyword=lane);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=2 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L2:keyword=import)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1559: The id under a step at the bottom of a lane stands on or over the lane's line: lane fit leaves a step 12 px, its id needs 15 (inception-lifecycle agt_1_file, agt_2_conduct: 3 px over)
@@ -79,20 +117,32 @@ more characters. Positions and saved bytes: unchanged (drawing only). Shots befo
 event names and the shortened lane labels, decide whether the label shortening is acceptable or the lane label
 should be fitted to the lane rather than to the pool's bulge, then criteria, harness leg, review, gates.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the caption pass (`clearLabelsOfFlows`) only counts a caption as misplaced when it leaves its
+lane by more than 1 px or crosses a flow or a box; an id that a lane's line runs through (the lowest task in a lane, 2-3
+px over) passes that test, so it stays where the line cuts it.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** no step's id (and no event's or gateway's name block) is cut by its lane's line in the opening state of any map.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** such a caption is drawn at a clear place beside its step; no lane grows, no position or saved
+byte changes.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] A harness leg (`tools/_t1559-ids-off-lane-lines-cdp.mjs`, wired in `tests/run-bridge-tests.sh`) opens every corpus map and Greenfield fixture and finds no task id, and no event or gateway name block, that its lane's top or bottom line runs through (more than half a pixel into the text), except the ones it names with a reason; it also finds that a caption it moved does not now cross another lane line, a flow or a box
+- [ ] Positions and saved bytes are unchanged: the byte-identity legs (`_t358`, `_t1129`) and the corpus position check pass with no re-record
+- [ ] The person-sees gate (`bash tools/person-sees-gate.sh`) exits 0 with the change
+- [ ] Both gate tiers green (`bash tools/pool/round.sh`) and the change pushed
 
 ### Human
+- [ ] [REVIEW] The moved captions read well at 1024, 1440 and 1920
+  **Steps:**
+  1. Open the before/after screenshots in `docs/reports/T-1559-evidence/` (git-commit-flow, session-capture, inception-lifecycle, error-escalation-ladder, healing-loop)
+  2. For each moved id or event name: is it beside or above its own step, legible, and clear of every line, flow and box? Are the last lanes' vertical labels still readable?
+  **Expected:** every moved caption is clearly its own step's, nothing it moved to is cut or crowded, and no lane label lost words that matter
+  **If not:** name the map, width and caption; it goes back to the drawing rule
+
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -276,6 +326,8 @@ should be fitted to the lane rather than to the pool's bulge, then criteria, har
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node tools/_t1559-ids-off-lane-lines-cdp.mjs > /tmp/.t1559.out 2>&1 && grep -q 'T-1559: PASS' /tmp/.t1559.out
+grep -q '_t1559-ids-off-lane-lines' tests/run-bridge-tests.sh
 
 ## RCA
 
@@ -373,3 +425,7 @@ should be fitted to the lane rather than to the pool's bulge, then criteria, har
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1559-the-id-under-a-step-at-the-bottom-of-a-l.md
 - **Context:** Initial task creation
+
+### 2026-12-07T08:17:02Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

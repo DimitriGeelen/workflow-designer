@@ -2807,6 +2807,21 @@ else
 fi
 }
 leg browser "_t1561-ends-on-outline-cdp" _leg_t1561
+_leg_t1559() {
+
+# ── T-1559: no task id, and no event or gateway name, has a lane's line running through it (the lowest task in a lane:
+# lane fit leaves 12 px, its id needs 15). A lane line through a caption counts as crossed; a caption that a line crosses
+# moves to the place with the fewest lines through it. 13 captions on the corpus and Greenfield's fixtures with
+# 0.55.0-be.1 (which fails L1); every moved caption clear; no step moves. ~80 s.
+if node "$ROOT/tools/_t1559-ids-off-lane-lines-cdp.mjs" > "$TMP/leg-_t1559.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "A step's id or an event's or gateway's name has a lane line through it again, or a moved caption is crossed (_t1559-ids-off-lane-lines-cdp.mjs; T-1559)"
+  show_output "$TMP/leg-_t1559.out" "_t1559-ids-off-lane-lines-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "_t1559-ids-off-lane-lines-cdp" _leg_t1559
 _leg_t1521() {
 
 # ── T-1521: a deep link to a version opens that version whether `load` is encoded or not (an unencoded &v= is carried
