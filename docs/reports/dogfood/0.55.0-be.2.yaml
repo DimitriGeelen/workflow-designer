@@ -1,0 +1,11 @@
+# T-1565 dogfood record for designer 0.55.0-be.2, read by tools/_t1565-dogfood-gate.py in the release job's preflight.
+# Review: three reviewer rounds (V-20261207-0e6dedee red, V-20261207-27ecc9b9 red, V-20261207-21b93500 undecided: no
+# seat opened every shot); the operator decided (2026-12-08, option 1: accept, lane names a known item, T-1573) by
+# ticking T-1565's [REVIEW] criterion on Watchtower.
+version: 0.55.0-be.2
+task: T-1565
+designer_sha256: 9fb4932a3268e88fd10745aa949d33ae3a72075e726f84af90cdf1c43ad1e621
+maps: 24
+shots: docs/reports/dogfood/0.55.0-be.2/
+review: operator
+known: [T-1564, T-1569, T-1572, T-1573]
