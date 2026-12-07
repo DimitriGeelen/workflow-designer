@@ -119,6 +119,13 @@ carries the skill for working with the designer.
   it keeps the corner's centre and the other starts a pitch (8 px) beside it, on the outline. 17 flows in 9 maps move
   a few pixels at an end.
   - **Guard:** browser leg `test_t1456_routing_lanes_sides`, leg C4 (no two ends of one step on one point).
+- **Ids and names off the lane lines (T-1559, T-1566).** The id under the lowest step in a lane stood on or over the
+  lane's line (the lane fit leaves 12 px, an id needs about 15), and some event and gateway names sat on the first
+  lane's top line. A line through a caption now counts as crossing it: the caption moves to a wholly clear place
+  beside its step (never under another step's box, never off its step, never beside a flow label it would drive off),
+  else to a place with fewer faults, else it stays. About 30 captions move on AEF's maps; drawing only.
+  - **Known:** five captions have no clear place and keep their line (T-1564: they need room in the layout).
+  - **Guard:** browser leg `_t1559-ids-off-lane-lines-cdp` (L1-L5). 0.55.0-be.1 fails L1.
 
 ## What changes in stored maps
 
@@ -137,6 +144,11 @@ carries the skill for working with the designer.
 - **Three corpus maps have new positions (next cut):** `audit-process` (5 numbers), `error-escalation-ladder` (15,
   one of them a lane height) and `inception-lifecycle` (13, one of them a lane height). Only `aef:position` and `aef:laneMeta height` values
   changed; every other byte is as before. The first two have a new version in `.editor-versions/`.
+- **Four more corpus maps have new positions (`0.55.0-be.2`, the dogfood pass, T-1565):** before each release the
+  candidate is now tried on all 24 of our maps (re-cleaned, shot at three widths, read, reviewed). For this one,
+  `arc-lifecycle` (12 numbers), `assumption-validation` (10), `harvest-pipeline` (24) and `resume-status` (10) were
+  not yet at Clean layout's positions and were re-cleaned: steps 2-8 px lower, the room T-1556 gives the id line.
+  Positions only, each a Clean fixpoint, a new version in `.editor-versions/`. The other 20 were already there.
 
 ## For AEF
 
@@ -170,3 +182,6 @@ authoring kit changed; the validator did not.
 - T-1545: on AEF's task lifecycle, a click on one flow's label does not select the flow (0.54.0 too).
 - T-1522: `Screen:` and `Master:` documentation lines are shown under Notes, not as their own blocks.
 - T-1495: an io field shows its raw reference where the field catalog has a readable name (Greenfield).
+- T-1564: five captions on AEF's maps have no clear place and keep a lane line through them (they need room).
+- T-1569: on verification-gate and the tier-zero escalation map a flow label runs under a gateway's diamond (found
+  by the dogfood pass; 0.55.0-be.1 too).
