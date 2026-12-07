@@ -1,0 +1,21 @@
+id: tools/_t1559-shots.mjs
+name: _t1559-shots
+type: script
+subsystem: instruments
+location: tools/_t1559-shots.mjs
+tags: []
+
+purpose: "_t1559-shots.mjs — T-1559 evidence: each named corpus map opened in the designer before the change (T1559_BASE, by default src without the T-1559 rule from git) and after it (src), at 1024, 1440 and 1920 wide, Fit whole diagram, written as…"
+purpose_source: header-comment
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-07
+created_by: unknown

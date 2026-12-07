@@ -5563,12 +5563,14 @@ function clearLabelsOfFlows() {
     // then the cheapest: release-pipeline's "gh CLI available?" stayed on three pieces of flow (30) when a place clear
     // of everything cost 60 (two lines beside its own diamond); before this task it sat on the lane's top line instead.
     // Only a line counts here: a label merely closer than a word-space, or an arrowhead's box, is not traded for a line.
+    // Never for more crossings: a name or id under the next step's box is hidden, a line through it is not (session-capture's
+    // start event, whose name and id are wider than the room between the lane header and the next step, keeps its place).
     const res = best ? best.sc : now;
     if (res.cut > 0) {
       const key = sc => [sc.cut, Hc(sc), sc.c];
       const less = (p, q) => { const a = key(p), b = key(q); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
       let few = null;
-      for (const t of tried) if (t.sc.cut < res.cut && (!few || less(t.sc, few.sc))) few = t;
+      for (const t of tried) if (t.sc.cut < res.cut && Hc(t.sc) <= Hc(res) && (!few || less(t.sc, few.sc))) few = t;
       if (few) best = few;
     }
     if (best) { setLines(best.lines); put(els, best.x, best.b0, best.a); }

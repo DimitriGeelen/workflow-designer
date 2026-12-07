@@ -1,0 +1,21 @@
+id: tools/_t1559-ids-off-lane-lines-cdp.mjs
+name: _t1559-ids-off-lane-lines-cdp
+type: script
+subsystem: browser-harness
+location: tools/_t1559-ids-off-lane-lines-cdp.mjs
+tags: []
+
+purpose: "_t1559-ids-off-lane-lines-cdp.mjs — T-1559: no step's id, and no event's or gateway's name block, has a lane's line running through it."
+purpose_source: header-comment
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-07
+created_by: unknown
