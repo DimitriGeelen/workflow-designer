@@ -137,11 +137,12 @@ byte changes.
 
 ### Human
 - [ ] [REVIEW] The moved captions read well at 1024, 1440 and 1920
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1559 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
-  1. Open the before/after screenshots in `docs/reports/T-1559-evidence/` (`<map>-before-<w>.png` and `<map>-after-<w>.png`, w = 1024, 1440, 1920; maps: gitcommit, session, inception, ladder, healing, release, crosshost, promotion). Before = src without the rule, after = with it; Fit whole diagram.
-  2. For each caption that moved (an id under or beside a task, an event's or gateway's name with its id): is it beside or above its own step, legible, and clear of every line, flow and box? Worth a close look: git-commit-flow's start event (name now one line above it), release-pipeline's "gh CLI available?" (two lines above-left of its diamond), promotion-pipeline's "Already promoted?" (now above the "Rejected" end event's name, about 9 px apart).
-  3. The last lane of each map draws a few px shorter (the pool no longer bulges for an id below it): error-escalation-ladder's last lane label "FRAMEWORK AUTHORITY (HE…" becomes "(H…". Is that acceptable?
-  4. session-capture's start event is unchanged on purpose (no clear place; T-1564).
+  1. Open the screenshots in `docs/reports/T-1559-evidence/`: `<map>-{before,after}-1024-<node id>.png` (1024 wide at 100 % zoom, centred on that step; legible) and `<map>-{before,after}-{1024,1440,1920}.png` (Fit whole diagram). Maps: gitcommit, session, inception, ladder, healing, release, crosshost, promotion. Before = src without the rule, after = with it.
+  2. For each caption that moved (an id beside a task, an event's or gateway's name with its id): is it at its own step, legible, and clear of every line, flow, arrowhead and box, and does every flow label stay beside its flow? Round 1's findings: release "gh CLI available?" (id on its diamond), promotion "≥3 applications?" (midway between diamonds; "already promoted" driven off its flow), cross-host "missing flag" (driven off its flow).
+  3. Five captions have no clear place and keep their old drawing on purpose (a lane line through them): session-capture's start event; the first-lane gateway names of cross-host-dispatch ("All required flags present?"), promotion-pipeline ("≥3 applications?", "≥3 apps & not already promoted?") and release-pipeline ("gh CLI available?"). They need room, not another place (T-1564). Is keeping them better than each alternative round 1 rejected?
+  4. error-escalation-ladder's last lane label "(HE…" becoming "(H…" was judged acceptable in round 1.
   **Expected:** every moved caption is clearly its own step's, nothing it moved to is cut or crowded, and no lane label lost words that matter
   **If not:** name the map, width and caption; it goes back to the drawing rule
 
@@ -333,23 +334,32 @@ grep -q '_t1559-ids-off-lane-lines' tests/run-bridge-tests.sh
 
 ## Visual Verification
 
-Shots: `docs/reports/T-1559-evidence/<map>-{before,after}-{1024,1440,1920}.png` (`node tools/_t1559-shots.mjs`), read
-2026-12-07 as before/after crops of the 1920 shots (the canvas region that differs), the full 1440 view for the toolbar
-and panels. Person-sees gate on the final src: exit 0 (label-clearance 0 errors; its run on the intermediate version
-caught session-capture's id under agt_1_scan, fixed in 62eac5f1e).
+Shots (round 2, the final rule): `docs/reports/T-1559-evidence/<map>-{before,after}-{1024,1440,1920}.png` (Fit whole
+diagram, the whole map) and `<map>-{before,after}-1024-<node id>.png` (1024 wide at 100 % zoom, scrolled to that step:
+Fit at 1024 draws every caption too small to read, review round 1 finding 4), made by
+`node docs/reports/T-1559-evidence/shots.mjs`. Before = src without the rule. Read 2026-12-07: the 1024 caption shots
+side by side per map, the 1920 Fit shots as before/after crops of the region that differs, the 1440 Fit view for the
+toolbar and panels. Person-sees gate on the final src: exit 0 (label-clearance 0 errors; leg 7 first caught
+"Commits since tag > 0?" on the "> 0" arrowhead, fixed by 3 px more room beside a gateway's side corner).
 
 | state | control | 1024 | 1440 | 1920 | note |
 |-------|---------|------|------|------|------|
 | git-commit-flow opened | start event name + id | ok | ok | ok | one line above the event, clear of the lane line and agt_1_parse |
 | git-commit-flow opened | hum_2_reminder id | ok | ok | ok | beside its box, off the lane line |
-| session-capture opened | start event name + id | ok | ok | ok | unchanged (KNOWN, T-1564); frw_1_capture beside its box |
-| healing-loop opened | agt_1..4 ids | ok | ok | ok | beside their boxes' lower corners |
-| release-pipeline opened | gateway names (commits, dry-run, gh) | ok | ok | ok | off the lane's top line; below-right / above-left of the diamond, clear of flows |
+| session-capture opened | start event name + id | ok | ok | ok | unchanged on purpose: no clear place (KNOWN, T-1564) |
+| session-capture opened | frw_1_capture, frw_2_triage ids | ok | ok | ok | beside their boxes |
+| healing-loop opened | agt_1..4 ids | ok | ok | ok | beside their boxes |
+| release-pipeline opened | "Commits since tag > 0?" | ok | ok | ok | above-right of its diamond, clear of the "> 0" head and label |
+| release-pipeline opened | "--dry-run?", "Any v* tag?" | ok | ok | ok | below-right of the diamond; flow labels stay beside their flows |
+| release-pipeline opened | "gh CLI available?" | ok | ok | ok | unchanged on purpose: no clear place (KNOWN, T-1564; round 1: its id ran into the diamond) |
 | release-pipeline opened | ext_1, ext_2 ids | ok | ok | ok | beside their boxes |
-| cross-host-dispatch opened | "All required flags present?" | ok | ok | ok | off the pool's top line |
-| promotion-pipeline opened | "Already promoted?", "≥3 applications?" | ok | ok | ok | below-left of the diamond; "Already promoted?" close above the Rejected end name (reviewer asked) |
+| cross-host-dispatch opened | "All required flags present?" | ok | ok | ok | unchanged on purpose: no clear place (KNOWN, T-1564; round 1: "missing flag" was driven off its flow) |
+| cross-host-dispatch opened | ext_1_remote id | ok | ok | ok | beside its box |
+| promotion-pipeline opened | "Already promoted?" | ok | ok | ok | below-right of its diamond; "already promoted" stays beside its flow |
+| promotion-pipeline opened | "≥3 applications?", "≥3 apps & not already promoted?" | ok | ok | ok | unchanged on purpose: no clear place (KNOWN, T-1564; round 1: midway between two diamonds) |
+| promotion-pipeline opened | hum_1_human id | ok | ok | ok | beside its box |
 | inception-lifecycle opened | agt_1_file, agt_2_conduct ids | ok | ok | ok | beside their boxes (the task's trigger) |
-| error-escalation-ladder opened | last lane label | ok | ok | ok | one more character elided ("(H…"), lane draws shorter |
+| error-escalation-ladder opened | frw_1_code id; last lane label | ok | ok | ok | id beside its box; label one more character elided ("(H…"), lane draws shorter (round 1: acceptable) |
 | all | toolbar, panels | ok | ok | ok | unchanged |
 
 ## RCA

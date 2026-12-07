@@ -12,6 +12,10 @@
 //      except those KNOWN (each with its reason and owner task; an entry that is no longer on a line fails too)
 //   L2 every caption the change moved (compared with T1559_BASE) is crossed by no flow, overlaps no step's box and no
 //      other step's caption
+//      and its own shape's outline (a diamond, a circle), and stands within NEAR px of it (review round 1: an id ran into
+//      its own diamond; a gateway name stood midway between two diamonds)
+//   L5 no flow label stands farther from its own flow than with T1559_BASE (by more than 4 px, beyond 12 px): a caption
+//      next to a flow label on its text row drives it off (clearFlowLabels' nearness, T-1274; review round 1)
 //   L3 drawing only: on the corpus maps every step stands where it stood with T1559_BASE
 //   L4 setup controls: T1559_BASE has more than 10 captions with a lane line through them (the leg has teeth), and more
 //      than 300 captions were measured
@@ -39,7 +43,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // entry no longer on a line fails L1 too (remove it then).
 const KNOWN = new Map([
   ['session-capture n_start', 'T-1564: name and id wider than the room between the lane header and agt_1_scan; every place without a line puts them under that box, which hides them'],
+  ['cross-host-dispatch n_valid_gate', 'T-1564: gateway in the first lane, flows on every side; each other place stands beside a flow label (which is then driven off its flow) or off its diamond'],
+  ['promotion-pipeline n_apps_gate', 'T-1564: gateway in the first lane between two diamonds; each other place stands off its diamond, midway to the next (review round 1)'],
+  ['promotion-pipeline n_ready_gate', 'T-1564: gateway in the first lane between the count step and the present step; below-right meets the ready/not-ready labels, the sides an arrowhead or its own diamond'],
+  ['release-pipeline n_gh_gate', 'T-1564: gateway in the first lane; left the Push tag box, right the no-gh flow and its label; each other place puts the id on its own diamond (review round 1)'],
 ]);
+// Moved captions that are not clear, for a reason that is not this rule's (L2), with their owner.
+const KNOWN_L2 = new Map([
+  ['task-gate g_active', 'T-1564: 24.5 px off its diamond since after 0.55.0-be.1, with or without the T-1559 rule (not moved by it)'],
+]);
+// a moved caption stands at most NEAR px from its own step's outline (diamond, circle) or box, and clear of it; a flow
+// label is not pushed beyond FL_NEAR px from its flow when it stood nearer before
+const NEAR = 14, FL_NEAR = 12;
 let fails = 0;
 const leg = (ok, name, detail) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); if (!ok) fails++; };
 
@@ -67,7 +82,15 @@ const MEASURE = `(function(){
     var rs = els.map(function(t){ var b = t.getBBox(); return b.width ? { x1: b.x, y1: b.y, x2: b.x + b.width, y2: b.y + b.height } : null; }).filter(Boolean);
     if (!rs.length) return;
     var where = els.map(function(t){ return [t.getAttribute('x'), t.getAttribute('y'), t.getAttribute('text-anchor'), t.textContent].join('|'); }).join(';');
-    all.push({ id: n.id, kind: isBelow(n) ? 'name' : 'id', rs: rs, where: where });
+    // how far the block stands from its own step: the drawn outline (diamond, circle) or the box; < 0.5 touches it
+    var d = dims(n), hw = d.w / 2, hh = d.h / 2, cx = n.x + hw, cy = n.y + hh, gap = Infinity;
+    rs.forEach(function(r){
+      var px = Math.min(Math.max(cx, r.x1), r.x2), py = Math.min(Math.max(cy, r.y1), r.y2), dx = Math.abs(px - cx), dy = Math.abs(py - cy), g;
+      if (/Gateway$/.test(n.type)) { var f = dx / hw + dy / hh; g = f <= 1 ? 0 : (f - 1) * hw * hh / Math.hypot(hw, hh); }
+      else if (isBelow(n)) g = Math.max(0, Math.hypot(dx, dy) - hw);
+      else g = Math.max(0, Math.max(n.x - r.x2, r.x1 - (n.x + d.w)), Math.max(n.y - r.y2, r.y1 - (n.y + d.h)));
+      gap = Math.min(gap, g); });
+    all.push({ id: n.id, kind: isBelow(n) ? 'name' : 'id', rs: rs, where: where, gap: gap });
   });
   var segHits = function(a, b, r){ var t0 = 0, t1 = 1, dx = b.x - a.x, dy = b.y - a.y, P = [-dx, dx, -dy, dy], Q = [a.x - r.x1, r.x2 - a.x, a.y - r.y1, r.y2 - a.y];
     for (var i = 0; i < 4; i++) { if (P[i] === 0) { if (Q[i] < 0) return false; continue; } var t = Q[i] / P[i]; if (P[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } } return true; };
@@ -81,8 +104,20 @@ const MEASURE = `(function(){
       boxes.forEach(function(b){ if (b.id !== c.id && ov(r, b)) onBox.push(b.id); });
       all.forEach(function(o){ if (o !== c) o.rs.forEach(function(q){ if (ov(r, q)) onCap.push(o.id); }); });
     });
-    out.caps.push({ id: c.id, kind: c.kind, where: c.where, onLine: onLine, flows: flows, onBox: onBox, onCap: onCap });
+    out.caps.push({ id: c.id, kind: c.kind, where: c.where, onLine: onLine, flows: flows, onBox: onBox, onCap: onCap, gap: +c.gap.toFixed(1) });
   });
+  // each flow label's distance from its own flow (its drawn path), for L5
+  out.fl = {};
+  var segRect = function(a, b, r){ if (segHits(a, b, r)) return 0;
+    var pd = function(p, a, b){ var dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)) : 0; return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy); };
+    var pr = function(p){ return Math.hypot(Math.max(r.x1 - p.x, 0, p.x - r.x2), Math.max(r.y1 - p.y, 0, p.y - r.y2)); };
+    return Math.min(pr(a), pr(b), pd({ x: r.x1, y: r.y1 }, a, b), pd({ x: r.x2, y: r.y1 }, a, b), pd({ x: r.x1, y: r.y2 }, a, b), pd({ x: r.x2, y: r.y2 }, a, b)); };
+  document.querySelectorAll('#g-edges text.edge-label[data-el]').forEach(function(t){
+    var id = t.getAttribute('data-el'), p = document.querySelector('#g-edges g.edge[data-id="' + CSS.escape(id) + '"] > path.edge-path'), b = t.getBBox();
+    if (!p || !b.width) return;
+    var pl = polylineFromPath(p.getAttribute('d')), r = { x1: b.x, y1: b.y, x2: b.x + b.width, y2: b.y + b.height }, m = Infinity;
+    for (var i = 0; i < pl.length - 1; i++) m = Math.min(m, segRect(pl[i], pl[i + 1], r));
+    out.fl[id] = +m.toFixed(1); });
   return out; })()`;
 
 const udd = makeProfileDir('t1559-');
@@ -101,7 +136,7 @@ try {
     await ev(`(function(){ try { localStorage.clear(); } catch (e) {} adoptImportedXml(${JSON.stringify(readFileSync(m, 'utf8'))}, { userImport: true }); return 1; })()`);
     return ev(MEASURE);
   };
-  const knownSeen = new Set();
+  const knownSeen = new Set(), knownL2Seen = new Set(), flFar = [];
   let caps = 0, baseOn = 0; const onLine = [], movedBad = [], moved = [], posDiff = [];
   for (const m of MAPS) {
     const tag = m.split('/').pop().replace('.bpmn', '');
@@ -116,9 +151,11 @@ try {
       const o = bOf.get(c.id);
       if (o && o.where !== c.where) {
         moved.push(`${tag} ${c.id}`);
-        if (c.flows || c.onBox.length || c.onCap.length) movedBad.push(`${tag} ${c.id}: flows ${c.flows}, boxes [${c.onBox}], captions [${c.onCap}]`);
+        if (KNOWN_L2.has(`${tag} ${c.id}`)) knownL2Seen.add(`${tag} ${c.id}`);
+        else if (c.flows || c.onBox.length || c.onCap.length || c.gap < 0.5 || c.gap > NEAR) movedBad.push(`${tag} ${c.id}: flows ${c.flows}, boxes [${c.onBox}], captions [${c.onCap}], ${c.gap} px from its step`);
       }
     }
+    for (const [id, dl] of Object.entries(r.fl)) { const bl = b.fl[id]; if (bl !== undefined && dl > Math.max(bl + 4, FL_NEAR)) flFar.push(`${tag} ${id} ${bl} -> ${dl} px`); }
     // the Greenfield fixtures' steps moved after 0.55.0-be.1 for another reason (T-1557: a foreign map's lanes open at
     // their own heights), so L3 holds on the corpus maps; the byte-identity legs hold the rest
     if (m.startsWith(RENDERED)) for (const id of Object.keys(r.pos)) if (b.pos[id] !== r.pos[id]) posDiff.push(`${tag} ${id} ${b.pos[id]} -> ${r.pos[id]}`);
@@ -126,7 +163,9 @@ try {
   const stale = [...KNOWN.keys()].filter(k => !knownSeen.has(k));
   leg(onLine.length === 0 && stale.length === 0, `L1 [${MAPS.length} maps] no task id and no event or gateway name has a lane line through it (known: ${KNOWN.size})`,
     onLine.length ? `${onLine.length}: ${onLine.slice(0, 6).join(' | ')}` : stale.length ? `known entry no longer on a line, remove it: ${stale.join(', ')}` : `0 of ${caps} captions besides ${[...KNOWN].map(([k, v]) => k + ' (' + v.split(':')[0] + ')').join(', ')}`);
-  leg(movedBad.length === 0, 'L2 every moved caption is clear of flows, boxes and other captions', movedBad.length ? `${movedBad.length} of ${moved.length}: ${movedBad.slice(0, 4).join(' | ')}` : `${moved.length} moved, all clear`);
+  // a KNOWN_L2 entry is only checked while the base it was found against is the one measured against
+  leg(movedBad.length === 0, `L2 (known: ${knownL2Seen.size} of ${KNOWN_L2.size} seen) every moved caption is clear of flows, boxes, other captions and its own outline, and within ${NEAR} px of its step`, movedBad.length ? `${movedBad.length} of ${moved.length}: ${movedBad.slice(0, 4).join(' | ')}` : `${moved.length} moved, all clear`);
+  leg(flFar.length === 0, 'L5 no flow label stands farther from its own flow than before (by 4 px, beyond ' + FL_NEAR + ' px)', flFar.length ? `${flFar.length}: ${flFar.slice(0, 4).join(' | ')}` : 'none moved off');
   leg(posDiff.length === 0, 'L3 drawing only: on the 24 corpus maps every step stands where it stood', posDiff.length ? `${posDiff.length}: ${posDiff.slice(0, 4).join(' | ')}` : 'no step moved');
   leg(baseOn > 10 && caps > 300, 'L4 setup controls: the base has lane lines through captions, and enough captions were measured', `base ${baseOn} captions on a line; ${caps} captions measured`);
   if (process.env.T1559_LIST) { console.log('moved:'); for (const x of moved) console.log('  ' + x); }

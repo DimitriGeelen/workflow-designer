@@ -5446,8 +5446,34 @@ function clearLabelsOfFlows() {
       .concat(Array.from(gEdges.querySelectorAll('text.edge-label'))).map(boxOf).filter(Boolean)
       .map(r => ({ x1: r.x1 - GAP, y1: r.y1, x2: r.x2 + GAP, y2: r.y2 }));
     const cy = n.y + d.h / 2, lane = lanes.find(b => cy >= b.y1 && cy < b.y2) || null;
+    // T-1559 (review round 1): flow labels as drawn, with their font size. clearFlowLabels (after this pass) moves a flow
+    // label that stands on one text row with a node text closer than three em (T-1274), so a caption parked there drives
+    // the label off its flow (cross-host-dispatch "missing flag", 27 px; promotion-pipeline "already promoted").
+    const flowRows = Array.from(gEdges.querySelectorAll('text.edge-label')).map(t => {
+      const b = t.getBBox(); return b.width ? { x1: b.x, y1: b.y, x2: b.x + b.width, y2: b.y + b.height, em: parseFloat(getComputedStyle(t).fontSize) || 10 } : null;
+    }).filter(Boolean);
+    // ... and its own shape's outline (a diamond, a circle), which its bounding box only approximates: the id of
+    // release-pipeline's "gh CLI available?" ran into its own diamond. 2 px of air.
+    const hw = d.w / 2, hh = d.h / 2, scx = n.x + hw;
+    const onOwnShape = b => {
+      if (!isBelow(n)) return false;
+      const px = Math.min(Math.max(scx, b.x), b.x + b.width), py = Math.min(Math.max(cy, b.y), b.y + b.height);
+      const dx = Math.abs(px - scx), dy = Math.abs(py - cy);
+      return n.type.endsWith('Gateway') ? dx / (hw + 2) + dy / (hh + 2) < 1 : Math.hypot(dx, dy) < hw + 2;
+    };
+    // ... and a block standing off its own step (more than 14 px from its outline or box) reads as nobody's, or the next
+    // step's: promotion-pipeline's ">=3 applications?" stood midway between two diamonds. Counted for the whole block's
+    // nearest line, so only a block wholly off its step counts.
+    const gapOwn = b => {
+      const px = Math.min(Math.max(scx, b.x), b.x + b.width), py = Math.min(Math.max(cy, b.y), b.y + b.height);
+      const dx = Math.abs(px - scx), dy = Math.abs(py - cy);
+      if (n.type.endsWith('Gateway')) { const f = dx / hw + dy / hh; return f <= 1 ? 0 : (f - 1) * hw * hh / Math.hypot(hw, hh); }
+      if (isBelow(n)) return Math.max(0, Math.hypot(dx, dy) - hw);
+      return Math.max(0, Math.max(n.x - b.x - b.width, b.x - n.x - d.w), Math.max(n.y - b.y - b.height, b.y - n.y - d.h));
+    };
     const cost = () => {
       let c = 0, hard = 0, onLane = 0, under = 0, cut = 0;
+      { let g = Infinity; for (const t of els) { const b = t.getBBox(); if (b.width) g = Math.min(g, gapOwn(b)); } if (g > 14) under++; }
       for (const t of els) {
         const r = boxOf(t); if (!r) continue;
         for (const [a, b] of segs) if (segHits(a, b, r)) { c += 10; hard++; cut++; }
@@ -5467,13 +5493,21 @@ function clearLabelsOfFlows() {
           }
         }
         // T-1559: the same for an event's or a gateway's name block, counted apart (`under`): it weighs only where a lane's
-        // line is what moves the block (below), so no other name changes place for it.
-        if (isBelow(n)) {
+        // line is what moves the block, or where a line would stay through it (below), so no other name changes place for
+        // it. So do its own shape's outline and a flow label's row (above).
+        {
           const b = t.getBBox();
-          for (const o of state.nodes) {
+          if (isBelow(n)) for (const o of state.nodes) {
             if (o === n) continue;
             const od = dims(o);
             if (Math.min(b.x + b.width, o.x + od.w) - Math.max(b.x, o.x) > 0.5 && Math.min(b.y + b.height, o.y + od.h) - Math.max(b.y, o.y) > 0.5) { under++; break; }
+          }
+          if (b.width && onOwnShape(b)) under++;
+          const em = parseFloat(getComputedStyle(t).fontSize) || 11;
+          if (b.width) for (const o of flowRows) {
+            if (Math.min(b.y + b.height, o.y2) - Math.max(b.y, o.y1) < 0.5 * Math.min(b.height, o.y2 - o.y1)) continue;
+            const gap = Math.max(o.x1 - (b.x + b.width), b.x - o.x2);
+            if (gap >= 0 && gap < 3 * Math.min(em, o.em)) under++;
           }
         }
         // T-1447: a note's line, text or bracket is crossed like a flow or another label
@@ -5487,22 +5521,18 @@ function clearLabelsOfFlows() {
           // so the id moves beside its step (the places T-1556 added), rather than every lane growing for it. Measured on
           // the text itself (r carries a pad of 1); a text that only touches the line (within half a pixel) stays.
           // An event's or a gateway's name block (its id last) the same way: it ran past the lane's line too.
-          // It costs what a box under the text costs (30), so a block that flows push off its place (cross-host-dispatch's
-          // "All required flags present?") does not settle on a lane's line at 13 when a clear place costs 30.
-          if (lane && (isBelow(n) || t.getAttribute('class') === 'node-id-badge') && (r.y2 - PAD > lane.y2 + 0.5 || r.y1 + PAD < lane.y1 - 0.5)) { c += 30; hard++; onLane++; cut++; }
+          // It costs what a flow through it costs (10); where that leaves a line through the block, the fallback below
+          // looks for a wholly clear place.
+          if (lane && (isBelow(n) || t.getAttribute('class') === 'node-id-badge') && (r.y2 - PAD > lane.y2 + 0.5 || r.y1 + PAD < lane.y1 - 0.5)) { c += 10; hard++; onLane++; cut++; }
         }
       }
       return { c, hard, onLane, under, cut };
     };
     const now = cost();
     if (!now.hard) continue;                                   // nothing crosses it: leave it where it is
-    // T-1559: crossings counted (Hc), a name under another step's box as one. A block that a lane's line runs through
-    // moves only to a place with FEWER crossings, the cheapest of those; by cost alone it traded one line for another or
-    // for a box (git-commit-flow's start event name: onto the lane's top line, cheaper by the 1 of leaving the pool; then,
-    // with the line costed higher, under the next step's box).
+    // T-1559: everything that makes a place not clear, counted (Hc): crossings, and a name or id under another step's
+    // box, on its own outline, off its own step, or on a flow label's row (all `under`; see cost()).
     const Hc = sc => sc.hard + sc.under;
-    const strict = now.onLane > 0;
-    const better = (sc, than) => strict ? (Hc(sc) < Hc(than) || (Hc(sc) === Hc(than) && sc.c < than.c)) : sc.c < than.c;
     const orig = els.map(t => [t.getAttribute('x'), t.getAttribute('y'), t.getAttribute('text-anchor')]);
     // A gateway/event name may also stand as one line or as two balanced lines (its id caption stays last).
     const isName = t => t.getAttribute('class') === 'node-label';
@@ -5532,7 +5562,10 @@ function clearLabelsOfFlows() {
     const candsFor = k => {
       const h = (k - 1) * LH;
       const below = bot + (isBelow(n) ? 14 : 12), above = top - 4 - DESC - h;
-      const sideUp = cy - 4 - DESC - h, sideDown = cy + 4 + ASC;
+      // T-1559: a flow leaving a diamond's side corner carries its arrowhead there, 4.75 px either side of the corner
+      // (release-pipeline "Commits since tag > 0?" stood on the head of "> 0"): beside a gateway, 3 px more room
+      const sideGap = n.type.endsWith('Gateway') ? 7 : 4;
+      const sideUp = cy - sideGap - DESC - h, sideDown = cy + sideGap + ASC;
       return [
         [cx, below, 'middle'], [cx + 6, below, 'start'], [cx - 6, below, 'end'],
         [n.x + d.w - inset + 4, sideUp, 'start'], [n.x + d.w - inset + 4, sideDown, 'start'],
@@ -5544,6 +5577,10 @@ function clearLabelsOfFlows() {
         // Tasks only: a gateway's or an event's name block has the places beside its shape above.
         ...(isBelow(n) ? [] : [[n.x + d.w + 4, bot - DESC - h, 'start'], [n.x - 4, bot - DESC - h, 'end']]),
         [n.x + d.w + 8, below, 'start'], [n.x - 8, below, 'end'],
+        // T-1559 (review round 1): beside a diamond's side corner, outside it. A quarter in from the corner (above) holds
+        // for lines well above the corner; the block's last line, its id, stands near it and ran into the diamond
+        // (release-pipeline frw_gw_gh).
+        ...(n.type.endsWith('Gateway') ? [[n.x + d.w + 4, sideUp, 'start'], [n.x - 4, sideUp, 'end'], [n.x + d.w + 4, sideDown, 'start'], [n.x - 4, sideDown, 'end']] : []),
       ];
     };
     let best = null;
@@ -5554,24 +5591,29 @@ function clearLabelsOfFlows() {
         put(els, x, b0, a);
         const sc = cost();
         tried.push({ lines, x, b0, a, sc });
-        if ((strict ? Hc(sc) < Hc(now) : sc.c < now.c) && (!best || better(sc, best.sc))) best = { lines, x, b0, a, sc };
+        if (sc.c < now.c && (!best || sc.c < best.sc.c)) best = { lines, x, b0, a, sc };
         if (best && best.sc.c === 0 && !Hc(best.sc)) break search;
       }
     }
-    // T-1559: a block the cheapest place leaves with a LINE through it (a flow's, a note's or a lane's; `cut`), or that
-    // stays so where it is, takes the place with the fewest such lines when that has fewer, then the fewest crossings,
-    // then the cheapest: release-pipeline's "gh CLI available?" stayed on three pieces of flow (30) when a place clear
-    // of everything cost 60 (two lines beside its own diamond); before this task it sat on the lane's top line instead.
-    // Only a line counts here: a label merely closer than a word-space, or an arrowhead's box, is not traded for a line.
-    // Never for more crossings: a name or id under the next step's box is hidden, a line through it is not (session-capture's
-    // start event, whose name and id are wider than the room between the lane header and the next step, keeps its place).
+    // T-1559: a block with a LINE through it (a flow's, a note's or a lane's; `cut`), where it stands or where the
+    // cheapest place would put it, or that the cheapest place leaves not clear, moves to the cheapest WHOLLY CLEAR place
+    // (Hc 0, no line). Where there is none, to the place with the fewest faults (Hc; a line is one), if that has fewer than
+    // where it stands; else it stays. By cost alone it traded one
+    // fault for another (review round 1): git-commit-flow's start name onto the lane's top line, then under the next
+    // box; release-pipeline's "gh CLI available?" id onto its own diamond; promotion-pipeline's "Already promoted?" and
+    // cross-host-dispatch's "All required flags present?" beside a flow label, which clearFlowLabels then drove off its
+    // flow. Captions with no clear place are named in tools/_t1559-ids-off-lane-lines-cdp.mjs (T-1564: they need room).
     const res = best ? best.sc : now;
-    if (res.cut > 0) {
-      const key = sc => [sc.cut, Hc(sc), sc.c];
-      const less = (p, q) => { const a = key(p), b = key(q); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
-      let few = null;
-      for (const t of tried) if (t.sc.cut < res.cut && Hc(t.sc) <= Hc(res) && (!few || less(t.sc, few.sc))) few = t;
-      if (few) best = few;
+    if (now.onLane > 0 || res.cut > 0 || Hc(res) > 0) {
+      let clear = null;
+      for (const t of tried) if (!t.sc.cut && !Hc(t.sc) && (!clear || t.sc.c < clear.sc.c)) clear = t;
+      if (clear) best = clear;
+      else {
+        // none is clear: the place with the fewest faults, then the cheapest; staying where it is wins a tie
+        let few = null;
+        for (const t of tried) if (Hc(t.sc) < Hc(now) && (!few || Hc(t.sc) < Hc(few.sc) || (Hc(t.sc) === Hc(few.sc) && t.sc.c < few.sc.c))) few = t;
+        best = few;
+      }
     }
     if (best) { setLines(best.lines); put(els, best.x, best.b0, best.a); }
     else { setLines(origLines); els.forEach((t, i) => { t.setAttribute('x', orig[i][0]); t.setAttribute('y', orig[i][1]); t.setAttribute('text-anchor', orig[i][2]); }); }
