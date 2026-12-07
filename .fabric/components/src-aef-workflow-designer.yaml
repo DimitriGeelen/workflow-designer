@@ -1,6 +1,6 @@
 id: src/aef-workflow-designer.html
 name: aef-workflow-designer
-type: app
+type: source
 subsystem: ewcr-arc-0
 location: src/aef-workflow-designer.html
 tags:
