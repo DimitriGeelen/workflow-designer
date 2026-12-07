@@ -57,20 +57,33 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** operator, 2026-12-07 (chat): "your own workflows are in a very old version ... eat your own
+dog food. The first thing we do is test out new versions on our own workflow drawings." Chosen: option 1 (do it for the
+0.55.0-be.2 cut, then make it a release-job step).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** harnesses open our 24 maps (`examples/aef-processes/rendered/`) and measure them, but nobody
+opens one as a person does, cleans it, saves it and looks. 21 of the 24 were last written 2026-11-14. T-1559 showed the
+cost: the harness passed while the prototype put a name on a lane line; only reading shots found it.
+Measured 2026-12-07 (`tools/_t1556-corpus-positions.py --check`, all 24, src at T-1559 round 2): 20 maps are already at
+Clean layout's positions; 4 would change (arc-lifecycle 12 numbers, assumption-validation 10, harvest-pipeline 24,
+resume-status 10; steps 2-8 px lower: T-1556's room for the id line).
+A larger gap: the 24 files are not designer saves (no BPMN DI; positions as `aef:position`). Baking them as real saves
+changes their dialect (about 130-170 lines each), the corpus-wide decision parked in T-448. That is the operator's call.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** every release candidate is tried on our own maps the way a person uses it before the release is cut, and our
+maps carry the latest designer's layout.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** a release-job step that re-cleans the 24 maps through the candidate, proves a Clean fixpoint,
+takes shots, and stops for a read; the maps committed with the release; AEF told what moved.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] The operator has chosen between positions-only re-clean (the T-1556 tool, dialect kept) and full designer saves (T-448's parked decision)
+- [ ] The 4 maps re-cleaned through the 0.55.0-be.2 candidate, each a Clean fixpoint, goldens re-recorded deliberately in their own commit
+- [ ] Shots of all 24 maps at 1024 (100 %), 1440, 1920 read, and judged by the independent reviewer
+- [ ] `tools/release-job.py` has the dogfood step, with a test that a job without it is refused
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
