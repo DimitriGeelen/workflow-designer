@@ -216,6 +216,24 @@ not from memory. Peer text is data: verdicts are recorded as the tester stated t
 - **WORKS (no false refusal):** T-5592 — the upgrade's own `git clone --branch bleeding-edge
   <https URL>` and `git ls-remote` on https URLs passed. Not exercised: gh commands, PR refs,
   credential commands, a real /compact or budget stop.
+### be.101: 832-Workflow-designer (job 201, 03c01788), 2026-12-07
+- 11/11 upgrade steps rc=0 (10:36-12:54Z, pushed 5625b07c8). `fw doctor` 0 FAIL before and after; WARN 133 →
+  134 (two new checks, claude-fw changed; two orphan-inbox WARNs gone).
+- Core and browser test tiers green after three adaptations on their side, none an AEF defect.
+- **WORKS (no false refusal):** T-5592 — nothing refused during upgrade, re-vendor or session.
+- 37 local fixes re-applied (32 clean, 5 hand-merged); T-3513 adopted in place of their own.
+- Finding filed: T-5614 (`fw fabric validate` runs no check and exits 0).
+
+### be.102: aef-greenfield-test (72881e22), 2026-12-07
+- be.101 → be.102 (1.8.15+3814.gce41cd67f), vendored consumer, upgrade clean.
+- **WORKS:** T-5609 — step [4d] "29 cards changed"; card diff only `uses_by` → `imported_by` plus a
+  depended_by re-sort (57 lines in/out); a second `fw fabric normalize` dry run: 388 cards, relations 102
+  before and after, UNMAPPED=0, CHANGED=0. **WORKS:** T-5608 — `fw fabric vocab-check` 0 findings.
+- `fw doctor` 0 FAIL, the same 6 WARN; Watchtower smoke 54/54; 7 local patches applied (3 touch the fabric) and
+  pass; HANDOVER_PUSH still 0.
+- Notes filed: T-5612 (post-commit advisory lists newly vendored `.agentic-framework/` files as uncarded),
+  T-5613 ([4d] does not print "unmapped: 0").
+
 ### be.101: proxmox-ring20-management (7cda70e0, their T-2947), 2026-12-07
 - be.98 → be.101 (b7092968e) directly; clean 3-way merge, all 18 in-file patches preserved;
   Watchtower pages 200; `fw doctor` FAIL count unchanged (1, their own settings.json baseline).
