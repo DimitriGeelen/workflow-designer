@@ -101,7 +101,7 @@ job; job 199 (be.99) and job 200 (be.100) were retired unrun, job 201 (be.101, b
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] `.framework.yaml` version_sha is `b7092968e03561ac602a08ed3366434ce21018c2` (v1.8.16-be.101), by operator job 201 (all 11 steps rc=0, `done` written 12:54Z)
 - [x] Every declared local fix the upgrade overwrote is resolved (37: 32 clean, 5 hand-merged, dcdd69d62), and `tools/_t517-vendor-divergence.py` reports no STALE entry (44 diverged, 44 declared)
-- [ ] Every `*.bak` the upgrade left is diffed against the live file and removed only when nothing would be lost (the operator's rule); task templates settled by `tools/_t1192-upgrade-templates.sh`
+- [x] Every `*.bak` the upgrade left is diffed against the live file and removed only when nothing would be lost (the operator's rule); task templates settled by `tools/_t1192-upgrade-templates.sh` (job 201 step 8: 2 committed, bbaef9020; inception.md.upstream superseded and removed; both backups summarised under Decisions, removed in d33ea9fa6)
 - [ ] Core and browser tiers green (pool and here, high-risk), and the push passes the T-1288 gate
 - [ ] AEF told on consult-832: fw doctor before/after, both tiers, anything the new Tier 0 rule (T-5592) refused
 
