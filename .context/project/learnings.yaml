@@ -3122,3 +3122,9 @@ learnings:
   task: T-1560
   date: 2026-12-06
   context: Added via context agent
+- id: PL-456
+  learning: "A change to the caption passes (clearLabelsOfFlows, adjustLabelPlacements) must run the label-placement guards locally before review: _t600, _t601 --self-test, _t1068, _t1556, _t1256 — their long-name and fixture stimuli reach paths the 24 corpus maps never do (T-1566: four legs red after T-1559's review was green)"
+  source: unknown
+  task: T-1566
+  date: 2026-12-07
+  context: Added via context agent

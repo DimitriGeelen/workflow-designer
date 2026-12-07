@@ -4,12 +4,13 @@ name: "T-1559's caption rule broke four browser legs: a long name moved as one o
 description: >
   Found by the browser tier of T-1559's gate round at ada0deeaf (pool and here agreed): _t600 L1-L3/L7 (a long event name became one 264 px line against the 165 px wrap cap), _t1068 C4/C5 (73-character start names of context-memory and session-capture under the next box), _t1556 S9 (audit fixture frw_2_discovery id left under n_enforcement), _t601 (via the same guard). Cause: T-1559's clear-place and fewest-faults choices took the one-line variant, counted text hidden under a box as one fault like a line, and a task id under a box was not counted as hidden. Fix: a line wider than the wrap cap is never a clear place; hidden text counts twice and no choice moves a block under a box it is not under; a task id under another box counts as hidden; far from its step counts once. The corpus and Greenfield drawings are identical to the reviewed T-1559 revision (d88ae6e81); only these legs' stimuli change.
 
-status: started-work
+status: work-completed
 workflow_type: build
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [designer, render, bug]
-components: []
+components: [src/aef-workflow-designer.html, tools/_t601-lane-boundary.mjs]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-07T10:12:08Z
-last_update: 2026-12-07T10:12:08Z
-date_finished: null
+last_update: 2026-12-07T16:59:22Z
+date_finished: 2026-12-07T16:59:22Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -69,9 +70,9 @@ date_finished: null
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] `_t600-label-wrap`, `_t1068-corpus-labels`, `_t601-lane-boundary`, `_t1556-stack-room-cdp`, `_t1256-label-clearance-cdp` and `_t1559-ids-off-lane-lines-cdp` pass
-- [ ] No caption on the 24 corpus maps or Greenfield's two fixtures draws differently from d88ae6e81 (the reviewed T-1559 revision): `_t1559` with T1559_BASE=that src lists no moved caption
-- [ ] Both gate tiers green (`bash tools/pool/round.sh`) and pushed with T-1559
+- [x] `_t600-label-wrap`, `_t1068-corpus-labels`, `_t601-lane-boundary`, `_t1556-stack-room-cdp`, `_t1256-label-clearance-cdp` and `_t1559-ids-off-lane-lines-cdp` pass (each run alone 2026-12-07; `_t601`'s self-test needed its poison to remove T-1559's lane clause too, 25a336c89)
+- [x] No caption on the 24 corpus maps or Greenfield's two fixtures draws differently from d88ae6e81 (the reviewed T-1559 revision): `_t1559` with T1559_BASE=that src lists no moved caption
+- [x] Both gate tiers green (`bash tools/pool/round.sh`) and pushed with T-1559 (browser green at d14583f24, core green at 5625b07c8; pushed 9963c821b..5625b07c8)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -278,6 +279,19 @@ node tools/_t1559-ids-off-lane-lines-cdp.mjs > /tmp/.t1566d.out 2>&1 && grep -q 
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
 
+**Symptom:** after T-1559's review round 2 went green, the browser tier was red on four label legs (`_t600`,
+`_t1068`, `_t601` self-test, `_t1556` S9), on the pool and here alike.
+**Root cause:** T-1559's new choices (a wholly clear place, else the fewest faults) were tuned on the 24 corpus maps
+and Greenfield's fixtures only. The legs' own stimuli (a 56-character event name, 73-character start names, the
+stack fixtures) reached paths the corpus never does: the one-line variant wider than the wrap cap, and a place
+under another step's box weighed as one fault like a line through the text. `_t601`'s poison removed the four
+parts of T-601 but not T-1559's new lane clause, which now does the same job, so the poisoned editor passed.
+**Why structurally allowed:** the author's loop ran T-1559's own leg and the person-sees gate, not the browser tier's
+other label legs, before the review; the browser tier ran only after the review.
+**Prevention:** for a change to the caption passes, run the label-placement guards (`_t600`, `_t601 --self-test`,
+`_t1068`, `_t1556`, `_t1256`) locally before sending shots to review; a learning records it. The legs themselves
+caught every case; `_t601`'s poison now names part E so a later caption rule is removed with it.
+
 ## Evolution
 
 <!-- REQUIRED for arc-tagged build tasks (tags include arc:*). Captures how
@@ -358,3 +372,21 @@ node tools/_t1559-ids-off-lane-lines-cdp.mjs > /tmp/.t1566d.out 2>&1 && grep -q 
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1566-t-1559s-caption-rule-broke-four-browser-.md
 - **Context:** Initial task creation
+
+### 2026-12-07T16:59:22Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-641eaf08
+- **Timestamp:** 2026-12-07T16:59:54Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#3 (Agent)** — Both gate tiers green (`bash tools/pool/round.sh`) and pushed with T-1559 (browser green at d14583f24, core green at 5625b07c8; pushed 9963c821b..5625b07c8)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: Both gate tiers green (`bash tools/pool/round.sh`) and pushed with T-1559 (browser green at d14583f24, core green at 5625b07c8; pushed 9963c821b..5625`

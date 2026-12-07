@@ -25237,3 +25237,21 @@ scan_id: R-6355346f
 task_id: T-1559
 payload:
   task_file: .tasks/active/T-1559-the-id-under-a-step-at-the-bottom-of-a-l.md
+---
+kind: scan_emitted
+timestamp: '2026-12-07T16:59:54Z'
+scan_id: R-641eaf08
+task_id: T-1566
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-07T16:59:54Z'
+scan_id: R-641eaf08
+task_id: T-1566
+payload:
+  task_file: .tasks/active/T-1566-t-1559s-caption-rule-broke-four-browser-.md
