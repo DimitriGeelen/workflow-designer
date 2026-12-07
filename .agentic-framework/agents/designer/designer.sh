@@ -34,6 +34,7 @@
 # DELIVERED artifact (file_send fallback); --from-tag fetches a frozen annotated tag from
 # the read-only origin — 832's working tree is never read. The artifact is untrusted until
 # its sha256 matches the pin — that check is the whole point of the command.
+declare -F _emit_user_command >/dev/null 2>&1 || source "$(dirname "${BASH_SOURCE[0]}")/../../lib/fw-command.sh" 2>/dev/null || true  # printed-command builder (T-5304)
 set -euo pipefail
 
 PROJECT_ROOT="${PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
@@ -89,6 +90,27 @@ do_status() {
         echo "  status:       ${_c_yel}NOT SYNCED${_c_off}"
         _not_synced_guidance
     fi
+    _refusal_mapping_check "$ver" || return 1
+    return 0
+}
+
+# T-5398: the validator refusal mapping names the validator by versioned path, and a
+# re-pin is "one mapping edit". T-5390 re-pinned without it and the pickup's checks
+# stayed green (test_t5189 went red at a later, unrelated close). Status is what every
+# pickup runs, so it checks the mapping too. Silent where the mapping does not exist
+# (consumer projects).
+_refusal_mapping_check() {
+    local want="$1" map="$PROJECT_ROOT/docs/research/executable-workflow/contracts/v2/validator-refusal-mapping.yaml"
+    [ -f "$map" ] || return 0
+    local mpath mver
+    mpath="$(awk '/^  validator:/{f=1;next} f&&/^    path:/{print $2;exit}' "$map")"
+    mver="$(awk '/^  validator:/{f=1;next} f&&/^    version:/{print $2;exit}' "$map")"
+    if [ "$mver" != "$want" ] || [ ! -f "$PROJECT_ROOT/$mpath" ]; then
+        echo "  refusal map:  ${_c_red}STALE — names validator ${mver:-?} (${mpath:-?}), pin is ${want}${_c_off}"
+        echo "                update sources.validator (path, version, sha256) in ${map#"$PROJECT_ROOT"/}"
+        return 1
+    fi
+    echo "  refusal map:  ${_c_grn}names validator ${mver} ✓${_c_off}"
     return 0
 }
 
@@ -393,30 +415,22 @@ do_url() {
     local base
     base="$("${FRAMEWORK_ROOT:-$PROJECT_ROOT}/bin/fw" watchtower url 2>/dev/null || true)"
     if [ -z "$base" ]; then
-        echo "No Watchtower reachable for this project — start one with: fw serve" >&2
+        echo "No Watchtower reachable for this project — start one with: $(_emit_user_command "serve")" >&2
         return 1
     fi
     printf '%s/designer\n' "$base"
 }
 
-# Compare two dotted version strings as INTEGER TUPLES — never as strings (T-3158
-# AC-1/AC-4, PL-021: lexical sort ranks "0.9.0" above "0.10.0"/"0.11.0", which is
-# exactly backwards). Returns 0 (true) if $1 > $2, 1 otherwise (including equal).
-# Missing trailing components pad as 0 ("1.2" vs "1.2.0" compares equal).
-_version_gt() {
-    local -a a b
-    IFS='.' read -r -a a <<< "$1"
-    IFS='.' read -r -a b <<< "$2"
-    local n=${#a[@]} i ai bi
-    [ ${#b[@]} -gt "$n" ] && n=${#b[@]}
-    for ((i = 0; i < n; i++)); do
-        ai="${a[i]:-0}"; ai="${ai//[^0-9]/}"; ai="${ai:-0}"
-        bi="${b[i]:-0}"; bi="${bi//[^0-9]/}"; bi="${bi:-0}"
-        if ((10#$ai > 10#$bi)); then return 0; fi
-        if ((10#$ai < 10#$bi)); then return 1; fi
-    done
-    return 1
-}
+# Compare two designer versions in SEMVER order (T-5454; was an integer-tuple compare,
+# T-3158 AC-1/AC-4, PL-021: lexical sort ranks "0.9.0" above "0.10.0"/"0.11.0").
+# 832 cuts be releases X.Y.Z-be.N that PRECEDE stable X.Y.Z; the old tuple compare
+# read 0.55.0-be.1 as 0.55.0.1, above 0.55.0. One shared comparator:
+# lib/designer-version.sh. Returns 0 (true) if $1 > $2, 1 otherwise (including equal).
+# shellcheck source=../../lib/designer-version.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../lib/designer-version.sh"
+_version_gt() { designer_version_gt "$1" "$2"; }
+
+_cut_kind() { if designer_version_is_be "$1"; then echo "be cut"; else echo "stable"; fi; }
 
 # fw designer check-currency (T-3158) — standalone CURRENCY probe.
 #
@@ -449,6 +463,11 @@ do_check_currency() {
         while IFS= read -r line; do
             [ -n "$line" ] || continue
             v="${line#designer-v}"
+            # T-5454: cuts of EITHER kind count (operator decision 2026-11-29: our
+            # bleeding-edge follows every designer cut, be included) — stable X.Y.Z and
+            # be X.Y.Z-be.N, ordered by semver (be.N precedes its stable X.Y.Z). Any
+            # other tag shape under designer-v* is not a designer cut and is ignored.
+            [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-be\.[0-9]+)?$ ]] || continue
             if [ -z "$latest" ] || _version_gt "$v" "$latest"; then
                 latest="$v"
             fi
@@ -457,16 +476,16 @@ do_check_currency() {
             echo -e "${_c_cyn}SKIP${_c_off}  designer pin currency unknown — origin publishes no designer-v* tags"
             echo -e "         origin: $origin"
         elif [ "$latest" != "$ver" ] && _version_gt "$latest" "$ver"; then
-            echo -e "${_c_yel}WARN${_c_off}  designer pin is behind its origin — pinned $ver, newest released $latest"
+            echo -e "${_c_yel}WARN${_c_off}  designer pin is behind its origin — pinned $ver, newest released $latest ($(_cut_kind "$latest"))"
             echo -e "         tag designer-v$latest at $origin"
             # T-3729: two steps, in this order. `sync --from-tag` does NOT re-pin —
             # it refuses any sha that does not match the pin (do_sync_from_tag), so
             # the pin must be updated from 832's rail announce first.
             echo -e "         1. Edit policy/designer-pin.yaml from 832's rail announce for $latest"
             echo -e "            (version, sha256, bytes, source_artifact, source_tag, vendored_path)"
-            echo -e "         2. Then run: fw designer sync --from-tag   (sha256-verify at the tag + install)"
+            echo -e "         2. Then run: $(_emit_user_command "designer sync --from-tag")   (sha256-verify at the tag + install)"
         else
-            echo -e "${_c_grn}OK${_c_off}  designer pin current with origin (newest released $latest)"
+            echo -e "${_c_grn}OK${_c_off}  designer pin current with origin (newest released $latest, $(_cut_kind "$latest"))"
         fi
     else
         echo -e "${_c_cyn}SKIP${_c_off}  designer pin currency UNKNOWN — could not reach origin $origin"
@@ -491,7 +510,7 @@ do_draft_new() {
     local base
     base="$("${FRAMEWORK_ROOT:-$PROJECT_ROOT}/bin/fw" watchtower url 2>/dev/null || true)"
     if [ -z "$base" ]; then
-        echo "No Watchtower reachable for this project — start one with: fw serve" >&2
+        echo "No Watchtower reachable for this project — start one with: $(_emit_user_command "serve")" >&2
         return 1
     fi
     local link="$base/designer/app?load=%2Fapi%2Fversion%3Fid%3D$name%26v%3D1"

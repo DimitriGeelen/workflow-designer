@@ -59,6 +59,7 @@ fw_working_ignore_rules() {
         '.fabric-describe.last' \
         '.push-state.json' \
         '.verify-queue-state.json' \
+        '.bvp-sweep-last.json' \
         '.upstream-issues-sent' \
         '.rail-mcp-label-bypass' \
         '.bare-path-violations.yaml' \
@@ -71,6 +72,7 @@ fw_working_ignore_rules() {
         'tier0-action-approvals.json' \
         'watchtower.url' \
         'watchtower.port' \
+        'watchtower.pid.identity' \
         'estate-push-state.json' \
         'recall-telemetry.jsonl' \
         'continuous-run.jsonl' \
@@ -99,7 +101,10 @@ fw_working_ignore_rules() {
         'estate-push-refused.jsonl' \
         'watchtower-outages.jsonl' \
         'judge-evidence/' \
-        'vendor-backup/'
+        'vendor-backup/' \
+        'agent-notices.jsonl' \
+        'watchtower-extensions.json' \
+        'watchtower.host'
 }
 
 # fw_working_keep_tracked

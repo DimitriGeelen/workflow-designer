@@ -127,16 +127,21 @@ if best:
 PY
 }
 
-# _derive_task_type — read the active task's workflow_type from focus.yaml.
+# _derive_task_type — workflow_type of the dispatched task ($1), else of the focused task.
 # Echoes the derived value (e.g. "build", "inception") or empty if no focus
 # or the focused task file cannot be read. Never errors — failures are silent
 # (caller treats empty as "no derivation").
 _derive_task_type() {
+    # T-5407: $1 = the dispatched task (--task). It decides the type; focus.yaml is only
+    # the fallback when no task was given. Reading focus first mislabelled a build
+    # dispatch as 'inception' when focus sat on another task (w-t5405, 2026-11-24).
     local project_root="${PROJECT_ROOT:-$FRAMEWORK_ROOT}"
-    local focus_file="$project_root/.context/working/focus.yaml"
-    [ -f "$focus_file" ] || return 0
-    local current_task
-    current_task=$(awk -F': ' '/^current_task:/ {print $2; exit}' "$focus_file" 2>/dev/null | tr -d ' "')
+    local current_task="${1:-}"
+    if [ -z "$current_task" ]; then
+        local focus_file="$project_root/.context/working/focus.yaml"
+        [ -f "$focus_file" ] || return 0
+        current_task=$(awk -F': ' '/^current_task:/ {print $2; exit}' "$focus_file" 2>/dev/null | tr -d ' "')
+    fi
     [ -n "$current_task" ] && [ "$current_task" != "null" ] || return 0
     local task_file
     task_file=$({ ls "$project_root"/.tasks/{active,completed}/"$current_task"-*.md 2>/dev/null || true; } | head -1)
@@ -461,7 +466,7 @@ USAGE
 
     # T-1643/W2: derive task_type from active-task workflow_type when omitted.
     if [ -z "$task_type" ]; then
-        task_type=$(_derive_task_type)
+        task_type=$(_derive_task_type "$task")
     fi
 
     local wdir
@@ -788,7 +793,7 @@ USAGE
                 # (its endpoint above is still stopped) until `fw termlink result` collects it.
                 if [ ! -f "$wdir/collected" ] && { [ -s "$wdir/result.md" ] || [ -s "$wdir/result.jsonl" ]; }; then
                     uncollected+=("$wdir")
-                    echo -e "${YELLOW}KEPT${NC}    Worker '$wname' has an uncollected result — collect it with: fw termlink result $wname"
+                    echo -e "${YELLOW}KEPT${NC}    Worker '$wname' has an uncollected result — collect it with: $(_emit_user_command "termlink result $wname")"
                     kept_count=$((kept_count + 1))
                 else
                     remove+=("$wdir")
@@ -1138,11 +1143,11 @@ _retention_kick() {
 # `fw termlink worker-kinds` so a caller (fw reviewer judge) learns what can actually be
 # dispatched instead of hardcoding it. Must match the case statement in cmd_dispatch
 # (pinned by tests/unit/t3580_round3_test.py).
-# T-3582: codex (openai), opencode (zai) and antigravity (google) are HARNESS kinds — review-only,
+# T-3582: codex (openai), opencode (zai), antigravity (google) and vibe (mistral, T-5370) are HARNESS kinds — review-only,
 # run read-only in a `git archive` export of the reviewed revision, launched by the binary and
 # model policy/review-backends.yaml commits, their printed verdict recorded by the runtime
 # (lib/verdict_ledger.py HARNESS_KINDS, record-for-worker). See docs/harnesses.md.
-DISPATCH_WORKER_KINDS="claude ollama-loop codex opencode antigravity"
+DISPATCH_WORKER_KINDS="claude ollama-loop codex opencode antigravity vibe"
 
 # T-3580 round 7 (Claude F2): the ONLY caller --env keys a REVIEW dispatch accepts — deny by
 # default. Round 8 (Claude N7): none. A reviewer needs nothing from its caller's environment:
@@ -1371,7 +1376,7 @@ cmd_dispatch() {
     ensure_termlink
 
     case "$worker_kind" in
-        ""|claude|ollama-loop|codex|opencode|antigravity) : ;;
+        ""|claude|ollama-loop|codex|opencode|antigravity|vibe) : ;;
         *) die "Unknown --worker-kind: $worker_kind (allowed: $DISPATCH_WORKER_KINDS)" ;;
     esac
 
@@ -1412,11 +1417,11 @@ cmd_dispatch() {
 
     # T-1643/W1: auto-derive task_type from focus.yaml when omitted.
     if [ -z "$task_type" ]; then
-        task_type=$(_derive_task_type)
+        task_type=$(_derive_task_type "$task")
     fi
     # T-3582: a harness kind is a review worker only — run.sh has no build/test path for it.
     case "$worker_kind" in
-        codex|opencode|antigravity)
+        codex|opencode|antigravity|vibe)
             [ "$task_type" = "review" ] || die "--worker-kind $worker_kind runs only as a review dispatch (--task-type review); got task type '${task_type:-none}'" ;;
     esac
 
@@ -1466,7 +1471,7 @@ cmd_dispatch() {
     # keeps the /tmp root (scratch for a run the ledger re-verifies, not a result store).
     local wdir="$DISPATCH_DIR/$name" prev_wdir
     case "$worker_kind" in
-        codex|opencode|antigravity)
+        codex|opencode|antigravity|vibe)
             [ "${#DISPATCH_ROOTS[@]}" -gt 1 ] && wdir="$LEGACY_DISPATCH_DIR/$name" ;;
     esac
     prev_wdir=$(_wdir_of "$name")
@@ -1855,6 +1860,32 @@ _fw_watchdog() {
 # it sees and can signal only its own processes. Probed once per dispatch; where the host refuses
 # it, the seat launches as before and the run log and meta.json say so. FW_SEAT_PIDNS=off|on
 # forces either path (tests).
+# T-5579: review seats read text outside contributors wrote, and every seat with a shell runs as
+# this user. A seat gets no GitHub credential it can reach through gh or git: token variables
+# removed, an empty GitHub CLI config dir, git's credential helpers reset to none (a config entry
+# with an empty value clears the list, and environment config is read last), no credential or
+# ssh-agent prompt. _fw_seat_github_probe runs lib/seat_github_credential.py in exactly that
+# environment before the launch; any exit but 0 (a credential still answers, or the probe could
+# not decide) means the seat is NOT launched and stderr.log says why.
+_fw_seat_github_scrub() {
+    unset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN GIT_ASKPASS SSH_ASKPASS \
+          SSH_AUTH_SOCK GIT_CONFIG_PARAMETERS
+    # builtin test first: in a seat subshell this runs just before `exec unshare`, and a fork here
+    # widens the window _fw_seat_pidns_record polls in (the probe has already made the dir).
+    [ -d "$WDIR/gh-none" ] || { mkdir -p "$WDIR/gh-none" && chmod 700 "$WDIR/gh-none"; } 2>/dev/null
+    export GH_CONFIG_DIR="$WDIR/gh-none" GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never
+    export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+}
+_fw_seat_github_probe() {   # $1 worker kind, $2 the directory the seat runs in
+    local out rc
+    out=$( _fw_seat_github_scrub; cd "$2" 2>/dev/null || exit 2
+           python3 "$FRAMEWORK_ROOT/lib/seat_github_credential.py" probe --kind "$1" \
+               --wdir "$WDIR" --project "$PROJECT_DIR" --cwd "$2" --dispatch-id "${WORKER_NAME:-}" 2>&1 ); rc=$?
+    [ "$rc" -eq 0 ] && return 0
+    echo "FATAL: the $1 review seat is not launched — GitHub credential check failed (T-5579): ${out:-probe exited $rc}" >> "$WDIR/stderr.log"
+    return 1
+}
+
 SEAT_PIDNS=()
 _fw_seat_pidns() {
     local why="" cmd=(unshare --pid --fork --mount-proc --kill-child)
@@ -2097,7 +2128,7 @@ WORKER_KIND=""
 [ -f "$WDIR/worker_kind.txt" ] && WORKER_KIND=$(cat "$WDIR/worker_kind.txt")
 # T-3582: harness kinds (lib/verdict_ledger.py HARNESS_KINDS; a test pins the two equal).
 HARNESS=""
-case "$WORKER_KIND" in codex|opencode|antigravity) HARNESS=1 ;; esac
+case "$WORKER_KIND" in codex|opencode|antigravity|vibe) HARNESS=1 ;; esac
 
 if [ "$WORKER_KIND" = "ollama-loop" ]; then
     # Resolve project's ollama-tool-loop.py — prefer FRAMEWORK_ROOT if vendored,
@@ -2137,15 +2168,25 @@ elif [ -n "$HARNESS" ]; then
     TREE="$WDIR/tree"
     if [ "$TASK_TYPE" != "review" ] || [ -z "$WORKER_BIN" ]; then
         echo "FATAL: $WORKER_KIND worker not launched (a harness kind runs only as a started review dispatch)" >> "$WDIR/stderr.log"
+    elif ! _fw_seat_github_probe "$WORKER_KIND" "$WDIR"; then
+        :   # T-5579: reason already in stderr.log; EXIT_CODE stays 1
     elif ! { mkdir -p "$TREE" && git -C "$PROJECT_DIR" archive --format=tar "${FW_REVIEW_REVISION:-HEAD}" -- . ':(exclude).context' | tar -x -C "$TREE"; }; then
         echo "FATAL: cannot export revision ${FW_REVIEW_REVISION:-HEAD} for the $WORKER_KIND worker" >> "$WDIR/stderr.log"
     else
         # T-4933: the export has no `.context/`, so the screenshots the brief cites were not
         # there, and opencode refuses reads outside its directory: every render judge ended
         # with no verdict. Copy exactly the cited evidence files in, before the fingerprint.
+        # T-5309: for codex, also write attached-images.json (the copied screenshots, sha256, which
+        # are attached) in the dispatch dir; every attached one goes on the command line as -i.
+        SEAT_MANIFEST_ARGS=()
+        [ "$WORKER_KIND" = "codex" ] && SEAT_MANIFEST_ARGS=(--manifest "$WDIR/attached-images.json")
         if [ -f "$FRAMEWORK_ROOT/lib/review_seat_evidence.py" ] && [ -f "$WDIR/brief.md" ]; then
-            python3 "$FRAMEWORK_ROOT/lib/review_seat_evidence.py" "$WDIR/brief.md" "$PROJECT_DIR" "$TREE" >> "$WDIR/stderr.log" 2>&1 \
+            python3 "$FRAMEWORK_ROOT/lib/review_seat_evidence.py" "$WDIR/brief.md" "$PROJECT_DIR" "$TREE" ${SEAT_MANIFEST_ARGS[@]+"${SEAT_MANIFEST_ARGS[@]}"} >> "$WDIR/stderr.log" 2>&1 \
                 || echo "WARN: cited evidence not copied into the export (T-4933)" >> "$WDIR/stderr.log"
+        fi
+        CODEX_IMAGE_ARGS=()
+        if [ "$WORKER_KIND" = "codex" ] && [ -f "$WDIR/attached-images.json" ]; then
+            mapfile -d '' CODEX_IMAGE_ARGS < <(python3 "$FRAMEWORK_ROOT/lib/review_seat_evidence.py" --codex-args "$WDIR/attached-images.json" 2>> "$WDIR/stderr.log")
         fi
         chmod -R a+rX "$WDIR" 2>/dev/null
         # T-3986 (832 T-1082): a seat whose sandbox could not write a temp file could not run a
@@ -2157,7 +2198,7 @@ elif [ -n "$HARNESS" ]; then
         # T-4999 (ring20): the run exports the LIVE PROJECT_ROOT/FRAMEWORK_ROOT for its own steps;
         # a seat inherited them, and an app honouring PROJECT_ROOT wrote the live project's operator
         # state from inside the export. The seat process gets the export instead (called in its subshell).
-        _fw_seat_env() { export PROJECT_ROOT="$TREE"; unset FRAMEWORK_ROOT; }
+        _fw_seat_env() { export PROJECT_ROOT="$TREE"; unset FRAMEWORK_ROOT; _fw_seat_github_scrub; }
         _tree_list() { ( cd "$TREE" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum 2>/dev/null ); }
         _tree_fp() { _tree_list | sha256sum | cut -d' ' -f1; }
         # T-4978: keep the per-file list too, so a voided seat names WHAT changed (ring20's opencode
@@ -2174,8 +2215,10 @@ elif [ -n "$HARNESS" ]; then
                 # exclude_slash_tmp keeps /tmp out, and network stays off (the sandbox default).
                 # --ignore-user-config and --ignore-rules: no ~/.codex/config.toml or execpolicy
                 # rules (auth still loads); project_doc_max_bytes=0: AGENTS.md is not injected;
-                # --ephemeral: no session files.
-                ( cd "$TREE" && _fw_seat_env && TMPDIR="$SEAT_TMP" exec ${SEAT_PIDNS[@]+"${SEAT_PIDNS[@]}"} "$WORKER_BIN" exec -s workspace-write --add-dir "$SEAT_TMP" -c sandbox_workspace_write.exclude_slash_tmp=true -c sandbox_workspace_write.network_access=false --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral --color never -c project_doc_max_bytes=0 ${MODEL:+-m "$MODEL"} --json -o "$WDIR/result.md" "$PROMPT_TEXT" < /dev/null > "$WDIR/result.jsonl" 2>> "$WDIR/stderr.log" ) &
+                # --ephemeral: no session files. T-5309: CODEX_IMAGE_ARGS (-i <file> per cited
+                # screenshot) come right after `exec`, so a later flag ends -i's value list and the
+                # prompt is never read as an image.
+                ( cd "$TREE" && _fw_seat_env && TMPDIR="$SEAT_TMP" exec ${SEAT_PIDNS[@]+"${SEAT_PIDNS[@]}"} "$WORKER_BIN" exec ${CODEX_IMAGE_ARGS[@]+"${CODEX_IMAGE_ARGS[@]}"} -s workspace-write --add-dir "$SEAT_TMP" -c sandbox_workspace_write.exclude_slash_tmp=true -c sandbox_workspace_write.network_access=false --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral --color never -c project_doc_max_bytes=0 ${MODEL:+-m "$MODEL"} --json -o "$WDIR/result.md" "$PROMPT_TEXT" < /dev/null > "$WDIR/result.jsonl" 2>> "$WDIR/stderr.log" ) &
                 ;;
             opencode)
                 # --agent plan: opencode's built-in no-edit agent; --pure: no external plugins;
@@ -2185,6 +2228,14 @@ elif [ -n "$HARNESS" ]; then
                 # SDK into the export (+3,650 files) and the seat is voided. Same isolation as codex.
                 ( cd "$TREE" && _fw_seat_env && TMPDIR="$SEAT_TMP" OPENCODE_DISABLE_PROJECT_CONFIG=1 exec ${SEAT_PIDNS[@]+"${SEAT_PIDNS[@]}"} "$WORKER_BIN" run ${MODEL:+-m "$MODEL"} --agent plan --pure --format json "$PROMPT_TEXT" < /dev/null > "$WDIR/result.jsonl" 2>> "$WDIR/stderr.log" ) &
                 ;;
+            vibe)
+                # T-5370: Mistral Vibe headless (-p) in the export. --agent plan: vibe's built-in
+                # read-only agent (reads auto-approved; anything needing approval is refused
+                # headless); --workdir is the export and is NOT --trust'ed, so a .vibe/ config in
+                # the reviewed tree is not trusted; --output streaming: JSONL events (sessionId,
+                # assistant text), normalised to result.md below. vibe has no --model flag.
+                ( cd "$TREE" && _fw_seat_env && TMPDIR="$SEAT_TMP" exec ${SEAT_PIDNS[@]+"${SEAT_PIDNS[@]}"} "$WORKER_BIN" --workdir "$TREE" --agent plan --output streaming -p "$PROMPT_TEXT" < /dev/null > "$WDIR/result.jsonl" 2>> "$WDIR/stderr.log" ) &
+                ;;
             antigravity)
                 # The operator-approved form (2026-09-30), with the registered absolute binary:
                 # sudo's secure_path does not reach ~/.local/bin. sudo drops this environment
@@ -2192,7 +2243,9 @@ elif [ -n "$HARNESS" ]; then
                 # other seats get through /usr/bin/env inside sudo: TMPDIR (its scratch space, which
                 # the brief tells it to run project code from) and PYTHONDONTWRITEBYTECODE (T-4835).
                 # Without them it ran Python in place and its own .pyc files voided the seat.
-                ( cd "$TREE" && _fw_seat_env && exec ${SEAT_PIDNS[@]+"${SEAT_PIDNS[@]}"} /usr/bin/sudo -n -u dimitri-mint-dev -H /usr/bin/env TMPDIR="$SEAT_TMP" PYTHONDONTWRITEBYTECODE=1 "$WORKER_BIN" -p "$PROMPT_TEXT" --mode plan --sandbox < /dev/null > "$WDIR/result.md" 2>> "$WDIR/stderr.log" ) &
+                # T-5309: --output-format stream-json; result.jsonl is the seat's run record (its
+                # read_file steps show which screenshots it opened); result.md is derived below.
+                ( cd "$TREE" && _fw_seat_env && exec ${SEAT_PIDNS[@]+"${SEAT_PIDNS[@]}"} /usr/bin/sudo -n -u dimitri-mint-dev -H /usr/bin/env TMPDIR="$SEAT_TMP" PYTHONDONTWRITEBYTECODE=1 "$WORKER_BIN" -p "$PROMPT_TEXT" --mode plan --sandbox --output-format stream-json < /dev/null > "$WDIR/result.jsonl" 2>> "$WDIR/stderr.log" ) &
                 ;;
         esac
         HARNESS_PID=$!
@@ -2242,6 +2295,41 @@ if kind == "opencode":
         if isinstance(ev, dict) and ev.get("type") == "text":
             parts.append(str((ev.get("part") or {}).get("text") or ""))
     (w / "result.md").write_text("\n".join(p for p in parts if p).strip() + "\n")
+elif kind == "vibe":
+    # T-5370: --output streaming, one JSON event per line; the final text is the assistant
+    # message events' text parts (role "assistant"), in order.
+    parts = []
+    for line in (w / "result.jsonl").read_text(errors="replace").splitlines() if (w / "result.jsonl").is_file() else []:
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(ev, dict) and ev.get("type") == "message" and ev.get("role") == "assistant":
+            for c in ev.get("content") or []:
+                if isinstance(c, dict) and c.get("type") == "text":
+                    parts.append(str(c.get("text") or ""))
+    (w / "result.md").write_text(ansi.sub("", "\n".join(p for p in parts if p)).strip() + "\n" if any(parts) else "")
+elif kind == "antigravity":
+    # T-5309: stream-json. The final text is the `result` event's response; without one (a run cut
+    # short), the agent_response text deltas. A non-SUCCESS result is named on stderr.
+    final, deltas = None, []
+    for line in (w / "result.jsonl").read_text(errors="replace").splitlines() if (w / "result.jsonl").is_file() else []:
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(ev, dict):
+            continue
+        if ev.get("event") == "result" and isinstance(ev.get("result"), dict):
+            r = ev["result"]
+            final = str(r.get("response") or "")
+            if str(r.get("status") or "SUCCESS") != "SUCCESS":
+                print(f"HARNESS ERROR ({kind}): result status {r.get('status')}", file=sys.stderr)
+        su = ev.get("step_update") if ev.get("event") == "step_update" else None
+        if isinstance(su, dict) and su.get("step_type") == "agent_response" and su.get("text_delta"):
+            deltas.append(str(su["text_delta"]))
+    text = final if final is not None else "".join(deltas)
+    (w / "result.md").write_text(ansi.sub("", text).strip() + "\n" if text.strip() else "")
 elif (w / "result.md").is_file():
     (w / "result.md").write_text(ansi.sub("", (w / "result.md").read_text(errors="replace")))
 PYEOF
@@ -2258,10 +2346,14 @@ else
     if [ -z "$WORKER_BIN" ]; then
         echo "FATAL: review worker binary not resolved to an absolute path" >> "$WDIR/stderr.log"
         CLAUDE_PID=""
+    elif [ "$TASK_TYPE" = "review" ] && ! _fw_seat_github_probe claude "$PROJECT_DIR"; then
+        CLAUDE_PID=""   # T-5579: reason already in stderr.log
     else
         # T-4775: name the binary that actually runs, and its version — a stale claude on the
         # constructed PATH was invisible after the fact.
         _fw_record_worker_bin "$WORKER_BIN"
+        # T-5579: a review worker runs with the GitHub credential scrub the probe just checked.
+        [ "$TASK_TYPE" = "review" ] && _fw_seat_github_scrub
         "$WORKER_BIN" -p "$(cat "$WDIR/prompt.md")" $MODEL_FLAG $SETTING_SOURCES_FLAG $TOOLS_FLAG $PERMISSION_MODE_FLAG $MCP_CONFIG_FLAG $STRICT_MCP_FLAG $ALLOWED_TOOLS_FLAG --output-format stream-json --verbose > "$WDIR/result.jsonl" 2>>"$WDIR/stderr.log" &
         CLAUDE_PID=$!
     fi
@@ -2641,7 +2733,7 @@ cmd_update() {
         echo -e "${YELLOW}UPDATE${NC}  TermLink update available"
         echo "  Local:  $(git log --oneline -1)"
         echo "  Remote: $(git log --oneline -1 '@{u}')"
-        echo "  Run: fw termlink update"
+        echo "  Run: $(_emit_user_command "termlink update")"
         return 0
     fi
 

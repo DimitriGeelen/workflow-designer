@@ -67,6 +67,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comment_strip import strip_html_comment_lines  # noqa: E402
 
+
+def _fwc(args, root=None):
+    """Printed fw command, `cd <root> && <fw path> <args>` (T-5304, lib/fw_command.py)."""
+    try:
+        from lib.fw_command import user_command
+    except ImportError:
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        from lib.fw_command import user_command
+    return user_command(args, root)
+
+
 LEDGER = ".context/reviews/human-ac-ticks.jsonl"
 # Forward-looking (T-2232 pattern): history before the detector shipped is not re-judged —
 # Watchtower ticks committed by sessions before the ledger existed have no row to find.
@@ -80,7 +91,9 @@ DELEGATIONS = ".context/reviews/standing-delegations.jsonl"
 DELEGATED_RE = re.compile(r"\*\*Delegated tick:\*\*\s*(SD-[0-9a-f]+)\s+verdict\s+(\S+)")
 MAX_DELEGATION_DAYS = 366
 # T-4158: the operator may delegate an approval, never an action they alone can take
-NEVER_DELEGABLE = ("tier0-or-bypass", "act-in-the-world")
+# T-5482: act-outcome-observable (split out of act-in-the-world) is still an action the
+# operator alone takes, so a standing delegation never covers it either: unchanged behaviour.
+NEVER_DELEGABLE = ("tier0-or-bypass", "act-in-the-world", "act-outcome-observable")
 AGENT_TRAILER_RE = re.compile(
     r"(?im)^co-authored-by:.*(claude|anthropic)|generated with \[?claude code")
 
@@ -203,12 +216,20 @@ class VerdictBacking:
     Whether the verdict row is itself genuine (signed review dispatch, non-producer commit)
     is `verdict_ledger.py audit`'s FAIL to raise."""
 
-    def __init__(self, root: Path, task_id: str):
+    def __init__(self, root: Path, task_id: str, cache: dict | None = None):
+        # T-5436: `cache` (one dict per scan) holds each ledger parsed once; a scan builds one
+        # backing per task it meets (~2,400 here) and both ledgers are read-only meanwhile.
+        def rows(rel: str) -> list[dict]:
+            if cache is None:
+                return _jsonl(root, rel)
+            if rel not in cache:
+                cache[rel] = _jsonl(root, rel)
+            return cache[rel]
         self.digest = {str(r["id"]): str(r.get("ac_digest") or "")
-                       for r in _jsonl(root, ".context/reviews/verdicts.jsonl")
+                       for r in rows(".context/reviews/verdicts.jsonl")
                        if r.get("task") == task_id and r.get("outcome") == "green" and r.get("id")}
         self.budget = Counter()
-        for r in _jsonl(root, ".context/reviews/applied.jsonl"):
+        for r in rows(".context/reviews/applied.jsonl"):
             if r.get("task") == task_id:
                 for t in r.get("ticked") or []:
                     if isinstance(t, dict) and t.get("verdict_id"):
@@ -607,6 +628,7 @@ def _unticked_at(root: Path, rev: str, blobs: "_BlobReader", tids: set) -> set:
 def _scan(root, commits, diffs, blobs, budget, checkers, findings,
           committed: Counter | None = None, pending: list | None = None) -> list[dict]:
     grants = delegation_grants(root)
+    ledgers: dict = {}  # T-5436: review ledgers parsed once per scan (VerdictBacking)
     cited: Counter = Counter()  # (grant id, verdict id) already spent: one cite, one tick
     for sha, parents, who, aemail, cemail, cdate, msg in commits:
         parents = parents.split() or [None]
@@ -635,7 +657,12 @@ def _scan(root, commits, diffs, blobs, budget, checkers, findings,
                     continue
                 old = "" if (status.startswith("A") or not parent) else blobs.show(parent, old_path)
                 tid = _task_id(new_path)
-                backing = checkers.setdefault(tid, VerdictBacking(root, tid))
+                # T-5436: build only on a miss. `setdefault(tid, VerdictBacking(...))` built
+                # (and re-parsed both review ledgers) for every changed task file of every
+                # commit, ~9,700 times and ~100 s per audit, then threw the result away.
+                backing = checkers.get(tid)
+                if backing is None:
+                    backing = checkers[tid] = VerdictBacking(root, tid, ledgers)
                 new = blobs.show(sha, new_path)
                 got[new_path] = (tid, unprovenanced_ticks(old, new, backing), new)
             per_parent.append(got)
@@ -723,7 +750,7 @@ def audit(root: Path, since: str | None = None) -> tuple[int, list[str]]:
             f"FAIL {f['task']} {f['kind']} in {'merge ' if f.get('merge') else ''}{f['commit'][:10]} by "
             f"{'AGENT ' if f['agent'] else ''}{f['who']}: \"{f['criterion']}\" — no Watchtower/"
             f"operator record and no reviewer verdict. Ticked in Watchtower? Then the server is "
-            f"stale (bin/fw watchtower restart) or the tick predates T-4070: the operator "
+            f"stale ({_fwc('watchtower restart')}) or the tick predates T-4070: the operator "
             f"records it with: python3 lib/human_ac_ticks.py ack {f['task']} --ac N. Recorded "
             f"in another checkout? A row counts only where it exists: commit {LEDGER} there")
     lines.append(f"{len(findings)} unprovenanced ### Human tick(s) since {since}{tail}")
@@ -923,7 +950,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if _under_agent_control() and not args.i_am_human:
         print("REFUSED: recording a Human tick is the operator's act (CLAUDECODE/AI_AGENT set). "
-              "Hand the task over with: fw task review " + args.task_id, file=sys.stderr)
+              "Hand the task over with: " + _fwc("task review " + args.task_id, root), file=sys.stderr)
         return 2
     key = _human_criterion(root, args.task_id, args.ac)
     if key is None:

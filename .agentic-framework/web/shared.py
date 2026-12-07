@@ -11,7 +11,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Iterable, TypeVar
 
-from markupsafe import Markup, escape
 import yaml
 from flask import g, has_request_context, render_template, request
 
@@ -1266,22 +1265,14 @@ def link_route_code_spans(html: str, base_url: str | None = None) -> str:
     return _CODE_ROUTE_HTML_RE.sub(_sub, html)
 
 
-def render_markdown_safe(text: str, extras: list[str] | None = None) -> Markup:
+def render_markdown_safe(text: str, extras: list[str] | None = None) -> str:
     """Render Markdown to HTML with safe_mode='escape', auto-link T-XXX refs
     and bare http(s) URLs.
 
     Used by /review and any blueprint that needs to render an arbitrary chunk
     of task-body markdown (rationale, evidence, etc.) without piping through
-    tasks.py's AC-specific helpers. Returns '' for empty input.
-
-    T-606: returns markupsafe.Markup, so callers no longer have to remember
-    `| safe`. Recommended by 010-termlink (rail 563) and correct — but note it
-    was NOT sufficient for the reported symptom: /approvals' AC fields never
-    reach this function, they come from tasks.py's _render_md_inline. The
-    docstring below claims the blueprint-private parser pattern was broken by
-    promoting this helper here; the promotion happened and the private pair
-    survived. Both are now fixed. A contract with two definitions is one
-    definition and one impostor, and the impostor is where the bug lives.
+    tasks.py's AC-specific helpers. Returns '' for empty input. Caller must
+    mark returned string `| safe` in templates.
 
     Origin: T-1575 — /review surface dumped raw markdown into a `<pre>` block.
     Promoted here (rather than reused from tasks.py) to break the blueprint-
@@ -1293,24 +1284,11 @@ def render_markdown_safe(text: str, extras: list[str] | None = None) -> Markup:
     ``extras=None`` is the previous behaviour exactly.
     """
     if not text:
-        return Markup("")
+        return ""
     try:
         import markdown2
     except ImportError:
-        # T-569: ESCAPE on the degradation path. Every caller marks this `| safe` — that is
-        # stated three lines up in this docstring — so returning the raw text handed
-        # unescaped, attacker-influenced content straight into the page whenever markdown2
-        # was missing. It was latent only because the import has always succeeded here.
-        # A fallback that silently turns escaping off is the same shape as the rest of this
-        # week's defects: the failure renders as health, and nothing in the output says the
-        # renderer degraded.
-        from markupsafe import escape as _escape
-        # T-606: was str(_escape(text)) — correct only because every caller then
-        # applied `| safe`. Now that this function owns the safety, return the
-        # Markup escape() already produced: the entities stay visible as literal
-        # text and are NOT re-escaped into &amp;lt;. The degradation path must keep
-        # escaping; it must not inherit the happy path's trust.
-        return _escape(text)
+        return text  # graceful degradation
     text = resolve_watchtower_refs(text)  # T-4624
     text = _TASK_REF_RE_SHARED.sub(r"[\1](/tasks/\1)", text)
     text = protect_path_underscores(text)
@@ -1331,7 +1309,7 @@ def render_markdown_safe(text: str, extras: list[str] | None = None) -> Markup:
     # become clickable /file/ links. Existence-gated; same rendering-layer
     # contract as the T-1575 URL/T-NNNN shape — agent need not pre-format.
     html = _auto_link_files(html)
-    return Markup(html)
+    return html
 
 
 _REC_MARKER_RE = re_mod.compile(
@@ -1640,6 +1618,41 @@ _HB_EMPTY_REC = {
 }
 
 
+_HB_COMMENT_OPEN_RE = re_mod.compile(r"^" + _SP + r"*<!--")
+
+
+def _hb_open_questions(lines: list[str]) -> list[str]:
+    """T-5241 (G-134): `_inception_open_questions_text` in lib/inception-readiness.sh.
+
+    The `## Open Questions` lines with HTML-comment lines dropped, by the same
+    line rule as the awk there: a line starting (after blanks) with `<!--` opens a
+    comment and is dropped, closing at once if `-->` follows on that line; while
+    open every line is dropped and a line containing `-->` closes it; a new
+    `## Open Questions` heading resets the state. Without this the template's
+    commented example question counted as a filed, disposed question.
+    """
+    out, flag, in_c = [], False, False
+    for ln in lines:
+        if ln.startswith("## Open Questions"):
+            flag, in_c = True, False
+            continue
+        if ln.startswith("## "):
+            flag = False
+        if not flag:
+            continue
+        if in_c:
+            if "-->" in ln:
+                in_c = False
+            continue
+        if _HB_COMMENT_OPEN_RE.search(ln):
+            rest = ln[ln.index("<!--") + 4:]
+            if "-->" not in rest:
+                in_c = True
+            continue
+        out.append(ln)
+    return out
+
+
 def _handoff_blockers_from_text(text: str) -> list[dict]:
     """T-5198: `lib/inception-readiness.sh inception_handoff_blockers`, in-process.
 
@@ -1667,15 +1680,7 @@ def _handoff_blockers_from_text(text: str) -> list[dict]:
             wf = fields[1].replace('"', "").replace("'", "") if len(fields) > 1 else ""
             break
     if wf == "inception" and any(ln.startswith("## Open Questions") for ln in lines):
-        oq, flag = [], False
-        for ln in lines:                 # awk '/^## Open Questions/{flag=1;next} /^## /{flag=0} flag'
-            if ln.startswith("## Open Questions"):
-                flag = True
-                continue
-            if ln.startswith("## "):
-                flag = False
-            if flag:
-                oq.append(ln)
+        oq = _hb_open_questions(lines)   # _inception_open_questions_text (T-5241)
         current_q, has_disp, has_rat = "", False, False
 
         def _flush():
@@ -1737,15 +1742,7 @@ def _handoff_blockers_from_text(text: str) -> list[dict]:
     if verdict == "EXPLORING":
         open_n = sum(1 for b in out if b["kind"] == "undisposed-question")
         if any(ln.startswith("## Open Questions") for ln in lines):
-            oq_all, flag = [], False
-            for ln in lines:
-                if ln.startswith("## Open Questions"):
-                    flag = True
-                    continue
-                if ln.startswith("## "):
-                    flag = False
-                if flag:
-                    oq_all.append(ln)
+            oq_all = _hb_open_questions(lines)
             total = sum(1 for ln in oq_all if _HB_Q_MARKER_RE.search(ln))
             if open_n > 0:
                 out.append({"kind": "exploring",
@@ -1776,11 +1773,12 @@ def _handoff_blockers_from_text(text: str) -> list[dict]:
 # disagrees with the gate. tests/unit/test_t5198_handoff_blockers.py fails until the
 # transcription and this digest are brought up to date.
 _HB_SHELL_FUNCTIONS = (
+    ("lib/inception-readiness.sh", "_inception_open_questions_text"),  # T-5241
     ("lib/inception-readiness.sh", "inception_underdisposed_questions"),
     ("lib/inception-readiness.sh", "inception_handoff_blockers"),
     ("lib/task-audit.sh", "audit_inception_recommendation"),
 )
-_HB_TRANSCRIBED_DIGEST = "5f9827f4bb8313b11b47b0e4a381425eeefb668349463f30ad8b3fcfb0bb0747"
+_HB_TRANSCRIBED_DIGEST = "219e4818c6c10dc687177643bf01d80bdab423704a6a7a4a1fe7fcb6ddaae3ae"
 _HB_RULE_STATE: dict = {}  # (root, stats) -> True (transcription current) | False
 
 
@@ -3091,30 +3089,14 @@ def load_latest_audit():
 
 
 def linkify_tasks(text):
-    r"""Convert T-XXX references to clickable Watchtower links (T-851).
-
-    T-646: ESCAPE FIRST, THEN LINKIFY. The result is declared trusted HTML by the
-    Jinja filter in app.py, and a function may only vouch for markup it created
-    itself. Before this, the substitution ran over the RAW string and the whole
-    result was wrapped in Markup(), so every `<` in the source prose was published
-    as a tag. The source is not incidental: timeline narratives are read out of
-    committed handover markdown (blueprints/timeline.py:159), so the text is prose
-    that sessions wrote, and sessions write about HTML. Measured on the live
-    /timeline: two `<html` tags reaching the browser from a paragraph *discussing*
-    fragments. Injection-shaped rather than an open door — the input is our own
-    repository — but the ordering is wrong either way, and the fix is one line.
-
-    escape() is applied to the whole input; the anchors are then inserted into
-    already-escaped text, so they are the only markup this function vouches for.
-    T-\d{3,} contains no escapable character, so escaping cannot disturb the match.
-    """
+    """Convert T-XXX references to clickable Watchtower links (T-851)."""
     if not text:
         return text
-    return Markup(re_mod.sub(
+    return re_mod.sub(
         r'\b(T-\d{3,})\b',
         r'<a href="/tasks/\1">\1</a>',
-        str(escape(text)),
-    ))
+        str(text),
+    )
 
 
 _FRAGMENT_CONVENTION_VIOLATION = (
@@ -3242,7 +3224,9 @@ def render_page(template_name, **context):
     (no `{% extends "base.html" %}`) and raise RuntimeError otherwise — closes
     the convention-violation detection window opened by T-1898.
     """
-    context.setdefault("nav_groups", NAV_GROUPS)
+    if "nav_groups" not in context:
+        from web.project_extensions import nav_groups as _merged_nav  # T-5261
+        context["nav_groups"] = _merged_nav(NAV_GROUPS)
     context.setdefault("nav_items", NAV_ITEMS)
     context.setdefault("active_endpoint", request.endpoint)
     context.setdefault("project_root", str(PROJECT_ROOT))

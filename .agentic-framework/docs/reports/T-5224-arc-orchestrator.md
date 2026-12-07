@@ -160,3 +160,26 @@ For AEF this means:
 
 - 2026-11-18: 1409's message c87d0ee1 received; answers (a)-(d) sent with the facts above;
   inception filed DEFER pending their measurements.
+- 2026-11-19, walkthrough with the operator, IW-1 (owner model). Agent presented A / B / C
+  with 1409's load-test evidence and recommended B (owner is a role; a fresh agent per event
+  reads and writes the arc's journal). **Operator, verbatim:** "1" (B).
+- 2026-11-19, IW-2 (the journal). Agent proposed: append-only journal per arc; entries tried /
+  decided-with-reason / next (step, owner, deadline) / outside decisions; writers = framework on
+  task status changes, the on-duty agent and any outside decider through one command; a
+  resumability check run first by every woken agent. **Operator, verbatim:** "1" (as proposed).
+- 2026-11-19, IW-3 (plug-in). Agent proposed: opt-in per arc; `fw arc journal` and `fw arc
+  resume` (no separate handover verb); wake on task status changes and passed deadlines by
+  sidecar notice or fresh worker; timer, pool, judgement rules and model choice stay with the
+  project. **Operator, verbatim:** "1" (as proposed).
+- 2026-11-19, IW-4 (governance). Agent proposed: same rules as any agent (initiative, not
+  authority); work under a task; a per-arc wake limit as the brake; consequential decisions
+  need operator approval or a green reviewer verdict, routine ones only a journal entry.
+  **Operator, verbatim:** "1" (as proposed).
+- 2026-11-19, IW-5 (later runs). Agent proposed adopting 1409's operator rules as they are:
+  per-step versions, re-render in place if never started (T-5247), new linked task if redone,
+  carry-over rule, outdated mark across arcs with a downstream gate, arc complete when every
+  step's latest instance is done and not outdated. **Operator, verbatim:** "1" (as proposed).
+- 2026-11-19, IW-6 (grain at scale). Agent proposed: one task per step stays the grain (1409's
+  operator ruling, IW-5); the index T-5246 carries the volume; a slim template for generated
+  step tasks. **Operator, verbatim:** "1" (as proposed). All six questions answered; the agent
+  wrote the recommendation GO with the agreed scope and build order.

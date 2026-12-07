@@ -14,10 +14,7 @@ Manages exploration-phase work: problem definition, assumptions, go/no-go
 When the active task has `workflow_type: inception`:
 1. **State the phase** — Say "This is an inception/exploration task" before doing any work
 2. **Present the filled template** for review before executing any spikes or prototypes
-3. **Do not write build artifacts** (production code, full apps) before `fw inception decide T-XXX go`
-4. **The commit-msg hook enforces this** — after 2 exploration commits, further commits are blocked until a decision is recorded
-5. After a GO decision, **create separate build tasks** for implementation — do not continue building under the inception task ID
-6. **R
+   - **The recommendation reads `EXPLORING` while you explore (T-5226).** File with a rationale and no verdict (`fw inception start "<question>" --rationale "…"`); agent filings default to `EXPLORING`, meaning *not ready for decision*. While it reads EXPLORING, `fw task review`, `fw task review-batch` and `fw inception decide` refuse the inception, and the Watchtowe
 
 *(truncated — see CLAUDE.md for full section)*
 
@@ -32,7 +29,7 @@ When the active task has `workflow_type: inception`:
 | [inception-readiness](/docs/generated/lib-inception-readiness) | calls | lib/inception-readiness.sh — SHARED decision-readiness predicates for inception tasks. |
 | [section-extract](/docs/generated/lib-section-extract) | calls | lib/section-extract.sh — anchored section extraction for the task-file sections that gate build/inception completion, other than ## Verification |
 
-## Used By (23)
+## Used By (22)
 
 | Component | Relationship | Description |
 |-----------|--------------|-------------|

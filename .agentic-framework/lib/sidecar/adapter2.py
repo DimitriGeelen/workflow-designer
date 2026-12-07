@@ -158,6 +158,17 @@ def _is_doorbell(prompt: str) -> bool:
 #: The text cannot tell the two apart, and TermLink's meter accepts basis "doorbell" for both.
 TERMLINK_DOORBELL_RE = re.compile(r"^sidecar: \d+ peer messages? waiting, ids [0-9a-f]{32}")
 
+#: T-5439 (010 msg 2d00f766): Claude Code writes a task-notification turn's transcript
+#: record AFTER the UserPromptSubmit hook, so the hook can never read its mark there.
+#: The payload carries the harness's own envelope instead: in this repo's transcript all
+#: 1236 task-notification records start with it, and no other record does.
+TASK_NOTIFICATION_ENVELOPE = "<task-notification>"
+
+
+def _is_task_notification(prompt: str) -> bool:
+    return str(prompt or "").lstrip().startswith(TASK_NOTIFICATION_ENVELOPE)
+
+
 _GENERATED_KINDS = {"task-notification", "peer"}
 _GENERATED_TURNS = {"task_notification", "scheduled"}
 
@@ -171,33 +182,120 @@ def _record_text(rec: dict) -> str:
     return ""
 
 
-def transcript_mark(transcript_path: str | None, prompt: str, tail_bytes: int = 262144) -> str | None:
-    """'generated' when Claude Code's transcript record for THIS prompt marks it
-    generated, 'unmarked' when the record is found without such a mark, None when no
-    record for this prompt text is found (the hook may run before it is written)."""
-    if not transcript_path or not prompt:
-        return None
+#: T-5379: total time to keep re-reading the transcript when the record for this prompt
+#: is not there yet (the hook can run before Claude Code writes it). Only spent when the
+#: first read finds nothing; overridable with FW_ORIGIN_REREAD_MS (0 = read once).
+REREAD_TOTAL_S = 0.4
+REREAD_STEP_S = 0.05
+
+
+def _reread_total() -> float:
+    try:
+        return max(0.0, int(os.environ.get("FW_ORIGIN_REREAD_MS", "")) / 1000.0)
+    except ValueError:
+        return REREAD_TOTAL_S
+
+
+#: T-5437: the newest user record the last scan saw, (promptId, origin kind), for the log.
+_LAST_NEWEST: list = [None, None]
+
+
+def _is_tool_result(rec: dict) -> bool:
+    """A tool result is stored as a user record carrying the turn's promptId; it is
+    never the prompt itself and carries none of the origin marks (T-5437)."""
+    c = (rec.get("message") or {}).get("content")
+    return (isinstance(c, list) and bool(c) and isinstance(c[0], dict)
+            and c[0].get("type") == "tool_result") or "toolUseResult" in rec
+
+
+def _mark_of(rec: dict) -> str:
+    kind = (rec.get("origin") or {}).get("kind")
+    if (kind in _GENERATED_KINDS or rec.get("turnOrigin") in _GENERATED_TURNS
+            or rec.get("scheduledTaskId") or rec.get("promptSource") == "system"):
+        return "generated"
+    return "unmarked"
+
+
+def _scan_transcript(transcript_path: str, want: str, prompt_id: str | None,
+                     tail_bytes: int, now: float | None = None) -> tuple[str | None, str]:
+    """One read: (mark, matched_by). matched_by is 'id', 'text' or 'none'.
+
+    Only PROMPT records count: tool results share the turn's promptId but carry no
+    marks, so matching them answered "unmarked" for any turn (T-5437). With a
+    prompt_id, the prompt record carrying it decides; nothing else is borrowed
+    (T-5439: a task-notification record is written AFTER the hook, so the newest
+    record on disk at hook time is the PREVIOUS prompt)."""
+    _LAST_NEWEST[0] = _LAST_NEWEST[1] = None
     try:
         with open(transcript_path, "rb") as fh:
             fh.seek(0, os.SEEK_END)
             fh.seek(max(0, fh.tell() - tail_bytes))
             lines = fh.read().decode("utf-8", "ignore").splitlines()
     except OSError:
-        return None
-    want = prompt.strip()
+        return None, "none"
+    newest = None
     for line in reversed(lines):
         try:
             rec = json.loads(line)
         except ValueError:
             continue
-        if rec.get("type") != "user" or "promptId" not in rec or _record_text(rec).strip() != want:
+        if rec.get("type") != "user" or "promptId" not in rec or _is_tool_result(rec):
             continue
-        kind = (rec.get("origin") or {}).get("kind")
-        if (kind in _GENERATED_KINDS or rec.get("turnOrigin") in _GENERATED_TURNS
-                or rec.get("scheduledTaskId") or rec.get("promptSource") == "system"):
-            return "generated"
-        return "unmarked"
-    return None
+        if newest is None:
+            newest = rec
+            _LAST_NEWEST[0] = str(rec.get("promptId") or "")
+            _LAST_NEWEST[1] = (rec.get("origin") or {}).get("kind") or rec.get("promptSource") or "-"
+        if prompt_id:
+            if rec.get("promptId") == prompt_id:
+                return _mark_of(rec), "id"
+            continue
+        if _record_text(rec).strip() == want:
+            return _mark_of(rec), "text"
+    return None, "none"
+
+
+def transcript_mark(transcript_path: str | None, prompt: str, tail_bytes: int = 262144, *,
+                    prompt_id: str | None = None, wait_s: float = 0.0,
+                    sleep=time.sleep, clock=time.monotonic) -> str | None:
+    """'generated' when Claude Code's transcript record for THIS prompt marks it
+    generated, 'unmarked' when the record is found without such a mark, None when no
+    record for this prompt is found.
+
+    T-5379 (010 msg 03b9b550): with `prompt_id` (the hook payload's, equal to the
+    record's promptId) the record is matched by id, never by text; without it, by exact
+    text as before. When nothing matches, the transcript is re-read until `wait_s` has
+    passed (the hook can run before the record is written). Every outcome is logged."""
+    if not transcript_path or (not prompt and not prompt_id):
+        return None
+    want = str(prompt or "").strip()
+    start = clock()
+    mark, by = _scan_transcript(transcript_path, want, prompt_id, tail_bytes)
+    reads = 1
+    while mark is None and wait_s > 0 and clock() - start < wait_s:
+        sleep(REREAD_STEP_S)
+        mark, by = _scan_transcript(transcript_path, want, prompt_id, tail_bytes)
+        reads += 1
+    _log_origin_lookup(mark, by, bool(prompt_id), reads, clock() - start, prompt_id)
+    return mark
+
+
+def _log_origin_lookup(mark, by: str, had_id: bool, reads: int, waited: float,
+                       prompt_id: str | None = None) -> None:
+    """T-5379: one line per lookup, so a human/inferred verdict can be traced to its
+    branch (none / unmarked / generated, matched by id or text). Never raises."""
+    try:
+        d = _project_root() / ".context" / "sidecar" / "receiver"   # gitignored, beside hook-errors.log
+        d.mkdir(parents=True, exist_ok=True)
+        with open(d / "origin-lookup.log", "a", encoding="utf-8") as fh:
+            fh.write(f"{datetime.now(timezone.utc).isoformat()} mark={mark or 'none'} by={by} "
+                     f"prompt_id={'yes' if had_id else 'no'} reads={reads} "
+                     f"waited_ms={int(waited * 1000)} "
+                     # T-5437 (010 msg 6a450593): ids, so a miss shows whether the hook's
+                     # prompt_id differs from the record's promptId or the record was late.
+                     f"hook_id={(prompt_id or '-')[:8]} newest_id={(_LAST_NEWEST[0] or '-')[:8]} "
+                     f"newest_kind={_LAST_NEWEST[1] or '-'}\n")
+    except Exception:
+        pass
 
 
 def classify_origin(hook_input: dict, interactive: bool | None) -> tuple[str, str | None]:
@@ -206,9 +304,13 @@ def classify_origin(hook_input: dict, interactive: bool | None) -> tuple[str, st
         prompt = str(hook_input.get("prompt") or "")
         if _is_doorbell(prompt):
             return "automated", "doorbell"
+        if _is_task_notification(prompt):
+            return "automated", "harness-mark"
         if interactive is False:
             return "automated", "non-interactive"
-        if transcript_mark(hook_input.get("transcript_path"), prompt) == "generated":
+        if transcript_mark(hook_input.get("transcript_path"), prompt,
+                           prompt_id=str(hook_input.get("prompt_id") or "") or None,
+                           wait_s=_reread_total()) == "generated":
             return "automated", "harness-mark"
         if interactive is True:
             return "human", "inferred"
@@ -394,7 +496,16 @@ def hook_reports(hook: str, hook_input: dict) -> dict | None:
 # ── enablement, errors, entry point ─────────────────────────────────────────────
 
 def _project_root() -> Path:
-    return Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
+    """The CONSUMER project root. CLAUDE_PROJECT_DIR (set by Claude Code for hooks), else the
+    sidecar's shared resolver `receiver._root()`: PROJECT_ROOT, the nearest ancestor of cwd with
+    `.framework.yaml`, the vendored `.agentic-framework` dir's parent, the framework root (T-5501).
+    Never bare `parents[2]`: in a vendored consumer that is `<project>/.agentic-framework`, so the
+    receiver (PROJECT_ROOT, no CLAUDE_PROJECT_DIR) read no `.framework.yaml` and no socket."""
+    env = os.environ.get("CLAUDE_PROJECT_DIR")
+    if env:
+        return Path(env)
+    from . import receiver   # lazy: hooks always carry CLAUDE_PROJECT_DIR, so the hot path skips it
+    return receiver._root()
 
 
 def _config(key: str) -> str:
@@ -451,6 +562,74 @@ def enabled() -> bool:
             _log_error("w1-guard")
         return False
     return True
+
+
+#: T-5351: one prompt_submit, sent only for the claim's origin, waits at most this long.
+W1_PROMPT_TIMEOUT_S = 0.25
+
+
+def w1_prompt_origin(hook_input: dict, timeout: float = W1_PROMPT_TIMEOUT_S) -> dict | None:
+    """T-5351 (010-termlink T-3694, operator ruling A): in a project running TermLink's own W1
+    sidecar hooks the adapter stays off (``enabled()`` is False), so the main claim would carry
+    no origin and, once origin reporting is on, be ignored (FCW-53). Behind
+    ``SIDECAR_W1_PROMPT_ORIGIN=1``, and only when W1 hooks run here and a socket is known, send
+    exactly ONE ``prompt_submit`` (no BUSY, nothing else) and return the claim's
+    ``{"origin", "basis", "kind": "prompt"}`` from the receiver's check. Any failure gives
+    origin ``unknown`` with a basis naming it, and one stderr line; never ``human`` by default.
+    None means the path does not apply: the claim stays exactly as today. Never raises."""
+    try:
+        if _config("SIDECAR_W1_PROMPT_ORIGIN") != "1":
+            return None
+        sock = socket_path()
+        if not sock or not w1_hook_files():
+            return None
+    except Exception:
+        return None
+    why = "error"
+    try:
+        agent = agent_id_for(sock)
+        if not agent:
+            why = "no-agent-id"
+            raise ValueError("cannot tell the sidecar's agent id from the socket name")
+        pid = _harness_pid()
+        reps = reports_for("prompt", hook_input, agent_id=agent, clock=Clock(), harness_pid=pid,
+                           interactive=_interactive(pid))
+        rep = next(r for r in reps if r.get("event") == "prompt_submit")
+        try:
+            reply = _exchange(sock, encode(rep), timeout)
+            if _old_sidecar_refusal(reply) and any(f in rep for f in ORDER_FIELDS):
+                reply = _exchange(sock, encode({k: v for k, v in rep.items() if k not in ORDER_FIELDS}),
+                                  timeout)
+        except (FileNotFoundError, ConnectionRefusedError):
+            why = "no-socket"
+            raise
+        except (socket.timeout, TimeoutError):
+            why = "timeout"
+            raise
+        except ValueError:
+            why = "malformed-reply"
+            raise
+        _log_reply(rep, reply)
+        if not isinstance(reply, dict):
+            why = "malformed-reply"
+            raise ValueError(f"reply is not an object: {type(reply).__name__}")
+        if reply.get("ok") is not True or reply.get("dropped"):
+            why = "refused"
+            raise ValueError(f"receiver did not apply the report: {str(reply.get('ignored') or reply.get('error') or reply)[:120]}")
+        o = reply.get("origin_checked")
+        if o not in VALID_ORIGIN:
+            why = "malformed-reply"
+            raise ValueError(f"reply has no valid origin_checked: {o!r}")
+        return {"origin": o, "basis": reply.get("basis_checked") if o != "unknown" else None,
+                "kind": "prompt"}
+    except Exception as e:
+        _log_error(f"w1-origin {why}")
+        try:
+            sys.stderr.write(f"sidecar: w1-origin {why}: {str(e)[:160] or type(e).__name__}; "
+                             "main claim carries origin unknown\n")
+        except Exception:
+            pass
+        return {"origin": "unknown", "basis": f"w1-origin: {why}", "kind": "prompt"}
 
 
 def agent_id_for(sock_path: str) -> str | None:

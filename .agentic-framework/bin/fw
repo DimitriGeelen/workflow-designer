@@ -885,6 +885,8 @@ do_vendor() {
         # aef-* list on purpose: an explicit list drifts silently the first time a
         # seventh map is added, which is the exact shape of the bug this task
         # fixes. Naming the drafts instead means new aef-* maps vendor themselves.
+        # (Superseded by T-5415 below: a map ships only when it is marked
+        # scope="framework"; a new map stays home until someone marks it.)
         # (636K of drafts excluded, 196K of aef maps shipped.)
         # T-2989 removed a sibling line here that named `t2584-scratch`
         # explicitly. It was a scratch artefact carrying a deliberately dangling
@@ -896,6 +898,17 @@ do_vendor() {
         # `draft-*` rather than adding a line back.
         ".context/designer/projects/draft-*"
     )
+    # T-5415: the map decides, not its name. Only maps whose latest version says
+    # <aef:workflowMeta scope="framework"> ship; unmarked or `project` maps (e.g.
+    # aef-github-pr-intake, about developing AEF itself) stay home. Scope agreed
+    # with 832 (T-1519 / T-1528, designer 0.52.0). The draft-* line above stays as
+    # a floor: if the helper cannot run, drafts still never ship.
+    local _scope_py="$vendor_source/lib/designer_scope.py" _home_map
+    if [ -f "$_scope_py" ] && command -v python3 >/dev/null 2>&1; then
+        while IFS= read -r _home_map; do
+            [ -n "$_home_map" ] && excludes+=(".context/designer/projects/$_home_map")
+        done < <(python3 "$_scope_py" stay-home "$vendor_source/.context/designer/projects" 2>/dev/null)
+    fi
 
     # T-3850: consumer-local protection. The copy below mirrors each include
     # with rsync --delete (or rm -rf + cp), which deleted every file a consumer
@@ -925,6 +938,8 @@ do_vendor() {
         # Run from a private copy: the copy below may replace (or delete) the
         # very lib/ the helper was found in when bin/fw runs from the target.
         cp "$_vp_py" "$_vp_dir/vendor_preserve.py" && _vp_py="$_vp_dir/vendor_preserve.py"
+        # T-5259: the extensions reporter, from the same private copy for the same reason.
+        [ -f "$(dirname "$_vp_cand")/extensions.py" ] && cp "$(dirname "$_vp_cand")/extensions.py" "$_vp_dir/extensions.py"
         printf '%s\n' "${includes[@]}" > "$_vp_dir/includes"
         printf '%s\n' "${excludes[@]}" > "$_vp_dir/excludes"
         local -a _vp_args=(--source "$vendor_source" --target "$target"
@@ -1001,6 +1016,15 @@ do_vendor() {
                     fi
                 fi
             done
+        fi
+        # T-5500: what the real run would do with a stray .agentic-framework/CLAUDE.md.
+        local _vcm_py=""
+        for _vcm_py in "${FW_BIN_DIR:-$FRAMEWORK_ROOT/bin}/../lib/vendored_claude_md.py" \
+                "$FRAMEWORK_ROOT/lib/vendored_claude_md.py" "$vendor_source/lib/vendored_claude_md.py" ""; do
+            [ -n "$_vcm_py" ] && [ -f "$_vcm_py" ] && break
+        done
+        if [ -n "$_vcm_py" ] && command -v python3 >/dev/null 2>&1; then
+            python3 "$_vcm_py" --source "$vendor_source" --target "$target" --dry-run || true
         fi
         echo ""
         echo "Would exclude: .git, .context, .tasks/{active,completed}, .fabric, install.sh"
@@ -1150,7 +1174,7 @@ do_vendor() {
                     echo -e "  ${GREEN}✓${NC} pruned superseded designer file $(basename "$_vd_old")"
                 done
             elif [ -n "$_vd_rel" ]; then
-                echo -e "  ${YELLOW}⊘${NC} $_vd_rel ($_vd_what absent at source — run: fw designer sync --from-tag)"
+                echo -e "  ${YELLOW}⊘${NC} $_vd_rel ($_vd_what absent at source — run: $(_emit_user_command "designer sync --from-tag"))"
             fi
         done
     fi
@@ -1260,6 +1284,19 @@ UPSTREAM
     # because that call routed straight into the broken copy. Only `rm -rf`
     # recovered it. Copying it here inverts the window: everything a working
     # framework needs is on disk before anything claims one is.
+    # T-5500: a stray .agentic-framework/CLAUDE.md is in no include, so nothing
+    # refreshed it — 150 read a v1.3.0 copy as current governance. Replace a
+    # framework-shipped copy with a pointer; move a possibly-edited one aside, named.
+    local _vcm_py=""
+    for _vcm_py in "${FW_BIN_DIR:-$FRAMEWORK_ROOT/bin}/../lib/vendored_claude_md.py" \
+            "$FRAMEWORK_ROOT/lib/vendored_claude_md.py" "$vendor_source/lib/vendored_claude_md.py" ""; do
+        [ -n "$_vcm_py" ] && [ -f "$_vcm_py" ] && break
+    done
+    if [ -n "$_vcm_py" ] && command -v python3 >/dev/null 2>&1; then
+        python3 "$_vcm_py" --source "$vendor_source" --target "$target" \
+            || echo -e "  ${YELLOW}WARN${NC}  .agentic-framework/CLAUDE.md check failed (T-5500)" >&2
+    fi
+
     if [ -e "$vendor_source/FRAMEWORK.md" ]; then
         # T-4740: via a temp file + cmp, so an unchanged sentinel keeps its mtime.
         _vendor_write_if_changed "$dest/FRAMEWORK.md" < "$vendor_source/FRAMEWORK.md" || return 1
@@ -1277,6 +1314,8 @@ UPSTREAM
         {
             printf '%s\n' VERSION .fw-not-a-project .gitignore FRAMEWORK.md
             if [ -n "${_vendor_origin:-}" ]; then printf '%s\n' .upstream; fi
+            # T-5500: the CLAUDE.md pointer is the vendor's own file.
+            if head -1 "$dest/CLAUDE.md" 2>/dev/null | grep -q 'fw-vendor-stub: T-5500'; then printf '%s\n' CLAUDE.md; fi
             # T-4909: every pinned file (build and validator). Since T-4836 made the copy
             # loop handle two keys, the single $_vd_rel held only the LAST one (empty when
             # the pin has no validator_path), so the build dropped out of the stamp.
@@ -1287,6 +1326,11 @@ UPSTREAM
         # ACTION REQUIRED block mid-log; keep a copy to repeat as the last thing.
         if [ "$_vp_post_rc" -eq 4 ] || [ "$_vp_post_rc" -eq 5 ]; then
             _vp_action=$(python3 "$_vp_py" report --target "$target" 2>&1) || true
+        fi
+        # T-5259: name the registered project extensions this vendor kept. The
+        # register is project-owned (.framework-extensions.yaml, never written here).
+        if [ -f "$target/.framework-extensions.yaml" ] && [ -f "$_vp_dir/extensions.py" ]; then
+            python3 "$_vp_dir/extensions.py" kept --target "$target" || true
         fi
         rm -rf "$_vp_dir"
         if [ "$_vp_post_rc" -ne 0 ] && [ "$_vp_post_rc" -ne 4 ] && [ "$_vp_post_rc" -ne 5 ]; then
@@ -1328,6 +1372,8 @@ UPSTREAM
             printf '%s\n' VERSION .fw-not-a-project .gitignore FRAMEWORK.md
             if [ -n "${_vendor_origin:-}" ] && [ -f "$dest/.upstream" ]; then printf '%s\n' .upstream; fi
             if [ -f "$dest/.fw-vendor-stamp.json" ]; then printf '%s\n' .fw-vendor-stamp.json; fi
+            # T-5500: the CLAUDE.md pointer is the vendor's own file.
+            if head -1 "$dest/CLAUDE.md" 2>/dev/null | grep -q 'fw-vendor-stub: T-5500'; then printf '%s\n' CLAUDE.md; fi
         } > "$_vis_manifest"
         local _vis_rc=0
         fw_vendor_check_visibility "$dest" "$target" "$vendor_source" "$_vis_manifest" || _vis_rc=$?
@@ -1728,6 +1774,16 @@ source "$FW_LIB_DIR/compat.sh" 2>/dev/null || true
 # cannot order it and must not be re-derived per site.
 source "$FW_LIB_DIR/version-relation.sh" 2>/dev/null || true
 
+# --- Printed fw command builder (T-5303, T-5304) ---
+# Every command bin/fw PRINTS for a person or agent goes through _emit_user_command
+# (`cd <root> && <fw path> <args>`). Side-effect free, so it is sourced here even
+# though lib/paths.sh (which also sources it) cannot be.
+source "$FW_LIB_DIR/fw-command.sh" 2>/dev/null || true
+if ! declare -F _emit_user_command >/dev/null; then   # lib older than bin/fw
+    _fw_cmd() { if [ -f "${1:-$PROJECT_ROOT}/FRAMEWORK.md" ]; then echo bin/fw; else echo .agentic-framework/bin/fw; fi; }
+    _emit_user_command() { printf 'cd %s && %s%s\n' "$PROJECT_ROOT" "$(_fw_cmd)" "${1:+ $1}"; }
+fi
+
 # --- Help ---
 
 show_help() {
@@ -1799,6 +1855,8 @@ show_help() {
     echo -e "  ${GREEN}ask${NC} <query>           Query project knowledge (RAG search)"
     echo -e "  ${GREEN}docs${NC} <cmd>            Documentation lookup (article, show)"
     echo -e "  ${GREEN}enforcement${NC} <cmd>     Enforcement baseline (status, baseline)"
+    # T-5394/T-5399: the MCP egress gate's verb shipped without a help entry (help-router-parity red at pre-push).
+    echo -e "  ${GREEN}egress${NC} <cmd>          MCP egress gate (status, list, classify, audit; approve is operator-only)"
     echo -e "  ${GREEN}fabric${NC} <cmd>          Component Fabric (overview, deps, impact, search, drift, register)"
     # T-2836: the 20 entries added across this function dispatched fine but had no
     # help entry, so `fw help` — the one place an operator or onboarding agent looks
@@ -1841,8 +1899,10 @@ show_help() {
     echo -e "  ${GREEN}init${NC} [dir]           Bootstrap a new project (auto-detects interactive mode)"
     echo -e "  ${GREEN}update${NC}               Update framework (vendored or global) to latest version"
     echo -e "  ${GREEN}vendor${NC}               Copy framework into project .agentic-framework/ (full isolation)"
+    echo -e "  ${GREEN}extension${NC} <cmd>       Project extensions register: add|remove (operator only), list (T-5259)"
     echo -e "  ${GREEN}hook${NC} <name>          Run a framework hook (used by .claude/settings.json)"
     echo -e "  ${GREEN}hook-enable${NC} <args>   Register a hook in .claude/settings.json (idempotent)"
+    echo -e "  ${GREEN}hook-wiring${NC} propose  Prepare a hook wiring change as an operator runme (T-5403)"
     echo -e "  ${GREEN}upgrade${NC} [dir]        Sync framework improvements to consumer project"
     echo -e "  ${GREEN}consumer-recover${NC} <host> [path]  Recover legacy vendored consumer (pre-T-2232). Dry-run default; --apply executes."
     echo -e "  ${YELLOW}setup${NC} [dir]          Deprecated — alias for init"
@@ -2054,6 +2114,21 @@ _doctor_killed_report() {
     exit 143
 }
 
+# T-5472 (T-5455 GO): name an inherited login selector in this shell's environment.
+# Presence only (${V+x}) — a value is never read, printed, logged or hashed. Prints the
+# WARN block and returns 0 when one is present; silent, returns 1 otherwise.
+_doctor_auth_selector_check() {
+    local _v _found=""
+    for _v in CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN; do
+        [ -n "${!_v+x}" ] && _found="$_found${_found:+, }$_v"
+    done
+    [ -n "$_found" ] || return 1
+    echo -e "  ${YELLOW}WARN${NC}  Login selector inherited from the environment: $_found (overrides the stored /login)"
+    echo -e "         A running claude-fw passes it to every relaunch until a newer /login exists or the wrapper restarts (T-5472)."
+    echo -e "         FW_CFW_KEEP_AUTH_ENV=1 keeps it even after a newer /login."
+    return 0
+}
+
 do_doctor() {
     # T-2452/F6: --quick — project-only fast mode. Skips the slow host/network
     # probes (mirror divergence ls-remote, litellm/ollama/watchtower curls,
@@ -2223,7 +2298,7 @@ do_doctor() {
         case "$_vtp_state" in
             behind)
                 echo -e "  ${RED}FAIL${NC}  VERSION ($_vtp_ver) is BELOW the latest release tag (v$_vtp_tagver) — tag is canonical (T-3242)"
-                echo -e "         Fix: echo $_vtp_tagver > $FRAMEWORK_ROOT/VERSION   (or cut a release: bin/fw release tag-and-release)"
+                echo -e "         Fix: echo $_vtp_tagver > $FRAMEWORK_ROOT/VERSION   (or cut a release: $(_emit_user_command "release tag-and-release"))"
                 issues=$((issues + 1))
                 ;;
             ok)
@@ -2334,14 +2409,14 @@ do_doctor() {
     if [ -f "$hooks_dir/commit-msg" ] && grep -q "Task Reference" "$hooks_dir/commit-msg" 2>/dev/null; then
         echo -e "  ${GREEN}OK${NC}  Git commit-msg hook"
     else
-        echo -e "  ${YELLOW}WARN${NC}  Git commit-msg hook not installed (run: fw git install-hooks)"
+        echo -e "  ${YELLOW}WARN${NC}  Git commit-msg hook not installed (run: $(_emit_user_command "git install-hooks"))"
         warnings=$((warnings + 1))
     fi
 
     if [ -f "$hooks_dir/pre-push" ] && grep -q "audit" "$hooks_dir/pre-push" 2>/dev/null; then
         echo -e "  ${GREEN}OK${NC}  Git pre-push hook"
     else
-        echo -e "  ${YELLOW}WARN${NC}  Git pre-push hook not installed (run: fw git install-hooks)"
+        echo -e "  ${YELLOW}WARN${NC}  Git pre-push hook not installed (run: $(_emit_user_command "git install-hooks"))"
         warnings=$((warnings + 1))
     fi
 
@@ -2407,7 +2482,7 @@ do_doctor() {
         lf_warns=$(echo "$lf_out" | grep -c "\[WARN\]"  || true)
         if [ "$lf_blocks" -gt 0 ]; then
             echo -e "  ${YELLOW}WARN${NC}  Large-file gate: $lf_blocks tracked file(s) above block threshold"
-            echo -e "         Run: bin/fw doctor large-files   (or untrack + .gitignore)"
+            echo -e "         Run: $(_emit_user_command "doctor large-files")   (or untrack + .gitignore)"
             warnings=$((warnings + 1))
         elif [ "$lf_warns" -gt 0 ]; then
             echo -e "  ${CYAN}INFO${NC}  Large-file gate: $lf_warns tracked file(s) above warn threshold (under block)"
@@ -2456,7 +2531,7 @@ do_doctor() {
             echo -e "  ${GREEN}OK${NC}  Handover LATEST.md resolves to $(readlink "$latest_link" 2>/dev/null || echo 'a file')"
         else
             _doctor_warn_host "Handover LATEST.md is dangling (target missing): $(readlink "$latest_link" 2>/dev/null || echo '?')"
-            echo -e "         Repoint to the newest real handover or regenerate: fw handover --commit"
+            echo -e "         Repoint to the newest real handover or regenerate: $(_emit_user_command "handover --commit")"
         fi
     fi
 
@@ -2481,7 +2556,7 @@ do_doctor() {
         if echo "$last_ho_line" | grep -q "FAILED"; then
             _doctor_warn_host "Last $last_ho_src FAILED — memory capture is broken; the next compaction/restart will reinject a stale handover"
             echo -e "         Cause: $last_ho_line"
-            echo -e "         Recover: fw handover --no-commit   (repoints LATEST.md to a fresh capture)"
+            echo -e "         Recover: $(_emit_user_command "handover --no-commit")   (repoints LATEST.md to a fresh capture)"
         elif [ -n "$last_ho_line" ]; then
             echo -e "  ${GREEN}OK${NC}  Last auto-handover succeeded ($last_ho_src)"
         fi
@@ -2622,7 +2697,7 @@ for kind, path in broken_list:
                 [ -n "$hb_kind" ] && echo -e "        missing: $hb_path"
             done <<< "$hook_broken_lines"
             if echo "$hook_broken_lines" | grep -q '^fw '; then
-                echo -e "        Run: fw upgrade (regenerates hooks with portable paths)"
+                echo -e "        Run: $(_emit_user_command "upgrade") (regenerates hooks with portable paths)"
             fi
             if echo "$hook_broken_lines" | grep -q '^file '; then
                 echo -e "        Fix: create the missing script, or correct or remove that hook in .claude/settings.json (fw upgrade does not manage project hooks)"
@@ -2630,12 +2705,12 @@ for kind, path in broken_list:
             issues=$((issues + 1))
         elif [ "${hook_stale:-0}" -gt 0 ]; then
             echo -e "  ${YELLOW}WARN${NC}  Hook path isolation: $hook_stale/$hook_total hooks use hardcoded paths (works here, breaks on clone)"
-            echo -e "        Run: fw upgrade (migrates to portable 'fw hook' format)"
+            echo -e "        Run: $(_emit_user_command "upgrade") (migrates to portable 'fw hook' format)"
             warnings=$((warnings + 1))
         elif [ "${hook_nonportable:-0}" -gt 0 ]; then
             echo -e "  ${YELLOW}WARN${NC}  Hook path portability: $hook_nonportable/$hook_total hooks hardcode this host's checkout path (governance is OFF on any other host)"
             echo -e "        Expected: \${CLAUDE_PROJECT_DIR}/bin/fw hook <name>  (absolute after expansion, host-portable)"
-            echo -e "        Run: fw upgrade (regenerates hooks from the fixed generator), then fw enforcement baseline"
+            echo -e "        Run: $(_emit_user_command "upgrade") (regenerates hooks from the fixed generator), then $(_fw_cmd) enforcement baseline"
             warnings=$((warnings + 1))
         elif [ "${hook_total:-0}" -ge 10 ]; then
             echo -e "  ${GREEN}OK${NC}  Hook path validation: $hook_total hooks, all portable"
@@ -2686,7 +2761,7 @@ print('|'.join(f'{e}:{n}' for e, n in overlap))
             fi
         fi
     else
-        echo -e "  ${YELLOW}WARN${NC}  No .claude/settings.json found (run: fw init)"
+        echo -e "  ${YELLOW}WARN${NC}  No .claude/settings.json found (run: $(_emit_user_command "init"))"
         warnings=$((warnings + 1))
     fi
 
@@ -2715,18 +2790,18 @@ print('|'.join(f'{e}:{n}' for e, n in overlap))
             # nothing about path resolution, so it is a WARN, never a FAIL.
             hex_undet=$(echo "$hook_exercise" | head -1 | cut -s -d'|' -f3)
             if [ "${hex_fail:-0}" -gt 0 ]; then
-                echo -e "  ${RED}FAIL${NC}  Hook exercise from /tmp: $hex_fail/$hex_total hook(s) failed to resolve"
+                echo -e "  ${RED}FAIL${NC}  Hook exercise from /tmp: $hex_fail/$hex_total PreToolUse/PostToolUse hook(s) failed to resolve"
                 echo "$hook_exercise" | grep '^FAIL|' | while IFS='|' read -r _ event tag reason; do
                     echo -e "        ${RED}x${NC} $event/$tag - $reason"
                 done
-                echo -e "        Run: fw upgrade (regenerates hook paths to absolute form)"
+                echo -e "        Run: $(_emit_user_command "upgrade") (regenerates hook paths to absolute form)"
                 issues=$((issues + 1))
             elif [ "${hex_undet:-0}" -gt 0 ]; then
-                echo -e "  ${YELLOW}WARN${NC}  Hook exercise from /tmp: $hex_undet/$hex_total hook(s) not determined (timed out); none failed to resolve"
+                echo -e "  ${YELLOW}WARN${NC}  Hook exercise from /tmp: $hex_undet/$hex_total PreToolUse/PostToolUse hook(s) not determined (timed out); none failed to resolve"
                 echo "$hook_exercise" | grep '^TIMEOUT|' | while IFS='|' read -r _ event tag reason; do
                     echo -e "        ${YELLOW}?${NC} $event/$tag - $reason"
                 done
-                echo -e "        Host under load? Re-run fw doctor; HOOK_EXERCISE_TIMEOUT=<s> raises the per-hook budget"
+                echo -e "        Host under load? Re-run $(_emit_user_command "doctor"); HOOK_EXERCISE_TIMEOUT=<s> raises the per-hook budget"
                 warnings=$((warnings + 1))
             elif [ "${hex_total:-0}" -gt 0 ]; then
                 # T-2714 (OBS-110): name the scope. The probe deliberately covers
@@ -2768,7 +2843,7 @@ print('|'.join(f'{e}:{n}' for e, n in overlap))
         if [ "${bypassing_count:-0}" = "0" ]; then
             echo -e "  ${GREEN}OK${NC}  Plugin task-awareness"
         else
-            echo -e "  ${YELLOW}WARN${NC}  $bypassing_count plugin skill(s) may bypass task-first rule (run: fw plugin-audit)"
+            echo -e "  ${YELLOW}WARN${NC}  $bypassing_count plugin skill(s) may bypass task-first rule (run: $(_emit_user_command "plugin-audit"))"
             warnings=$((warnings + 1))
         fi
     else
@@ -2819,7 +2894,7 @@ print('|'.join(f'{e}:{n}' for e, n in overlap))
                    grep -cE "(npm exec.*(mcp|context7|playwright))|(node .*(mcp|context7))" || echo 0)
     orphan_count=$(echo "$orphan_count" | tr -d '[:space:]')
     if [ "$orphan_count" -gt 0 ]; then
-        _doctor_warn_host "$orphan_count orphaned MCP process(es) detected — run 'fw mcp reap'"
+        _doctor_warn_host "$orphan_count orphaned MCP process(es) detected — run: $(_emit_user_command "mcp reap")"
     else
         echo -e "  ${GREEN}OK${NC}  No orphaned MCP processes"
     fi
@@ -2847,7 +2922,7 @@ print(f'{total}|{\",\".join(missing)}')
         mcp_total=$(echo "$mcp_check" | cut -d'|' -f1)
         mcp_missing=$(echo "$mcp_check" | cut -d'|' -f2)
         if [ -n "$mcp_missing" ] && [ "$mcp_missing" != "parse-error" ]; then
-            echo -e "  ${YELLOW}WARN${NC}  .mcp.json missing recommended servers: $mcp_missing (run: fw upgrade)"
+            echo -e "  ${YELLOW}WARN${NC}  .mcp.json missing recommended servers: $mcp_missing (run: $(_emit_user_command "upgrade"))"
             warnings=$((warnings + 1))
         elif [ "$mcp_missing" = "parse-error" ]; then
             echo -e "  ${YELLOW}WARN${NC}  .mcp.json exists but failed to parse"
@@ -2856,7 +2931,7 @@ print(f'{total}|{\",\".join(missing)}')
             echo -e "  ${GREEN}OK${NC}  .mcp.json ($mcp_total MCP server(s) configured)"
         fi
     else
-        echo -e "  ${YELLOW}WARN${NC}  No .mcp.json found (run: fw upgrade to create)"
+        echo -e "  ${YELLOW}WARN${NC}  No .mcp.json found (run: $(_emit_user_command "upgrade") to create)"
         warnings=$((warnings + 1))
     fi
 
@@ -2879,7 +2954,7 @@ print(f'{total}|{\",\".join(missing)}')
         _doctor_absent_ok "Playwright MCP server"
     else
         echo -e "  ${YELLOW}WARN${NC}  Playwright MCP server not in .mcp.json"
-        echo -e "         Run: fw upgrade  # auto-adds the MCP block"
+        echo -e "         Run: $(_emit_user_command "upgrade")  # auto-adds the MCP block"
         warnings=$((warnings + 1))
     fi
 
@@ -2892,7 +2967,7 @@ print(f'{total}|{\",\".join(missing)}')
             link_target=$(readlink -f "$local_fw" 2>/dev/null || echo "")
             if [[ "$link_target" == *".agentic-framework/bin/fw"* ]]; then
                 _doctor_warn_host "Global install: ~/.local/bin/fw symlinks to stale $global_dir"
-                echo -e "         Migrate: run install.sh or fw upgrade (installs project-detecting shim)"
+                echo -e "         Migrate: run install.sh or $(_emit_user_command "upgrade") (installs project-detecting shim)"
             else
                 echo -e "  ${GREEN}OK${NC}  fw shim installed (global install at $global_dir is unused)"
             fi
@@ -2962,7 +3037,7 @@ else:
         _bvp_rows=$(fw_bvp_unscorable_drivers "$PROJECT_ROOT" 2>/dev/null) && _bvp_rc=0 || _bvp_rc=$?  # T-3837: set -e
         if [ "$_bvp_rc" -eq 2 ]; then
             echo -e "  ${YELLOW}WARN${NC}  BVP driver scorability scan did not run"
-            echo -e "         Run: bin/fw bvp driver --validate-scoring <file>  (estimator unimportable or policy YAML broken)"
+            echo -e "         Run: $(_emit_user_command "bvp driver --validate-scoring <file>")  (estimator unimportable or policy YAML broken)"
             warnings=$((warnings + 1))
         elif [ "$_bvp_rc" -eq 0 ] && [ -n "$_bvp_rows" ]; then
             _bvp_n=$(printf '%s\n' "$_bvp_rows" | grep -c .)
@@ -2970,11 +3045,35 @@ else:
             printf '%s\n' "$_bvp_rows" | while IFS=$'\t' read -r _d_id _d_name _d_src _d_reason; do
                 [ -n "$_d_id" ] && echo -e "         $_d_id ($_d_src) — $_d_reason"
             done
-            echo -e "         Give one a mechanism: bin/fw bvp driver --validate-scoring <file> (schema: policy/value-drivers.yaml header, T-3428)"
+            echo -e "         Give one a mechanism: $(_emit_user_command "bvp driver --validate-scoring <file>") (schema: policy/value-drivers.yaml header, T-3428)"
             warnings=$((warnings + 1))
         elif [ "$_bvp_rc" -eq 0 ]; then
             echo -e "  ${GREEN}OK${NC}  BVP drivers: every active free and arc-scoped driver is scorable"
         fi
+    fi
+
+    # Check: BVP sweep starved by dirty task files (T-5490, Ring20 msg 904e9a20)
+    # + ranked tasks with no cost, split by reason (T-5492, T-5489 GO option A).
+    # Mirrors agents/audit/audit.sh:check_bvp_cost_health; one decision point,
+    # lib/bvp_cost_health.py. WARN-only; each check silent when it has nothing.
+    local _bch_lib="${FRAMEWORK_ROOT:-$PROJECT_ROOT}/lib/bvp_cost_health.py"
+    if [ -f "$_bch_lib" ]; then
+        local _bch_chk _bch_task _bch_rows _bch_lvl _bch_sum _bch_det _bch_fix
+        for _bch_chk in sweep uncosted; do
+            case "$_bch_chk" in sweep) _bch_task=T-5490 ;; *) _bch_task=T-5492 ;; esac
+            _bch_rows=$(python3 "$_bch_lib" "$_bch_chk" "$PROJECT_ROOT" 2>/dev/null) || _bch_rows=""
+            while IFS=$'\t' read -r _bch_lvl _bch_sum _bch_det _bch_fix; do
+                [ -z "$_bch_lvl" ] && continue
+                if [ "$_bch_lvl" = "WARN" ]; then
+                    echo -e "  ${YELLOW}WARN${NC}  $_bch_sum"
+                    [ -n "$_bch_det" ] && echo -e "         $_bch_det"
+                    echo -e "         Fix: $_bch_fix ($_bch_task)"
+                    warnings=$((warnings + 1))
+                else
+                    echo -e "  ${GREEN}OK${NC}  $_bch_sum"
+                fi
+            done <<< "$_bch_rows"
+        done
     fi
 
     # Check: arc driver reviewer records (T-3429, D-586)
@@ -3027,13 +3126,37 @@ PY
                     printf '%s\n' "$_adr_rows" | while IFS=$'\t' read -r _adr_f _adr_name _adr_why; do
                         [ -n "$_adr_name" ] && echo -e "         $_adr_name (.context/arcs/$_adr_f) — $_adr_why"
                     done
-                    echo -e "         Run: bin/fw arc review-driver <arc> \"<name>\" --dry-run  (T-3429, D-586)"
+                    echo -e "         Run: $(_emit_user_command "arc review-driver <arc> \"<name>\" --dry-run")  (T-3429, D-586)"
                     warnings=$((warnings + 1))
                 else
                     echo -e "  ${GREEN}OK${NC}  Arc driver reviewer records: $_adr_total scoped driver(s), every reviewer-approved one carries its verdict"
                 fi
             fi
         fi
+    fi
+
+    # Check: reviewer seat health (T-5450, T-5444 Safeguard 4)
+    # Lists each review kind seat health (T-5449) set aside: reason, since, probe due.
+    # WARN-only (a set-aside seat is the rule working); read-only; fail-soft — a
+    # missing module or an exception is one WARN, never a crash or a silent OK.
+    # Silent when the project has no review ledger.
+    if [ -f "$PROJECT_ROOT/.context/reviews/review-dispatches.jsonl" ]; then
+        local _rsh_out _rsh_lvl _rsh_txt
+        if [ -f "$FRAMEWORK_ROOT/lib/review_seat_doctor.py" ]; then
+            _rsh_out=$(cd "$PROJECT_ROOT" && python3 "$FRAMEWORK_ROOT/lib/review_seat_doctor.py" "$PROJECT_ROOT" 2>&1) \
+                || _rsh_out="WARN	Reviewer seat health: check exited non-zero: $(printf '%s' "$_rsh_out" | tail -1)"
+        else
+            _rsh_out="WARN	Reviewer seat health: lib/review_seat_doctor.py missing — older vendored copy? run fw upgrade"
+        fi
+        [ -n "$_rsh_out" ] || _rsh_out="WARN	Reviewer seat health: check printed nothing — seat state unknown"
+        while IFS=$'\t' read -r _rsh_lvl _rsh_txt; do
+            case "$_rsh_lvl" in
+                OK)   echo -e "  ${GREEN}OK${NC}  $_rsh_txt" ;;
+                WARN) echo -e "  ${YELLOW}WARN${NC}  $_rsh_txt"; warnings=$((warnings + 1)) ;;
+                INFO) echo -e "         $_rsh_txt" ;;
+                *)    if [ -n "$_rsh_lvl" ]; then echo -e "         $_rsh_lvl $_rsh_txt"; fi ;;
+            esac
+        done <<<"$_rsh_out"
     fi
 
     # Check: fabric card quality (T-3430, OBS-464)
@@ -3056,7 +3179,7 @@ PY
             else
                 echo -e "  ${YELLOW}WARN${NC}  Fabric: $_fab_total under-populated card(s)"
                 echo -e "         TODO purpose: $_fab_todo, unknown subsystem: $_fab_unknown, no edges: $_fab_noedges"
-                echo -e "         Run: bin/fw fabric enrich --describe-only  (then: bin/fw fabric drift)"
+                echo -e "         Run: $(_emit_user_command "fabric enrich --describe-only")  (then: $(_fw_cmd) fabric drift)"
                 warnings=$((warnings + 1))
             fi
         fi
@@ -3095,17 +3218,17 @@ PY
         _del_facts=$(PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="${FRAMEWORK_ROOT:-$PROJECT_ROOT}" \
                      PYTHONPATH="${FRAMEWORK_ROOT:-$PROJECT_ROOT}" \
                      FW_DELEGATION_SURFACE_WARN="$_del_thr" \
-                     python3 -m lib.delegation_cli surface --facts 2>/dev/null || true)
+                     python3 "${FRAMEWORK_ROOT:-$PROJECT_ROOT}/lib/run_module.py" lib.delegation_cli surface --facts 2>/dev/null || true)
         if [ -n "$_del_facts" ]; then
             IFS=$'\t' read -r _del_level _del_rc _del_rj _del_as _del_oo _del_tasks _del_thr _del_list <<< "$_del_facts"
             if [ "${_del_level:-}" = "WARN" ]; then
                 echo -e "  ${YELLOW}WARN${NC}  Delegation surface: 0 reviewer-closeable or reviewer-judges criteria while $_del_oo are operator-only (threshold $_del_thr)"
                 echo -e "         $_del_tasks active task(s) with open Human criteria — the D-626 delegation reaches nothing"
-                echo -e "         Run: bin/fw reviewer surface"
+                echo -e "         Run: $(_emit_user_command "reviewer surface")"
                 warnings=$((warnings + 1))
             elif [ -n "${_del_level:-}" ]; then
                 echo -e "  ${GREEN}OK${NC}  Delegation surface: reviewer-closeable $_del_rc, reviewer-judges $_del_rj, agent-self $_del_as, operator-only $_del_oo (across $_del_tasks active task(s))"
-                [ -n "${_del_list:-}" ] && echo -e "         delegable now: $_del_list — bin/fw task delegate <id> --dry-run"
+                [ -n "${_del_list:-}" ] && echo -e "         delegable now: $_del_list — $(_emit_user_command "task delegate <id> --dry-run")"
             fi
         fi
     fi
@@ -3122,12 +3245,12 @@ PY
     if [ -f "$_um_cli" ] && [ -d "$PROJECT_ROOT/.tasks/active" ]; then
         local _um_facts _um_count
         _um_facts=$(PROJECT_ROOT="$PROJECT_ROOT" PYTHONPATH="${FRAMEWORK_ROOT:-$PROJECT_ROOT}" \
-                    python3 -m lib.unclosable_misfiled scan --facts 2>/dev/null || true)
+                    python3 "${FRAMEWORK_ROOT:-$PROJECT_ROOT}/lib/run_module.py" lib.unclosable_misfiled scan --facts 2>/dev/null || true)
         if [ -n "$_um_facts" ]; then
             IFS=$'\t' read -r _um_count _ <<< "$_um_facts"
             if [ "${_um_count:-0}" -gt 0 ] 2>/dev/null; then
                 echo -e "  ${CYAN}INFO${NC}  Unclosable-misfiled: $_um_count active task(s) — owner:human, no Human criteria, all Agent ACs ticked"
-                echo -e "         Run: bin/fw review-queue  (READY TO CLOSE section — per-task evidence, one command each)"
+                echo -e "         Run: $(_emit_user_command "review-queue")  (READY TO CLOSE section — per-task evidence, one command each)"
             fi
         fi
     fi
@@ -3319,13 +3442,13 @@ PY
     local _pp_src="$PROJECT_ROOT/policy/proxy-policy.yaml"
     if [ -f "$_pp_src" ]; then
         local _pp_state
-        _pp_state=$(PYTHONPATH="$FRAMEWORK_ROOT" python3 -c "import lib.govd_policy as p; print(p.drift_status('$_pp_src')['state'])" 2>/dev/null || echo "err")
+        _pp_state=$(PYTHONPATH="$FRAMEWORK_ROOT" python3 -c "import sys; sys.path.insert(0, '$FRAMEWORK_ROOT'); import lib.govd_policy as p; print(p.drift_status('$_pp_src')['state'])" 2>/dev/null || echo "err")
         case "$_pp_state" in
             ok)            echo -e "  ${GREEN}OK${NC}  proxy-policy deployed copy matches source" ;;
             drift)         echo -e "  ${YELLOW}WARN${NC}  proxy-policy.yaml edited but not installed"
-                           echo -e "         Run: sudo fw policy install   (Lock-1 Part 1, root)"
+                           echo -e "         Run: cd $(_fw_quote_word "$PROJECT_ROOT") && sudo $(_fw_cmd) policy install   (Lock-1 Part 1, root)"
                            warnings=$((warnings + 1)) ;;
-            not_installed) echo -e "  ${CYAN}SKIP${NC}  proxy-policy not installed (install is human/root — fw policy emit)" ;;
+            not_installed) echo -e "  ${CYAN}SKIP${NC}  proxy-policy not installed (install is human/root — $(_emit_user_command "policy emit"))" ;;
             *)             echo -e "  ${CYAN}SKIP${NC}  proxy-policy drift check unavailable" ;;
         esac
     fi
@@ -3337,18 +3460,18 @@ PY
     local _sb_src="$PROJECT_ROOT/policy/sandbox-profile.yaml"
     if [ -f "$_sb_src" ]; then
         local _sb_state
-        _sb_state=$(PYTHONPATH="$FRAMEWORK_ROOT" python3 -c "import lib.govd_sandbox as s; print(s.status('$_sb_src', '$PROJECT_ROOT', '$PROJECT_ROOT/policy/sandbox-profile.d')['state'])" 2>/dev/null || echo "err")
+        _sb_state=$(PYTHONPATH="$FRAMEWORK_ROOT" python3 -c "import sys; sys.path.insert(0, '$FRAMEWORK_ROOT'); import lib.govd_sandbox as s; print(s.status('$_sb_src', '$PROJECT_ROOT', '$PROJECT_ROOT/policy/sandbox-profile.d')['state'])" 2>/dev/null || echo "err")
         case "$_sb_state" in
             ok)             echo -e "  ${GREEN}OK${NC}  sandbox profile emitted and deployed copies match" ;;
             stale)          echo -e "  ${YELLOW}WARN${NC}  sandbox-profile.yaml edited but not re-emitted"
-                            echo -e "         Run: bin/fw sandbox emit-profile   (agent-safe)"
+                            echo -e "         Run: $(_emit_user_command "sandbox emit-profile")   (agent-safe)"
                             warnings=$((warnings + 1)) ;;
             drift)          echo -e "  ${YELLOW}WARN${NC}  sandbox profile emitted but deployed copy differs"
-                            echo -e "         Run: sudo fw sandbox install   (Lock-1 Part 1, root)"
+                            echo -e "         Run: cd $(_fw_quote_word "$PROJECT_ROOT") && sudo $(_fw_cmd) sandbox install   (Lock-1 Part 1, root)"
                             warnings=$((warnings + 1)) ;;
-            not_installed)  echo -e "  ${CYAN}SKIP${NC}  sandbox profile not installed (install is human/root — fw sandbox spec)" ;;
+            not_installed)  echo -e "  ${CYAN}SKIP${NC}  sandbox profile not installed (install is human/root — $(_emit_user_command "sandbox spec"))" ;;
             absent_emitted) echo -e "  ${YELLOW}WARN${NC}  sandbox profile source present but never emitted"
-                            echo -e "         Run: bin/fw sandbox emit-profile"
+                            echo -e "         Run: $(_emit_user_command "sandbox emit-profile")"
                             warnings=$((warnings + 1)) ;;
             *)              echo -e "  ${CYAN}SKIP${NC}  sandbox profile drift check unavailable" ;;
         esac
@@ -3369,9 +3492,9 @@ PY
                 echo -e "  ${GREEN}OK${NC}  Watchtower running ($_wt_url, pid $_wt_pid)"
                 # T-4239: the default bind is this machine only. Say how to open
                 # it, so a project that relied on network access is not left guessing.
-                case "$(tr -d '[:space:]' < "$PROJECT_ROOT/.context/working/watchtower.host" 2>/dev/null)" in
+                case "$(tr -d '[:space:]' 2>/dev/null < "$PROJECT_ROOT/.context/working/watchtower.host")" in
                     127.*|::1|localhost)
-                        echo -e "  ${CYAN}INFO${NC}  Watchtower answers on this machine only (HOST default 127.0.0.1, T-4239). To open it to your network: fw config set HOST 0.0.0.0 && fw watchtower restart" ;;
+                        echo -e "  ${CYAN}INFO${NC}  Watchtower answers on this machine only (HOST default 127.0.0.1, T-4239). To open it to your network: $(_emit_user_command "config set HOST 0.0.0.0") && $(_fw_cmd) watchtower restart" ;;
                 esac
                 # T-2938: alive and identifying correctly is NOT the same as
                 # running current code. Flask serves with debug=False here, so
@@ -3395,7 +3518,7 @@ PY
                         # errexit+pipefail doctor then exited 141 (050 field report).
                         printf '%s\n' "$_wt_stale" | awk 'NR<=3 {print "         - " $0}'
                         echo -e "         Every web/ change since it started is inert, including any awaiting [REVIEW]."
-                        echo -e "         Run: bin/fw watchtower restart"
+                        echo -e "         Run: $(_emit_user_command "watchtower restart")"
                         warnings=$((warnings + 1))
                     elif [ "$_wt_rc" -eq 2 ]; then
                         echo -e "  ${YELLOW}WARN${NC}  Watchtower currency cannot be determined ($_wt_web missing while pid $_wt_pid runs)"
@@ -3412,28 +3535,44 @@ PY
                     if _wt_fd_del=$(watchtower_log_fd_deleted "$_wt_pid"); then
                         echo -e "  ${YELLOW}WARN${NC}  Watchtower (pid $_wt_pid) writes its log to a deleted file — its errors are readable nowhere"
                         printf '%s\n' "$_wt_fd_del" | sed 's|^|         - |'
-                        echo -e "         Run: bin/fw watchtower restart"
+                        echo -e "         Run: $(_emit_user_command "watchtower restart")"
                         warnings=$((warnings + 1))
                     fi
                 fi
             else
                 echo -e "  ${YELLOW}WARN${NC}  Watchtower triple present but identity mismatch or endpoint down"
-                echo -e "         Run: bin/watchtower.sh restart"
+                echo -e "         Run: $(_emit_user_command "watchtower restart")"
                 warnings=$((warnings + 1))
             fi
         else
             echo -e "  ${YELLOW}WARN${NC}  Stale Watchtower triple (pid $_wt_pid not running)"
-            echo -e "         Run: bin/watchtower.sh stop && bin/watchtower.sh start"
+            echo -e "         Run: $(_emit_user_command "watchtower restart")"
             warnings=$((warnings + 1))
         fi
     elif [ -f "$PROJECT_ROOT/.context/working/watchtower.log" ] || [ -n "$(_fw_config_file_val PORT 2>/dev/null)" ]; then
         # T-3877: this project has run a Watchtower (or configured its port), so
         # "not running" is a finding — after a reboot every link handed out is
         # dead — not a skip. The session-start ensure step normally prevents it.
-        echo -e "  ${YELLOW}WARN${NC}  Watchtower not running (no triple) — start with: fw serve"
+        echo -e "  ${YELLOW}WARN${NC}  Watchtower not running (no triple) — start with: $(_emit_user_command "serve")"
         warnings=$((warnings + 1))
     else
-        echo -e "  ${CYAN}SKIP${NC}  Watchtower not running (no triple) — start with: fw serve"
+        echo -e "  ${CYAN}SKIP${NC}  Watchtower not running (no triple) — start with: $(_emit_user_command "serve")"
+    fi
+    # T-5260/T-5261: project pages and menu entries (.framework-extensions.yaml,
+    # kinds page and nav): what Watchtower loaded at its last start, and what it
+    # skipped. A skipped page never stops Watchtower, so this is where it shows.
+    if [ -f "$FRAMEWORK_ROOT/lib/extensions.py" ]; then
+        local _pe_rows _pe_lvl _pe_title _pe_ev _pe_mit
+        _pe_rows=$(python3 "$FRAMEWORK_ROOT/lib/extensions.py" --project "$PROJECT_ROOT" web-status 2>/dev/null) || _pe_rows=""
+        if [ -n "$_pe_rows" ]; then
+            while IFS=$'\t' read -r _pe_lvl _pe_title _pe_ev _pe_mit; do
+                case "$_pe_lvl" in
+                    INFO) echo -e "  ${GREEN}OK${NC}  $_pe_title" ;;
+                    WARN) echo -e "  ${YELLOW}WARN${NC}  $_pe_title${_pe_ev:+ — $_pe_ev}${_pe_mit:+ ($_pe_mit)}"
+                          warnings=$((warnings + 1)) ;;
+                esac
+            done <<< "$_pe_rows"
+        fi
     fi
     # T-4706: Watchtower was killed and stayed down ~1h47m with nothing saying so.
     # The ensure keep-alive records every outage it repairs; a recent one is a finding.
@@ -3522,6 +3661,9 @@ PY
         echo -e "  ${CYAN}SKIP${NC}  Session supervision (not inside a Claude Code session)"
     fi
 
+    # Check: inherited login selector (T-5472) — WARN naming the variable, silent otherwise.
+    if _doctor_auth_selector_check; then warnings=$((warnings + 1)); fi
+
     # Check: continuous-run loop ledger (T-3206, arc-012) — what did the LOOP
     # itself last record? Deferred out of T-3182 because bin/fw was held
     # uncommitted by T-3127; that block cleared, so it lands here.
@@ -3604,12 +3746,12 @@ PY
                         # T-4358 (GH #101): never armed, or deliberately disarmed.
                         # The wrapper logs `start` for every interactive session, so
                         # this is the ordinary case, not the T-3225 lapsed-arm failure.
-                        echo -e "         turn driver: not armed (interactive session; arm with: bin/fw continuous arm --hours N --iterations N)"
+                        echo -e "         turn driver: not armed (interactive session; arm with: $(_emit_user_command "continuous arm --hours N --iterations N"))"
                     else
                         echo -e "  ${YELLOW}WARN${NC}  ...but the TURN DRIVER is not armed — the loop takes no turns"
                         printf '%s\n' "$_crl_live" | sed -n 's/^  Reason (live): /         reason: /p'
-                        echo -e "         Arm it:  bin/fw continuous arm --hours N --iterations N"
-                        echo -e "         Detail:  bin/fw continuous status"
+                        echo -e "         Arm it:  $(_emit_user_command "continuous arm --hours N --iterations N")"
+                        echo -e "         Detail:  $(_emit_user_command "continuous status")"
                     fi
                 fi
                 if [ -n "${_crl_pid:-}" ] && [ "${_crl_pid}" != "0" ]; then
@@ -3708,8 +3850,8 @@ PY
                     echo -e "         ${_cyc_task} is already work-completed — this latch is provably stale"
                 fi
             fi
-            echo -e "         Clear it:  bin/fw continuous disarm --reason \"<why it's stale now>\""
-            echo -e "         Re-arm:    bin/fw continuous arm --hours N --iterations N --directive '...'"
+            echo -e "         Clear it:  $(_emit_user_command "continuous disarm --reason \"<why it's stale now>\"")"
+            echo -e "         Re-arm:    $(_emit_user_command "continuous arm --hours N --iterations N --directive '...'")"
             warnings=$((warnings + 1))
         fi
     fi
@@ -3802,6 +3944,14 @@ PY
         fi
     else
         echo -e "  ${CYAN}SKIP${NC}  claude-fw not on PATH (no auto-restart wrapper installed)"
+    fi
+
+    # Check: which fw is on PATH — the T-2793 router, the old fw-shim, other, or
+    # none (T-5303). WARN-only for shim/absent, with the refresh command.
+    if [ -f "$FRAMEWORK_ROOT/lib/fw-path-check.sh" ]; then
+        # shellcheck source=../lib/fw-path-check.sh
+        source "$FRAMEWORK_ROOT/lib/fw-path-check.sh"
+        fw_doctor_path_fw || { warnings=$((warnings + 1)); host_warnings=$((host_warnings + 1)); }   # T-5382: host-scoped
     fi
 
     # Check: running claude-fw wrappers older than the script they run (T-4069).
@@ -4066,7 +4216,7 @@ else:
         if [ "$_ir_rc" -eq 2 ]; then
             echo -e "  ${YELLOW}WARN${NC}  Armed stale index entries (G-114): $(echo "$_ir_out" | tail -1)"
             echo "$_ir_out" | awk '/^ARMED/ && ++n<=10 {print "         " $0}'  # T-4691
-            echo -e "         Fix (index only, worktree untouched): bin/fw git reconcile-index --apply"
+            echo -e "         Fix (index only, worktree untouched): $(_emit_user_command "git reconcile-index --apply")"
             warnings=$((warnings + 1))
         elif [ "$_ir_rc" -eq 0 ]; then
             echo -e "  ${GREEN}OK${NC}  No armed stale index entries"
@@ -4088,7 +4238,7 @@ else:
                 echo -e "  ${YELLOW}WARN${NC}  Tier 0 approval request unanswered for ${_aq_age}h ($_aq_kind): $_aq_file — $_aq_preview"
                 warnings=$((warnings + 1))
             done <<< "$_aq_rows"
-            echo "         Review: bin/fw approvals pending (or Watchtower /approvals); sweep: bin/fw approvals expire"
+            echo "         Review: $(_emit_user_command "approvals pending") (or Watchtower /approvals); sweep: $(_emit_user_command "approvals expire")"
         elif [ "$_aq_rc" -eq 0 ]; then
             echo -e "  ${GREEN}OK${NC}  No Tier 0 approval request pending over ${_aq_hours:-24}h"
         fi
@@ -4321,7 +4471,7 @@ sys.exit(0 if '$_tl_topic' in names else 1)
                     [ -z "$_dm_topic" ] && continue
                     _dm_age_disp=$(awk -v h="$_dm_age" 'BEGIN{if (h>=48) printf "%.1fd", h/24; else printf "%.0fh", h}')
                     echo -e "  ${YELLOW}WARN${NC}  DM rail $_dm_topic has $_dm_unread unread post(s), oldest $_dm_age_disp"
-                    echo "         Run: fw sidecar inbox --peek to confirm, then fw sidecar inbox to drain and read it"
+                    echo "         Run: $(_emit_user_command "sidecar inbox --peek") to confirm, then $(_fw_cmd) sidecar inbox to drain and read it"
                     warnings=$((warnings + 1))
                 done <<< "$_dm_rows"
             fi
@@ -4337,7 +4487,7 @@ from lib.sidecar import dm
 print(" ".join(sorted(dm.host_shared_address_keys())))' "$FRAMEWORK_ROOT" 2>/dev/null) || _dm_hk=""
             if [ -n "$_dm_hk" ]; then
                 echo -e "  ${YELLOW}WARN${NC}  SIDECAR_DM_ADDRESS_KEYS lists the host-shared key $_dm_hk: its rails carry other agents' mail too (T-4892)"
-                echo "         Remove it unless a peer really addresses this project there: fw config set SIDECAR_DM_ADDRESS_KEYS <keys>"
+                echo "         Remove it unless a peer really addresses this project there: $(_emit_user_command "config set SIDECAR_DM_ADDRESS_KEYS <keys>")"
                 warnings=$((warnings + 1))
             fi
 
@@ -4361,7 +4511,7 @@ print(" ".join(sorted(dm.host_shared_address_keys())))' "$FRAMEWORK_ROOT" 2>/dev
                         _ib_age_disp=$(awk -v h="$_ib_age" 'BEGIN{if (h>=48) printf "%.1fd", h/24; else printf "%.0fh", h}')
                     fi
                     echo -e "  ${YELLOW}WARN${NC}  $_ib_unread unread consult(s) on $_ib_topic, oldest $_ib_age_disp from $_ib_from"
-                    echo "         A peer is waiting. Run: fw sidecar inbox --peek to read without draining, then fw sidecar inbox to drain"
+                    echo "         A peer is waiting. Run: $(_emit_user_command "sidecar inbox --peek") to read without draining, then $(_fw_cmd) sidecar inbox to drain"
                     warnings=$((warnings + 1))
                 done <<< "$_ib_rows"
             fi
@@ -4377,7 +4527,7 @@ print(" ".join(sorted(dm.host_shared_address_keys())))' "$FRAMEWORK_ROOT" 2>/dev
                 local _hu_id _hu_age _hu_from
                 _hu_n=$(printf '%s\n' "$_hu_rows" | grep -c .)
                 echo -e "  ${YELLOW}WARN${NC}  $_hu_n peer message(s) held past $(fw_config SIDECAR_HELD_WARN_HOURS)h and never shown to any session"
-                echo "         Nothing is delivering them (injection off or no interactive session). Run: fw sidecar held-unsurfaced; then fw sidecar inbox --peek"
+                echo "         Nothing is delivering them (injection off or no interactive session). Run: $(_emit_user_command "sidecar held-unsurfaced"); then $(_fw_cmd) sidecar inbox --peek"
                 warnings=$((warnings + 1))
             fi
             # T-4208: two live receivers for one agent id, from any framework copy.
@@ -4391,7 +4541,7 @@ print(" ".join(sorted(dm.host_shared_address_keys())))' "$FRAMEWORK_ROOT" 2>/dev
                 while IFS=$'\t' read -r _dup_agent _dup_n _dup_pids; do
                     [ -z "$_dup_agent" ] && continue
                     echo -e "  ${YELLOW}WARN${NC}  $_dup_n live receivers serve agent $_dup_agent (pids $_dup_pids)"
-                    echo "         Two receivers race for one inbox. Stop the copy you do not run from (its operator's call). See: fw sidecar receiver-census"
+                    echo "         Two receivers race for one inbox. Stop the copy you do not run from (its operator's call). See: $(_emit_user_command "sidecar receiver-census")"
                     warnings=$((warnings + 1))
                 done <<< "$_dup_rows"
             fi
@@ -4406,10 +4556,38 @@ print(" ".join(sorted(dm.host_shared_address_keys())))' "$FRAMEWORK_ROOT" 2>/dev
                 while IFS=$'\t' read -r _oi_topic _oi_n; do
                     [ -z "$_oi_topic" ] && continue
                     echo -e "  ${YELLOW}WARN${NC}  Orphan inbox $_oi_topic holds $_oi_n unread post(s) that no known agent reads"
-                    echo "         Mail sent to a nickname? Tell the senders the real circuit. See: fw sidecar orphan-inboxes"
+                    echo "         Mail sent to a nickname? Tell the senders the real circuit. See: $(_emit_user_command "sidecar orphan-inboxes")"
                     warnings=$((warnings + 1))
                 done <<< "$_oi_rows"
             fi
+            # T-5281: our inbox reads are unsigned; once the hub binds the inbox
+            # to an agent's key it refuses them (-32049) and mail stops. One
+            # bounded hub call (hub inbox consumers). WARN-only; "unknown" is a
+            # SKIP that says it was not checked, never an OK.
+            local _lk _lk_state _lk_detail
+            _lk=$(PROJECT_ROOT="$PROJECT_ROOT" python3 -c '
+import sys
+sys.path.insert(0, sys.argv[1])
+from lib.sidecar import inbox
+s, d = inbox.own_inbox_bound()
+print(s + "\t" + d.replace("\t", " ").replace("\n", " "))' "$FRAMEWORK_ROOT" 2>/dev/null) || _lk=""
+            IFS=$'\t' read -r _lk_state _lk_detail <<< "$_lk"
+            case "$_lk_state" in
+                unbound) : ;;
+                bound)
+                    echo -e "  ${YELLOW}WARN${NC}  Our inbox is locked (bound to $_lk_detail): AEF's reads are unsigned, so the hub refuses them and no mail arrives (T-5281)"
+                    echo "         Ask the operator who bound it; see: $(_emit_user_command "sidecar alerts")"
+                    warnings=$((warnings + 1))
+                    ;;
+                at-risk)
+                    echo -e "  ${YELLOW}WARN${NC}  Our inbox is likely to be locked first ($_lk_detail): AEF's reads are unsigned (T-5281)"
+                    echo "         Decide signed reads (or leave reading to the signed reader) before anyone binds it"
+                    warnings=$((warnings + 1))
+                    ;;
+                *)
+                    echo -e "  ${CYAN}SKIP${NC}  Inbox lock: not checked (${_lk_detail:-could not ask the hub})"
+                    ;;
+            esac
         fi
         fi  # T-2452/F6-style --quick guard
     elif _doctor_absent_by_choice termlink; then
@@ -4459,19 +4637,19 @@ print(" ".join(sorted(dm.host_shared_address_keys())))' "$FRAMEWORK_ROOT" 2>/dev
                     fi ;;
                 not-live)
                     echo -e "  ${RED}FAIL${NC}  Sidecar watcher NOT live: $_sw_why"
-                    echo "         Run: fw sidecar liveness; fw sidecar ensure (restarts the supervisor); logs in .context/sidecar/watcher/"
+                    echo "         Run: $(_emit_user_command "sidecar liveness"); $(_fw_cmd) sidecar ensure (restarts the supervisor); logs in .context/sidecar/watcher/"
                     issues=$((issues + 1)) ;;
                 *)
                     # T-3855: an inbox that nothing would wake is a deaf agent — FAIL.
                     if [ "$_sw_wake" = "none" ]; then
                         echo -e "  ${RED}FAIL${NC}  Sidecar inbox with NOTHING to wake it: no watcher running ($_sw_why)"
-                        echo "         Run: fw sidecar start (plain sessions start it at SessionStart; claude-fw too)"
+                        echo "         Run: $(_emit_user_command "sidecar start") (plain sessions start it at SessionStart; claude-fw too)"
                         issues=$((issues + 1))
                     elif fw_sidecar_watcher_awaiting_first_session "$PROJECT_ROOT"; then
                         # T-4258: fresh init — the SessionStart hook starts it; not a gap yet.
-                        echo -e "  ${CYAN}INFO${NC}  No sidecar watcher yet — it starts at the first agent session (SessionStart sidecar-autostart); start now: fw sidecar start"
+                        echo -e "  ${CYAN}INFO${NC}  No sidecar watcher yet — it starts at the first agent session (SessionStart sidecar-autostart); start now: $(_emit_user_command "sidecar start")"
                     else
-                        echo -e "  ${YELLOW}WARN${NC}  No sidecar watcher in this project (R14: every agent runs one) — start: fw sidecar start"
+                        echo -e "  ${YELLOW}WARN${NC}  No sidecar watcher in this project (R14: every agent runs one) — start: $(_emit_user_command "sidecar start")"
                         warnings=$((warnings + 1))
                     fi ;;
             esac
@@ -4596,7 +4774,7 @@ except Exception:
         else
             _doctor_warn_host "embed endpoint not reachable on $_embed_host and no other embed host answers${_embed_alt:+ ($_embed_alt is down too)}: embedding calls will fail"
             echo -e "         Start the endpoint (or point embed_host/ollama_host in .context/settings.yaml at one that runs),"
-            echo -e "         or, if this host does not use semantic recall: fw config set SEMANTIC_RECALL 0. See T-3045, T-5064."
+            echo -e "         or, if this host does not use semantic recall: $(_emit_user_command "config set SEMANTIC_RECALL 0"). See T-3045, T-5064."
         fi
     fi
 
@@ -4640,13 +4818,32 @@ except Exception:
             case "$_sub_lvl" in
                 PASS) echo -e "  ${GREEN}OK${NC}  $_sub_msg" ;;
                 FAIL) echo -e "  ${RED}FAIL${NC}  $_sub_msg"
-                      echo "         Fix policy/subscriptions.yaml (operator): bin/fw quota subscription list"
+                      echo "         Fix policy/subscriptions.yaml (operator): $(_emit_user_command "quota subscription list")"
                       issues=$((issues + 1)) ;;
                 "") ;;
                 *) echo -e "  ${YELLOW}WARN${NC}  subscription registry check: unexpected output ${_sub_lvl:0:120}"
                    warnings=$((warnings + 1)) ;;
             esac
         done < <(PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" python3 "$FRAMEWORK_ROOT/lib/subscriptions.py" audit 2>&1)
+    fi
+
+    # Check: MCP egress gate (T-5394, G-140): every registered MCP server with its egress
+    # rules and gate; FAIL when the PreToolUse hook is not wired. lib/mcp_egress.py decides.
+    if [ -f "$FRAMEWORK_ROOT/lib/mcp_egress.py" ]; then
+        local _eg_lvl _eg_msg _eg_fail=0 _eg_warn=0 _eg_pass=0
+        while IFS=$'\t' read -r _eg_lvl _eg_msg; do
+            case "$_eg_lvl" in
+                PASS) case "$_eg_msg" in "publishing to Anthropic"*) echo -e "  ${GREEN}OK${NC}  $_eg_msg" ;; esac; _eg_pass=$((_eg_pass + 1)) ;;
+                FAIL) echo -e "  ${RED}FAIL${NC}  $_eg_msg"; _eg_fail=$((_eg_fail + 1)) ;;
+                WARN) echo -e "  ${YELLOW}WARN${NC}  $_eg_msg"; _eg_warn=$((_eg_warn + 1)) ;;
+                INFO|"") ;;
+                *) echo -e "  ${YELLOW}WARN${NC}  MCP egress check: unexpected output ${_eg_lvl:0:120}"; _eg_warn=$((_eg_warn + 1)) ;;
+            esac
+        done < <(PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" python3 "$FRAMEWORK_ROOT/lib/mcp_egress.py" audit 2>&1)
+        if [ "$_eg_fail" -eq 0 ] && [ "$_eg_warn" -eq 0 ]; then
+            echo -e "  ${GREEN}OK${NC}  MCP egress gate wired ($_eg_pass check(s); details: $(_emit_user_command "egress audit"))"
+        fi
+        issues=$((issues + _eg_fail)); warnings=$((warnings + _eg_warn))
     fi
 
     # Check: TypeScript build health (optional)
@@ -4667,7 +4864,7 @@ except Exception:
                 fi
             done
             if [ "$_ts_stale" -eq 1 ]; then
-                echo -e "  ${YELLOW}WARN${NC}  TypeScript build stale (run 'fw build')"
+                echo -e "  ${YELLOW}WARN${NC}  TypeScript build stale (run: $(_emit_user_command "build"))"
                 warnings=$((warnings + 1))
             else
                 echo -e "  ${GREEN}OK${NC}  TypeScript build (${#_ts_files[@]} source(s))"
@@ -4697,11 +4894,11 @@ print(hashlib.sha256(hooks_str.encode()).hexdigest())
             echo -e "  ${GREEN}OK${NC}  Enforcement baseline intact"
         else
             echo -e "  ${RED}FAIL${NC}  Enforcement baseline CHANGED — settings.json hooks differ from baseline"
-            echo -e "         Run 'fw enforcement baseline' to update after review"
+            echo -e "         Run: $(_emit_user_command "enforcement baseline") to update after review"
             issues=$((issues + 1))
         fi
     elif [ ! -f "$baseline_file" ]; then
-        echo -e "  ${YELLOW}WARN${NC}  No enforcement baseline — run 'fw enforcement baseline' to create"
+        echo -e "  ${YELLOW}WARN${NC}  No enforcement baseline — run: $(_emit_user_command "enforcement baseline") to create"
         warnings=$((warnings + 1))
     fi
 
@@ -4751,7 +4948,7 @@ print(hashlib.sha256(hooks_str.encode()).hexdigest())
         local debt_what="active tasks with last_update older than 7 days or unreadable"
         if [ "$stale_count" -gt 10 ]; then
             echo -e "  ${YELLOW}WARN${NC}  Task debt: $stale_count $debt_what"
-            echo -e "         Run: fw task stale"
+            echo -e "         Run: $(_emit_user_command "task stale")"
             warnings=$((warnings + 1))
         elif [ "$stale_count" -gt 0 ]; then
             echo -e "  ${CYAN}INFO${NC}  Task debt: $stale_count $debt_what"
@@ -4771,7 +4968,7 @@ print(sum(1 for e in entries if (e.get('status') or 'pending') == 'pending'))
 " 2>/dev/null || echo 0)
         if [ "$pending_count" -gt 0 ]; then
             echo -e "  ${YELLOW}WARN${NC}  Pending-updates registry: $pending_count unresolved entry(ies)"
-            echo -e "         Run: fw pending list"
+            echo -e "         Run: $(_emit_user_command "pending list")"
             warnings=$((warnings + 1))
         fi
     fi
@@ -4854,7 +5051,7 @@ print(sum(1 for e in entries if (e.get('status') or 'pending') == 'pending'))
                         # and froze consumers. State the ignorance, don't dress it up.
                         echo -e "         Cannot order these: ${FW_VERSION_RELATION_REASON}."
                         echo -e "         Upgrade is NOT blocked on this — it records version_sha, making the next check decidable."
-                        echo -e "         Run: fw upgrade $consumer_dir"
+                        echo -e "         Run: $(_emit_user_command "upgrade $consumer_dir")"
                         ;;
                     foreign-source)
                         # T-2762. Without this branch the relation fell through to
@@ -4870,7 +5067,7 @@ print(sum(1 for e in entries if (e.get('status') or 'pending') == 'pending'))
                         fi
                         ;;
                     *)
-                        echo -e "         Run: fw upgrade $consumer_dir"
+                        echo -e "         Run: $(_emit_user_command "upgrade $consumer_dir")"
                         ;;
                 esac
                 warnings=$((warnings + 1))
@@ -4954,7 +5151,7 @@ print(sum(1 for e in entries if (e.get('status') or 'pending') == 'pending'))
                 echo -e "  ${GREEN}OK${NC}  Enforcement parity clean — examined $wt_count linked worktree(s)"
             else
                 echo -e "         $wt_issues of $wt_count linked worktree(s) drifted from the authority's hook set."
-                echo -e "         Refresh: fw upgrade <worktree-path>, or land and remove the worktree."
+                echo -e "         Refresh: $(_emit_user_command "upgrade <worktree-path>"), or land and remove the worktree."
             fi
         fi
     fi
@@ -4991,7 +5188,7 @@ print(sum(1 for e in entries if (e.get('status') or 'pending') == 'pending'))
         local recent_crashes
         recent_crashes=$( { grep "$(date -u +%Y-%m-%d)" "$crash_log" 2>/dev/null || true; } | wc -l | tr -d '[:space:]')
         if [ "${recent_crashes:-0}" -gt 0 ]; then
-            echo -e "  ${YELLOW}WARN${NC}  Hook crashes: $recent_crashes today ($crash_count total) — inspect: fw doctor hook-crashes show; once handled: fw doctor hook-crashes acknowledge"
+            echo -e "  ${YELLOW}WARN${NC}  Hook crashes: $recent_crashes today ($crash_count total) — inspect: $(_emit_user_command "doctor hook-crashes show"); once handled: $(_fw_cmd) doctor hook-crashes acknowledge"
             warnings=$((warnings + 1))
         else
             echo -e "  ${CYAN}INFO${NC}  Hook crash log: $crash_count historical entries (none today)"
@@ -5049,7 +5246,7 @@ print(sum(1 for e in entries if (e.get('status') or 'pending') == 'pending'))
         _ck_file="${_ck_line%%|*}"
         _ck_canon="${_ck_line#*|}"
         echo -e "  ${YELLOW}WARN${NC}  .framework.yaml key '$_ck_file' is ignored — the setting is '$_ck_canon' (keys are read case-sensitively)"
-        echo -e "         Fix: rename it to '$_ck_canon' in .framework.yaml, or: fw config set $_ck_canon <value>  (then delete '$_ck_file')"
+        echo -e "         Fix: rename it to '$_ck_canon' in .framework.yaml, or: $(_emit_user_command "config set $_ck_canon <value>")  (then delete '$_ck_file')"
         warnings=$((warnings + 1))
     done < <(fw_config_case_mismatches "$PROJECT_ROOT/.framework.yaml")
 
@@ -5129,7 +5326,7 @@ print(sum(1 for e in entries if (e.get('status') or 'pending') == 'pending'))
                     echo -e "  ${YELLOW}WARN${NC}  Cron registry edited but not generated: $cron_registry is ahead of $cron_source"
                     # T-4555: the other cause — a framework upgrade changed the renderer.
                     echo -e "        (or the framework's cron renderer changed since the last generate)"
-                    echo -e "        Run: fw cron generate"
+                    echo -e "        Run: $(_emit_user_command "cron generate")"
                     warnings=$((warnings + 1))
                 fi
             fi
@@ -5140,15 +5337,15 @@ print(sum(1 for e in entries if (e.get('status') or 'pending') == 'pending'))
                 echo -e "  ${GREEN}OK${NC}  Cron registry in sync with $cron_target"
             else
                 echo -e "  ${YELLOW}WARN${NC}  Cron registry drift: $cron_source differs from $cron_target"
-                echo -e "        Run: fw cron install"
+                echo -e "        Run: $(_emit_user_command "cron install")"
                 warnings=$((warnings + 1))
             fi
         elif [ -f "$cron_source" ] && [ ! -f "$cron_target" ]; then
             echo -e "  ${YELLOW}WARN${NC}  Cron generated but not installed at $cron_target"
-            echo -e "        Run: fw cron install"
+            echo -e "        Run: $(_emit_user_command "cron install")"
             warnings=$((warnings + 1))
         elif [ ! -f "$cron_source" ]; then
-            echo -e "  ${YELLOW}WARN${NC}  Cron registry present but not generated — run: fw cron install"
+            echo -e "  ${YELLOW}WARN${NC}  Cron registry present but not generated — run: $(_emit_user_command "cron install")"
             warnings=$((warnings + 1))
         fi
 
@@ -5166,7 +5363,7 @@ print(sum(1 for e in entries if (e.get('status') or 'pending') == 'pending'))
             _dep_flock_count="${_dep_flock_count:-0}"
             if [ "$_reg_flock_count" -gt "$_dep_flock_count" ]; then
                 echo -e "  ${YELLOW}WARN${NC}  Cron flock parity: registry declares $_reg_flock_count wrapped jobs, deployed crontab has $_dep_flock_count"
-                echo -e "        T-1331 orphan-prevention may be partially disabled. Run: fw cron install"
+                echo -e "        T-1331 orphan-prevention may be partially disabled. Run: $(_emit_user_command "cron install")"
                 warnings=$((warnings + 1))
             fi
         fi
@@ -5279,7 +5476,7 @@ d = json.load(sys.stdin)
 for tid, info in sorted((d.get('stalled') or {}).items()):
     print(f\"        {tid}  dispatches={info['dispatch_count']}  outcomes={info['outcome_count']}  since={info['since']}\")
 " 2>/dev/null
-            echo -e "        Details: fw resolver stalled --json"
+            echo -e "        Details: $(_emit_user_command "resolver stalled --json")"
             warnings=$((warnings + 1))
         else
             echo -e "  ${GREEN}OK${NC}  No stalled/zero-outcome tasks"
@@ -5317,7 +5514,7 @@ for tid, info in rows[:5]:
 if len(rows) > 5:
     print(f\"        … and {len(rows) - 5} more (oldest shown first)\")
 " 2>/dev/null
-            echo -e "        Details: fw resolver latched --json"
+            echo -e "        Details: $(_emit_user_command "resolver latched --json")"
             warnings=$((warnings + 1))
         else
             echo -e "  ${GREEN}OK${NC}  No stale in-flight latches"
@@ -5548,7 +5745,7 @@ if len(rows) > 5:
             # the newer one — the remediation undoing the finding.
             local _bh_devname
             _bh_devname=$(_fw_bh_dev_name "$PROJECT_ROOT")
-            echo -e "         Cleanup: git branch -d <name> (merged); fw integrate run ${_bh_devname} (overdue merge-back)"
+            echo -e "         Cleanup: git branch -d <name> (merged); $(_emit_user_command "integrate run ${_bh_devname}") (overdue merge-back)"
             if printf '%s\n' "$_bh_out" | grep -q '^diverged-fork '; then
                 # T-100195 (RCA T-100194): a fork needs reconcile-while-small, NOT
                 # a one-way `fw integrate` — that cannot absorb what the target has.
@@ -5647,6 +5844,31 @@ if len(rows) > 5:
         fi
     fi
 
+    # T-5271: operator-dropped files (fleet cockpit /drop) land in
+    # .context/inbox/files/ — WARN when git would commit one, or already tracks one.
+    if [ -f "$FRAMEWORK_ROOT/lib/inbox-files-gitignore.sh" ] && git -C "$PROJECT_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        # shellcheck source=lib/inbox-files-gitignore.sh
+        . "$FRAMEWORK_ROOT/lib/inbox-files-gitignore.sh"
+        local _if_out _if_tr
+        if _if_out=$(fw_inbox_files_problems "$PROJECT_ROOT"); then
+            echo -e "  ${GREEN}OK${NC}  Dropped files (.context/inbox/files/) gitignored, none tracked"
+        else
+            if grep -qx 'not-ignored' <<<"$_if_out"; then
+                echo -e "  ${YELLOW}WARN${NC}  Dropped files can be committed: .context/inbox/files/ is not gitignored"
+                echo -e "         Run: $(_emit_user_command "upgrade") (adds /inbox/files/ to .context/.gitignore) (T-5271)"
+            fi
+            _if_tr=$(sed -n 's/^tracked //p' <<<"$_if_out")
+            if [ -n "$_if_tr" ]; then
+                echo -e "  ${YELLOW}WARN${NC}  Dropped files TRACKED by git: $(grep -c . <<<"$_if_tr") under .context/inbox/files/"
+                while IFS= read -r _ul; do
+                    echo -e "         $_ul"
+                done < <(head -12 <<<"$_if_tr")
+                echo -e "         Untrack (keeps the file on disk): git rm --cached <path>"
+            fi
+            warnings=$((warnings + 1))
+        fi
+    fi
+
     # T-2185: stale gauge-READY gaps — surface operator-procrastination class.
     # WARN when ≥1 gap has closure_check_command + gauge currently READY for
     # ≥7 days (created/last_reviewed). Mirrors OBS-048 (G-064 READY since
@@ -5670,7 +5892,7 @@ except Exception as e:
             [ -n "$_gid" ] || continue
             echo -e "         $_gid (${_age}d READY) — $_title"
         done <<< "$_stale_gaps_out"
-        echo -e "         Close via: fw gaps close <gap_id> (or /gaps Close button)"
+        echo -e "         Close via: $(_emit_user_command "gaps close <gap_id>") (or /gaps Close button)"
         warnings=$((warnings + 1))
     else
         echo -e "  ${GREEN}OK${NC}  No stale gauge-READY gaps"
@@ -5730,7 +5952,7 @@ except Exception as e:
             echo -e "  ${GREEN}OK${NC}  Full-audit headroom: last run ${_at_total}s of ${_at_ceiling}s ceiling (${_at_pct}%)"
             ;;
         *)
-            echo -e "  ${CYAN}INFO${NC}  Full-audit timing not measured yet — run 'fw audit' (no --section) once to populate .context/audits/full-audit-timing.yaml"
+            echo -e "  ${CYAN}INFO${NC}  Full-audit timing not measured yet — run: $(_emit_user_command "audit") (no --section) once to populate .context/audits/full-audit-timing.yaml"
             ;;
     esac
 
@@ -5759,7 +5981,7 @@ except Exception as e:
     # bare capture aborted doctor here, one check before its summary.
     _sts_ts=$(fw_audit_timing_last_measured_at "$PROJECT_ROOT" "structure" 2>/dev/null) || _sts_ts=""
     if [ -z "$_sts_ts" ]; then
-        echo -e "  ${CYAN}INFO${NC}  Structure-section timing not measured yet — run 'fw audit --section structure' (or push) once to populate it"
+        echo -e "  ${CYAN}INFO${NC}  Structure-section timing not measured yet — run: $(_emit_user_command "audit --section structure") (or push) once to populate it"
     elif fw_audit_timing_is_stale "$PROJECT_ROOT" "structure" "$_sts_days"; then
         local _sts_age_days
         _sts_age_days=$(( ( $(date +%s) - $(date -d "$_sts_ts" +%s 2>/dev/null || echo 0) ) / 86400 ))
@@ -6463,7 +6685,7 @@ PYTASK_VERIFY
             fi
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.delegation_cli delegate "$@"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.delegation_cli delegate "$@"
             ;;
         accept-miss)
             # T-5181 (T-5152 GO): operator-only — resolve an honestly missed Agent
@@ -6481,7 +6703,7 @@ PYTASK_VERIFY
             # call this instead of re-implementing the ruleset.
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.delegation_cli classify "$@"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.delegation_cli classify "$@"
             ;;
         review-batch)
             # T-2182 / T-2181 Slice 1: emit a markdown table of full Watchtower URLs
@@ -7141,7 +7363,7 @@ case "$cmd" in
             done
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.reviewer.dispatch_cli "${_dispatch_args[@]}"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.reviewer.dispatch_cli "${_dispatch_args[@]}"
         fi
         # T-3445 (D-626): corpus delegation surface — how many open Human criteria
         # are reviewer-closeable / agent-self / operator-only. 832's ask (a).
@@ -7153,35 +7375,42 @@ case "$cmd" in
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
                 FW_DELEGATION_SURFACE_WARN="$(fw_config_int DELEGATION_SURFACE_WARN)" \
-                python3 -m lib.delegation_cli surface "$@"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.delegation_cli surface "$@"
         fi
         # T-5176: can a harness review seat read a supplied screenshot? (T-4944 probe, scripted)
         if [ "${1:-}" = "probe-vision" ]; then
             shift
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.reviewer.probe_vision "$@"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.reviewer.probe_vision "$@"
         fi
         # T-3580 (T-3557 slice 3): dispatch independent reviewer on REVIEWER_JUDGES criteria
         if [ "${1:-}" = "judge" ]; then
             shift
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.reviewer.judge_cli "$@"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.reviewer.judge_cli "$@"
         fi
         # T-4930: the operator accepts or rejects a reviewer's PROPOSED RESTATEMENT.
         if [ "${1:-}" = "restatement" ]; then
             shift
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.reviewer.restatement_cli "$@"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.reviewer.restatement_cli "$@"
         fi
         # T-5235: the operator records a ruling that lifts an operator-only criterion.
         if [ "${1:-}" = "ruling" ]; then
             shift
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.recorded_ruling "$@"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.recorded_ruling "$@"
+        fi
+        # T-5480: the operator marks a risk-keyword hit on a criterion as a mention only.
+        if [ "${1:-}" = "mention" ]; then
+            shift
+            exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
+                PYTHONPATH="$FRAMEWORK_ROOT" \
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.mention_mark "$@"
         fi
         # T-3579 (T-3557 slice 2): an independent reviewer's recorded verdict — the
         # writer slice 3 (`fw reviewer judge`) calls. record | apply | check-render | list.
@@ -7189,35 +7418,35 @@ case "$cmd" in
             shift
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.verdict_ledger "$@"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.verdict_ledger "$@"
         fi
         if [ "${1:-}" = "audit" ]; then
             shift
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.reviewer.audit "$@"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.reviewer.audit "$@"
         fi
         if [ "${1:-}" = "override" ]; then
             shift
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.reviewer.override_cli "$@"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.reviewer.override_cli "$@"
         fi
         if [ "${1:-}" = "drift" ]; then
             shift
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.reviewer.drift_cli "$@"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.reviewer.drift_cli "$@"
         fi
         if [ "${1:-}" = "reverify" ]; then
             shift
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.reviewer.reverify_cli "$@"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.reviewer.reverify_cli "$@"
         fi
         exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
             PYTHONPATH="$FRAMEWORK_ROOT" \
-            python3 -m lib.reviewer.static_scan "$@"
+            python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.reviewer.static_scan "$@"
         ;;
     ux)
         # T-4212: `fw ux shots` — screenshot each state at every configured width
@@ -7261,7 +7490,7 @@ case "$cmd" in
                 echo "Subcommands:"
                 echo "  recover    Free VRAM by killing heaviest non-ollama consumer"
                 echo ""
-                echo "Run 'fw gpu recover --help' for recover-specific options."
+                echo "Run: $(_emit_user_command "gpu recover --help")  for recover-specific options."
                 exit 0
                 ;;
             *)
@@ -7285,6 +7514,12 @@ case "$cmd" in
         # so the two verbs cannot drift. `fw focus` (no arg) reports current focus
         # via do_focus's own no-arg branch, never a false-success.
         exec "$AGENTS_DIR/context/context.sh" focus "$@"
+        ;;
+    extension)
+        # T-5259 (T-4649 slice 0): project extensions register .framework-extensions.yaml.
+        # add|remove are the project operator's (refused under CLAUDECODE=1 unless
+        # --i-am-human, logged); list is open. lib/extensions.py holds the logic.
+        exec python3 "$FRAMEWORK_ROOT/lib/extensions.py" --project "$PROJECT_ROOT" "$@"
         ;;
     arc)
         # T-1661: Arc system — first-class workspace grouping tasks by theme.
@@ -7992,7 +8227,7 @@ print(f'  Run \"fw cron generate\" to update the crontab file')
                         echo "empty ('jobs: []') relative to what is actually deployed and running." >&2
                         echo "" >&2
                         echo "To migrate: populate .context/cron-registry.yaml with jobs: matching the" >&2
-                        echo "schedule already deployed at $_cron_target, then re-run 'fw cron install'." >&2
+                        echo "schedule already deployed at $_cron_target, then re-run: $(_emit_user_command "cron install")" >&2
                         echo "" >&2
                         echo "If you are certain overwriting is safe, bypass with:" >&2
                         echo "  FW_CRON_ALLOW_UNMIGRATED_OVERWRITE=1 fw cron install" >&2
@@ -8095,7 +8330,7 @@ print(f'  Run \"fw cron generate\" to update the crontab file')
                 if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
                     echo "Usage: fw index reindex"
                     echo "Incrementally re-embeds changed/added/removed corpus files."
-                    echo "Run 'fw index --help' for the full description."
+                    echo "Run: $(_emit_user_command "index --help")  for the full description."
                     exit 0
                 fi
                 # T-3783 (010 T-3336): web/ is FRAMEWORK-owned — in a vendored consumer it
@@ -8164,7 +8399,7 @@ except Exception as exc:
                 ;;
             *)
                 echo -e "${RED}Unknown index subcommand:${NC} $idx_subcmd"
-                echo "Run 'fw index reindex' or 'fw index --help'"
+                echo "Run: $(_emit_user_command "index reindex")  (or: $(_fw_cmd) index --help)"
                 exit 1
                 ;;
         esac
@@ -8286,7 +8521,7 @@ except Exception as exc:
         echo -e "  ${CYAN}→${NC} git pull --rebase origin ${_sync_dev}"
         git -C "$PROJECT_ROOT" pull --rebase origin "$_sync_dev" 2>&1 | sed 's/^/    /'
         if [ "${PIPESTATUS[0]}" -ne 0 ]; then
-            echo -e "  ${RED}✗${NC} rebase blocked/conflicted — commit or stash local changes (or 'git rebase --continue'), then re-run 'fw sync'." >&2
+            echo -e "  ${RED}✗${NC} rebase blocked/conflicted — commit or stash local changes (or 'git rebase --continue'), then re-run: $(_emit_user_command "sync")" >&2
             exit 1
         fi
         echo -e "  ${CYAN}→${NC} git push origin ${_sync_branch}"
@@ -9017,7 +9252,7 @@ EOF
                 ;;
             *)
                 echo "fw orchestrator: unknown subcommand '$_orch_subcmd'" >&2
-                echo "Try: fw orchestrator --help" >&2
+                echo "Try: $(_emit_user_command "orchestrator --help")" >&2
                 exit 1
                 ;;
         esac
@@ -9047,15 +9282,6 @@ EOF
         # `inbox.queued` events and spawn responder via `fw termlink dispatch`.
         # Pairs with TermLink T-1636 (inbox.queued emitter, hub-side).
         exec python3 "$FW_LIB_DIR/peer.py" "$@"
-        ;;
-    external)
-        # 832 T-887: external-consult — the UNCORRELATED counterpart to `peer`.
-        # `peer` and `sidecar` consult the TermLink mesh, where every responder
-        # is a Claude sharing one cohort identity, so a peer consult cannot
-        # catch a failure mode the lineage shares. This asks differently-trained
-        # models for the STRONGEST OBJECTION, and records it as a named,
-        # rescannable artifact. Local G-008 divergence pending upstream.
-        exec python3 "$FW_LIB_DIR/external_consult.py" "$@"
         ;;
     sidecar)
         # T-3406 / arc-011 peer-consult sidecar: send a consult to a peer
@@ -9177,7 +9403,7 @@ EOF
                     echo "manifest:    $_mcp_manifest"
                     echo "tools:       ${_tools} (gated: ${_gated})"
                 else
-                    echo "manifest:    ABSENT — run 'fw mcp emit-manifest'"
+                    echo "manifest:    ABSENT — run: $(_emit_user_command "mcp emit-manifest")"
                 fi
                 if [ -f "$_mcp_pid_file" ] && kill -0 "$(cat "$_mcp_pid_file" 2>/dev/null)" 2>/dev/null; then
                     echo "server:      running (pid $(cat "$_mcp_pid_file"))"
@@ -9431,7 +9657,7 @@ DEPLOYEOF
                 echo ""
                 if [ -f "$PENDING_FILE" ]; then
                     echo -e "  ${YELLOW}Pending block:${NC} A command is waiting for approval"
-                    echo "    Run 'fw tier0 approve' to allow it"
+                    echo "    Run: $(_emit_user_command "tier0 approve")  to allow it"
                 elif [ -f "$APPROVAL_FILE" ]; then
                     echo -e "  ${GREEN}Active approval:${NC} One command approved (not yet used)"
                 else
@@ -9764,19 +9990,7 @@ from pathlib import Path
 from datetime import datetime
 
 # T-1533: shared helper. Robust to running from /opt/999-... where web/ is on the path.
-# T-643: ...which is exactly the layout it was tested in, and the only one. In a
-# VENDORED install the framework lives at <project>/.agentic-framework/, so web/ is
-# not under PROJECT_ROOT, the import below raises, and the `except ImportError`
-# substitutes the inline fallback — silently, every single time. Measured in
-# 832-Workflow-designer: `sys.path.insert(0, PROJECT_ROOT); import web.shared` ->
-# ModuleNotFoundError, so the shared predicate had never once executed in this CLI
-# while `/approvals` (which lives inside web/) used it. The two surfaces drifted in
-# precisely the manner count_unchecked_human_acs' docstring says sharing prevents.
-# FRAMEWORK_ROOT is exported unconditionally at the top of this file and is correct
-# in both modes, so try it first and keep PROJECT_ROOT for the framework-repo layout.
-for _root in (os.environ.get("FRAMEWORK_ROOT", ""), os.environ.get("PROJECT_ROOT", ".")):
-    if _root:
-        sys.path.insert(0, _root)
+sys.path.insert(0, os.environ.get("PROJECT_ROOT", "."))
 try:
     from web.shared import extract_recommendation_state, count_unchecked_human_acs
 except ImportError:
@@ -9793,14 +10007,8 @@ except ImportError:
         body2 = re.sub(r"<!--.*?-->", "", m.group(1), flags=re.DOTALL).strip()
         if not body2:
             return "NO-REC"
-        # T-643: vocabulary kept IDENTICAL to web/shared.py:791, alternation order
-        # included (longest-first, so NO-GO is not matched as GO). The shipped set was
-        # (NO-GO|GO|DEFER) — it rendered CLOSE (T-579) and KEEP-OPEN (T-609) as '?',
-        # i.e. as "the agent owes a verdict", when the agent had given one the library
-        # accepts. `_` form normalised to `-` per the T-1391 contract, as the library does.
-        v = re.search(r"\*\*Recommendation:\*\*\s*(KEEP-OPEN|NO[-_]GO|CLOSE|GO|DEFER)\b",
-                      body2, re.IGNORECASE)
-        return v.group(1).upper().replace("_", "-") if v else "?"
+        v = re.search(r"\*\*Recommendation:\*\*\s*(NO-GO|GO|DEFER)\b", body2, re.IGNORECASE)
+        return v.group(1).upper() if v else "?"
     # T-2075 (T-2064 GO) inline fallback — kept in sync with web.shared.count_unchecked_human_acs.
     # Same predicate the queue uses; consumer projects without web/ get equivalent behaviour.
     def count_unchecked_human_acs(body):
@@ -9933,17 +10141,7 @@ waiting_rows = []  # T-4053: open Human criteria, but the agent is not done
 decided_rows = []  # T-3178: decided but still open — one operator action left
 # T-1571 / F5: precompute pending-inception scan once, reuse below for both passes
 # Pattern matches the canonical block emitted by lib/inception.sh do_inception_decide.
-# T-739: DEFER deliberately NOT in this alternation. A MATCH here is used as an
-# EXCLUSION at the `not DECISION_RE.search(text)` test below, so every verb listed
-# means "this decision is settled, stop showing it". A DEFER is the explicit record
-# that the decision has NOT been made — it is the one state that most needs to stay
-# on a pending-decisions surface. With DEFER included, recording a deferral deleted
-# the task from this queue permanently: T-155 deferred 2026-07-29 and stayed invisible
-# through a full rewrite of its recommendation from DEFER to NO-GO.
-# Scope note: this regex has exactly one consumer (the DECISIONS predicate below).
-# extract_recommendation_state() reads **Recommendation:**, a different field, and is
-# untouched — that is why the rendered VERDICT column can still read DEFER.
-DECISION_RE = re.compile(r"^\*\*Decision\*\*:\s*(GO|NO-GO)\b", re.M)
+DECISION_RE = re.compile(r"^\*\*Decision\*\*:\s*(GO|NO-GO|DEFER)\b", re.M)
 for f in sorted(ACTIVE.glob("*.md")):
     text = f.read_text(errors="replace")
     # Frontmatter (used by both passes)
@@ -10110,13 +10308,7 @@ if not sys.stdout.isatty() or os.environ.get('NO_COLOR'):
 def _verdict_color(v):
     # T-1576: NO-REC in cyan (call-to-action — agent should write a recommendation),
     # distinct from grey '?' (deferred/unknown verdict in an existing block).
-    # T-643: CLOSE and KEEP-OPEN fell through to the default and rendered in the SAME
-    # grey as '?' — a stated verdict wearing the colour of "no readable verdict". Both
-    # are resolutions rather than call-to-action, so: magenta for CLOSE (terminal
-    # disposition), blue for KEEP-OPEN (stay-of-execution). Colour choice is taste and
-    # is the [REVIEW] Human AC on T-643.
     return {"GO": "\033[32m", "DEFER": "\033[33m", "NO-GO": "\033[31m",
-            "CLOSE": "\033[35m", "KEEP-OPEN": "\033[34m",
             "NO-REC": "\033[36m"}.get(v, "\033[90m")
 
 # T-1571 / F5: DECISIONS section — pending inception GO/NO-GO/DEFER decisions.
@@ -10186,21 +10378,18 @@ if waiting_rows:
         truncated = (name[:NAME_W] + "...") if len(name) > NAME_W else name
         print(f"{tid_v:<8}  {str(age_days)+'d':>4}  {truncated}")
         print(f"\033[2m    {why}\033[0m")
-# T-643: the tally used to name its five buckets one at a time, so a verdict the
-# vocabulary accepts but this list forgot was counted NOWHERE — the parenthetical
-# silently summed to less than the total beside it. That is exactly what happened the
-# moment CLOSE and KEEP-OPEN started parsing: 53 awaiting review, 51 accounted for.
-# Count what is there instead of what was expected. VERDICT_ORDER fixes the reading
-# order for the verdicts we know; anything else appends alphabetically rather than
-# disappearing, so the next addition to the vocabulary (OBS-329's ABSTAIN, say) shows
-# up uncounted-but-visible rather than not at all.
-VERDICT_ORDER = ["GO", "DEFER", "NO-GO", "CLOSE", "KEEP-OPEN", "?", "NO-REC"]
-counts = {}
-for r in rows:
-    counts[r[0]] = counts.get(r[0], 0) + 1
-ordered = VERDICT_ORDER + sorted(k for k in counts if k not in VERDICT_ORDER)
-parts = [f"{_verdict_color(v)}{counts[v]} {v}\033[0m" for v in ordered if counts.get(v)]
-total = len(rows) + len(decision_rows) + len(paused_rows) + len(decided_rows) + len(um_rows)  # upstream's total, our tally (T-1005)
+go = sum(1 for r in rows if r[0] == "GO")
+defer = sum(1 for r in rows if r[0] == "DEFER")
+nogo = sum(1 for r in rows if r[0] == "NO-GO")
+unk = sum(1 for r in rows if r[0] == "?")
+no_rec = sum(1 for r in rows if r[0] == "NO-REC")
+parts = []
+if go: parts.append(f"\033[32m{go} GO\033[0m")
+if defer: parts.append(f"\033[33m{defer} DEFER\033[0m")
+if nogo: parts.append(f"\033[31m{nogo} NO-GO\033[0m")
+if unk: parts.append(f"\033[90m{unk} ?\033[0m")
+if no_rec: parts.append(f"\033[36m{no_rec} NO-REC\033[0m")
+total = len(rows) + len(decision_rows) + len(paused_rows) + len(decided_rows) + len(um_rows)
 verif_only = f"{len(rows)} task(s) ready for human review" if rows else ""
 if waiting_rows:
     verif_only = (verif_only + " · " if verif_only else "") + f"{len(waiting_rows)} waiting on the agent"
@@ -10323,7 +10512,7 @@ PYREVQ
                 echo "" >&2
                 echo "  Recovery options:" >&2
                 echo "    1. Anchor on a DIFFERENT active task and commit the orphaned changes:" >&2
-                echo "         bin/fw work-on T-<other-active>" >&2
+                echo "         $(_emit_user_command "work-on T-<other-active>")" >&2
                 echo "         git add <files>" >&2
                 echo "         FW_SWITCH_FOCUS=1 git commit -m \"$wo_target: ...\"" >&2
                 echo "    2. If the close was premature (work not actually done), reopen by hand:" >&2
@@ -10368,8 +10557,8 @@ PYREVQ
                     echo "  before the worker spawns (origin OBS-057, prevented by T-2286)." >&2
                     echo "" >&2
                     echo "  If you ARE the demo orchestrator, bypass with EITHER:" >&2
-                    echo "    flag (CLI direct):   bin/fw work-on $wo_target --i-am-demo-orchestrator" >&2
-                    echo "    env  (git/wrapper):  FW_I_AM_DEMO_ORCHESTRATOR=1 bin/fw work-on $wo_target" >&2
+                    echo "    flag (CLI direct):   $(_emit_user_command "work-on $wo_target --i-am-demo-orchestrator")" >&2
+                    echo "    env  (git/wrapper):  cd $(_fw_quote_word "$PROJECT_ROOT") && FW_I_AM_DEMO_ORCHESTRATOR=1 $(_fw_cmd) work-on $wo_target" >&2
                     echo "" >&2
                     echo "  Both log Tier-2 bypass entries to .context/working/.gate-bypass-log.yaml." >&2
                     echo "" >&2
@@ -10623,7 +10812,7 @@ PYREVQ
                     exit 0
                 fi
                 echo -e "${YELLOW}Skipping onboarding tasks.${NC}"
-                echo "You can still complete them later: fw task list --tag onboarding (promote one with: fw task update T-XXX --horizon now)"
+                echo "You can still complete them later: $(_emit_user_command "task list --tag onboarding") (promote one with: $(_fw_cmd) task update T-XXX --horizon now)"
                 mkdir -p "$(dirname "$ONBOARDING_MARKER")"
                 echo "skipped: $(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$ONBOARDING_MARKER"
                 echo "reason: manual skip via fw onboarding skip" >> "$ONBOARDING_MARKER"
@@ -11383,6 +11572,33 @@ search_areas = [
     (os.path.join(project_root, '.tasks'), 'Tasks'),
     (os.path.join(project_root, '.context'), 'Context'),
 ]
+# T-5374: plus every authored dir the semantic index embeds (lib/authored_scope.py,
+# the one definition) and the project's INDEX_EXTRA_DIRS; docs/generated stays out.
+import importlib.util
+_spec = importlib.util.spec_from_file_location(
+    'fw_authored_scope', os.path.join(os.environ['FRAMEWORK_ROOT'], 'lib', 'authored_scope.py'))
+_scope = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_scope)
+# T-5376: the rule is now every git-tracked project document (plus that walk),
+# minus the exclusion list; files outside .tasks/.context are grepped by list,
+# grouped by their first two path components.
+_root_abs = os.path.abspath(project_root)
+_covered = [os.path.abspath(a) for a, _ in search_areas]
+_groups = {}
+for _f in _scope.indexable_files(_root_abs, include_handovers=False):
+    _s = str(_f)
+    if any(_s.startswith(c + os.sep) for c in _covered):
+        continue
+    _rel = os.path.relpath(_s, _root_abs)
+    _dir = _rel.split(os.sep)[:-1]
+    if not _dir and _rel.startswith('0'):
+        continue  # the Spec Documents section below
+    _groups.setdefault(os.path.join(*_dir[:2]) if _dir else '(project root)', []).append(_s)
+for _label in sorted(_groups):
+    search_areas.append((_groups[_label], _label))
+_excluded = tuple(os.path.join(project_root, *x) + os.sep for x in
+                  _scope.EXCLUDED_DIRS + _scope.exclude_dirs(project_root))
+_excluded += tuple(os.path.join(_root_abs, *x) + os.sep for x in
+                   _scope.EXCLUDED_DIRS + _scope.exclude_dirs(project_root))
 
 spec_docs = []
 for fn in os.listdir(project_root):
@@ -11397,13 +11613,14 @@ max_total = 50
 max_per_file = 5
 
 for area_path, area_label in search_areas:
-    if not os.path.isdir(area_path):
+    if isinstance(area_path, list):  # T-5376: an explicit file list
+        cmd = ['grep', '-n', '-H', '-i', '-e', term, '--'] + area_path
+    elif os.path.isdir(area_path):
+        cmd = ['grep', '-rn', '--include=*.yaml', '--include=*.md', '-i', term, area_path]
+    else:
         continue
     try:
-        result = subprocess.run(
-            ['grep', '-rn', '--include=*.yaml', '--include=*.md', '-i', term, area_path],
-            capture_output=True, text=True, timeout=10
-        )
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
         lines = result.stdout.strip().split('\n') if result.stdout.strip() else []
     except:
         continue
@@ -11416,6 +11633,8 @@ for area_path, area_label in search_areas:
         parts = line.split(':', 2)
         if len(parts) >= 3:
             fname = parts[0]
+            if fname.startswith(_excluded):
+                continue
             if fname not in by_file:
                 by_file[fname] = []
             by_file[fname].append(line)
@@ -11652,7 +11871,7 @@ PYSEARCH
             [ "$_vs_check" = true ] || _fw_stale_wrapper_notice "$PROJECT_ROOT"
             if [ "$_vs_check" = true ]; then
                 if printf '%s' "$_vs_out" | grep -q "would sync"; then
-                    echo "Self-vendor: DRIFT — vendored .agentic-framework/ is out of sync. Run 'fw vendor self' to sync." >&2
+                    echo "Self-vendor: DRIFT — vendored .agentic-framework/ is out of sync. Run: $(_emit_user_command "vendor self")  to sync." >&2
                     exit 1
                 fi
                 echo "Self-vendor: vendored .agentic-framework/ in sync with source."
@@ -11667,6 +11886,12 @@ PYSEARCH
         # bin/fw also runs it from the fast path near the top when this file does not parse.
         source "$FW_LIB_DIR/hook-dispatch.sh"
         fw_hook_run "$@"
+        ;;
+    hook-wiring)
+        # T-5403: the operator wires hooks (ruling 2026-11-24); agents prepare a runme.
+        # propose → writes the operator runme; apply → what the runme runs (operator-only).
+        PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
+            exec python3 "$FW_LIB_DIR/hook_wiring.py" "$@"
         ;;
     hook-enable)
         # fw hook-enable — register a framework hook in .claude/settings.json (T-1189)
@@ -11802,7 +12027,7 @@ for event, entries in hooks.items():
                 if [ -f "$EF_BASELINE" ]; then
                     echo -e "  ${GREEN}✓${NC} Baseline set ($(cut -c1-16 < "$EF_BASELINE")...)"
                 else
-                    echo -e "  ${YELLOW}!${NC} No baseline — run 'fw enforcement baseline'"
+                    echo -e "  ${YELLOW}!${NC} No baseline — run: $(_emit_user_command "enforcement baseline")"
                 fi
                 ;;
             *)
@@ -12023,7 +12248,7 @@ PYPREDICT
 
         case "${1:-all}" in
             bundle)
-                # T-5070: the node1 unit-suite package (T-5069 spec)
+                # Package a commit as a one-commit git bundle (lib/test-bundle.sh)
                 shift
                 # shellcheck source=/dev/null
                 source "$FRAMEWORK_ROOT/lib/test-bundle.sh"
@@ -12368,7 +12593,7 @@ PYPREDICT
                 echo "  web           Pytest web tests only"
                 echo "  playwright    Playwright UI tests (alias: ui)"
                 echo "  lint          ShellCheck linting on all .sh files"
-                echo "  bundle        Build the node1 unit-suite package (git bundle, one commit; T-5070)"
+                echo "  bundle        Package a commit as a one-commit git bundle (--out, --max-mb)"
                 exit 0
                 ;;
         esac
@@ -12591,7 +12816,7 @@ YAMLEOF
                 echo "  setup     Setup guide and prerequisite check"
                 echo ""
                 echo "Notifications use ntfy via the skills-manager alert dispatcher."
-                echo "Disabled by default — run 'fw notify enable' to activate."
+                echo "Disabled by default — run: $(_emit_user_command "notify enable")  to activate."
                 ;;
             *)
                 echo -e "${RED}Unknown notify subcommand: $_notify_sub${NC}" >&2
@@ -12620,6 +12845,12 @@ YAMLEOF
             exit $?
         fi
         PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" python3 "$FW_LIB_DIR/subscriptions.py" "$@"
+        exit $?
+        ;;
+    egress)
+        # T-5394 (G-140): MCP egress gate. approve is operator-only (refused under agent control,
+        # --i-am-human does not lift it); list|status|classify|audit are read-only.
+        PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" python3 "$FW_LIB_DIR/mcp_egress.py" "$@"
         exit $?
         ;;
     review)

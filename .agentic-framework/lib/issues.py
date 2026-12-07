@@ -39,9 +39,13 @@ import yaml
 try:
     from lib.arc_membership import parse_arc_id_value
     from lib import gh_links
+    from lib import peer_report_clean
+    from lib.fw_command import user_command
 except ImportError:  # run as `python3 lib/issues.py` (lib/ is sys.path[0])
     from arc_membership import parse_arc_id_value
     import gh_links
+    import peer_report_clean
+    from fw_command import user_command
 
 DEFAULT_REPO = "DimitriGeelen/agentic-engineering-framework"
 FOOTER = ("*These status updates are automated, but Dimitri personally looks at every issue "
@@ -76,6 +80,11 @@ LABELS = {  # name -> (description, colour)
     "status:fixed-on-bleeding-edge": ("Fixed on bleeding-edge; not yet released", "0e8a16"),
     "status:available-for-testing": ("Fix is in a pre-release for testing", "1d76db"),
     "status:released": ("Released", "0e8a16"),
+    # T-5505: issues the AEF relay files for a peer project
+    "bug": ("Something isn't working", "d73a4a"),
+    "enhancement": ("New feature or request", "a2eeef"),
+    "relayed": ("Filed by the AEF relay for a peer project (source project named in the body)",
+                "bfdadc"),
 }
 STAGE_LABELS = {
     "received": ["status:received"], "classified": ["triaged"],
@@ -358,8 +367,20 @@ def cmd_approve(a) -> int:
                           "agent control (CLAUDECODE/AI_AGENT set, or a Claude process is an "
                           "ancestor); --i-am-human does not lift it. Hand it to the operator "
                           "(their own terminal / runme).")
+    if a.stage == RELAY_STAGE:
+        # T-5505: a relayed issue has no number yet; the approval names the exact text instead.
+        if not re.fullmatch(r"[0-9a-f]{64}", a.digest or ""):
+            raise IssuesError("--stage relay needs --digest <the 64-hex digest `fw issues relay` printed>")
+        rec = {"ref": a.ref, "stage": RELAY_STAGE, "digest": a.digest, "ts": _now(),
+               "reason": a.reason or "", "by": "human"}
+        _append_row(_issues_dir() / "approvals.jsonl", rec)
+        print(f"approval {a.ref} recorded for relay {a.digest[:12]}")
+        return 0
     if a.stage not in DECISION_STAGES:
-        raise IssuesError(f"--stage must be a decision stage: {', '.join(DECISION_STAGES)}")
+        raise IssuesError(f"--stage must be a decision stage: {', '.join(DECISION_STAGES)}, "
+                          f"or {RELAY_STAGE}")
+    if a.issue is None:
+        raise IssuesError(f"--stage {a.stage} needs --issue N")
     rec = {"ref": a.ref, "issue": a.issue, "stage": a.stage, "ts": _now(), "reason": a.reason or "",
            "by": "human"}
     _append_row(_issues_dir() / "approvals.jsonl", rec)
@@ -743,6 +764,276 @@ def _stage_comment(n: int, stage: str, text, extra: dict) -> None:
                                    dry_run=False, extra=extra))
 
 
+# ── PR process comment (T-5396) ──────────────────────────────────────────────
+# Operator ruling 2026-11-24 (T-5393 IW-1), verbatim "a, make it routine": sync posts ONE process
+# comment on each pull request from outside and edits that same comment when the step changes.
+# Only while ISSUES_PR_PROCESS_COMMENT=1; at 0 sync reports what it would post and posts nothing.
+
+PR_PROCESS_KEY = "ISSUES_PR_PROCESS_COMMENT"
+PR_PROCESS_RULING = "operator 2026-11-24, T-5393: a, make it routine"
+PR_PROCESS_MARKER = "<!-- aef:pr-process -->"
+# A maintainer comment carrying this marker is the one-screen review recommendation (step 6).
+PR_RECOMMENDATION_MARKER = "<!-- aef:pr-recommendation -->"
+PR_RECENT_LIMIT = 50  # merged/closed PRs are only revisited when they already carry our comment
+CONTRIBUTING_URL = "https://github.com/{repo}/blob/bleeding-edge/CONTRIBUTING.md#pull-request-process"
+PR_MAP_URL = "https://github.com/{repo}/blob/bleeding-edge/docs/contributing/pr-workflow-map.png?raw=true"
+PR_STEPS = [
+    "Issue first",
+    "Fork and branch from `bleeding-edge`",
+    "Pull request against `bleeding-edge`, \"Fixes #N\"",
+    "Template filled in",
+    "Checks on GitHub",
+    "Review: deeper tests on an isolated host, a three-vendor review panel, a one-screen "
+    "recommendation here",
+    "The maintainer merges into `bleeding-edge` (or explains a refusal in one line)",
+    "Ships in the next be-tag, field-tested before pre-release and stable",
+]
+_FIXES_RE = re.compile(r"\b(?:fix(?:es|ed)?|close[sd]?|resolve[sd]?)\s*:?\s+#(\d+)\b", re.I)
+_CHECK_FAIL = {"FAILURE", "TIMED_OUT", "ERROR", "STARTUP_FAILURE"}
+_CHECK_PENDING = {"PENDING", "EXPECTED", "QUEUED", "IN_PROGRESS", "WAITING", "REQUESTED"}
+
+
+def _config_flag(key: str) -> bool:
+    """env FW_<KEY> > .framework.yaml > 0, resolved like fw_config. Only an explicit 1 is on."""
+    raw = os.environ.get("FW_" + key)
+    if raw in (None, ""):
+        try:
+            text = (_project_root() / ".framework.yaml").read_text(encoding="utf-8")
+        except OSError:
+            return False
+        m = re.search(rf"^{key}:\s*['\"]?([^'\"#\n]+?)['\"]?\s*(#.*)?$", text, re.M)
+        raw = m.group(1) if m else ""
+    return raw.strip() == "1"
+
+
+def pr_checks_state(rollup) -> str:
+    """statusCheckRollup → none | action_required | pending | failure | success."""
+    if not rollup:
+        return "none"
+    states = []
+    for c in rollup:
+        if c.get("__typename") == "StatusContext" or (c.get("state") and not c.get("status")):
+            states.append(str(c.get("state") or "").upper())
+            continue
+        status, concl = str(c.get("status") or "").upper(), str(c.get("conclusion") or "").upper()
+        states.append(concl if status == "COMPLETED" else (status or "PENDING"))
+    if "ACTION_REQUIRED" in states:
+        return "action_required"
+    if any(s in _CHECK_PENDING for s in states):
+        return "pending"
+    if any(s in _CHECK_FAIL for s in states):
+        return "failure"
+    return "success"
+
+
+_CHECK_TEXT = {
+    "none": "Checks have not started yet. First-time contributors: the maintainer approves the "
+            "run; nothing needed from you.",
+    "action_required": "Checks are waiting for the maintainer to approve the first run; nothing "
+                       "needed from you.",
+    "pending": "Checks are running.",
+    "failure": "Some checks failed. We look at the failures with you; a failure that also "
+               "happens on `bleeding-edge` without your change is ours to fix, not yours.",
+    "success": "Checks passed. The review starts next.",
+}
+
+
+def pr_step(facts: dict) -> tuple:
+    """PR facts → (step 1-9, one status line; 9 = every step done, T-5402). Pure. Facts: state OPEN|MERGED|CLOSED, checks (as
+    pr_checks_state), recommendation (bool: maintainer comment with the recommendation marker),
+    review (bool: review-ledger row for the task), be_tag (first v*-be.* tag holding the merge
+    commit, '' when none). Steps 1-4 are done once the pull request is open."""
+    state = str(facts.get("state") or "OPEN").upper()
+    if state == "MERGED":
+        # T-5402: a merge completes step 7 (ticked); the pull request then waits at step 8.
+        # Once a be-tag carries it, every step is done: step 9 = past the list, all ticked.
+        tag = facts.get("be_tag") or ""
+        if tag:
+            return 9, (f"Shipped in `{tag}`. It is field-tested before it reaches pre-release "
+                       "and stable. Thank you!")
+        return 8, "Merged into `bleeding-edge`; it ships in the next be-tag."
+    if state == "CLOSED":
+        return 7, ("Closed without merging. The maintainer's one-line reason is on this pull "
+                   "request.")
+    if facts.get("recommendation"):
+        return 6, ("The review recommendation is posted on this pull request; the maintainer "
+                   "decides next.")
+    if facts.get("review"):
+        return 6, "Review in progress: the deeper tests and the review panel are running."
+    return 5, _CHECK_TEXT.get(facts.get("checks") or "none", _CHECK_TEXT["none"])
+
+
+def render_pr_process(step: int, status: str, repo: str, issue=None, task_link=None) -> str:
+    """The comment body. Pure. task_link = (task id, path inside the repo) or None. Every link
+    points at the GitHub repository: no host names, addresses or paths outside it."""
+    lines = [PR_PROCESS_MARKER,
+             "Thanks for the pull request! Here is how a pull request moves through this project, "
+             "and where yours is now.", "",
+             f"The full process, with the workflow map: [Pull Request Process]"
+             f"({CONTRIBUTING_URL.format(repo=repo)}) in CONTRIBUTING.md.", "",
+             # T-5396 (operator 2026-11-24): the map itself is in the comment, not only a link.
+             # Your part is the top lane, Contributor.
+             f"[![Pull request workflow map]({PR_MAP_URL.format(repo=repo)})]"
+             f"({CONTRIBUTING_URL.format(repo=repo)})", "",
+             "Your part is the top lane, **Contributor**; below it are GitHub CI, our agents, "
+             "the review panel and the maintainer.", ""]
+    if issue:
+        lines.append(f"Issue: [#{issue}](https://github.com/{repo}/issues/{issue})")
+    if task_link:
+        tid, path = task_link
+        lines.append(f"Our task for this pull request: [{tid}](https://github.com/{repo}/blob/"
+                     f"bleeding-edge/{path}) (what we check and decide, kept up to date)")
+    if issue or task_link:
+        lines.append("")
+    for i, name in enumerate(PR_STEPS, 1):
+        if i == 3 and issue:
+            name = name.replace("#N", f"#{issue}")
+        if i < step:
+            lines.append(f"- [x] {i}. {name}")
+        elif i == step:
+            lines.append(f"- [ ] **{i}. {name} ← you are here.** {status}")
+        else:
+            lines.append(f"- [ ] {i}. {name}")
+    if step > len(PR_STEPS):  # T-5402: every step done; the status line closes the list
+        lines += ["", f"**Done.** {status}"]
+    lines += ["", "*This comment is updated as your pull request moves.*"]
+    return "\n".join(lines) + "\n"
+
+
+def _norm(body: str) -> str:
+    return (body or "").replace("\r\n", "\n").strip()
+
+
+def _pr_issue(body: str):
+    m = _FIXES_RE.search(body or "")
+    return int(m.group(1)) if m else None
+
+
+def _pr_task_link(issue, rows: list):
+    """The task the intake ledger maps this issue to (latest row naming one), as (id, repo path)."""
+    if not issue:
+        return None
+    tid = ""
+    for r in rows:
+        if r.get("issue") == issue and r.get("tasks"):
+            tid = str((r.get("tasks") or [""])[-1])
+    if not _TASK_RE.match(tid):
+        return None
+    for sub in ("active", "completed"):
+        d = _project_root() / ".tasks" / sub
+        for f in (sorted(d.glob(f"{tid}-*.md")) if d.is_dir() else []):
+            return tid, f".tasks/{sub}/{f.name}"
+    return None
+
+
+def _review_row(tid: str) -> bool:
+    p = _project_root() / ".context" / "reviews" / "verdicts.jsonl"
+    return bool(tid) and any(r.get("task") == tid for r in _read_rows(p))
+
+
+def _be_tag(commit: str) -> str:
+    if not commit or not _COMMIT_RE.match(commit):
+        return ""
+    try:
+        p = _run(["git", "-C", str(_project_root()), "tag", "--contains", commit,
+                  "--list", "v*-be.*", "--sort=v:refname"])
+    except FileNotFoundError:
+        return ""
+    tags = (p.stdout or "").split() if p.returncode == 0 else []
+    return tags[0] if tags else ""
+
+
+def _comment_id(cm: dict) -> str:
+    m = re.search(r"#issuecomment-(\d+)$", (cm or {}).get("url") or "")
+    return m.group(1) if m else ""
+
+
+def _list_prs() -> list:
+    """Open pull requests, plus the most recent merged/closed ones (revisited only when they
+    already carry our comment, so a merge or a be-tag still updates it)."""
+    fields = "number,author,state,body,statusCheckRollup,mergeCommit,comments"
+    seen, prs = set(), []
+    for state, limit in (("open", 500), ("all", PR_RECENT_LIMIT)):
+        p = _gh(["pr", "list", "--repo", _repo(), "--state", state, "--limit", str(limit),
+                 "--json", fields])
+        if p.returncode != 0:
+            raise IssuesError(f"cannot list pull requests: {p.stderr.strip()[:300]}", 2)
+        try:
+            got = json.loads(p.stdout or "[]")
+        except ValueError:
+            raise IssuesError("gh returned unparseable pull request list", 2)
+        for pr in got:
+            n = int(pr.get("number", 0))
+            if n not in seen:
+                seen.add(n)
+                prs.append(pr)
+    return prs
+
+
+def _pr_process(rows: list, dry_run: bool) -> list:
+    """Post or edit the process comment on each outside pull request. Returns report lines."""
+    repo = _repo()
+    owner = repo.split("/")[0].lower()
+    prs = [p for p in _list_prs() if _login(p.get("author")).lower() != owner]
+    if not prs:
+        return []
+    enabled = _config_flag(PR_PROCESS_KEY)
+    # Untrusted text: our comments are only those by the authenticated maintainer login.
+    maint = _maintainer_login().lower()
+    ledger = _issues_dir() / "pr-process.jsonl"
+    lines = []
+    for pr in sorted(prs, key=lambda p: int(p.get("number", 0))):
+        n = int(pr["number"])
+        who = _login(pr.get("author"))
+        state = str(pr.get("state") or "OPEN").upper()
+        ours = [c for c in pr.get("comments") or [] if _login(c.get("author")).lower() == maint]
+        mine = next((c for c in ours if PR_PROCESS_MARKER in (c.get("body") or "")), None)
+        if state != "OPEN" and not mine:
+            continue  # closed before we ever commented: nothing to update
+        issue = _pr_issue(pr.get("body") or "")
+        link = _pr_task_link(issue, rows)
+        facts = {"state": state, "checks": pr_checks_state(pr.get("statusCheckRollup")),
+                 "recommendation": any(PR_RECOMMENDATION_MARKER in (c.get("body") or "")
+                                       for c in ours),
+                 "review": _review_row(link[0]) if link else False,
+                 "be_tag": (_be_tag((pr.get("mergeCommit") or {}).get("oid") or "")
+                            if state == "MERGED" else "")}
+        step, status = pr_step(facts)
+        body = render_pr_process(step, status, repo, issue, link)
+        if mine and _norm(mine.get("body")) == _norm(body):
+            lines.append(f"PR #{n} from {who}: step {step}, process comment current")
+            continue
+        cid = _comment_id(mine) if mine else ""
+        if mine and not cid:
+            lines.append(f"WARN PR #{n}: process comment found but its id is unreadable; not edited")
+            continue
+        action = "edit" if mine else "post"
+        if dry_run or not enabled:
+            why = "dry-run" if dry_run else f"{PR_PROCESS_KEY}=0, nothing posted"
+            lines.append(f"PR #{n} from {who}: would {action} process comment (step {step}; {why})")
+            if dry_run:
+                lines += ["    " + x for x in body.rstrip("\n").split("\n")]
+            continue
+        if mine:
+            args = ["api", "-X", "PATCH", f"repos/{repo}/issues/comments/{cid}"]
+        else:
+            args = ["api", "-X", "POST", f"repos/{repo}/issues/{n}/comments"]
+        p = _gh(args + ["-f", f"body={body}", "--jq", ".html_url"])
+        if p.returncode != 0:
+            lines.append(f"WARN PR #{n}: {action} of the process comment failed: "
+                         f"{p.stderr.strip()[:200]}")
+            continue
+        url = (p.stdout or "").strip()
+        _append_row(ledger, {"pr": n, "action": "posted" if mine is None else "edited",
+                             "step": step, "issue": issue, "task": link[0] if link else "",
+                             "comment": url, "author": who,
+                             "body_hash": hashlib.sha256(body.encode()).hexdigest()[:16],
+                             "ruling": PR_PROCESS_RULING, "ts": _now()})
+        lines.append(f"PR #{n} from {who}: {'posted' if mine is None else 'edited'} process "
+                     f"comment (step {step}) {url}")
+    return lines
+
+
 def cmd_sync(a) -> int:
     issues = _list_open_issues()
     ledger = _issues_dir() / "intake.jsonl"
@@ -770,11 +1061,16 @@ def cmd_sync(a) -> int:
             if is_new:
                 counts["new"] += 1
             counts["classified"] += 1
-            lines.append(f"INTERNAL #{n} from {author}: ledger only, nothing posted")
+            src = relay_source(it.get("body") or "")  # T-5506: trusted only on the owner's issues
+            lines.append(f"INTERNAL #{n} from {author}: ledger only, nothing posted"
+                         + (f" (relayed for {src})" if src else ""))
             if not a.dry_run:
-                _append_row(ledger, {"issue": n, "stage": "+".join(missing), "class": "internal",
-                                     "type": "internal", "body_hash": h, "title": title[:120],
-                                     "author": author, "ts": _now()})
+                row = {"issue": n, "stage": "+".join(missing), "class": "internal",
+                       "type": "internal", "body_hash": h, "title": title[:120],
+                       "author": author, "ts": _now()}
+                if src:
+                    row["source_project"] = src
+                _append_row(ledger, row)
             continue
         if is_new:
             counts["new"] += 1
@@ -818,6 +1114,14 @@ def cmd_sync(a) -> int:
         lines += _settle_replies({int(i["number"]) for i in issues}, a.dry_run)
     except IssuesError as e:
         print(f"WARN: submitter replies not processed: {e}", file=sys.stderr)
+    try:  # T-5396: the PR process comment rides on sync; an unreadable GitHub waits for the next run
+        lines += _pr_process(rows, a.dry_run)
+    except IssuesError as e:
+        print(f"WARN: pull request process comments not processed: {e}", file=sys.stderr)
+    try:  # T-5506: tell a relayed issue's source project at fixed / released, once per stage
+        lines += notify_sources(a.dry_run)
+    except (IssuesError, OSError) as e:
+        print(f"WARN: source-project notices not processed: {e}", file=sys.stderr)
     for ln in lines:
         print(ln)
     tag = " (dry-run: nothing posted or written)" if a.dry_run else ""
@@ -1782,6 +2086,11 @@ def cmd_release(a) -> int:
         print(f"{outcome:9} #{n} ({tasks})")
     print(f"release {a.version}: {posted} posted, {closed} closed, {held} held, {failed} failed"
           + (" (dry-run: nothing posted or closed)" if a.dry_run else ""))
+    try:  # T-5506: tell relayed issues' source projects, once per stage
+        for ln in notify_sources(a.dry_run):
+            print(ln)
+    except (IssuesError, OSError) as e:
+        print(f"WARN: source-project notices not processed: {e}", file=sys.stderr)
     return 0
 
 
@@ -1920,6 +2229,278 @@ def cmd_status_labels(a) -> int:
     return 0
 
 
+# ── relay (T-5505, T-5007 GO) ────────────────────────────────────────────────
+# A peer project's structural request (bug, enhancement) is filed by AEF under its own account.
+# Field reports, consults, notices and replies stay on the sidecar (T-5007 IW-1), so any other
+# kind is refused. Filing is an outward act on a public repo: the default prints the exact issue
+# and posts nothing; --post needs an operator approval of that exact text (by digest), recorded
+# with `fw issues approve REF --stage relay --digest D`, which agents cannot run.
+
+RELAY_STAGE = "relay"
+RELAY_KINDS = ("bug", "enhancement")
+RELAY_MARKER = "<!-- aef-relay:source={source} kind={kind} -->"
+RELAY_SOURCE_LINE = "source project: {source}"  # first body line; T-5506 sync reads it back
+RELAY_BODY_MAX = 60000  # GitHub refuses bodies over 65536 characters
+_SOURCE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+
+
+def _relay_ledger() -> Path:
+    return _issues_dir() / "relayed.jsonl"
+
+
+def relay_issue(source: str, kind: str, title: str, body: str, repo_roots=()) -> dict:
+    """The exact issue the relay would file: cleaned title and body, labels, digest, and what
+    the clean removed (kinds and counts only). Pure: no GitHub, no ledger."""
+    if kind not in RELAY_KINDS:
+        raise IssuesError(f"--kind {kind!r} is not relayed to GitHub. Only {' and '.join(RELAY_KINDS)} "
+                          f"are; field reports, consults, notices and replies stay on the sidecar "
+                          f"(T-5007 IW-1).")
+    if not _SOURCE_RE.fullmatch(source or ""):
+        raise IssuesError("--from must be a project name: letters, digits, '.', '_' or '-', "
+                          "up to 64 characters")
+    t, rem_t = peer_report_clean.clean(" ".join((title or "").split()), repo_roots=repo_roots)
+    b, rem_b = peer_report_clean.clean((body or "").strip("\n"), repo_roots=repo_roots)
+    if not t.strip():
+        raise IssuesError("--title is empty")
+    if len(t) > 200:
+        t = t[:197].rstrip() + "..."
+    removed: dict = {}
+    for r in rem_t + rem_b:
+        removed[r["kind"]] = removed.get(r["kind"], 0) + r["count"]
+    removed_list = [{"kind": k, "count": removed[k]} for k in peer_report_clean.KINDS if k in removed]
+    full = (RELAY_SOURCE_LINE.format(source=source) + "\n"
+            f"kind: {kind}\n\n"
+            f"{b.strip()}\n\n"
+            f"---\n"
+            f"*Filed by the AEF relay for the project `{source}`. Host detail was removed before "
+            f"filing ({peer_report_clean.summary(removed_list)}).*\n"
+            + RELAY_MARKER.format(source=source, kind=kind) + "\n")
+    if len(full) > RELAY_BODY_MAX:
+        raise IssuesError(f"the issue body is {len(full)} characters; GitHub's limit is 65536. "
+                          f"Shorten the report.")
+    labels = [kind, "relayed"]
+    digest = hashlib.sha256(json.dumps({"repo": _repo(), "title": t, "body": full, "labels": labels},
+                                       sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return {"source": source, "kind": kind, "title": t, "body": full, "labels": labels,
+            "digest": digest, "removed": removed_list}
+
+
+def _relay_approval_ok(ref: str, digest: str) -> bool:
+    return any(r.get("ref") == ref and r.get("stage") == RELAY_STAGE and r.get("digest") == digest
+               and r.get("by") == "human" for r in _read_rows(_issues_dir() / "approvals.jsonl"))
+
+
+def _relay_filed(digest: str) -> dict | None:
+    return next((r for r in _read_rows(_relay_ledger()) if r.get("digest") == digest), None)
+
+
+def cmd_relay(a) -> int:
+    if a.body_file == "-":
+        body = sys.stdin.read()
+    else:
+        try:
+            body = Path(a.body_file).read_text(encoding="utf-8")
+        except OSError as e:
+            raise IssuesError(f"cannot read --body-file: {e.strerror}")
+    root = str(_project_root())
+    it = relay_issue(a.source, a.kind, a.title, body, repo_roots=[root])
+    ref = f"RELAY-{it['digest'][:12]}"
+    prior = _relay_filed(it["digest"])
+    if prior:
+        print(f"already filed as #{prior.get('issue')} ({prior.get('url', 'no url')}) — not filing again")
+        return 0
+
+    if not a.post:
+        print(f"DRY RUN: nothing posted. This is the exact issue `--post` would file on {_repo()}.")
+        print(f"title: {it['title']}")
+        print(f"labels: {', '.join(it['labels'])}")
+        print(f"removed: {peer_report_clean.summary(it['removed'])}")
+        print(f"digest: {it['digest']}")
+        print("----- body -----")
+        print(it["body"], end="")
+        print("----- end body -----")
+        print("To file it, the operator approves this exact text (agents cannot):")
+        print("  " + user_command(["issues", "approve", ref, "--stage", RELAY_STAGE,
+                                   "--digest", it["digest"]], root))
+        print(f"then the same relay command is run again with --post --approved-by-operator {ref}")
+        return 0
+
+    if not a.approved_by_operator:
+        raise IssuesError("--post files a public issue: it needs --approved-by-operator <ref>")
+    if _is_agent() and not _relay_approval_ok(a.approved_by_operator, it["digest"]):
+        raise IssuesError(f"--post under agent control: the ref {a.approved_by_operator!r} must be an "
+                          f"operator approval of this exact text (digest {it['digest'][:12]}), "
+                          f"recorded with `fw issues approve {ref} --stage relay --digest ...` by the "
+                          f"operator. Any change to the title or body changes the digest.")
+    _ensure_labels(it["labels"])
+    p = _gh(["issue", "create", "--repo", _repo(), "--title", it["title"], "--body-file", "-",
+             "--label", ",".join(it["labels"])], stdin=it["body"])
+    url = next((w for w in (p.stdout or "").split() if w.startswith("https://")), "") \
+        if p.returncode == 0 else ""
+    m = re.search(r"/issues/(\d+)", url)
+    if not m:
+        raise IssuesError(f"GitHub did not return an issue URL (rc={p.returncode}): "
+                          f"{(p.stderr or p.stdout or '').strip()[:300]}. Nothing was logged; check "
+                          f"the repo for the issue before retrying.", 3)
+    row = {"issue": int(m.group(1)), "url": url, "source_project": it["source"], "kind": it["kind"],
+           "digest": it["digest"], "approved_by": a.approved_by_operator, "removed": it["removed"],
+           "ts": _now()}
+    try:
+        _append_row(_relay_ledger(), row)
+    except OSError as e:
+        print(f"LOUD: issue FILED at {url} but the relay ledger write failed ({e}). Reconcile by "
+              f"appending this row to relayed.jsonl:\n{json.dumps(row)}", file=sys.stderr)
+        return 4
+    print(f"filed #{row['issue']} for {it['source']}: {url}")
+    return 0
+
+
+# ── tell the source project (T-5506, T-5007 GO) ──────────────────────────────
+# A relayed issue names its source project on its first body line (RELAY_SOURCE_LINE, written by
+# relay_issue above). Sync records it on the intake row, and only for an issue filed under the
+# repo owner's account: that is the account the relay files under, so anyone else's issue saying
+# "source project: X" cannot make AEF message X. When such an issue reaches fixed-on-bleeding-edge
+# (with a be-tag containing the fix) or released, AEF sends that project ONE sidecar notice per
+# stage. Every outcome is a row in source-notices.jsonl: "sent" stops any repeat; "no-peer" (the
+# name is not in the sidecar peer directory, so no address is guessed) and "refused" are listed by
+# `fw issues source-notices` and retried on a later run without writing the same row twice.
+
+SOURCE_NOTICE_STAGES = ("fixed-on-bleeding-edge", "released")
+_SOURCE_LINE_RE = re.compile(
+    "^" + re.escape(RELAY_SOURCE_LINE).replace(re.escape("{source}"), "(" + _SOURCE_RE.pattern + ")")
+    + r"[ \t]*$")
+
+
+def relay_source(body: str) -> str:
+    """The project named on a relayed issue's first line, or "" when the line is absent."""
+    first = (body or "").lstrip("\ufeff").split("\n", 1)[0].rstrip("\r")
+    m = _SOURCE_LINE_RE.match(first)
+    return m.group(1) if m else ""
+
+
+def _source_notices() -> Path:
+    return _issues_dir() / "source-notices.jsonl"
+
+
+def _issue_source(n: int, rows: list) -> str:
+    """The source project recorded for issue n: the intake row, else the relay's own ledger."""
+    for r in rows:
+        if r.get("issue") == n and r.get("source_project"):
+            return str(r["source_project"])
+    for r in _read_rows(_relay_ledger()):
+        if r.get("issue") == n and r.get("source_project"):
+            return str(r["source_project"])
+    return ""
+
+
+def _peer_known(name: str) -> bool:
+    """True only when the sidecar peer directory holds an address for this project."""
+    try:
+        try:
+            from lib.sidecar import addressing
+        except ImportError:
+            from sidecar import addressing
+        return bool((addressing.peer(name) or {}).get("circuit"))
+    except Exception:  # an unreadable directory is "not known", never a guess
+        return False
+
+
+def _sidecar_send(to: str, body: str, conversation: str) -> tuple:
+    """Send one notice through `fw sidecar send`. Returns (sent, state)."""
+    fw = _project_root() / "bin" / "fw"
+    if not fw.exists():
+        fw = _project_root() / ".agentic-framework" / "bin" / "fw"
+    try:
+        p = _run([str(fw), "sidecar", "send", "--to", to, "--body", body, "--notice",
+                  "--conversation", conversation, "--json"], cwd=str(_project_root()), timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return False, f"error: {e}"[:200]
+    state = ""
+    for ln in (p.stdout or "").splitlines():
+        try:
+            state = str(json.loads(ln).get("state") or "")
+        except ValueError:
+            continue
+    # rc 0 delivered; rc 1 kept in the sidecar outbox and retried by the sidecar itself: either
+    # way the message exists and must not be written again. rc 2 is a refusal: nothing was sent.
+    return p.returncode in (0, 1), state or f"rc={p.returncode}"
+
+
+def _source_notice_text(n: int, stage: str, tasks: list, ref: str) -> str:
+    url = f"https://github.com/{_repo()}/issues/{n}"
+    what = (f"is fixed on bleeding-edge in {ref}" if stage == "fixed-on-bleeding-edge"
+            else f"is released in {ref}")
+    return (f"AEF: the issue relayed for your project, GitHub #{n} ({url}), {what} "
+            f"(task {', '.join(tasks) or 'unknown'}). Please upgrade to {ref} and check whether "
+            f"it works for you; reply on the sidecar or on the issue with what you find.")
+
+
+def notify_sources(dry_run: bool = False) -> list:
+    """Send each due source-project notice once; returns the lines to print."""
+    rows = _read_rows(_issues_dir() / "intake.jsonl")
+    notices = _read_rows(_source_notices())
+    out = []
+    due: dict = {}
+    for r in rows:
+        n = r.get("issue")
+        for st in str(r.get("stage", "")).split("+"):
+            if st in SOURCE_NOTICE_STAGES and isinstance(n, int) and (n, st) not in due:
+                due[(n, st)] = r
+    for (n, st), r in sorted(due.items()):
+        src = _issue_source(n, rows)
+        if not src:
+            continue
+        prior = [x for x in notices if x.get("issue") == n and x.get("stage") == st]
+        if any(x.get("status") == "sent" for x in prior):
+            continue
+        tasks = list(r.get("tasks") or [])
+        ref = (str(r.get("version") or "") if st == "released"
+               else _be_tag(str(r.get("commit") or "")))
+        if not ref:
+            out.append(f"WAIT   #{n} {st} for {src}: no be-tag contains {str(r.get('commit'))[:12]} yet")
+            continue
+        last = prior[-1].get("status") if prior else ""
+        if not _peer_known(src):
+            if last != "no-peer":
+                out.append(f"NO-PEER #{n} {st}: {src} has no known sidecar address; not sent, recorded")
+                if not dry_run:
+                    _append_row(_source_notices(), {"issue": n, "stage": st, "source_project": src,
+                                                    "tasks": tasks, "ref": ref, "status": "no-peer",
+                                                    "delivered": False, "ts": _now()})
+            continue
+        if dry_run:
+            out.append(f"would notify {src}: #{n} {st} ({ref})")
+            continue
+        sent, state = _sidecar_send(src, _source_notice_text(n, st, tasks, ref), f"github-issue-{n}")
+        status = "sent" if sent else "refused"
+        if status == "sent" or last != "refused":
+            _append_row(_source_notices(), {"issue": n, "stage": st, "source_project": src,
+                                            "tasks": tasks, "ref": ref, "status": status,
+                                            "delivered": sent, "state": state, "ts": _now()})
+        out.append(f"{'NOTIFIED' if sent else 'REFUSED'} {src}: #{n} {st} ({ref}) [{state}]")
+    return out
+
+
+def undelivered_source_notices() -> list:
+    """Latest row per (issue, stage) that is not sent: the list an operator acts on."""
+    latest: dict = {}
+    for x in _read_rows(_source_notices()):
+        latest[(x.get("issue"), x.get("stage"))] = x
+    return [x for x in latest.values() if x.get("status") != "sent"]
+
+
+def cmd_source_notices(a) -> int:
+    if a.send:
+        for ln in notify_sources(a.dry_run):
+            print(ln)
+    pending = undelivered_source_notices()
+    for x in pending:
+        print(f"not delivered: #{x.get('issue')} {x.get('stage')} -> {x.get('source_project')} "
+              f"({x.get('status')}, {x.get('ref')})")
+    print(f"source notices: {len(pending)} not delivered")
+    return 0
+
+
 def cmd_lifecycle(a) -> int:
     if os.environ.get("FW_ISSUES_LIFECYCLE", "1") == "0":
         return 0
@@ -1957,6 +2538,13 @@ def cmd_lifecycle(a) -> int:
             pass
         print(f"WARN: GitHub #{n} {stage} not posted ({str(e)[:160]}); recorded in lifecycle-pending.jsonl, "
               f"re-run `fw issues lifecycle {a.task_id} --event {a.event}` to retry", file=sys.stderr)
+        return 0
+    if stage == "fixed-on-bleeding-edge":  # T-5506: usually WAITs for a be-tag; sync sends it later
+        try:
+            for ln in notify_sources():
+                print(ln)
+        except (IssuesError, OSError) as e:
+            print(f"WARN: source-project notices not processed: {e}", file=sys.stderr)
     return 0
 
 
@@ -1998,14 +2586,19 @@ def main(argv=None) -> int:
     rl.add_argument("--root", help="project root (default PROJECT_ROOT or cwd)")
     rl.add_argument("--dry-run", action="store_true", help="list what would be posted and closed; post nothing")
     rl.set_defaults(fn=cmd_release)
+    sn = sub.add_parser("source-notices", help="list relayed issues whose source project was not told (T-5506)")
+    sn.add_argument("--send", action="store_true", help="first send any due notice (sync does this)")
+    sn.add_argument("--dry-run", action="store_true", help="with --send: list what would be sent")
+    sn.set_defaults(fn=cmd_source_notices)
     sw = sub.add_parser("sweep", help="close overdue please-confirm issues with a note (T-4340; also runs in sync)")
     sw.add_argument("--dry-run", action="store_true")
     sw.add_argument("--today", help="YYYY-MM-DD (default: today, UTC)")
     sw.set_defaults(fn=cmd_sweep)
-    ap_ = sub.add_parser("approve", help="operator: record approval of a decision comment")
+    ap_ = sub.add_parser("approve", help="operator: record approval of a decision comment or a relay")
     ap_.add_argument("ref")
-    ap_.add_argument("--issue", type=int, required=True)
+    ap_.add_argument("--issue", type=int, help="the issue (decision stages)")
     ap_.add_argument("--stage", required=True)
+    ap_.add_argument("--digest", help="relay: the digest `fw issues relay` printed (T-5505)")
     ap_.add_argument("--reason")
     ap_.add_argument("--i-am-human", action="store_true")
     ap_.set_defaults(fn=cmd_approve)
@@ -2042,6 +2635,15 @@ def main(argv=None) -> int:
     fe.add_argument("issue", type=int, nargs="*", help="issue numbers (default: every confirm-close)")
     fe.add_argument("--dry-run", action="store_true", help="print the rows, write nothing")
     fe.set_defaults(fn=cmd_field_evidence)
+    ry = sub.add_parser("relay", help="file a peer project's bug or enhancement as a GitHub issue, host "
+                                      "detail removed; dry run unless --post (T-5505)")
+    ry.add_argument("--from", dest="source", required=True, help="the source project's name")
+    ry.add_argument("--kind", required=True, help="bug or enhancement; anything else stays on the sidecar")
+    ry.add_argument("--title", required=True)
+    ry.add_argument("--body-file", required=True, help="the report text ('-' for stdin)")
+    ry.add_argument("--post", action="store_true", help="file it for real (needs an operator approval)")
+    ry.add_argument("--approved-by-operator", metavar="REF")
+    ry.set_defaults(fn=cmd_relay)
     s = sub.add_parser("sync", help="ingest new/changed issues and submitter replies (cron)")
     s.add_argument("--dry-run", action="store_true", help="list what would change; post and write nothing")
     s.set_defaults(fn=cmd_sync)

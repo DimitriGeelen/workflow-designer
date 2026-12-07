@@ -22,6 +22,7 @@
 #
 # Inputs: $1 — target project dir
 # Return: 0 always (advisory step)
+declare -F _emit_user_command >/dev/null 2>&1 || source "$(dirname "${BASH_SOURCE[0]}")/fw-command.sh" 2>/dev/null || true  # printed-command builder (T-5304)
 fw_init_install_designer() {
     local target_dir="$1"
     local fw_bin="$target_dir/.agentic-framework/bin/fw"
@@ -416,6 +417,14 @@ WGIT
     # shellcheck source=lib/dispatch-gitignore.sh
     source "$FRAMEWORK_ROOT/lib/dispatch-gitignore.sh"
     fw_dispatch_ensure_ignored "$target_dir" >/dev/null
+    # T-5373: flock anchors (.context/locks/*.lock) — one list shared with fw upgrade.
+    # shellcheck source=lib/locks-gitignore.sh
+    source "$FRAMEWORK_ROOT/lib/locks-gitignore.sh"
+    fw_locks_ensure_ignored "$target_dir" >/dev/null
+    # T-5271: operator-dropped files (.context/inbox/files/) — one list shared with fw upgrade, doctor, audit.
+    # shellcheck source=lib/inbox-files-gitignore.sh
+    source "$FRAMEWORK_ROOT/lib/inbox-files-gitignore.sh"
+    fw_inbox_files_ensure_ignored "$target_dir" >/dev/null
 
     echo -e "  ${GREEN}✓${NC}  Task system (.tasks/)"
     echo -e "  ${GREEN}✓${NC}  Context fabric (.context/)"
@@ -676,7 +685,7 @@ CYAML
         if PROJECT_ROOT="$target_dir" "$git_sh" install-hooks 2>/dev/null; then
             echo -e "  ${GREEN}✓${NC}  Git hooks installed (commit traceability active)"
         else
-            echo -e "  ${YELLOW}⚠${NC}   Git hooks install failed — run 'fw git install-hooks' manually"
+            echo -e "  ${YELLOW}⚠${NC}   Git hooks install failed — run manually: $(_emit_user_command_in "$target_dir" "git install-hooks")"
         fi
     fi
 
@@ -714,7 +723,7 @@ CYAML
         if si_err="$(PROJECT_ROOT="$target_dir" "$si_fw" context init 2>&1 >/dev/null)"; then
             echo -e "  ${GREEN}✓${NC}  Session initialized (governance active)"
         else
-            echo -e "  ${YELLOW}⚠${NC}  Session init failed — run 'fw context init' manually"
+            echo -e "  ${YELLOW}⚠${NC}  Session init failed — run manually: $(_emit_user_command_in "$target_dir" "context init")"
             [ -n "$si_err" ] && echo "$si_err" | sed 's/^/      /' >&2
         fi
         # T-4259: the registry above is seeded with framework jobs (T-3673), so
@@ -725,9 +734,9 @@ CYAML
             && [ ! -f "$target_dir/.context/cron/agentic-audit.crontab" ]; then
             local cg_err
             if cg_err="$(PROJECT_ROOT="$target_dir" "$si_fw" cron generate 2>&1 >/dev/null)"; then
-                echo -e "  ${GREEN}✓${NC}  Cron crontab generated (not installed — run: fw cron install)"
+                echo -e "  ${GREEN}✓${NC}  Cron crontab generated (not installed — run: $(_emit_user_command_in "$target_dir" "cron install"))"
             else
-                echo -e "  ${YELLOW}⚠${NC}  Cron generate failed — run 'fw cron generate' manually"
+                echo -e "  ${YELLOW}⚠${NC}  Cron generate failed — run manually: $(_emit_user_command_in "$target_dir" "cron generate")"
                 [ -n "$cg_err" ] && echo "$cg_err" | sed 's/^/      /' >&2
             fi
         fi
@@ -927,10 +936,16 @@ CYAML
         # can measure the scan separately from the whole install.
         local _scan_timing
         _scan_timing=$(mktemp "${TMPDIR:-/tmp}/fw-init-scan-timing.XXXXXX" 2>/dev/null) || _scan_timing=""
+        # T-5440: this commit adds ~4.7K loose objects, which sits right on git's
+        # `gc --auto` threshold (>27 objects sampled in .git/objects/17). When it
+        # crosses, gc daemonizes and keeps repacking the consumer's .git after init
+        # has returned — a writer nobody waits for (it broke the t4259 teardown).
+        # Init starts no background work in the repo it just created; git packs it
+        # at the operator's own next commit, as usual. `-c` outranks inherited config.
         if _bootstrap_err=$(FW_SECRET_SCAN_TIMING_FILE="$_scan_timing" \
             GIT_AUTHOR_NAME="fw init" GIT_AUTHOR_EMAIL="fw-init@localhost" \
             GIT_COMMITTER_NAME="fw init" GIT_COMMITTER_EMAIL="fw-init@localhost" \
-            git -C "$target_dir" commit --allow-empty -q \
+            git -C "$target_dir" -c gc.auto=0 -c maintenance.auto=false commit --allow-empty -q \
                 -m "T-000: fw init bootstrap commit (framework scaffolding — gives the project a resolvable HEAD with a non-empty tree)" 2>&1); then
             echo -e "  ${GREEN}✓${NC}  Bootstrap commit created — ${_bootstrap_n} file(s) tracked (worktree isolation)"
             # A resolvable HEAD over an EMPTY tree is the OBS-178 failure and is
@@ -1309,6 +1324,24 @@ generate_claude_code_config() {
         ]
       },
       {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$fw_prefix hook check-mcp-egress"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$fw_prefix hook check-hook-wiring"
+          }
+        ]
+      },
+      {
         "matcher": "mcp__termlink__termlink_channel_post",
         "hooks": [
           {
@@ -1459,6 +1492,14 @@ except Exception:
 print(n)
 " 2>/dev/null || echo "?")
         echo -e "  ${GREEN}OK${NC}  .claude/settings.json written ($_t2912_hook_count hook command(s) configured)"
+        # T-5405: publishing to Anthropic is blocked by default (deny rules; key allow = off).
+        local _pb_py="${FW_LIB_DIR:-$(dirname "${BASH_SOURCE[0]}")}/publish_ban.py" _pb_mode
+        if [ -f "$_pb_py" ] && command -v python3 >/dev/null 2>&1; then
+            _pb_mode=$(PROJECT_ROOT="$dir" python3 "$_pb_py" mode 2>/dev/null || echo deny)
+            python3 "$_pb_py" ensure "$dir/.claude/settings.json" "$_pb_mode" >/dev/null 2>&1 \
+                && echo -e "  ${GREEN}OK${NC}  publishing to Anthropic: ${_pb_mode/deny/blocked (default)}" \
+                || echo -e "  ${YELLOW}WARN${NC}  could not write publish-to-Anthropic deny rules"
+        fi
     else
         # T-677: Pre-existing settings.json — back up and overwrite with framework hooks
         # The framework's governance hooks are authoritative; project-specific hooks from
@@ -1557,7 +1598,7 @@ When the user says `/resume`, "pick up", or "continue", execute this workflow.
 
 ## Step 1: Gather State
 
-Run these in parallel:
+Run these in parallel, from the project root (`.agentic-framework/bin/fw` exists in a vendored project and in the framework repo's self-vendored copy):
 
 1. Read `.context/handovers/LATEST.md`
 2. Run `git status --short` and `git log --oneline -5`
@@ -1607,6 +1648,7 @@ Then ask: "What would you like to work on?"
 - Keep output concise — no commentary
 - If LATEST.md has unfilled `[TODO]` sections, warn about stale handover
 - If tool counter > 0 at session start, the PostToolUse hook is working
+- Any command you print for the user to run (next steps, a command quoted from the handover) is one line, `cd <absolute project root> && <fw> <args>` (T-5302): `<fw>` is `bin/fw` when `FRAMEWORK.md` and `bin/fw` are at the project root (the framework repo), else `.agentic-framework/bin/fw` (a vendored project). Never bare `fw`; rewrite a handover's commands to this form before repeating them.
 RESUME
         echo -e "  ${GREEN}OK${NC}  .claude/commands/resume.md"
         fi

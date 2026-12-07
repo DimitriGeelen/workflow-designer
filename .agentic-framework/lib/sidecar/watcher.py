@@ -189,8 +189,22 @@ def read_pid(which: str) -> int | None:
         return None
 
 
+#: T-5267: the cmdline substring each pid file's process carries (`watcher.py run`,
+#: `watcher.py supervise`, from _spawn); legacy pid files are checked on it.
+PID_MARKERS = {"watcher": "watcher.py run", "supervisor": "watcher.py supervise"}
+
+
 def _write_pid(which: str, pid: int) -> None:
     _pidfile(which).write_text(str(pid), encoding="utf-8")
+    lifecycle.proc_identity.write_identity(_pidfile(which), pid, PID_MARKERS.get(which, ""))
+
+
+def _remove_pidfile(which: str) -> None:
+    try:
+        _pidfile(which).unlink()
+    except FileNotFoundError:
+        pass
+    lifecycle.proc_identity.remove_identity(_pidfile(which))
 
 
 def _agent() -> str:
@@ -291,6 +305,17 @@ def _hub_msg_id(msg: dict) -> str:
     return f"hub-{h}"
 
 
+#: T-5553 (010 T-3903 IW-2): how the hub sees this drain. `termlink channel
+#: subscribe` takes no reader identity, so the hub lists our read as
+#: `(unnamed)`, strength `claimed` — the same as a peek. Reported on every
+#: drain so nobody reads the watcher's reads as proof of a reader; senders get
+#: the matching wording (`fw sidecar send`: "accepted, no proven reader").
+READER_PROOF = "anonymous"
+READER_PROOF_WHY = ("termlink channel subscribe carries no reader identity: the hub "
+                    "lists this drain as (unnamed)/claimed, indistinguishable from a peek "
+                    "(proving it needs a signed read from termlink; T-5553)")
+
+
 def ingest_hub(reader=None) -> dict:
     """Drain this agent's hub inbox topic(s) into the receiver store.
 
@@ -332,6 +357,8 @@ def ingest_hub(reader=None) -> dict:
         }
         if m.get("notice"):
             envelope["notice"] = True   # T-4348; absent otherwise, so old digests hold
+        if m.get("urgent") and m.get("urgent_reason"):
+            envelope["urgent_reason"] = m["urgent_reason"]   # T-5504; absent otherwise
         ok, err = receiver.store_message(mid, envelope)
         if not ok and err.startswith("conflict"):
             # Same id, DIFFERENT content: a second message, not a duplicate
@@ -350,7 +377,8 @@ def ingest_hub(reader=None) -> dict:
             _received_receipt(envelope)
         else:
             _spool(spool, envelope, err)
-    return {"ingested": ingested}
+    return {"ingested": ingested, "reader_proof": READER_PROOF,
+            "reader_proof_why": READER_PROOF_WHY}
 
 
 def _received_receipt(envelope: dict) -> None:
@@ -918,13 +946,13 @@ def supervise() -> int:
     # Adopt by replacing it: one watcher per project, owned by this supervisor.
     orphan = read_pid("watcher")
     if lifecycle.pid_alive(orphan):
-        record_event("ORPHAN_WATCHER_REPLACED", pid=orphan)
-        os.kill(orphan, signal.SIGTERM)
-        deadline = time.time() + 10
-        while time.time() < deadline and lifecycle.pid_alive(orphan):
-            time.sleep(0.1)
-        if lifecycle.pid_alive(orphan):
-            os.kill(orphan, signal.SIGKILL)
+        # T-5267: only when the pid is still the watcher that wrote the pid file.
+        res = lifecycle.stop_checked(orphan, site="orphan-watcher", marker=PID_MARKERS["watcher"],
+                                     pid_file=_pidfile("watcher"), log=record_event, timeout=10)
+        if res == "refused":
+            _remove_pidfile("watcher")
+        else:
+            record_event("ORPHAN_WATCHER_REPLACED", pid=orphan)
     child: subprocess.Popen | None = None
     child_started = 0.0
     last_receiver_check = 0.0
@@ -973,10 +1001,7 @@ def supervise() -> int:
                 child.kill()
         record_event("SUPERVISOR_STOPPED", pid=os.getpid())
         if not project_gone() and read_pid("supervisor") == os.getpid():
-            try:
-                _pidfile("supervisor").unlink()
-            except FileNotFoundError:
-                pass
+            _remove_pidfile("supervisor")
     return 0
 
 
@@ -1057,12 +1082,13 @@ def stop_processes(timeout: float = 10.0, reason: str = "restart") -> dict:
     for which in ("supervisor", "watcher"):
         pid = read_pid(which)
         if lifecycle.pid_alive(pid):
-            os.kill(pid, signal.SIGTERM)
-            deadline = time.time() + timeout
-            while time.time() < deadline and lifecycle.pid_alive(pid):
-                time.sleep(0.1)
-            if lifecycle.pid_alive(pid):
-                os.kill(pid, signal.SIGKILL)
+            # T-5267: signal only the process that wrote the pid file, never a reused pid.
+            res = lifecycle.stop_checked(pid, site=f"stop-{which}", marker=PID_MARKERS[which],
+                                         pid_file=_pidfile(which), log=record_event,
+                                         timeout=timeout)
+            if res == "refused":
+                _remove_pidfile(which)
+                continue
             stopped[which] = pid
     return stopped
 

@@ -40,6 +40,21 @@ from pathlib import Path
 
 import yaml
 
+
+def _fwc(args, root=None):
+    """Printed fw command, `cd <root> && <fw path> <args>` (T-5304, lib/fw_command.py)."""
+    try:
+        from lib.fw_command import user_command
+    except ImportError:
+        import os as _os
+        import sys as _sys
+        _base = _os.path.abspath(__file__)
+        for _ in range(2):
+            _base = _os.path.dirname(_base)
+        _sys.path.insert(0, _base)
+        from lib.fw_command import user_command
+    return user_command(args, root)
+
 PINNED_PAID = ("openrouter",)
 CLASSES = ("internal", "paid")
 REQUIRED = ("id", "name", "harness_class", "cost_class", "approval_required", "cost_estimate_method")
@@ -391,9 +406,13 @@ def proposals() -> dict[str, dict]:
         pid, ev = r.get("id"), r.get("event")
         if ev == "proposed" and pid:
             out[pid] = {**r, "status": "pending"}
-        elif ev == "approved" and pid in out:
+        elif ev == "approved" and pid in out and out[pid]["status"] == "pending":
             out[pid].update(status="approved", approved_ts=r.get("ts"), approved_by=r.get("by"),
                             approval_reason=r.get("reason"))
+        elif ev == "withdrawn" and pid in out and out[pid]["status"] == "pending":
+            # T-5549: the need went away (its criterion closed) before anyone approved it.
+            out[pid].update(status="withdrawn", withdrawn_ts=r.get("ts"),
+                            withdrawn_reason=r.get("reason"))
     return out
 
 
@@ -426,6 +445,22 @@ def propose(*, task: str, backend: str, why: str, est_cost: float | None, est_to
     return rec
 
 
+def withdraw(*, pid: str, reason: str) -> dict:
+    """T-5549: withdraw a PENDING proposal whose need has gone (its criterion closed). Not an
+    approval decision, so not operator-only: it removes a request, it never grants spend. An
+    approved proposal is the operator's and is never withdrawn here."""
+    p = proposals().get(pid)
+    if p is None:
+        raise CostError(f"no proposal {pid!r}")
+    if p["status"] != "pending":
+        raise CostError(f"{pid} is {p['status']}, not pending — only a pending proposal is withdrawn")
+    if not reason.strip():
+        raise CostError("a withdrawal needs a reason")
+    rec = {"event": "withdrawn", "id": pid, "ts": _now(), "reason": reason}
+    _append(ledger("proposals.jsonl"), rec)
+    return rec
+
+
 def approve(*, pid: str, i_am_human: bool, reason: str) -> dict:
     if _is_agent() and not i_am_human:
         raise CostError("approving a paid proposal is an operator action — refused under "
@@ -436,6 +471,8 @@ def approve(*, pid: str, i_am_human: bool, reason: str) -> dict:
         raise CostError(f"no proposal {pid!r}")
     if p["status"] == "approved":
         raise CostError(f"{pid} is already approved")
+    if p["status"] == "withdrawn":
+        raise CostError(f"{pid} was withdrawn ({p.get('withdrawn_reason', '')}); nothing to approve")
     rec = {"event": "approved", "id": pid, "ts": _now(), "reason": reason,
            "by": ("human-override" if i_am_human else "agent") if _is_agent() else "human"}
     _append(ledger("proposals.jsonl"), rec)
@@ -607,12 +644,145 @@ def audit_lines(weeks: int = 4) -> list[tuple[str, str]]:
 
 # ── hook support ─────────────────────────────────────────────────────────────
 
+# T-5446: the DEFAULT (no `match:`) detects an INVOCATION, not a mention. It used to be the
+# id as a whole word anywhere in the text, so once a backend was approval-required every
+# `ls` of its dispatch dir and every sidecar message naming it was refused. Now a command
+# word — first word of a pipeline segment, after env assignments and wrappers — must be the
+# backend's id, its binary's basename or its binary path, or a `--worker-kind <kind>` launch
+# argument must name it. Quoted words are one token, so a message body is never a command.
+# Unparseable text (unbalanced quotes) falls back to the old whole-word match: fail closed.
+_SEG_BREAK = {";", "&&", "||", "|", "|&", "&", "(", ")", "$(", "\n", "{", "}", "!"}
+_WRAPPERS = {  # wrapper -> options that consume the next word
+    "sudo": {"-u", "-g", "-h", "-p", "-C", "-D", "-r", "-t", "-U", "-T", "--user", "--group",
+             "--host", "--prompt", "--chdir", "--role", "--type", "--other-user", "--command-timeout"},
+    "doas": {"-u", "-C"}, "runuser": {"-u", "-g", "-G", "--user", "--group"},
+    "env": {"-u", "-C", "-S", "--unset", "--chdir", "--split-string"},
+    "nohup": set(), "exec": {"-a"}, "command": set(), "builtin": set(), "time": {"-f", "-o"},
+    "nice": {"-n", "--adjustment"}, "ionice": {"-c", "-n", "-p"}, "setsid": set(),
+    "stdbuf": {"-i", "-o", "-e"}, "timeout": {"-s", "-k", "--signal", "--kill-after"},
+    "chrt": set(), "taskset": set(), "xargs": {"-I", "-n", "-P", "-d", "-L", "-s", "-a", "-E", "-i"},
+    "flock": {"-w", "-E", "--timeout", "--conflict-exit-code"}, "unbuffer": set(), "script": {"-c"},
+}
+_STRING_RUNNERS = {"bash", "sh", "zsh", "dash", "ksh", "su", "eval"}
+_ASSIGN_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+
+
+def _takes_arg(opt: str, takes: set) -> bool:
+    """Does this option word consume the next word? (`-u`, or a cluster ending in it: `-nu`)."""
+    if opt in takes:
+        return True
+    return (not opt.startswith("--") and "=" not in opt and len(opt) > 2
+            and ("-" + opt[-1]) in takes)
+
+
+def _tokens(command: str) -> list[str] | None:
+    import shlex
+    try:
+        lx = shlex.shlex(command.replace("`", " ; ").replace("$(", " $( ").replace("\n", " ; "), posix=True,
+                         punctuation_chars=";&|()<>")
+        lx.whitespace_split = True
+        lx.commenters = ""
+        return list(lx)
+    except ValueError:
+        return None
+
+
+def _command_words(command: str, depth: int = 0) -> tuple[list[str], list[str]] | None:
+    """(command words, words following a --worker-kind flag) for a shell command string."""
+    toks = _tokens(command)
+    if toks is None:
+        return None
+    words, kinds = [], []
+    for i, t in enumerate(toks):
+        if t.startswith("--worker-kind="):
+            kinds.append(t.split("=", 1)[1])
+        elif t == "--worker-kind" and i + 1 < len(toks):
+            kinds.append(toks[i + 1])
+    start = True
+    i = 0
+    while i < len(toks):
+        t = toks[i]
+        if t in _SEG_BREAK or set(t) <= set(";&|()"):
+            start = True
+            i += 1
+            continue
+        if not start:
+            i += 1
+            continue
+        if _ASSIGN_RE.match(t):
+            i += 1
+            continue
+        base = t.rsplit("/", 1)[-1]
+        if base in _WRAPPERS:
+            takes = _WRAPPERS[base]
+            i += 1
+            if base == "timeout":  # options, then DURATION, then the command
+                while i < len(toks) and toks[i].startswith("-"):
+                    i += 2 if _takes_arg(toks[i], takes) else 1
+                i += 1
+                continue
+            while i < len(toks) and (toks[i].startswith("-") or (base == "env" and _ASSIGN_RE.match(toks[i]))):
+                if toks[i] == "--":
+                    i += 1
+                    break
+                if base == "script" and toks[i] == "-c" and i + 1 < len(toks) and depth < 4:
+                    sub = _command_words(toks[i + 1], depth + 1)
+                    if sub is None:
+                        return None
+                    words += sub[0]; kinds += sub[1]
+                i += 2 if _takes_arg(toks[i], takes) else 1
+            continue
+        words.append(t)
+        start = False
+        if base in _STRING_RUNNERS and depth < 4:
+            j = i + 1
+            if base == "eval":
+                sub = _command_words(" ".join(toks[j:]), depth + 1)
+                if sub is None:
+                    return None
+                words += sub[0]; kinds += sub[1]
+            else:
+                while j < len(toks) and toks[j] not in _SEG_BREAK:
+                    if toks[j] == "-c" or (toks[j].startswith("-") and "c" in toks[j][1:] and not toks[j].startswith("--")):
+                        if j + 1 < len(toks):
+                            sub = _command_words(toks[j + 1], depth + 1)
+                            if sub is None:
+                                return None
+                            words += sub[0]; kinds += sub[1]
+                        break
+                    j += 1
+        i += 1
+    return words, kinds
+
+
+def default_invokes(b: dict, command: str, parsed=None) -> bool:
+    """T-5446 default detector: does `command` INVOKE backend b (not merely mention it)?"""
+    parsed = _command_words(command) if parsed is None else parsed
+    if parsed is None:  # unparseable: fail closed to the pre-T-5446 whole-word match
+        names = [b["id"]] + ([b["binary"].rsplit("/", 1)[-1]] if b.get("binary") else [])
+        return any(re.search(rf"\b{re.escape(n)}\b", command) for n in names)
+    words, kinds = parsed
+    names = {b["id"]}
+    binary = b.get("binary")
+    if binary:
+        names.add(binary.rsplit("/", 1)[-1])
+    if any(w == binary or w.rsplit("/", 1)[-1] in names for w in words):
+        return True
+    wk = {b["id"]} | ({b["worker_kind"]} if b.get("worker_kind") else set())
+    return any(k in wk for k in kinds)
+
+
 def match_backends(command: str) -> list[dict]:
-    """Backends whose `match:` patterns (default: the id as a word) hit a Bash command."""
+    """Backends whose `match:` patterns hit a Bash command. With no `match:`, the default is
+    an invocation of the backend (default_invokes, T-5446), not any mention of its id."""
     hits = []
+    parsed = _command_words(command)
     for b in load_registry():
-        pats = b.get("match") or [rf"\b{re.escape(b['id'])}\b"]
-        if any(re.search(p, command) for p in pats):  # case-sensitive; a pattern may opt in with (?i)
+        pats = b.get("match")
+        if pats:
+            if any(re.search(p, command) for p in pats):  # case-sensitive; a pattern may opt in with (?i)
+                hits.append(b)
+        elif default_invokes(b, command, parsed):
             hits.append(b)
     return hits
 
@@ -632,12 +802,12 @@ def check_command(command: str, task: str | None) -> tuple[int, str]:
         if b["approval_required"]:
             if not task:
                 return 2, (f"Paid backend {b['id']} ({b['cost_class']}) needs an approved proposal, "
-                           f"and no task is focused. bin/fw work-on T-XXX, then "
+                           f"and no task is focused. {_fwc('work-on T-XXX')}, then "
                            f"bin/fw review propose --task T-XXX --backend {b['id']} --why '...' --estimate-cost N")
             if not open_approval(task, b["id"]):
                 return 2, (f"Paid backend {b['id']} needs an approved, unused proposal for {task}.\n"
-                           f"  bin/fw review propose --task {task} --backend {b['id']} --why 'value/risk' --estimate-cost N\n"
-                           f"  The operator approves it: bin/fw review approve RP-XXXX (their terminal, or --i-am-human).\n"
+                           "  " + _fwc("review propose --task " + str(task) + " --backend " + b['id'] + " --why 'value/risk' --estimate-cost N") + "\n"
+                           f"  The operator approves it: {_fwc('review approve RP-XXXX')} (their terminal, or --i-am-human).\n"
                            f"  Propose when value or risk is high: cost is not a reason not to ask.")
             msgs.append(f"Paid backend {b['id']}: approved proposal on file — log it afterwards with "
                         f"bin/fw review cost log --task {task} --backend {b['id']} --purpose ... --proposal-id <id>")

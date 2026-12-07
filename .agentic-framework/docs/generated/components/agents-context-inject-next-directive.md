@@ -6,8 +6,9 @@
 
 ## What It Does
 
-T-2367 (S5): first task reference in a directive, used to resolve the
-"planned next action" when the directive has no explicit `next_task:` field.
+T-5373: framework root at sys.path[0] BEFORE any `lib` import. This script's
+own directory (sys.path[0] under `python3 <script>`) has a lib/ subdirectory,
+which would otherwise bind `lib` to a namespace portion first.
 
 ## Dependencies (2)
 

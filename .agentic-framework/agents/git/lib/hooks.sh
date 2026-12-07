@@ -24,7 +24,7 @@
 # PL-078 still applies: when you change the CONTENT of any hook template below,
 # bump this constant AND the `# VERSION=` literal in the commit-msg heredoc
 # together, so consumers' next install-hooks redeploys all four.
-COMMIT_MSG_HOOK_VERSION="1.23"
+COMMIT_MSG_HOOK_VERSION="1.24"
 
 # T-2813: verify a hook actually landed by reading state back from disk,
 # rather than trusting that the `cat`/`chmod` calls that wrote it didn't
@@ -305,7 +305,7 @@ do_install_hooks() {
 # commit-msg hook - Task Reference Enforcement
 # Installed by: ./agents/git/git.sh install-hooks
 # Part of: Agentic Engineering Framework
-# VERSION=1.23
+# VERSION=1.24
 
 COMMIT_MSG_FILE="$1"
 COMMIT_MSG=$(cat "$COMMIT_MSG_FILE")
@@ -318,6 +318,27 @@ fi
 # Allow rebase commits
 if [ -d ".git/rebase-merge" ] || [ -d ".git/rebase-apply" ]; then
     exit 0
+fi
+
+# T-5420 (050 item 7, operator ruling 2026-11-28): work done under a workflow mode
+# (WM-001 selection, WM-002 close-out, WM-003 session lifecycle) may name the mode
+# instead of borrowing an unrelated task, but only when every staged path is under
+# .context/ (handovers, working memory). Anything else still needs a T-ID.
+if ! echo "$COMMIT_MSG" | grep -qE "T-[0-9]+" \
+        && echo "$COMMIT_MSG" | head -1 | grep -qE '^WM-00[0-9]: '; then
+    _wm_outside=$(git diff --cached --name-only | grep -v '^\.context/' || true)
+    if [ -z "$_wm_outside" ]; then
+        exit 0
+    fi
+    echo ""
+    echo "ERROR: a WM-00N commit may only change files under .context/"
+    echo ""
+    echo "Outside .context/:"
+    echo "$_wm_outside" | sed 's/^/  /' | head -20
+    echo ""
+    echo "Commit those under a task instead: git commit -m \"T-XXX: ...\""
+    echo ""
+    exit 1
 fi
 
 # Resolve the fw entry point for THIS project shape (T-2816, T-1257 class).
@@ -598,42 +619,6 @@ MASTER_GUARD="$FRAMEWORK_ROOT/agents/git/lib/master-guard.sh"
 if [ -f "$MASTER_GUARD" ]; then
     PROJECT_ROOT="$PROJECT_ROOT" bash "$MASTER_GUARD" check || exit 1
 fi
-
-# T-659: retention-sweep deletions are not the agent's to commit.
-#
-# A retention cron prunes .context/audits/cron/ and leaves the deletions pending in the
-# working tree indefinitely. Committing them is a housekeeping decision belonging to the
-# operator, not a side effect of whatever the agent was doing. Three sessions held this
-# line by staging explicit paths every time — until one `git add .context/` to pick up a
-# single episodic file swept 338 of them into the index. The rule lived in the agent's
-# head; the index does not consult it. Habit is what failed, so a habit is not the fix.
-#
-# Blocks only under agent control ($CLAUDECODE). The operator committing a retention
-# sweep deliberately is the intended path and is not obstructed.
-# 832 T-659 (re-applied on 1.7.740 by T-1005)
-if [ "${CLAUDECODE:-0}" = "1" ] && [ "${FW_ALLOW_RETENTION_SWEEP:-0}" != "1" ]; then
-    _rs_n=$(git diff --cached --name-only --diff-filter=D 2>/dev/null \
-            | grep -c '^\.context/audits/cron/' || true)
-    if [ "${_rs_n:-0}" -gt 0 ]; then
-        echo "" >&2
-        echo "ERROR: Commit blocked — $_rs_n retention-sweep deletion(s) staged (T-659)." >&2
-        echo "" >&2
-        echo "  .context/audits/cron/ is pruned by a retention cron. Those deletions are" >&2
-        echo "  the operator's to commit, not a byproduct of the current task." >&2
-        echo "" >&2
-        echo "  Almost always the cause: a directory-wide 'git add .context/' rather than" >&2
-        echo "  explicit paths. Unstage them and keep the rest of your work:" >&2
-        echo "" >&2
-        echo "    git reset HEAD .context/audits/" >&2
-        echo "" >&2
-        echo "  Then re-add only the files your task produced, by name." >&2
-        echo "" >&2
-        echo "  Operator, or a deliberate sweep: FW_ALLOW_RETENTION_SWEEP=1 git commit ..." >&2
-        echo "" >&2
-        exit 1
-    fi
-fi
-
 
 # FW-HOOK-BLOCK: t3110-corpus-guard
 # T-3110 (R7 leg L1, docs/design/task-corpus-concurrency-model.md): task-corpus
@@ -1023,7 +1008,13 @@ fi
 COMMIT_MSG=$(git log -1 --format=%B HEAD)
 
 # --- Task reference check ---
-if ! echo "$COMMIT_MSG" | grep -qE "T-[0-9]+"; then
+# T-5420: a WM-00N commit touching only .context/ was accepted by commit-msg; not a bypass.
+_wm_ok=""
+if echo "$COMMIT_MSG" | head -1 | grep -qE '^WM-00[0-9]: ' \
+        && [ -z "$(git diff-tree --no-commit-id --name-only -r HEAD | grep -v '^\.context/')" ]; then
+    _wm_ok=1
+fi
+if [ -z "$_wm_ok" ] && ! echo "$COMMIT_MSG" | grep -qE "T-[0-9]+"; then
     echo ""
     echo "WARNING: Commit made without task reference (bypass detected)"
     echo ""
@@ -1697,6 +1688,29 @@ fi
 echo ""
 echo "=== Pre-Push Audit Check ==="
 echo ""
+
+# T-5342 (G-138): hand the audit the pushed range, so it can run the unit test
+# files those commits touch. One A..B per pushed branch update; tags and
+# deletions are skipped. A new branch ranges from the parent of its oldest
+# commit no remote has.
+FW_PUSH_RANGE=""
+while IFS=' ' read -r _pr_lref _pr_lsha _pr_rref _pr_rsha; do
+    [ -n "$_pr_lsha" ] || continue
+    [ "$_pr_lsha" = "$_zero" ] && continue
+    case "$_pr_lref" in refs/tags/*) continue ;; esac
+    if [ "$_pr_rsha" != "$_zero" ] && git cat-file -e "$_pr_rsha^{commit}" 2>/dev/null; then
+        FW_PUSH_RANGE="$FW_PUSH_RANGE $_pr_rsha..$_pr_lsha"
+    else
+        _pr_first=$(git rev-list --reverse "$_pr_lsha" --not --remotes 2>/dev/null | head -n 1)
+        if [ -n "$_pr_first" ] && git cat-file -e "$_pr_first^" 2>/dev/null; then
+            FW_PUSH_RANGE="$FW_PUSH_RANGE $_pr_first^..$_pr_lsha"
+        fi
+    fi
+done <<EOF
+${_stdin_buf}
+EOF
+FW_PUSH_RANGE="${FW_PUSH_RANGE# }"
+export FW_PUSH_RANGE
 
 # T-862: Run fast audit subset for pre-push (full audit takes >90s with 100+ tasks)
 # Structure checks: dirs exist, YAML parses, fabric valid — fast and catches real breaks

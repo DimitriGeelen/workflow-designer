@@ -270,6 +270,14 @@ def _confirm(msg_id: str, envelope: dict, me: str) -> None:
         return
     entry = lifecycle.lookup(sender) if sender else None
     if not entry or not entry.get("live"):
+        if envelope.get("notice"):
+            # T-5509: a notice expects no receipt, and its usual sender (a runme
+            # script's one-shot `sidecar send --notice`) never registers a
+            # receiver. Nothing failed; record that no receipt was owed.
+            receiver.record_event(msg_id, "CONFIRM_NOT_EXPECTED",
+                                  reason=f"notice: no receipt expected, sender {sender!r} "
+                                         f"has no live receiver")
+            return
         receiver.record_event(msg_id, "CONFIRM_FAILED",
                               reason=f"no live receiver registered for sender {sender!r}")
         return
@@ -292,6 +300,22 @@ def _being_finalized(msg_id: str, now: float) -> bool:
         return now - _surfacing_marker(msg_id).stat().st_mtime < SURFACING_HOLD_S
     except OSError:
         return False
+
+
+def _vacant_claimed_for_me(waiting: list[str], me: dict) -> list[str]:
+    """T-5459: messages the injector typed into this session as the last holder of a
+    vacant main, still valid now: same session, same generation, lease still vacant."""
+    mine = []
+    for i in waiting:
+        c = inject.read_claim(i) or {}
+        if c.get("vacant_main_generation") is not None and inject.is_claimed_for(i, me):
+            mine.append((i, c["vacant_main_generation"]))
+    if not mine:
+        return []
+    gen, last, _why = main_session.vacant_lease(main_session.lease_status())
+    if last is None or last != me.get("session_id"):
+        return []
+    return [i for i, g in mine if g == gen]
 
 
 def prompt(hook_input: dict, out=sys.stdout, spawn=True) -> list[str]:
@@ -336,6 +360,12 @@ def prompt(hook_input: dict, out=sys.stdout, spawn=True) -> list[str]:
     # line saying mail waits. Unknown → nothing, plus one line. termlink without
     # the verb → today's delivery, said once per session. am-i is asked only when
     # mail waits.
+    # T-5351: W1-hook project (adapter/2 off by its w1-guard) with SIDECAR_W1_PROMPT_ORIGIN=1:
+    # one prompt_submit for a receiver-checked origin. Flag off / no W1 → None → claim as today.
+    if a2 is None and main_session.may_claim(me):
+        w1 = adapter2.w1_prompt_origin(hook_input)
+        if w1 is not None:
+            origin_kw = w1
     claimed = (main_session.claim(my_sid, **origin_kw) if main_session.may_claim(me)
                else main_session.INELIGIBLE)
     notice = None
@@ -345,6 +375,15 @@ def prompt(hook_input: dict, out=sys.stdout, spawn=True) -> list[str]:
             # Claimed under a minute ago, yet vacant now (released or lost): try once more.
             if main_session.claim(my_sid, force=True, **origin_kw) == main_session.CLAIMED:
                 answer, _holder, vacant = main_session.ask(my_sid)
+        # T-5459: while main is vacant, the injector may have typed into THIS session as the
+        # last holder (rules in main_session.vacant_last_holder). Surface exactly those
+        # messages, and only while the lease is still vacant at the claim's generation with
+        # this session as its last holder. Nothing here claims; the woken turn stays automated.
+        vacant_ids = (_vacant_claimed_for_me(waiting, me)
+                      if answer == main_session.NOT_MAIN and vacant else [])
+        if vacant_ids:
+            waiting = vacant_ids
+            answer = main_session.MAIN
         if answer in (main_session.NOT_MAIN, main_session.UNKNOWN):
             _record_withheld(waiting, my_sid, answer, _holder)
         if answer == main_session.NOT_MAIN:
@@ -430,6 +469,78 @@ def prompt(hook_input: dict, out=sys.stdout, spawn=True) -> list[str]:
     except Exception:
         _log_error("mark_shown")
     for mid in surfaced:
+        try:
+            _surfacing_marker(mid).write_text(surfacing, encoding="utf-8")
+        except OSError:
+            pass
+    if spawn:
+        transcript = str(hook_input.get("transcript_path") or "")
+        subprocess.Popen(
+            [sys.executable, os.path.abspath(__file__), "finalize", transcript,
+             "--surfacing", surfacing, *surfaced],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            env=dict(os.environ, PROJECT_ROOT=str(receiver._root())),
+            start_new_session=True)
+    return surfaced
+
+
+def post_tool(hook_input: dict, out=sys.stdout, spawn=True) -> list[str]:
+    """T-5504 (T-4012 IW-5): surface an URGENT message the injector typed into this
+    session while it was busy, at the end of the current tool call.
+
+    The injector marks each such message (urgent.mark_busy_inject); the typed line
+    itself only queues in Claude Code and never interrupts the running command. Here,
+    on PostToolUse, the message body is added as context — but only in the session
+    that holds the injector's claim (T-3745), never in a headless worker, and never
+    a message already shown or answered (seen.withheld, the predicate the prompt hook
+    uses). Shown is marked and the finalizer is spawned exactly as for the prompt
+    hook, so HANDED_OVER still needs the transcript's evidence. Returns the ids
+    surfaced. Cheap when nothing is marked: one directory glob."""
+    if not _active():
+        return []
+    from . import urgent as urgent_mod
+    marked = urgent_mod.busy_markers()
+    if not marked:
+        return []
+    me = adapter.session_identity(hook_input)
+    if not me or me.get("headless"):
+        return []
+    pending = set(receiver.awaiting_handover())
+    from . import seen as seen_mod
+    mine = []
+    for mid in marked:
+        if mid not in pending:
+            urgent_mod.clear_busy_marker(mid)   # handed over or gone: nothing to surface
+            continue
+        if inject.is_claimed_for(mid, me):
+            mine.append(mid)
+    held = seen_mod.withheld(mine)
+    by_id = {}
+    for mid in mine:
+        msg = receiver.read_message(mid)
+        if msg and mid not in held:
+            by_id[mid] = msg
+        else:
+            urgent_mod.clear_busy_marker(mid)
+    if not by_id:
+        return []
+    surfacing = secrets.token_hex(16)
+    order = sorted(by_id, key=lambda i: (str(by_id[i].get("_stored_at") or ""), i))
+    messages, frame = _fit([by_id[i] for i in order], surfacing)
+    surfaced = [str(m.get("client_msg_id")) for m in messages]
+    head = ("URGENT peer message (T-5504): surfaced at the end of your current tool call. "
+            "Answer it before starting new work; do not abort what is running.")
+    out.write(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PostToolUse",
+        "additionalContext": head + "\n\n" + frame,
+    }}) + "\n")
+    out.flush()
+    try:
+        seen_mod.mark_shown([(i, by_id[i]) for i in surfaced], by="post-tool")
+    except Exception:
+        _log_error("post_tool_mark_shown")
+    for mid in surfaced:
+        urgent_mod.clear_busy_marker(mid)
         try:
             _surfacing_marker(mid).write_text(surfacing, encoding="utf-8")
         except OSError:
@@ -637,6 +748,9 @@ def main(argv=None) -> int:
         if which == "prompt":
             prompt(hook_input)
             return 0
+        if which == "post-tool":
+            post_tool(hook_input)
+            return 0
         if which == "session-start":
             session_start(hook_input)
             return 0
@@ -647,7 +761,7 @@ def main(argv=None) -> int:
                 token, rest = rest[1], rest[2:]
             finalize(argv[1] if len(argv) > 1 else "", rest, surfacing=token)
             return 0
-        print(f"usage: hooks.py stop|prompt|session-start (got {which!r})", file=sys.stderr)
+        print(f"usage: hooks.py stop|prompt|post-tool|session-start (got {which!r})", file=sys.stderr)
         return 0
     except Exception:
         _log_error(which)

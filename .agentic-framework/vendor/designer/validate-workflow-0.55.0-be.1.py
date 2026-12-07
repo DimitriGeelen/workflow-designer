@@ -7,8 +7,10 @@ the required-field tables in sections 3/4.1/5/6.1, and the XML mapping in 7.1/7.
 
 Two produced formats are supported and auto-detected:
 
-  * YAML canonical form (section 3) -- the AEF-canonical, source-controlled,
-    hand-authorable representation. Edges reference node `uid`s (not displayIds).
+  * YAML form (section 3) -- a hand-authorable authoring form, converted to BPMN by
+    tools/yaml-to-bpmn.py. It is NOT a stored canonical: AEF keeps a single stored
+    representation, the BPMN the designer saves (SD-1, SD-5; AEF T-5144 G3, 832 T-1424).
+    Edges reference node `uid`s (not displayIds).
   * BPMN 2.0 XML export (section 7) -- what the designer's Save action emits.
     Flow references use `bpmn:id` (displayId); `aef:uid` carries stable identity.
 
@@ -97,6 +99,12 @@ AUTHORITIES = {"sovereignty", "authority", "initiative", "external", "none"}
 # (T-322): a second copy of a governance vocabulary is how the two forms drift
 # apart on the governance question itself.
 WORKFLOW_KINDS = {"documentation", "work-plan"}
+
+# T-1528 (T-1519 GO, agreed with AEF msg ab4c1d03): whose map it is. `framework` ships to every project that vendors
+# the framework; `project` stays in the repository that holds it. Absent is read as `project` (fail safe: an unmarked
+# map does not ship), so absent is legal and silent. A value outside the set is a WARNING, not an error: the map is
+# still a valid map, it is the vendoring step that must not guess. One copy, read by both forms (as WORKFLOW_KINDS).
+WORKFLOW_SCOPES = {"framework", "project"}
 
 # IW-9 authority collapse (mapping-v1 section 3): lane authority -> task-YAML
 # owner.
@@ -408,6 +416,15 @@ class Validator:
                     "E-WORKFLOW-KIND",
                     "workflowMeta.kind",
                     "kind '%s' not in %s" % (_kind, sorted(WORKFLOW_KINDS)),
+                )
+        # T-1528: the scope marker, YAML form. Absent is legal (read as project).
+        if isinstance(_wm, dict) and "scope" in _wm:
+            _scope = _wm.get("scope")
+            if _scope not in WORKFLOW_SCOPES:
+                self.warn(
+                    "W-WORKFLOW-SCOPE",
+                    "workflowMeta.scope",
+                    "scope '%s' not in %s; the map is read as project and does not ship" % (_scope, sorted(WORKFLOW_SCOPES)),
                 )
 
         lanes = self._as_list(doc.get("lanes"))
@@ -1284,6 +1301,14 @@ class XmlValidator:
                     "E-XML-WORKFLOW-KIND",
                     "<aef:workflowMeta id='%s'>" % (_wm_el.get("id") or "?"),
                     "kind '%s' not in %s" % (_kind, sorted(WORKFLOW_KINDS)),
+                )
+            # T-1528: the scope marker, XML form; the same module-scope WORKFLOW_SCOPES as the YAML form.
+            _scope = _wm_el.get("scope")
+            if _scope is not None and _scope not in WORKFLOW_SCOPES:
+                self.warn(
+                    "W-XML-WORKFLOW-SCOPE",
+                    "<aef:workflowMeta id='%s'>" % (_wm_el.get("id") or "?"),
+                    "scope '%s' not in %s; the map is read as project and does not ship" % (_scope, sorted(WORKFLOW_SCOPES)),
                 )
         # T-972: the document that carries NO workflowMeta at all. An absent `kind`
         # stays legal and silent (T-875, above) — this fires on the absent ELEMENT,

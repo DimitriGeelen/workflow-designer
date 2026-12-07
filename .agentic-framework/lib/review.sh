@@ -10,11 +10,35 @@
 #
 
 # Ensure _fw_cmd/_emit_user_command are available (T-1143)
+declare -F _emit_user_command >/dev/null 2>&1 || source "$(dirname "${BASH_SOURCE[0]}")/fw-command.sh" 2>/dev/null || true  # printed-command builder (T-5304)
 [[ -z "${_FW_PATHS_LOADED:-}" ]] && source "${FRAMEWORK_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}/lib/paths.sh" 2>/dev/null || true
 # Requires: PROJECT_ROOT, BOLD, NC, CYAN (from colors.sh/paths.sh chain)
 
 # Source watchtower helper for URL detection (T-1154: single source of truth)
 source "${FRAMEWORK_ROOT:-.}/lib/watchtower.sh"
+
+# T-5517 (G-141): refuse an arc handoff while the arc has no close recommendation.
+# Returns 1 (after printing what to write) when $1 is the close-out task (close_task:,
+# else a non-inception anchor_task:) of an in-progress arc whose close task carries no
+# **Recommendation:** CLOSE | KEEP-OPEN. The decision is lib/arc_close_recommendation.py,
+# the same one /approvals and the arc close page use. Same bypass as the other
+# recommendation gates: FW_ALLOW_EMPTY_RECOMMENDATION=1 (logged Tier-2).
+_arc_close_rec_gate() {
+    local task_id="$1" caller="${2:-emit_review}" _out
+    local _py="${FRAMEWORK_ROOT:-${PROJECT_ROOT:-.}}/lib/arc_close_recommendation.py"
+    [ -f "$_py" ] || return 0
+    if _out=$(PROJECT_ROOT="$PROJECT_ROOT" python3 "$_py" check-task "$task_id" 2>&1); then
+        return 0
+    fi
+    if [ "${FW_ALLOW_EMPTY_RECOMMENDATION:-}" = "1" ]; then
+        _log_empty_recommendation_bypass "$task_id" "${caller}:arc_close" ""
+        echo "NOTE: $task_id is an arc close-out task with no close recommendation — emitting anyway (FW_ALLOW_EMPTY_RECOMMENDATION=1, logged)." >&2
+        return 0
+    fi
+    printf '%s\n' "$_out" >&2
+    echo "  Bypass (logged Tier-2): cd $(_fw_quote_word "$PROJECT_ROOT") && FW_ALLOW_EMPTY_RECOMMENDATION=1 $(_fw_cmd) task review $task_id" >&2
+    return 1
+}
 
 # T-1657: G-062 mechanism #3 — arc-parent gate.
 # When `fw task review T-XXX` is invoked on a task that anchors an arc OR
@@ -315,6 +339,10 @@ emit_review() {
     # T-1657: arc-parent gate — print three-question check before the URL.
     _arc_parent_gate "$task_id" "$task_file" || true
 
+    # T-5517 (G-141): the close-out task of an in-progress arc with no close
+    # recommendation is not an operator decision yet — refuse, like the inception gate.
+    _arc_close_rec_gate "$task_id" "emit_review" || return 1
+
     # Determine Watchtower URL via shared helper (T-1154: single chokepoint)
     #
     # T-2922: emit_review must survive "no Watchtower running". _watchtower_url
@@ -496,7 +524,7 @@ emit_review() {
                     echo -e "         **Rationale:** <evidence-cited reasoning>" >&2
                     echo "" >&2
                     echo -e "    2. Override (logged Tier 2):" >&2
-                    echo -e "         FW_ALLOW_EMPTY_RECOMMENDATION=1 fw task review ${task_id}" >&2
+                    echo -e "         cd $(_fw_quote_word "$PROJECT_ROOT") && FW_ALLOW_EMPTY_RECOMMENDATION=1 $(_fw_cmd) task review ${task_id}" >&2
                     echo "" >&2
                     return 1
                 fi
@@ -530,7 +558,7 @@ emit_review() {
         # T-2922 AC5: name the prerequisite (fw serve) rather than only
         # printing a URL that presumes a server the user hasn't started.
         echo -e "  ${YELLOW}No Watchtower is running for this project yet.${NC}"
-        echo -e "  ${YELLOW}Start one with: fw serve${NC}  (then open the link below)"
+        echo -e "  ${YELLOW}Start one with: $(_emit_user_command "serve")${NC}  (then open the link below)"
         echo -e ""
     fi
     echo "  ${review_url}"
@@ -742,7 +770,7 @@ emit_review_batch() {
                 echo -e "         **Rationale:** <evidence-cited reasoning>" >&2
                 echo "" >&2
                 echo -e "    2. Override (logged Tier 2):" >&2
-                echo -e "         FW_ALLOW_EMPTY_RECOMMENDATION=1 fw task review-batch$* " >&2
+                echo -e "         cd $(_fw_quote_word "$PROJECT_ROOT") && FW_ALLOW_EMPTY_RECOMMENDATION=1 $(_fw_cmd) task review-batch$* " >&2
                 echo "" >&2
                 echo -e "  Origin: T-2204 (recommendation-completeness gate has bypass paths)," >&2
                 echo -e "  T-2205 (Slice B, Write/Edit hook), T-2206 (this Slice C)." >&2

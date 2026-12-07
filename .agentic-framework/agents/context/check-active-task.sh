@@ -100,7 +100,7 @@ FOCUS_FILE=$(_resolve_focus_file)   # T-3038: re-resolve, PROJECT_ROOT just move
 #
 # Kept as ONE definition on purpose: the gate below consumes this result rather
 # than re-deriving it, so the two call sites cannot drift apart.
-_fw_drift_target_in_clause() {
+_fw_extract_drift_target() {
     local c="$1"
     # T-4825: a `fw sidecar send --body` value is a message, not the command's target.
     # Blank it with the tick guard's lexer (T-4817, _blank_data_args): every quoting of
@@ -159,72 +159,6 @@ _fw_drift_target_in_clause() {
        [[ "$c" =~ (^|[[:space:]])(-[a-zA-Z]*m[a-zA-Z]*|--message)(=|[[:space:]]+)[\'\"]?(T-[0-9]+): ]]; then
         printf '%s' "${BASH_REMATCH[4]}"; return 0
     fi
-    return 0
-}
-
-# 832 T-639 (re-applied on 1.7.740 by T-1005): the target is read from a clause that IS the
-# command, never from text that merely MENTIONS one. The regexes above, run on the whole line,
-# took `T-1` out of a quoted test fixture, a heredoc body or an echo'd example and blocked the
-# command as "drift to T-1" (reproduced live 2026-10-02). Heredoc bodies are dropped, the line
-# is split into clauses on UNQUOTED ; && || | (upstream _fw_chain_split), and only a clause
-# that starts with fw / */fw / git is matched. Without the splitter: old whole-text behaviour.
-_fw_extract_drift_target() {
-    local c="$1" stripped="" line term="" clause hit
-    if ! declare -F _fw_chain_split >/dev/null 2>&1; then
-        _fw_drift_target_in_clause "$c"; return 0
-    fi
-    while IFS= read -r line || [ -n "$line" ]; do
-        if [ -n "$term" ]; then
-            [ "${line//[[:space:]]/}" = "$term" ] && term=""
-            continue
-        fi
-        stripped+="$line"$'\n'
-        if [[ "$line" =~ \<\<-?[[:space:]]*[\'\"]?([A-Za-z_][A-Za-z0-9_]*)[\'\"]? ]]; then
-            term="${BASH_REMATCH[1]}"
-        fi
-    done <<< "$c"
-    while IFS= read -r -d '' clause; do
-        clause="${clause#"${clause%%[![:space:]]*}"}"
-        while [[ "$clause" =~ ^[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+ ]]; do
-            clause="${clause#"${BASH_REMATCH[0]}"}"
-        done
-        # A path to fw (/opt/p/.agentic-framework/bin/fw task update T-42 ...) is fw.
-        if [[ "$clause" =~ ^[^[:space:]]*/fw([[:space:]].*)$ ]]; then clause="fw${BASH_REMATCH[1]}"; fi
-        # 832 T-921 (re-applied on 1.7.740 by T-1005), two halves measured by T-920:
-        # (a) a shell invoker's quoted payload IS a command -- `bash -c "cd /x && fw task
-        #     update T-9"` updates T-9, and skipping the clause let it past the gate;
-        if [[ "$clause" =~ ^(bash|sh)[[:space:]]+-c[[:space:]]+(.*)$ ]]; then
-            local payload="${BASH_REMATCH[2]}"
-            payload="${payload%"${payload##*[![:space:]]}"}"
-            case "$payload" in
-                \"*\") payload="${payload:1:${#payload}-2}"; payload="${payload//\\\"/\"}" ;;
-                \'*\') payload="${payload:1:${#payload}-2}" ;;
-            esac
-            hit=$(_fw_extract_drift_target "$payload")
-            [ -n "$hit" ] && { printf '%s' "$hit"; return 0; }
-            continue
-        fi
-        # (b) quoted arguments are data -- `fw note "... fw task update T-9 ..."` names a
-        #     command, it does not run one. fw clauses and exec wrappers (xargs / find -exec /
-        #     sudo / env / timeout / nohup / nice / time / exec, whose verb is unquoted) are
-        #     matched on the quote-stripped view (upstream _fw_strip_quoted; unbalanced quotes
-        #     fall back to raw). git keeps the raw view (pattern 3 reads the quoted -m message),
-        #     and so does ssh, whose arguments ARE a remote command line. Anything else (echo,
-        #     grep, python, ...) is data. The wrapper and ssh rows are _t921's regression list,
-        #     which clause-scoping alone (T-639 above) had silently dropped.
-        case "$clause" in
-            fw[[:space:]]git[[:space:]]commit*) ;;   # T-1023: raw, like git -- pattern 3 reads the quoted -m message
-            fw[[:space:]]*|xargs[[:space:]]*|find[[:space:]]*|sudo[[:space:]]*|env[[:space:]]*|timeout[[:space:]]*|nohup[[:space:]]*|nice[[:space:]]*|time[[:space:]]*|exec[[:space:]]*)
-                if declare -F _fw_strip_quoted >/dev/null 2>&1; then
-                    local view
-                    view=$(_fw_strip_quoted "$clause") && clause="$view"
-                fi ;;
-            git[[:space:]]*|ssh[[:space:]]*) ;;
-            *) continue ;;
-        esac
-        hit=$(_fw_drift_target_in_clause "$clause")
-        [ -n "$hit" ] && { printf '%s' "$hit"; return 0; }
-    done < <(_fw_chain_split "$stripped")
     return 0
 }
 
@@ -412,50 +346,6 @@ fi
 # the whole command. Widening it would admit `fw work-on X > .claude/settings.json`.
 # The bug is that six sites advertise a remedy without its precondition. This
 # emits the precondition; permissions are unchanged.
-
-# 832 T-662 (restored by T-1038 on 1.7.740): committing a just-completed task is NOT blocked
-# with no focus. is_commit_checkpoint_command admits a commit line (T-2054/T-3221, and since
-# 832 T-1037 `fw git commit`), so when such a line is refused it is because something else on it
-# voided that exemption. Say which, or the agent reads it as a deadlock and reaches for a
-# borrowed focus or a Tier-2 bypass (what happened at T-643). Prints ONLY for a line that
-# contains a commit clause (PL-299: an advisory on every block carries no information).
-# Diagnosis mirrors the predicate's own order. Permissions are unchanged.
-_null_focus_commit_advisory() {
-    local cmd="${1:-}" seg why="" bad=""
-    [ -n "$cmd" ] || return 0
-    type _fw_is_git_commit_clause &>/dev/null || return 0
-    local -a segs=()
-    while IFS= read -r -d '' seg; do segs+=("$seg"); done < <(_fw_chain_split "$cmd" 2>/dev/null)
-    local has_commit=0
-    for seg in "${segs[@]}"; do _fw_is_git_commit_clause "$seg" && has_commit=1; done
-    [ "$has_commit" -eq 1 ] || return 0
-    local view; view="$(_fw_strip_quoted "$cmd" 2>/dev/null)" || view="$cmd"
-    case "$cmd" in
-        *'$('*|*'`'*) why="a \$(...) or \`...\` substitution sharing the line with the commit: its contents count as another clause (T-638)" ;;
-    esac
-    if [ -z "$why" ] && [[ "$cmd" =~ (^|[[:space:]])(--no-verify|-n)([[:space:]]|$) ]]; then
-        why="--no-verify (or -n): it skips the commit-msg hook that makes the no-focus exemption sound"
-    fi
-    if [ -z "$why" ] && type has_bash_write_pattern &>/dev/null && has_bash_write_pattern "$view"; then
-        why="a redirect or other write on the same line as the commit"
-    fi
-    if [ -z "$why" ]; then
-        for seg in "${segs[@]}"; do
-            [[ "$seg" =~ ^[[:space:]]*$ ]] && continue
-            _fw_is_git_commit_clause "$seg" && continue
-            _fw_single_command_is_safe "$seg" 2>/dev/null || bad="${bad:+$bad, }'${seg#"${seg%%[![:space:]]*}"}'"
-        done
-        [ -n "$bad" ] && why="a clause beside the commit that is not admissible with no task: ${bad:0:160}"
-    fi
-    [ -n "$why" ] || return 0
-    echo "" >&2
-    echo "Committing a just-completed task is NOT blocked, even with no focus (T-2054)." >&2
-    echo "What blocks this line is $why." >&2
-    echo "Put the commit on its own line:" >&2
-    echo "     git add <explicit paths>" >&2
-    echo "     $(_fw_cmd) git commit -m \"T-XXX: ...\"" >&2
-}
-
 _bootstrap_shape_hint() {
     local cmd="${1:-}"
     [ -n "$cmd" ] || return 0
@@ -471,7 +361,7 @@ _bootstrap_shape_hint() {
     echo "    command on the line (or is just capturing output)." >&2
     echo "" >&2
     echo "    Run the bootstrap command BARE and alone first, then re-run the rest:" >&2
-    echo "      $(_fw_cmd) work-on T-XXX          <- nothing else on the line" >&2
+    echo "      $(_emit_user_command "work-on T-XXX")          <- no redirect, rm, tee or heredoc on the line" >&2
     echo "" >&2
     echo "    (Chaining itself is fine — 'fw work-on T-X && fw doctor' is allowed." >&2
     echo "     It is the write pattern that voids the exemption, not the ';' or '&&'.)" >&2
@@ -645,18 +535,8 @@ case "$FILE_PATH" in
             # tripped it escalated to the operator for a JSON paste-in — for a
             # capability that has shipped since T-1189. A gate with no exit is a
             # gate people route around.
-            # Not `local` — this case block is at script top level, not in a
-            # function. Consumer projects have no bin/ at their root (T-1257),
-            # and the framework repo ALSO vendors itself at .agentic-framework/,
-            # so test for the framework repo FIRST or it advertises the consumer
-            # path to itself. FRAMEWORK.md + bin/fw at root is the discriminator.
-            if [ -f "$PROJECT_ROOT/FRAMEWORK.md" ] && [ -x "$PROJECT_ROOT/bin/fw" ]; then
-                _fw="bin/fw"
-            elif [ -x "$PROJECT_ROOT/.agentic-framework/bin/fw" ]; then
-                _fw=".agentic-framework/bin/fw"
-            else
-                _fw="fw"
-            fi
+            # The remedy below comes from the printed-command builder (T-5304,
+            # lib/fw-command.sh): framework repo first, never bare fw (T-1257).
             echo "" >&2
             echo "BLOCKED: Cannot hand-edit .claude/settings.json — it registers the enforcement hooks." >&2
             echo "" >&2
@@ -667,8 +547,8 @@ case "$FILE_PATH" in
             echo "To ADD a hook, use the governed path — it is idempotent, validates the event name," >&2
             echo "writes atomically, and survives regeneration by fw upgrade:" >&2
             echo "" >&2
-            echo "  cd $PROJECT_ROOT && $_fw hook-enable --name <hook> --event PreToolUse --matcher 'Write|Edit'" >&2
-            echo "  cd $PROJECT_ROOT && $_fw hook-enable --script /abs/path/to/hook.sh --event PreToolUse --matcher 'Bash'" >&2
+            echo "  $(_emit_user_command "hook-enable --name <hook> --event PreToolUse --matcher 'Write|Edit'")" >&2
+            echo "  $(_emit_user_command "hook-enable --script /abs/path/to/hook.sh --event PreToolUse --matcher 'Bash'")" >&2
             echo "" >&2
             echo "  --name   for framework hooks under agents/context/;  --script for project-local ones." >&2
             echo "  Add --dry-run first to print the resulting JSON without writing." >&2
@@ -1031,8 +911,8 @@ if [ -n "$CURRENT_TASK" ]; then
                 echo "work touches source it has stopped being workflow management." >&2
                 echo "" >&2
                 echo "To unblock:" >&2
-                echo "  $(_fw_cmd) work-on '<what you are actually building>' --type build" >&2
-                echo "  $(_fw_cmd) work-on T-XXX     (resume an existing task)" >&2
+                echo "  $(_emit_user_command "work-on '<what you are actually building>' --type build")" >&2
+                echo "  $(_emit_user_command "work-on T-XXX")     (resume an existing task)" >&2
                 echo "" >&2
                 echo "Writes to .context/, .tasks/, .claude/ and .git/ are permitted here —" >&2
                 echo "that is what workflow management legitimately records — except .git/config," >&2
@@ -1055,16 +935,11 @@ if [ -z "$CURRENT_TASK" ]; then
     echo "  (project root: $PROJECT_ROOT; focus file: $FOCUS_FILE)" >&2
     echo "" >&2
     echo "To unblock:" >&2
-    echo "  1. Create a task:  $(_fw_cmd) task create --name '...' --type build --start" >&2
-    echo "  2. Set focus:      $(_fw_cmd) context focus T-XXX" >&2
-    # 832 OBS-479 (T-1038): offer the WM-* workflow tasks only where they exist. Without them
-    # `fw context focus WM-002` exits 1 silently, so the advice is a dead end.
-    if ls "$PROJECT_ROOT"/.tasks/active/WM-0*.md >/dev/null 2>&1; then
-        echo "  3. Workflow work?  $(_fw_cmd) context focus WM-001   (selection/discovery)" >&2
-        echo "                     $(_fw_cmd) context focus WM-002   (close-out, trailing work)" >&2
-        echo "                     $(_fw_cmd) context focus WM-003   (session lifecycle)" >&2
-    fi
-    _null_focus_commit_advisory "${BASH_CMD:-}"
+    echo "  1. Create a task:  $(_emit_user_command "task create --name '...' --type build --start")" >&2
+    echo "  2. Set focus:      $(_emit_user_command "context focus T-XXX")" >&2
+    echo "  3. Workflow work?  $(_emit_user_command "context focus WM-001")   (selection/discovery)" >&2
+    echo "                     $(_emit_user_command "context focus WM-002")   (close-out, trailing work)" >&2
+    echo "                     $(_emit_user_command "context focus WM-003")   (session lifecycle)" >&2
     _bootstrap_shape_hint "${BASH_CMD:-}"
     _commit_shape_hint "${BASH_CMD:-}"
     echo "" >&2
@@ -1095,10 +970,10 @@ if [ -n "$CURRENT_SESSION" ] && [ -n "$FOCUS_SESSION" ] && [ "$FOCUS_SESSION" !=
     echo "  Current session: $CURRENT_SESSION" >&2
     echo "" >&2
     echo "  Focus was set in a previous session. To continue this task:" >&2
-    echo "    $(_fw_cmd) work-on $CURRENT_TASK" >&2
+    echo "    $(_emit_user_command "work-on $CURRENT_TASK")" >&2
     echo "" >&2
     echo "  To start different work:" >&2
-    echo "    $(_fw_cmd) work-on 'New task name' --type build" >&2
+    echo "    $(_emit_user_command "work-on 'New task name' --type build")" >&2
     _bootstrap_shape_hint "${BASH_CMD:-}"
     echo "" >&2
     echo "  $(_blocked_subject)" >&2
@@ -1252,7 +1127,7 @@ if [ "$TOOL_NAME" = "Bash" ] && [ -n "$BASH_CMD" ] && [ -n "$CURRENT_TASK" ]; th
             # --switch-focus in one branch and FW_SWITCH_FOCUS=1 in the other.
             if [ -n "$(find_task_file "$TARGET_TASK" active)" ]; then
                 echo "    1. Switch focus first:" >&2
-                echo "       $(_fw_cmd) context focus $TARGET_TASK" >&2
+                echo "       $(_emit_user_command "context focus $TARGET_TASK")" >&2
                 echo "" >&2
             else
                 echo "    ($TARGET_TASK is not active, so focus cannot point at it —" >&2
@@ -1291,8 +1166,8 @@ if [ -z "$ACTIVE_FILE" ]; then
     echo "BLOCKED: Task $CURRENT_TASK is not active (may be completed or missing)." >&2
     echo "" >&2
     echo "To unblock:" >&2
-    echo "  $(_fw_cmd) work-on T-XXX   (resume an active task)" >&2
-    echo "  $(_fw_cmd) work-on 'name'  (create a new task)" >&2
+    echo "  $(_emit_user_command "work-on T-XXX")   (resume an active task)" >&2
+    echo "  $(_emit_user_command "work-on 'name'")  (create a new task)" >&2
     _bootstrap_shape_hint "${BASH_CMD:-}"
     echo "" >&2
     echo "$(_blocked_subject)" >&2
@@ -1313,7 +1188,7 @@ case "$TASK_STATUS" in
         echo "BLOCKED: Task $CURRENT_TASK has status 'captured' (work not started)." >&2
         echo "" >&2
         echo "To unblock:" >&2
-        echo "  $(_fw_cmd) work-on $CURRENT_TASK   (sets status to started-work)" >&2
+        echo "  $(_emit_user_command "work-on $CURRENT_TASK")   (sets status to started-work)" >&2
         _bootstrap_shape_hint "${BASH_CMD:-}"
         echo "" >&2
         echo "$(_blocked_subject)" >&2
@@ -1429,14 +1304,14 @@ case "$TASK_STATUS" in
         echo "run the commit bare; write patterns void the allowance." >&2
         echo "" >&2
         echo "To make ANOTHER EDIT on THIS task while it stays partial-complete" >&2
-        echo "(Tier-2, logged). Note: '$(_fw_cmd) work-on $CURRENT_TASK' will NOT" >&2
+        echo "(Tier-2, logged). Note: '$(_emit_user_command "work-on $CURRENT_TASK")' will NOT" >&2
         echo "work here — status-transitions.yaml has no outgoing edge from" >&2
         echo "work-completed, so that command exits 1 with 'Invalid transition'." >&2
         echo "  FW_ALLOW_PARTIAL_COMPLETE_EDIT=1 <command>" >&2
         echo "" >&2
         echo "To work on something else instead:" >&2
-        echo "  $(_fw_cmd) work-on T-XXX   (resume a DIFFERENT active task)" >&2
-        echo "  $(_fw_cmd) work-on 'name'  (create a new task)" >&2
+        echo "  $(_emit_user_command "work-on T-XXX")   (resume a DIFFERENT active task)" >&2
+        echo "  $(_emit_user_command "work-on 'name'")  (create a new task)" >&2
         _bootstrap_shape_hint "${BASH_CMD:-}"
         echo "" >&2
         echo "$(_blocked_subject)" >&2
@@ -1510,10 +1385,10 @@ if [ ! -f "$ONBOARDING_MARKER" ]; then
             echo "Remaining onboarding tasks:" >&2
             echo -e "$INCOMPLETE_ONBOARDING" >&2
             echo "To work on onboarding:" >&2
-            echo "  $(_fw_cmd) work-on T-001" >&2
+            echo "  $(_emit_user_command "work-on T-001")" >&2
             echo "" >&2
             echo "To skip onboarding (not recommended):" >&2
-            echo "  $(_fw_cmd) onboarding skip" >&2
+            echo "  $(_emit_user_command "onboarding skip")" >&2
             _bootstrap_shape_hint "${BASH_CMD:-}"
             echo "" >&2
             echo "$(_blocked_subject)" >&2
@@ -1679,9 +1554,9 @@ if [ -n "$ACTIVE_FILE" ]; then
                 echo "     stay blocked by design — the write scanner cannot prove a shell" >&2
                 echo "     write's sole target is the task file (T-3299)." >&2
                 echo "  2. Or change to inception (allowed from this blocked state):" >&2
-                echo "     $(_fw_cmd) task update $CURRENT_TASK --type inception" >&2
+                echo "     $(_emit_user_command "task update $CURRENT_TASK --type inception")" >&2
                 echo "  3. Or shelve it (also allowed from here):" >&2
-                echo "     $(_fw_cmd) task update $CURRENT_TASK --horizon later" >&2
+                echo "     $(_emit_user_command "task update $CURRENT_TASK --horizon later")" >&2
                 _bootstrap_shape_hint "${BASH_CMD:-}"
                 echo "" >&2
                 echo "$(_blocked_subject)" >&2
@@ -1729,7 +1604,7 @@ if [ -n "$ACTIVE_FILE" ] && [ "${WORKFLOW_TYPE:-}" != "inception" ] && \
         echo "  **Problem / hypothesis:** what we think is wrong and why" >&2
         echo "  **Goal:** what we are trying to achieve" >&2
         echo "  **Expected outcome:** what will be different when this is done" >&2
-        echo "Or shelve it: $(_fw_cmd) task update $CURRENT_TASK --horizon later" >&2
+        echo "Or shelve it: $(_emit_user_command "task update $CURRENT_TASK --horizon later")" >&2
         echo "" >&2
         echo "$(_blocked_subject)" >&2
         echo "Policy: T-4907 (task context gate)" >&2
@@ -1777,7 +1652,7 @@ else:
     print(count)
 " 2>/dev/null || echo 0)
     if [ "$DEP_COUNT" -gt 0 ]; then
-        echo "FABRIC: $REL_PATH has $DEP_COUNT downstream dependent(s). Consider: $(_fw_cmd) fabric blast-radius after commit." >&2
+        echo "FABRIC: $REL_PATH has $DEP_COUNT downstream dependent(s). Consider: $(_emit_user_command "fabric blast-radius") after commit." >&2
     fi
 fi
 

@@ -3,6 +3,7 @@
 # Manages exploration-phase work: problem definition, assumptions, go/no-go
 
 # Ensure _fw_cmd/_emit_user_command are available (T-1143)
+declare -F _emit_user_command >/dev/null 2>&1 || source "$(dirname "${BASH_SOURCE[0]}")/fw-command.sh" 2>/dev/null || true  # printed-command builder (T-5304)
 [[ -z "${_FW_PATHS_LOADED:-}" ]] && source "${FRAMEWORK_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}/lib/paths.sh" 2>/dev/null || true
 
 # Anchored AC / Recommendation section extraction (T-3148, sibling to
@@ -170,7 +171,7 @@ do_inception_start() {
             echo -e "(not ready for decision) until every IW question is disposed." >&2
             echo "" >&2
             echo -e "Correct invocation:" >&2
-            echo -e "  fw inception start '$name' \\" >&2
+            echo -e "  $(_emit_user_command "inception start '$name'") \\" >&2
             echo -e "    --rationale '<one-paragraph reason citing evidence>'" >&2
             echo "" >&2
             echo -e "See CLAUDE.md §Inception Discipline (T-5226)." >&2
@@ -237,10 +238,10 @@ do_inception_start() {
         echo -e "${YELLOW}Next steps:${NC}"
         echo "1. Fill in Problem Statement, Constraints, Plan, Criteria"
         echo "2. Register assumptions:"
-        echo "     fw assumption add 'Users want X' --task $task_id"
+        echo "     $(_emit_user_command "assumption add 'Users want X' --task $task_id")"
         echo "3. Conduct exploration (spikes, prototypes, research)"
         echo "4. Record decision via Watchtower:"
-        echo "     fw task review $task_id"
+        echo "     $(_emit_user_command "task review $task_id")"
     fi
 }
 
@@ -607,7 +608,7 @@ do_inception_decide() {
         echo -e "What applies instead:" >&2
         echo -e "  • Ruling belongs to an unchecked Human AC on this task:" >&2
         echo -e "      $(_emit_user_command "task review $task_id")" >&2
-        echo -e "    (human ticks the AC, then 'fw task update $task_id --status work-completed')" >&2
+        echo -e "    (human ticks the AC, then: $(_emit_user_command "task update $task_id --status work-completed"))" >&2
         echo -e "  • Ruling is a design choice worth recording:" >&2
         echo -e "      $(_emit_user_command "context add-decision --task $task_id")" >&2
         echo -e "  • The task genuinely IS an exploration — fix its frontmatter first:" >&2
@@ -656,27 +657,6 @@ do_inception_decide() {
     # and an operator runme of 8 decisions was refused 8/8 (2026-10-08). The person
     # deciding is the review; refusing them only ever blocked a human.
     local review_marker="$PROJECT_ROOT/.context/working/.reviewed-$task_id"
-    # 832 T-996: the marker is a side effect of the AGENT-side `fw task review`, and nothing
-    # makes the agent run it before handing the decision over, so the refusal landed on the
-    # HUMAN at the moment of deciding ("run another command, then re-run") — 15 hits in one
-    # project's transcripts. The gate's purpose (T-973) is that the human SEES the review
-    # before deciding. When the caller is a human at a terminal, satisfy that purpose here:
-    # render the same review (emit_review writes the marker) and ask for confirmation.
-    # Agents ($CLAUDECODE=1) never reach this line (T-1259 gate above); non-interactive
-    # callers keep the refusal.
-    if [ ! -f "$review_marker" ] && [ -r /dev/tty ] && [ -t 1 -o -t 0 ] && [ "${CLAUDECODE:-}" != "1" ] \
-       && [ -f "$FW_LIB_DIR/review.sh" ]; then
-        echo -e "${YELLOW}No review was emitted for $task_id yet — showing it now (T-973 requires you to see it).${NC}" >&2
-        source "$FW_LIB_DIR/review.sh"
-        if emit_review "$task_id" "$task_file" >&2 && [ -f "$review_marker" ]; then
-            local _seen=""
-            read -r -p "You have read the review above. Continue with the decision? [y/N] " _seen </dev/tty || _seen=""
-            if [ "$_seen" != "y" ] && [ "$_seen" != "Y" ]; then
-                echo -e "${YELLOW}Stopped before deciding. The review stays emitted; re-run the decide command when ready.${NC}" >&2
-                exit 1
-            fi
-        fi
-    fi
     if [ ! -f "$review_marker" ]; then
         echo -e "${YELLOW}NOTE:${NC} $task_id decided without a prior 'fw task review' — the decider is the reviewer (T-3991)." >&2
     fi
@@ -715,38 +695,6 @@ do_inception_decide() {
         echo "" >&2
         echo "Nothing was written. A decision can be recorded once the ## Recommendation" >&2
         echo "reads GO, NO-GO or DEFER." >&2
-        exit 1
-    fi
-
-    # Gate: require a ## Hypothesis in the three-part form, with a success clause
-    # naming something checkable (T-866, arc-004). Fires on GO only — a NO-GO or
-    # DEFER takes on no claim, so demanding a measurable signal there is
-    # bureaucracy. Placed AFTER the Recommendation gate deliberately: the
-    # recommendation is what the human reads, the hypothesis is what the project
-    # will later be measured against, and failing the cheaper/closer one first
-    # keeps the refusals in the order an author can act on them.
-    # Fail CLOSED if the audit lib never loaded. Its sourcing above is inside an
-    # `if [ -f ... ]`, so a missing lib would otherwise reach this line as a bare
-    # "command not found" and — depending on shell settings — let the decision
-    # through. A gate whose absence is indistinguishable from a pass is the exact
-    # defect this arc is built around.
-    if ! command -v audit_inception_hypothesis >/dev/null 2>&1; then
-        echo -e "${RED}ERROR: hypothesis gate unavailable (lib/task-audit.sh did not load)${NC}" >&2
-        echo -e "Refusing the decision rather than recording one the gate never checked." >&2
-        exit 1
-    fi
-    if ! audit_inception_hypothesis "$task_file" "$decision"; then
-        echo "" >&2
-        echo -e "${RED}ERROR: ## Hypothesis required before a GO decision${NC}" >&2
-        echo "" >&2
-        echo -e "A GO is the moment this project takes on a claim. Every support score in" >&2
-        echo -e "this task's value-driver table is an argument about that claim — without it," >&2
-        echo -e "the scores can rank but cannot be wrong, because there is nothing for them" >&2
-        echo -e "to be wrong about." >&2
-        echo "" >&2
-        echo -e "The estimator can draft one from this task's own text; correct it and set" >&2
-        echo -e "  hypothesis_source: human" >&2
-        echo -e "in the frontmatter to make your wording permanent." >&2
         exit 1
     fi
 
@@ -1011,7 +959,7 @@ EOF
     if [ "$decision" = "defer" ]; then
         echo ""
         "$AGENTS_DIR/task-create/update-task.sh" "$task_id" --horizon later --skip-sovereignty --reason "Inception decision: DEFER — parking task" 2>&1 || \
-            echo -e "${YELLOW}Note: horizon update failed; recover with: bin/fw inception sweep${NC}" >&2
+            echo -e "${YELLOW}Note: horizon update failed; recover with: $(_emit_user_command "inception sweep $task_id")${NC}" >&2
     fi
 
     # Complete task if go or no-go (not defer)
@@ -1037,7 +985,7 @@ EOF
                 echo "" >&2
                 echo -e "${RED}ERROR: status transition captured→started-work failed (exit $_uts_rc)${NC}" >&2
                 echo -e "${YELLOW}Decision was recorded but status is stuck. Recover with:${NC}" >&2
-                echo "  $(_emit_user_command "inception sweep")" >&2
+                echo "  $(_emit_user_command "inception sweep $task_id")" >&2
                 echo "  $(_emit_user_command "task verify $task_id")" >&2
                 return "$_uts_rc"
             fi
@@ -1049,7 +997,7 @@ EOF
                 echo -e "${RED}ERROR: captured→started-work reported success but the task file says status: ${_current_status:-<none>} (lost write, T-4534)${NC}" >&2
                 echo -e "${YELLOW}Decision was recorded but status is stuck. Recover with:${NC}" >&2
                 echo "  $(_emit_user_command "task update $task_id --status started-work")" >&2
-                echo "  $(_emit_user_command "inception sweep")" >&2
+                echo "  $(_emit_user_command "inception sweep $task_id")" >&2
                 return 1
             fi
         fi
@@ -1064,7 +1012,7 @@ EOF
             echo -e "${YELLOW}Common causes: P-010 (unchecked AC), P-011 (verification command failure).${NC}" >&2
             echo -e "${YELLOW}Recover with:${NC}" >&2
             echo "  $(_emit_user_command "task verify $task_id")  # see what's blocking" >&2
-            echo "  $(_emit_user_command "inception sweep")     # if you've fixed the blocker" >&2
+            echo "  $(_emit_user_command "inception sweep $task_id")     # if you've fixed the blocker" >&2
             return "$_uts_rc"
         fi
     fi
@@ -1276,16 +1224,23 @@ PYCORRECT
 # that bypassed do_inception_decide.
 do_inception_sweep() {
     local dry_run=false
+    local only_ids=" "
     while [ $# -gt 0 ]; do
         case "$1" in
             --dry-run) dry_run=true ;;
+            T-[0-9]*) only_ids+="$1 " ;;  # T-5404: scope the sweep to named tasks
             -h|--help)
-                echo "fw inception sweep [--dry-run]"
+                echo "fw inception sweep [--dry-run] [T-XXX ...]"
                 echo ""
                 echo "Finds tasks in .tasks/active/ with a recorded ## Decision block and"
                 echo "status work-completed, or captured/started-work + GO/NO-GO. Ticks the"
                 echo "Human AC, then closes through update-task.sh (every close gate applies;"
                 echo "a task a gate holds is reported and left as is, exit 1)."
+                echo "Name task ids to sweep only those."
+                echo ""
+                echo "An agent session (CLAUDECODE=1) cannot close an 'owner: human' task"
+                echo "(T-3586): such a task is left untouched and the operator's one-line"
+                echo "command is printed instead (T-5404)."
                 return 0
                 ;;
         esac
@@ -1309,8 +1264,14 @@ do_inception_sweep() {
     local held_list=""
 
     local promoted=0
+    local operator_list=""
     for f in "$active_dir"/T-*.md; do
         [ -f "$f" ] || continue
+        if [ "$only_ids" != " " ]; then
+            local _fid
+            _fid=$(basename "$f" | grep -oE "^T-[0-9]+" || true)
+            case "$only_ids" in *" $_fid "*) ;; *) continue ;; esac
+        fi
         scanned=$((scanned+1))
 
         # T-1514: cover two stuck-state classes from T-1491 silent failure:
@@ -1359,6 +1320,23 @@ do_inception_sweep() {
             [ "$defer_park" = true ] && recovery=" (T-1865 park: horizon→later)"
             echo "  $tid: status=$current_status decision=$dec$recovery"
             continue
+        fi
+
+        # T-5404: an agent session cannot close or park an operator-owned task:
+        # update-task.sh refuses --skip-sovereignty under CLAUDECODE=1 (T-3586). Find
+        # that out BEFORE touching the file. The old order ticked the ### Human box and
+        # wrote its provenance row under agent control, then the close was refused
+        # anyway. Leave the task as is; the summary prints the operator's one line.
+        if [ "${CLAUDECODE:-}" = "1" ]; then
+            local _owner
+            _owner=$( { grep '^owner:' "$f" 2>/dev/null || true; } | head -1 | sed 's/owner:[[:space:]]*//')
+            if [ "$_owner" = "human" ]; then
+                held=$((held+1))
+                held_list+="$tid"$'\n'
+                operator_list+="$tid"$'\n'
+                echo "  $tid: decision recorded, but the task is operator-owned and an agent session cannot close it (T-3586) — left as $current_status"
+                continue
+            fi
         fi
 
         # T-1865 class 3: DEFER on started-work → park. Set both --status
@@ -1459,6 +1437,14 @@ do_inception_sweep() {
             echo -e "${RED}Tasks a close gate is holding (not closed; see the gate output above):${NC}"
             echo "$held_list" | sed '/^$/d; s/^/  /'
             echo "  Fix the blocker, then re-run the sweep. See: $(_emit_user_command "task verify <T-XXX>" 2>/dev/null || echo "fw task verify <T-XXX>")"
+            if [ -n "$operator_list" ]; then
+                # T-5404: one line for the operator, run from their own terminal.
+                local _ids
+                _ids=$(printf '%s' "$operator_list" | sed '/^$/d' | tr '\n' ' ' | sed 's/ $//')
+                echo ""
+                echo -e "${YELLOW}Operator-owned, so only the operator can finish them. Operator, from your own terminal:${NC}"
+                echo "  $(_emit_user_command "inception sweep $_ids")"
+            fi
             return 1
         fi
     fi

@@ -86,11 +86,20 @@ fw_config() {
     else
         default="$(_fw_registry_default "$key")"
     fi
-    local explicit="${3:-}"
+    local _FWC_SRC _FWC_VAL
+    _fw_config_resolve "$key" "$default" "${3:-}"
+    echo "$_FWC_VAL"
+}
+
+# _fw_config_resolve KEY DEFAULT EXPLICIT — the ONE resolution behind fw_config and
+# fw_config_source (T-5499): sets the caller's _FWC_VAL and _FWC_SRC
+# (explicit | env | file | default). Declare both `local` before calling.
+_fw_config_resolve() {
+    local key="$1" default="$2" explicit="$3"
 
     # Tier 1: Explicit argument wins
     if [ -n "$explicit" ]; then
-        echo "$explicit"
+        _FWC_SRC=explicit; _FWC_VAL="$explicit"
         return
     fi
 
@@ -98,19 +107,30 @@ fw_config() {
     local env_var="FW_${key}"
     local env_val="${!env_var:-}"
     if [ -n "$env_val" ]; then
-        echo "$env_val"
+        _FWC_SRC=env; _FWC_VAL="$env_val"
         return
     fi
 
     # Tier 3: .framework.yaml persistent config (T-891)
     local file_val
-    file_val=$(_fw_config_file_val "$key" 2>/dev/null) && [ -n "$file_val" ] && {
-        echo "$file_val"
+    if file_val=$(_fw_config_file_val "$key" 2>/dev/null) && [ -n "$file_val" ]; then
+        _FWC_SRC=file; _FWC_VAL="$file_val"
         return
-    }
+    fi
 
     # Tier 4: Default
-    echo "$default"
+    _FWC_SRC=default; _FWC_VAL="$default"
+}
+
+# fw_config_source KEY [DEFAULT] [EXPLICIT] — which tier fw_config took the value
+# from: explicit | env | file | default (T-5499). Same resolution, so it cannot
+# disagree with fw_config. It does not validate: fw_config_int may still replace an
+# invalid value with its default, which the caller detects by comparing values.
+fw_config_source() {
+    local key="$1" default="${2:-}"
+    local _FWC_SRC _FWC_VAL
+    _fw_config_resolve "$key" "$default" "${3:-}"
+    echo "$_FWC_SRC"
 }
 
 # _fw_humanize_seconds SECONDS
@@ -280,6 +300,7 @@ FW_CONFIG_REGISTRY=(
     "STALE_TASK_DAYS|7|Days before a task is flagged stale"
     "MAX_RESTARTS|5|Max auto-restarts within RESTART_WINDOW seconds. T-3243 made this a RATE limit: it was a lifetime count that killed a healthy loop after 4 hours-apart restarts, and claude-fw hardcoded 5 rather than reading this key at all."
     "RESTART_WINDOW|3600|Sliding window (seconds) over which MAX_RESTARTS is counted. Restarts older than this stop counting, so an hours-apart continuous run never accumulates while a spin still trips the cap (T-3243)."
+    "CFW_KEEP_AUTH_ENV|0|1 keeps a login selector (CLAUDE_CODE_OAUTH_TOKEN, ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN) that claude-fw inherited at start even after a newer /login; default 0 drops it at the next relaunch (plain and TermLink mode) and prints one line naming the variable. Only presence and the credentials file mtime are read, never a value. T-5472."
     "SAFE_MODE|0|Bypass task gate (escape hatch)"
     "CLOSE_HINT_PUSH|1|0 = close hint prints no push clause (push deploys prod at some consumers; T-4738)"
     "CALL_WARN|40|Tool-call count threshold for warn level (fallback)"
@@ -290,10 +311,12 @@ FW_CONFIG_REGISTRY=(
     "TERMLINK_DISPATCH_RETENTION_DAYS|7|Days a finished, collected dispatch worker dir is kept before fw termlink dispatch prunes it in the background, at most hourly (T-5120, 010 T-3777). 0 turns the automatic prune off; 0-365, an invalid value means 7. Running, unfinalised and uncollected workers are never pruned."
     "TERMLINK_DISPATCH_UNCOLLECTED_DAYS|30|Days a finished dispatch worker dir whose result was never collected (fw termlink result) is kept before the prune removes it (T-5120, operator 2026-11-13). 0 = never remove an uncollected result; 0-3650, never sooner than TERMLINK_DISPATCH_RETENTION_DAYS; an invalid value means 30."
     "TERMLINK_WORKER_TIMEOUT|3600|TermLink worker kill-watchdog in seconds (T-5068: 3600 fits 97.5% of measured runs; raise per dispatch with --timeout)"
+    "PREPUSH_RANGE_TEST_BUDGET|120|Seconds the pre-push audit may spend running the unit test files the pushed range touches: files it changed, and files naming a changed file's basename, capped at 40 (T-5342, G-138). It adds to the structure audit time that handover push timeouts are derived from (lib/prepush-lock-wait.sh: 1.5x the measured time), so keep it well under half that measured time. A red not in the ratchet baseline FAILs the push; a pass clears that file's stale nightly-report reds for this push; files not run within the budget WARN by name. 0 = off"
     "UNIT_SUITE_FLAKE_RETRY_MAX|5|Files with a NEW unit-suite red (not in the ratchet baseline) re-run once per nightly run; a pass on the retry grades WARN suspected flaky at pre-push instead of FAIL, logged to flakes.jsonl. More NEW-red files than this = none retried. 0 = never retry (T-4875)"
     "TERMLINK_SIDECAR_SOCKET||Path to the TermLink sidecar's send socket (<agent>.send.sock) for the adapter/2 hooks when TERMLINK_SIDECAR_SOCKET is not in the hook's environment (T-5054). Empty = environment only"
     "SIDECAR_KEEP_RUNNING|off|on = TermLink's sidecar supervisor (sidecar-supervise.sh may-run, the termlink-sidecar@ unit's ExecCondition) may keep this project's TermLink sidecar running; absent/off = it will not start. Read by TermLink, not by AEF code. Set for the T-5054 meter-only trial sidecar (aef-meter)"
     "TERMLINK_ADAPTER2|0|1 = this agent's Claude Code hooks send TermLink adapter/2 reports to the sidecar socket named by TERMLINK_SIDECAR_SOCKET (T-5054, 010 P-44). 0 (default) sends nothing. Never set it on an agent whose settings already run TermLink's own termlink-sidecar hook entries; switching an agent over is an operator act (TermLink 04 17.9)"
+    "SIDECAR_W1_PROMPT_ORIGIN|0|1 = in a project that runs TermLink's own W1 sidecar hooks (adapter/2 off by its w1-guard), the prompt hook sends exactly one adapter/2 prompt_submit (250 ms) so the main claim carries the receiver-checked origin; a failure claims origin unknown (T-5351, 010-termlink T-3694). 0 (default) = claim as before"
     "TERMLINK_MAX_WORKERS|5|Concurrent fw termlink dispatch workers per project (T-3910). Raise situationally, on the operator's say-so: FW_TERMLINK_MAX_WORKERS=N for one run, fw config set TERMLINK_MAX_WORKERS N to keep it"
     "MESSAGING_TOOLKIT|0|Install/update the cross-host messaging toolkit (9 slash commands + 12 scripts, TermLink) on fw upgrade. Opt-in; derived once from existing files (T-4042). 1=install, 0=skip"
     "HANDOVER_DEDUP_COOLDOWN|300|Seconds between duplicate handover detection"
@@ -329,6 +352,7 @@ FW_CONFIG_REGISTRY=(
     # reaches nothing — which is the state 832 measured (0 of 342) and asked us
     # to make visible.
     "SIDECAR_CONSULT_WARN_HOURS|4|Hours an inbound peer consult may sit unread on the sidecar inbox before fw audit and fw doctor WARN (agents/audit/audit.sh, bin/fw doctor, lib/sidecar-audit.sh:fw_sidecar_inbox_stale_facts). Deliberately far below the sibling dm:* rail's 24: a dm: rail carries incidental posts, a consult is a PEER BLOCKED ON AN ANSWER. Origin T-3544/OBS-567 — 832-Workflow-designer waited six days and 010-termlink found 49 of ours unread on their own inbox. Raise it if the WARN nags; do not raise it to silence a real backlog."
+    "WITHDRAWALS_WARN_PER_DAY|5|Withdrawals (T3w) one submitter may make in one UTC day in the local dispatch-records store before fw audit WARNs; T3w raises no operator notice, so a cleanup loop or batch withdraw is otherwise visible only in record history (T-5329, R-043) (lib/dispatch_records.py:withdrawal_counts)."
     "SIDECAR_HELD_WARN_HOURS|24|Hours peer mail may sit in the receiver store, never shown to any session, before fw audit and fw doctor WARN (lib/sidecar-audit.sh:fw_sidecar_held_unsurfaced_facts, lib/sidecar/inject.py:held_unsurfaced). T-4207: with injection off (receiver --no-inject) the prompt hook is the only delivery path, and 050-email-archive held 58 messages for 51 h with no WARN. Raise it only if a deliberately parked inbox nags."
     "SIDECAR_RAIL_IDENTITY|0|1 = every termlink call lib/sidecar makes signs with RAIL_IDENTITY_FILE (the same key fw rail post uses) instead of the host-shared key, unless TERMLINK_IDENTITY_FILE/TERMLINK_AGENT_ID/TERMLINK_IDENTITY_DIR is already set (lib/sidecar/identity.py, T-4311). Off by default: it changes which dm:* rails address this project, so turning it on is a coordination event with peers."
     "SIDECAR_DM_ADDRESS_KEYS||Comma list of older TermLink agent fingerprints peers still DM this project on (dm:<key>:*). fw sidecar alerts lists unanswered DM mail on those rails as well as on our own key; mail tagged to_project with this project is found on any dm rail regardless (lib/sidecar/dm.py:unacted, T-4880). Origin: 055 reported on dm:3bba…:d1993c…, keyed by an AEF agent key no longer in use, and it surfaced 8 days late by forward. Set with fw config set SIDECAR_DM_ADDRESS_KEYS <keys> or the env FW_SIDECAR_DM_ADDRESS_KEYS (the bare name is ignored). Never list the host-shared key: its rails carry every project's mail; fw doctor and fw sidecar alerts WARN if you do (T-4892)."
@@ -336,6 +360,7 @@ FW_CONFIG_REGISTRY=(
     "SIDECAR_INBOX_ALIASES||Comma or space list of other names this project answers to on its own hub (e.g. termlink for 010-termlink). Every inbox reader also reads inbox:<hub>/<alias>, so mail peers sent to a nickname is not left unread. Read-only: senders are not redirected (lib/sidecar/inbox.py:alias_topics, T-5148)."
     "VIEWABLE_DIRS||Comma or space list of extra project folders (e.g. scripts) whose files Watchtower links and serves at /file/<path>, added to the built-in list. Extensions stay limited to the built-in viewable list; .git, .context/secrets, absolute paths and .. are ignored. Read at Watchtower start (web/shared.py:_declared_viewable_dirs, T-5172)."
     "ISSUES_DECISIONS_STANDING_PERMISSION|0|1 = fw issues comment posts a decision stage (accepted / needs-info / duplicate / not-planned) without --approved-by-operator, and the ledger row records approved_by: standing-permission:operator-2026-10-19 (lib/issues.py:_standing_permission). Operator ruling 2026-10-19 (T-4347), superseding answer 1 of T-4039 for decision comments. 0 keeps the per-comment operator approval. Template stages, idempotence and the footer are unchanged either way."
+    "ISSUES_PR_PROCESS_COMMENT|0|1 = fw issues sync posts ONE process comment (marker aef:pr-process: thanks, CONTRIBUTING.md Pull Request Process link, the 8 steps with you-are-here, linked issue and task on GitHub) on each pull request from outside, and edits that same comment when the step changes; each post/edit appends a row to .context/issues/pr-process.jsonl (lib/issues.py:_pr_process, T-5396). Operator 2026-11-24, T-5393: a, make it routine. 0 = sync only reports what it would post or edit."
     "SIDECAR_TICK|30|Seconds between ticks of the always-on sidecar watcher (lib/sidecar/watcher.py): each tick drains the agent's hub inbox topic(s) into the receiver, injects waiting peer messages (urgent at once, the rest only into a session whose own Stop hook reported it ready), escalates our own unconfirmed sends past their deadline, runs the loopback self-probe and writes .context/sidecar/liveness.yaml. Not live = no tick for 2 ticks. Values < 1 fall back to 30. T-3684/T-3685 (T-3397 design of record; operator 2026-10-02: 30 s)."
     "DELEGATION_SURFACE_WARN|50|Operator-only open-Human-criteria count above which fw audit and fw doctor WARN, but only while reviewer-closeable is 0 (agents/audit/audit.sh, lib/delegation.py:surface_verdict). T-3445 / D-626."
     "GITIGNORE_REGISTER_ADVISORY|1|Enable the audit WARN for .gitignore comment blocks that defer work without naming a T-/G-/OBS-/L- entry; 0 silences it (agents/audit/audit.sh, lib/gitignore-register.sh). T-2994."
@@ -346,6 +371,8 @@ FW_CONFIG_REGISTRY=(
     # Ships at 1 (current behaviour); flipping it is the operator's call. Nothing is
     # deleted in either state — git retains every handover regardless.
     "INDEX_HANDOVERS|1|Include .context/handovers/ in the semantic index (web/search_utils.py:collect_files). 0 excludes them: ~90MB / 1,710 files leave fw ask, fw recall, /search and the RAG path. Reversible; deletes nothing. T-3024."
+    "INDEX_EXTRA_DIRS||Extra project-relative directories (colon- or comma-separated) treated as authored content, added to lib/authored_scope.py AUTHORED_DIRS for all three retrieval paths: the semantic index (web/search_utils.py:collect_files), keyword fw search, and the vector-index freshness check (lib/vector_index_health.py). Empty = built-in set only. Absolute paths, .., .git and docs/generated are ignored. T-5374."
+    "INDEX_EXCLUDE_DIRS||Project-relative directories (colon- or comma-separated) kept out of the semantic index, keyword fw search and the vector-index freshness check, on top of the built-in exclusions (lib/authored_scope.py NON_PROJECT_DIRS: .agentic-framework, docs/generated, .context/{scratch,working,dispatch,audits,visual,runme,reviews}, vendor, tests/fixtures, node_modules). By default every git-tracked document is indexed. Empty = built-in exclusions only; absolute paths and .. are ignored. T-5376."
     # T-3013 (T-3005 slice 4). The vector index had no doctor coverage at all
     # before this — which is why T-3004 sat for five months. 7 days is chosen
     # against the corpus's own churn: tasks, handovers and episodics change
@@ -356,6 +383,7 @@ FW_CONFIG_REGISTRY=(
     # T-3783: the vector-index health check (lib/vector_index_health.py) FAILs in
     # doctor/audit/handover when these are exceeded — the reindex runs hourly, so
     # 24h is a full day of missed runs, not jitter.
+    "FOCUS_BRIEFING|0|1 = fw context focus (and fw work-on) also asks the local model for a task briefing (lib/ask.py, 15 s limit) after setting focus. Off by default: measured 2026-11-19 it timed out every time and cost ~15 s per focus. T-5245."
     "INDEX_MAX_AGE_HOURS|24|Hours since the vector index manifest was written before the vector-index health check FAILs (fw doctor, fw audit corpus-health, handover, operator push). The reindex cron runs hourly. T-3783."
     "INDEX_REINDEX_INTERVAL_HOURS|1|Hours between runs of the index-reindex-hourly cron job (1-24). 1 writes hour field '*', N writes '*/N'; read by fw cron generate (lib/cron_schedule.py). Raise for large, slowly changing indexes; keep it under INDEX_MAX_AGE_HOURS. The job's minute is derived per project unless the registry pins it. T-4351."
     "EMBED_WORKERS|1|Concurrent embed requests the vector reindex sends to the bulk embedding host (web/embeddings.py:_embed_batches; order preserved). Match it to the server's OLLAMA_NUM_PARALLEL; 1 is serial. Measured 70 to 107 chunks/s at 3 on a 3-slot Ollama. Malformed or <1 means 1. T-4475."
@@ -423,15 +451,20 @@ FW_CONFIG_REGISTRY=(
     # deny — deny/defer always logged. Retrofits the load-62 incident. The
     # full mem/disk/cpu/net adaptive governor is slice S5b.
     "PROVISION_LOAD_MAX|0.8|Per-core normalized 1-minute loadavg threshold for the environmental governor's provisioning admission (lib/aef_governor.py). Under = allow, at/over = defer, at/over 2x = deny; bad values fall back to 0.8, logged. T-3311."
+    "PUBLISH_TO_ANTHROPIC|deny|Publishing to Anthropic (claude.ai artifacts, Claude Docs, design sync: Artifact, ArtifactComments, ArtifactData, ArtifactCheck, DesignSync, mcp__claude-artifacts, mcp__claude_ai_Claude_Docs) is BLOCKED BY DEFAULT in every project (operator ruling 2026-11-24, T-5405): fw init/fw upgrade write permissions.deny rules and the egress gate classes the tools forbidden. allow = the operator switched the ban off (fw upgrade removes the rules); setting allow is refused under agent control. One use can also be approved with fw egress approve --override-publish-ban."
     "REVIEW_PAID_BACKENDS|allowed|Whether fw reviewer judge may offer an unfilled panel seat to a PAID backend (fw review propose). allowed (default): it proposes and waits for the operator's approval. never: an estate-only project; the judge plans no paid seats, files no proposals, and each unfilled seat says so plainly. T-4996 (ring20: dead OpenRouter proposals in a project whose operator never approves paid)."
     "REVIEWER_JUDGE_DISPATCH_TIMEOUT|120|Seconds fw reviewer judge waits for fw termlink dispatch to report 'Worker spawned' for one review seat before the seat counts as not dispatched (T-5121, 010 T-3777: a slow dispatch ended reviews with no seat dispatched). 30-3600; an invalid value means 120."
+    "REVIEWER_JUDGE_MAX_CAPTURES|24|Most page screenshots fw reviewer judge takes for one judgement (T-5513). Every required page gets its first capture whatever this cap; it limits only the extra palette/mode variants a criterion that mentions palettes adds (one per palette, slate linen stone paper bone console, and light+dark when the criterion says dark). Variants over the cap are named in the brief and the dry-run as not captured. 1-200; an invalid value means 24."
     "REVIEWER_JUDGE_WEEKLY_SPEND_CEILING|10000|Weekly USD spend ceiling for independent reviewer judgments via fw reviewer judge (T-3580, IW-7 rung selection). Estimated USD, read from the committed cost ledger (.context/costs/reviews.jsonl, reviewer-judge rows). When the due rung would pass it, the run is registered one rung lower; the SIGNED REVIEW RUN records the decision (due, granted, spend, ledger commit), the ticked criterion annotation shows rung granted/due/reason, and fw audit WARNs on every step-down. Floor 100: a value below it (0, negative, NaN, non-numeric) means no step-down, never always. T-3580."
     # T-4490 (T-4466 GO, operator 2026-10-20). Project opt-out for green-degraded panel closes.
     "BOUNDARY_EXTRA_READ_PATHS||Colon-separated absolute paths the project-boundary gate (agents/context/check-project-boundary.sh) lets Bash commands READ, on top of its built-in allowlist (which already covers \$HOME/.local and \$HOME/.claude of the running account). Writes are not widened. Relative entries and / are ignored. T-4361, GitHub #104."
     # T-4832: designer field catalog (GET /api/field-catalog, web/blueprints/designer_api.py).
     "DESIGNER_FIELD_CATALOG||Path, relative to the project root, of the field catalog JSON the designer ref picker reads through GET /api/field-catalog (832 T-1312 contract: {version:1, attributes:[{ref,...}]}). Empty = no catalog: the endpoint answers 404 and the designer shows no picker. A path that resolves outside the project root (symlinks included) is refused. T-4832."
     "DESIGNER_FIELD_CATALOG_MAX_BYTES|10485760|Largest field catalog file GET /api/field-catalog reads (bytes, default 10 MiB). A larger file is refused whole with 422, never truncated. A resource limit, not a contract cap: about 20k rows or 5 MB is the point to ask 832 for a server-search mode. T-4832."
-    "REVIEW_GREEN_DEGRADED|1|1 (default) lets a rung-5 review panel whose only missing seats were provably UNAVAILABLE (dispatched, started and completed by the signed runtime with no verdict) close a REVIEWER-JUDGES criterion as GREEN-DEGRADED when at least two seats of distinct vendors judged green and none dissented. Never for tier-0-or-bypass, act-in-the-world or sovereignty criteria. Each close is written on the criterion and WARNed by fw audit with a per-ISO-week count. Set 0 to opt out; any value other than 1/true/yes/on also means off (lib/verdict_ledger.py). T-4490."
+    "REVIEW_SEAT_UNAVAILABLE_AFTER|3|Consecutive non-verdict outcomes (no verdict, harness error, timeout, format refusal after its T-5448 correction round) after which a worker kind is unavailable for rung-5 review seating; its seat goes to the next registry kind of a vendor not on the panel (three vendors stay mandatory, no rung downgrade). Computed from the signed dispatch and completion records; a vote of any outcome resets it. Integer >= 1, else the default (lib/review_seat_health.py). T-5449."
+    "REVIEW_SEAT_RECOVERY_DAYS|7|Days after an unavailable review seat kind's last failure before it is seated again for one probe dispatch (T-5449). A change to its committed registry entry brings it back at once. Integer >= 1, else the default (lib/review_seat_health.py)."
+    "REVIEW_ROUND_CAP|5|Review rounds (runs) on one Human criterion's CURRENT text digest that may end without a green before fw reviewer judge stops dispatching it: at the cap it dispatches nothing for that criterion, reports \"round cap reached (N rounds without green)\", and fw operator pending lists it with the verdict history (seats, outcomes, guidance per round). A restated criterion (new digest) restarts the count; a green ends it. Reassigned (T-3852) and format-correction (T-5448) runs count with the round that started them; a reused vote (T-5486) is not a round. The cap stops dispatches only; it never changes what counts as a vote. Integer >= 1, else the default (lib/verdict_ledger.py). T-5502."
+    "REVIEW_GREEN_DEGRADED|1|1 (default) lets a rung-5 review panel whose only missing seats were provably UNAVAILABLE (dispatched, started and completed by the signed runtime with no verdict) close a REVIEWER-JUDGES criterion as GREEN-DEGRADED when at least two seats of distinct vendors judged green and none dissented. Never for tier-0-or-bypass, act-in-the-world, act-outcome-observable (T-5482) or sovereignty criteria. Each close is written on the criterion and WARNed by fw audit with a per-ISO-week count. Set 0 to opt out; any value other than 1/true/yes/on also means off (lib/verdict_ledger.py). T-4490."
 )
 
 # fw_config_registry — Print all known settings with current values

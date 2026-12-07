@@ -13,6 +13,7 @@
 # Requires: PROJECT_ROOT (from paths.sh chain), config.sh for fw_config
 
 # Source config for PORT setting (guard protects double-source)
+declare -F _emit_user_command >/dev/null 2>&1 || source "$(dirname "${BASH_SOURCE[0]}")/fw-command.sh" 2>/dev/null || true  # printed-command builder (T-5304)
 source "${FRAMEWORK_ROOT:-.}/lib/config.sh"
 # T-4337: zombie-aware liveness (bare kill -0 succeeds on a zombie)
 source "${FRAMEWORK_ROOT:-.}/lib/pid-alive.sh"
@@ -239,7 +240,7 @@ _watchtower_url() {
     # Layer 3 — fail loud (no silent wrong answer)
     # -----------------------------------------------------------------
     echo "No Watchtower reachable for project: ${_our_root:-(unknown)}" >&2
-    echo "  Start one with: fw serve" >&2
+    echo "  Start one with: $(_emit_user_command "serve")" >&2
     echo "  Or set WATCHTOWER_URL explicitly." >&2
     return 1
 }
@@ -303,6 +304,22 @@ _watchtower_base_or_placeholder() {
     done
     printf 'http://watchtower-not-running.invalid\n'
     return 2
+}
+
+# _watchtower_own_ports
+#
+# T-5522: print, one per line, the ports this project's Watchtower is known to
+# use — the triple file first, then the configured PORT (default 3000). Lets a
+# caller recognise a URL that points at OUR Watchtower without probing the
+# network. Kept here because this file is the single source of port resolution.
+_watchtower_own_ports() {
+    local _triple="$PROJECT_ROOT/.context/working/watchtower.port" _p
+    if [ -f "$_triple" ]; then
+        _p=$(tr -d '[:space:]' < "$_triple" 2>/dev/null)
+        case "$_p" in ''|*[!0-9]*) ;; *) printf '%s\n' "$_p" ;; esac
+    fi
+    _p=$(fw_config "PORT" 3000 2>/dev/null || echo 3000)
+    case "$_p" in ''|*[!0-9]*) printf '3000\n' ;; *) printf '%s\n' "$_p" ;; esac
 }
 
 # _watchtower_port_listening PORT

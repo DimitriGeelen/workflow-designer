@@ -11,6 +11,7 @@
 # and what degrades is the loudest line in the output. Source it here too, next
 # to the code that needs it (L-399: a contract split across files drifts).
 # Idempotent — skipped when bin/fw already provided it.
+declare -F _emit_user_command >/dev/null 2>&1 || source "$(dirname "${BASH_SOURCE[0]}")/fw-command.sh" 2>/dev/null || true  # printed-command builder (T-5304)
 if ! declare -f fw_version_relation >/dev/null 2>&1; then
     # shellcheck source=version-relation.sh
     source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/version-relation.sh"
@@ -224,14 +225,32 @@ _sv_is_withheld() {
         echo -e "  ${YELLOW}Self-vendor: withholding uncommitted file(s) not named by this caller${NC}" >&2
         echo "  Each differs from HEAD, so vendoring it would ship another task's" >&2
         echo "  unfinished work to consumers under your commit." >&2
-        echo "    if one is YOURS:  FW_VENDOR_ONLY=\"<path> <path>\" bin/fw vendor self" >&2
-        echo "    sync anyway:      FW_VENDOR_ALL=1 bin/fw vendor self   (logged Tier-2)" >&2
+        echo "    if one is YOURS:  cd $(_fw_quote_word "$PROJECT_ROOT") && FW_VENDOR_ONLY=\"<path> <path>\" $(_fw_cmd) vendor self" >&2
+        echo "    sync anyway:      cd $(_fw_quote_word "$PROJECT_ROOT") && FW_VENDOR_ALL=1 $(_fw_cmd) vendor self   (logged Tier-2)" >&2
     fi
     echo "      withheld: $rel" >&2
     return 0
 }
 
 # T-4419: scoped detection for `fw vendor self --check --task T-XXXX | --paths p…`.
+# T-3156: the copy decision used to be content-only (`diff -q` / `cmp -s`), so a
+# source whose ONLY change was its exec bit never re-copied: T-3051 chmod'ed
+# agents/handover/discard-manifest.sh 644 -> 755 and the vendored copy stayed 644
+# for three months behind a clean --check and a clean `git status` (the wrong mode
+# was the recorded mode). Every helper that propagates the exec bit now also
+# treats an exec-bit mismatch as drift, and syncs the bit in both directions.
+# 0 = exec bits differ (dst exists), 1 = same.
+_sv_mode_differs() {
+    [ -f "$2" ] || return 1
+    if [ -x "$1" ]; then [ ! -x "$2" ]; else [ -x "$2" ]; fi
+}
+
+# Make dst's exec bit match src's. Always returns 0.
+_sv_sync_mode() {
+    if [ -x "$1" ]; then chmod +x "$2"; else chmod a-x "$2"; fi
+    return 0
+}
+
 # The whole-tree --check answers "is every vendored class in sync", which is right for
 # audit and pre-push but wrong at a task close: with parallel workers in one checkout,
 # another worker's uncommitted edit is drift for everyone. When _SV_SCOPE_ACTIVE=1,
@@ -244,7 +263,7 @@ _sv_scope_skip() {
     [ "${_SV_SCOPE_ACTIVE:-0}" = "1" ] || return 1
     rel="${src#$FRAMEWORK_ROOT/}"
     printf '%s\n' "${_SV_SCOPE:-}" | grep -qxF -- "$rel" && return 1
-    if [ ! -f "$dst" ] || ! cmp -s "$src" "$dst"; then
+    if [ ! -f "$dst" ] || ! cmp -s "$src" "$dst" || _sv_mode_differs "$src" "$dst"; then
         echo "  Self-vendor: in flight, not this task: $rel"
     fi
     return 0
@@ -282,12 +301,12 @@ _self_vendor_libs() {
         _sv_rel="${_sv_src#$FRAMEWORK_ROOT/lib/}"
         _sv_dst="$_self_vendor/lib/$_sv_rel"
         _sv_scope_skip "$_sv_src" "$_sv_dst" && continue   # T-4419
-        if [ ! -f "$_sv_dst" ] || ! diff -q "$_sv_src" "$_sv_dst" > /dev/null 2>&1; then
+        if [ ! -f "$_sv_dst" ] || ! diff -q "$_sv_src" "$_sv_dst" > /dev/null 2>&1 || _sv_mode_differs "$_sv_src" "$_sv_dst"; then
             if [ "$dry_run" != true ]; then
                 _sv_dst_dir=$(dirname "$_sv_dst")
                 [ -d "$_sv_dst_dir" ] || mkdir -p "$_sv_dst_dir"
                 cp "$_sv_src" "$_sv_dst"
-                [ -x "$_sv_src" ] && chmod +x "$_sv_dst"
+                _sv_sync_mode "$_sv_src" "$_sv_dst"
             fi
             _sv_updated=$((_sv_updated + 1))
         fi
@@ -436,7 +455,11 @@ _self_vendor_policy() {
     # lib/verdict_ledger.py derives every review dispatch's vendor from (it falls back to
     # FRAMEWORK_ROOT/policy/, which in a consumer is .agentic-framework/policy/).
     # T-4411: issue-areas.yaml is the area mapping the vendored lib/issues.py reads beside it.
-    for _svp_name in value-drivers.yaml bvp-scoring-rubric.md capability-overlay/tool-set.yaml anti-patterns.yaml escalation-patterns.yaml designer-pin.yaml driver-scoring-example.yaml review-backends.yaml issue-areas.yaml; do
+    # T-5394: mcp-egress.yaml is the classification the vendored lib/mcp_egress.py reads; without
+    # it the check-mcp-egress hook fails closed and refuses EVERY MCP tool.
+    # T-5475: designer-published-shas.tsv travels with designer-pin.yaml — the root-designer
+    # prune reads both from the pin source root (the vendored tree in a consumer).
+    for _svp_name in value-drivers.yaml bvp-scoring-rubric.md capability-overlay/tool-set.yaml anti-patterns.yaml escalation-patterns.yaml designer-pin.yaml designer-published-shas.tsv driver-scoring-example.yaml review-backends.yaml issue-areas.yaml mcp-egress.yaml; do
         _svp_src="$FRAMEWORK_ROOT/policy/$_svp_name"
         _svp_dst="$_self_vendor/policy/$_svp_name"
         [ -f "$_svp_src" ] || continue
@@ -519,11 +542,11 @@ _self_vendor_shim() {
         _svs_rel="${_svs_src#$FRAMEWORK_ROOT/bin/}"
         _svs_dst="$_self_vendor/bin/$_svs_rel"
         _sv_scope_skip "$_svs_src" "$_svs_dst" && continue   # T-4419
-        if [ ! -f "$_svs_dst" ] || ! diff -q "$_svs_src" "$_svs_dst" > /dev/null 2>&1; then
+        if [ ! -f "$_svs_dst" ] || ! diff -q "$_svs_src" "$_svs_dst" > /dev/null 2>&1 || _sv_mode_differs "$_svs_src" "$_svs_dst"; then
             if [ "$dry_run" != true ]; then
                 mkdir -p "$(dirname "$_svs_dst")"
                 cp "$_svs_src" "$_svs_dst"
-                [ -x "$_svs_src" ] && chmod +x "$_svs_dst"
+                _sv_sync_mode "$_svs_src" "$_svs_dst"
             fi
             _svs_updated=$((_svs_updated + 1))
         fi
@@ -605,12 +628,12 @@ _self_vendor_agents() {
         _sva_rel="${_sva_src#$FRAMEWORK_ROOT/agents/}"
         _sva_dst="$_self_vendor/agents/$_sva_rel"
         _sv_scope_skip "$_sva_src" "$_sva_dst" && continue   # T-4419
-        if [ ! -f "$_sva_dst" ] || ! diff -q "$_sva_src" "$_sva_dst" > /dev/null 2>&1; then
+        if [ ! -f "$_sva_dst" ] || ! diff -q "$_sva_src" "$_sva_dst" > /dev/null 2>&1 || _sv_mode_differs "$_sva_src" "$_sva_dst"; then
             if [ "$dry_run" != true ]; then
                 _sva_dst_dir=$(dirname "$_sva_dst")
                 [ -d "$_sva_dst_dir" ] || mkdir -p "$_sva_dst_dir"
                 cp "$_sva_src" "$_sva_dst"
-                [ -x "$_sva_src" ] && chmod +x "$_sva_dst"
+                _sv_sync_mode "$_sva_src" "$_sva_dst"
             fi
             _sva_updated=$((_sva_updated + 1))
         fi
@@ -671,12 +694,12 @@ _self_vendor_web() {
         _svw_rel="${_svw_src#$FRAMEWORK_ROOT/web/}"
         _svw_dst="$_self_vendor/web/$_svw_rel"
         _sv_scope_skip "$_svw_src" "$_svw_dst" && continue   # T-4419
-        if [ ! -f "$_svw_dst" ] || ! diff -q "$_svw_src" "$_svw_dst" > /dev/null 2>&1; then
+        if [ ! -f "$_svw_dst" ] || ! diff -q "$_svw_src" "$_svw_dst" > /dev/null 2>&1 || _sv_mode_differs "$_svw_src" "$_svw_dst"; then
             if [ "$dry_run" != true ]; then
                 _svw_dst_dir=$(dirname "$_svw_dst")
                 [ -d "$_svw_dst_dir" ] || mkdir -p "$_svw_dst_dir"
                 cp "$_svw_src" "$_svw_dst"
-                [ -x "$_svw_src" ] && chmod +x "$_svw_dst"
+                _sv_sync_mode "$_svw_src" "$_svw_dst"
             fi
             _svw_updated=$((_svw_updated + 1))
         fi
@@ -724,12 +747,12 @@ _self_vendor_tools() {
         _svx_rel="${_svx_src#$FRAMEWORK_ROOT/tools/}"
         _svx_dst="$_self_vendor/tools/$_svx_rel"
         _sv_scope_skip "$_svx_src" "$_svx_dst" && continue   # T-4419
-        if [ ! -f "$_svx_dst" ] || ! diff -q "$_svx_src" "$_svx_dst" > /dev/null 2>&1; then
+        if [ ! -f "$_svx_dst" ] || ! diff -q "$_svx_src" "$_svx_dst" > /dev/null 2>&1 || _sv_mode_differs "$_svx_src" "$_svx_dst"; then
             if [ "$dry_run" != true ]; then
                 _svx_dst_dir=$(dirname "$_svx_dst")
                 [ -d "$_svx_dst_dir" ] || mkdir -p "$_svx_dst_dir"
                 cp "$_svx_src" "$_svx_dst"
-                [ -x "$_svx_src" ] && chmod +x "$_svx_dst"
+                _sv_sync_mode "$_svx_src" "$_svx_dst"
             fi
             _svx_updated=$((_svx_updated + 1))
         fi
@@ -772,10 +795,10 @@ _self_vendor_root_data() {
         # T-3165: real runs withhold a concurrent task's uncommitted files.
         [ "$dry_run" = true ] || ! _sv_is_withheld "$_svr_src" || continue
         _sv_scope_skip "$_svr_src" "$_svr_dst" && continue   # T-4419
-        if [ ! -f "$_svr_dst" ] || ! cmp -s "$_svr_src" "$_svr_dst"; then
+        if [ ! -f "$_svr_dst" ] || ! cmp -s "$_svr_src" "$_svr_dst" || _sv_mode_differs "$_svr_src" "$_svr_dst"; then
             if [ "$dry_run" != true ]; then
                 cp "$_svr_src" "$_svr_dst"
-                [ -x "$_svr_src" ] && chmod +x "$_svr_dst"
+                _sv_sync_mode "$_svr_src" "$_svr_dst"
             fi
             _svr_updated=$((_svr_updated + 1))
         fi
@@ -1058,30 +1081,101 @@ _t4672_sync_designer() {
 # new build. Kept, it sat outside that line and got committed next to the new
 # one (055 be.37). A tracked build with local changes is still kept.
 #
+# T-5475: the rule above found too little. AEF's own vendor/designer/ stopped
+# keeping every build (T-5273 onward delete the previous one at a re-pin), so a
+# consumer's 0.43.0 … 0.52.0 had no same-named copy to compare with, and
+# validate-workflow-*.py was never looked at. 010 be.82 held five builds and
+# eight validators. A superseded file now counts as published ("known") only
+# when ALL hold:
+#   - its name is exactly aef-workflow-designer-<ver>.html or
+#     validate-workflow-<ver>.py, <ver> = X.Y.Z or X.Y.Z-be.N;
+#   - <ver> is OLDER than the pin's version (lib/designer-version.sh, semver);
+#   - its sha256 is a published sha for that kind and version: a row of
+#     policy/designer-published-shas.tsv (mined from the pin's git history by
+#     tools/designer-published-shas.sh), the current pin itself, or the sha of
+#     the same-named file AEF still ships.
+# The pinned build and validator are never touched; anything newer, unknown or
+# modified is kept and named with the reason.
+#
 # Inputs: $1 target dir, $2 pinned rel path, $3 pin source root, $4 dry_run
 # Return: 0 always (advisory).
+_t5475_sha256() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" 2>/dev/null | awk '{print $1}'
+    else
+        shasum -a 256 "$1" 2>/dev/null | awk '{print $1}'
+    fi
+}
+
+# _t5475_known_sha <kind> <ver> <sha> <src_root>: 0 when <sha> is published for <kind> <ver>.
+_t5475_known_sha() {
+    local kind="$1" ver="$2" sha="$3" src_root="$4" _r _t _pin _pv _name
+    [ -n "$sha" ] || return 1
+    for _r in "$FRAMEWORK_ROOT" "$src_root"; do
+        _t="$_r/policy/designer-published-shas.tsv"
+        if [ -f "$_t" ] && awk -F'\t' -v k="$kind" -v v="$ver" -v s="$sha" \
+            '$1==k && $2==v && $3==s {f=1} END {exit !f}' "$_t"; then
+            return 0
+        fi
+        _pin="$_r/policy/designer-pin.yaml"
+        if [ "$kind" = designer ] && [ -f "$_pin" ]; then
+            _pv="$(_designer_pin_path "$_pin" version)"
+            [ "$_pv" = "$ver" ] && [ "$(_designer_pin_path "$_pin" sha256)" = "$sha" ] && return 0
+        elif [ "$kind" = validator ] && [ -f "$_pin" ]; then
+            _pv="$(basename "$(_designer_pin_path "$_pin" validator_path)")"
+            [ "$_pv" = "validate-workflow-$ver.py" ] && [ "$(_designer_pin_path "$_pin" validator_sha256)" = "$sha" ] && return 0
+        fi
+        if [ "$kind" = designer ]; then _name="aef-workflow-designer-$ver.html"; else _name="validate-workflow-$ver.py"; fi
+        if [ -f "$_r/vendor/designer/$_name" ] && [ "$(_t5475_sha256 "$_r/vendor/designer/$_name")" = "$sha" ]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
 _t4736_prune_root_designer() {
     local target_dir="$1" rel="$2" src_root="$3" dry_run="${4:-false}"
-    local rdir="$(dirname "$rel")" _f _name _rel_f _known _tracked
-    for _f in "$target_dir/$rdir"/aef-workflow-designer-*.html; do
+    local rdir="$(dirname "$rel")" _f _name _rel_f _known _tracked _kind _ver _cmp _why
+    local _pin="$src_root/policy/designer-pin.yaml" _pinver _vrel
+    [ "$(type -t designer_version_cmp)" = function ] || \
+        source "$(dirname "${BASH_SOURCE[0]}")/designer-version.sh"
+    _pinver="$(_designer_pin_path "$_pin" version)"
+    _vrel="$(_designer_pin_path "$_pin" validator_path)"
+    for _f in "$target_dir/$rdir"/aef-workflow-designer-*.html "$target_dir/$rdir"/validate-workflow-*.py; do
         [ -f "$_f" ] || continue
         _name="$(basename "$_f")"
         _rel_f="$rdir/$_name"
-        if [ "$_rel_f" = "$rel" ]; then
+        if [ "$_rel_f" = "$rel" ] || { [ -n "$_vrel" ] && [ "$_rel_f" = "$_vrel" ]; }; then
             continue
         fi
-        _known=0
-        if [ -f "$FRAMEWORK_ROOT/$_rel_f" ] && cmp -s "$_f" "$FRAMEWORK_ROOT/$_rel_f"; then
-            _known=1
-        elif [ -f "$src_root/$_rel_f" ] && cmp -s "$_f" "$src_root/$_rel_f"; then
-            _known=1
+        _kind=""; _ver=""
+        if [[ "$_name" =~ ^aef-workflow-designer-([0-9]+\.[0-9]+\.[0-9]+(-be\.[0-9]+)?)\.html$ ]]; then
+            _kind=designer; _ver="${BASH_REMATCH[1]}"
+        elif [[ "$_name" =~ ^validate-workflow-([0-9]+\.[0-9]+\.[0-9]+(-be\.[0-9]+)?)\.py$ ]]; then
+            _kind=validator; _ver="${BASH_REMATCH[1]}"
+        fi
+        _known=0; _why=""
+        if [ -z "$_kind" ]; then
+            _why="its name is not a published designer or validator name"
+        elif [ -z "$_pinver" ]; then
+            _why="the pin names no version to compare with"
+        else
+            _cmp="$(designer_version_cmp "$_ver" "$_pinver")"
+            if [ "$_cmp" != "-1" ]; then
+                _why="$_ver is not older than the pinned $_pinver"
+            elif _t5475_known_sha "$_kind" "$_ver" "$(_t5475_sha256 "$_f")" "$src_root"; then
+                _known=1
+            else
+                _why="does not match any published AEF build (sha256 differs from the published $_kind $_ver)"
+            fi
         fi
         _tracked=0
         if git -C "$target_dir" ls-files --error-unmatch -- "$_rel_f" >/dev/null 2>&1; then
             _tracked=1
         fi
         if [ "$_tracked" -eq 1 ] && { [ "$_known" -eq 0 ] || ! git -C "$target_dir" diff --quiet HEAD -- "$_rel_f" 2>/dev/null; }; then
-            echo -e "  ${YELLOW}KEPT${NC}  superseded designer build $_rel_f is tracked in git — remove it with: ${BOLD}cd $target_dir && git rm $_rel_f${NC}"
+            [ -n "$_why" ] || _why="has local changes"
+            echo -e "  ${YELLOW}KEPT${NC}  superseded designer build $_rel_f is tracked in git ($_why) — remove it with: ${BOLD}cd $target_dir && git rm $_rel_f${NC}"
         elif [ "$_tracked" -eq 1 ] && [ "$dry_run" = true ]; then
             echo -e "  ${CYAN}WOULD REMOVE${NC}  superseded designer build $_rel_f (tracked, identical to the published AEF build; the commit list stages the removal)"
         elif [ "$_tracked" -eq 1 ]; then
@@ -1091,7 +1185,7 @@ _t4736_prune_root_designer() {
             _t4697_wrote "$_rel_f"
             echo -e "  ${GREEN}REMOVED${NC}  superseded designer build $_rel_f (tracked, identical to the published AEF build; stage it with the git add line below)"
         elif [ "$_known" -eq 0 ]; then
-            echo -e "  ${YELLOW}KEPT${NC}  $_rel_f does not match any published AEF build — remove it by hand if it is not yours: ${BOLD}rm $target_dir/$_rel_f${NC}"
+            echo -e "  ${YELLOW}KEPT${NC}  $_rel_f $_why — remove it by hand if it is not yours: ${BOLD}rm $target_dir/$_rel_f${NC}"
         elif [ "$dry_run" = true ]; then
             echo -e "  ${CYAN}WOULD PRUNE${NC}  superseded designer build $_rel_f (untracked, identical to the published AEF build)"
         else
@@ -1128,15 +1222,21 @@ fw_upgrade_render_pin_line() {
         fi
     fi
 
+    # T-5372: equal strings with a non-`same` relation were decided by the
+    # recorded commit (be-tags keep VERSION); say so, or "behind v1.8.15" next
+    # to "v1.8.15" reads as a contradiction.
+    local same_str=""
+    [ "$cversion" = "$fversion" ] && same_str=" by commit; same version string"
+
     case "$relation" in
         same)
             echo -e "  Pinned:    v${cversion} ${GREEN}(current)${NC}" ;;
         behind)
-            echo -e "  Pinned:    v${cversion} ${YELLOW}(behind v${fversion})${NC}" ;;
+            echo -e "  Pinned:    v${cversion} ${YELLOW}(behind v${fversion}${same_str})${NC}" ;;
         ahead)
-            echo -e "  Pinned:    v${cversion} ${RED}(AHEAD of v${fversion}${note})${NC}" ;;
+            echo -e "  Pinned:    v${cversion} ${RED}(AHEAD of v${fversion}${same_str}${note})${NC}" ;;
         diverged)
-            echo -e "  Pinned:    v${cversion} ${RED}(diverged from v${fversion}${note})${NC}" ;;
+            echo -e "  Pinned:    v${cversion} ${RED}(diverged from v${fversion}${same_str}${note})${NC}" ;;
         foreign-source)
             # T-2762: the fault is the SOURCE, not the consumer's pin — so the line
             # names the source. Rendering this as "undecidable" (the old fallthrough)
@@ -1559,7 +1659,7 @@ do_upgrade() {
     # Must have .framework.yaml
     if [ ! -f "$target_dir/.framework.yaml" ]; then
         echo -e "${RED}ERROR: Not a framework project — no .framework.yaml found in $target_dir${NC}" >&2
-        echo "Run 'fw init $target_dir' first."
+        echo "Run: $(_emit_user_command "init $target_dir")  first."
         return 1
     fi
 
@@ -1628,10 +1728,10 @@ do_upgrade() {
             echo "" >&2
             echo "  1. Add the upstream URL to .framework.yaml (one-time, persists):" >&2
             echo "       echo 'upstream_repo: https://github.com/OWNER/REPO.git' >> $target_dir/.framework.yaml" >&2
-            echo "       fw upgrade" >&2
+            echo "       $(_emit_user_command_in "$target_dir" "upgrade")" >&2
             echo "" >&2
             echo "  2. Specify upstream URL inline:" >&2
-            echo "       fw upgrade --from-upstream https://github.com/OWNER/REPO.git" >&2
+            echo "       $(_emit_user_command_in "$target_dir" "upgrade --from-upstream https://github.com/OWNER/REPO.git")" >&2
             echo "" >&2
             echo "  3. Run from an upstream framework checkout with explicit target:" >&2
             echo "       cd /path/to/agentic-engineering-framework && bin/fw upgrade $target_dir" >&2
@@ -1891,8 +1991,9 @@ do_upgrade() {
     # example: 2026-05-18 dimitri-mint-dev consumer at v1.6.260 against
     # framework at v1.6.225. T-1839 closed the pin door; T-1912 closes
     # the runtime door at the same checkpoint so the guard is complete.
+    # T-5372: no `project_version != fw_version` condition — be-tags share
+    # VERSION with master, so equal strings must still be decided by ancestry.
     if [ -n "$project_version" ] \
-       && [ "$project_version" != "$fw_version" ] \
        && [ "$fw_version" != "unknown" ] \
        && [ "$force_downgrade" != true ]; then
         # T-2713: relation via git ancestry, not `sort -V`. The guard below is
@@ -1952,15 +2053,31 @@ do_upgrade() {
     # 0-4 had written: ring20 got the new CLAUDE.md governance over the old code.
     # Ask for the same verdict here, before the first write. Same flags as step 4b.
     if [ "$dry_run" != true ] && [ -d "$target_dir/.agentic-framework" ]; then
-        local _pre_vendor_rc=0
-        # `|| rc=` not a bare PIPESTATUS read: bin/fw runs with errexit+pipefail.
-        do_vendor --target "$target_dir" --source "$FRAMEWORK_ROOT" --precheck ${_vendor_extra[@]+"${_vendor_extra[@]}"} 2>&1 \
-            | sed 's/^/  /' || _pre_vendor_rc=${PIPESTATUS[0]}
+        # T-5604: do_vendor lives in bin/fw. Without it the precheck cannot decide, so
+        # refuse (fail closed) and say so, instead of the local-files message below.
+        if ! declare -F do_vendor >/dev/null; then
+            echo -e "${RED}REFUSED${NC}  The vendor precheck cannot run: do_vendor is not loaded (it is defined in bin/fw)." >&2
+            echo -e "          Run the upgrade through fw (fw upgrade), not by sourcing lib/upgrade.sh alone: nothing was changed." >&2
+            return 1
+        fi
+        local _pre_vendor_rc=0 _pre_vendor_out
+        # Capture, then print: `|| rc=` keeps errexit+pipefail from exiting bin/fw,
+        # and T-5516 reads the output for edited framework files below.
+        _pre_vendor_out=$(do_vendor --target "$target_dir" --source "$FRAMEWORK_ROOT" --precheck ${_vendor_extra[@]+"${_vendor_extra[@]}"} 2>&1) \
+            || _pre_vendor_rc=$?
+        [ -n "$_pre_vendor_out" ] && printf '%s\n' "$_pre_vendor_out" | sed 's/^/  /'
         if [ "$_pre_vendor_rc" -ne 0 ]; then
             echo -e "${RED}REFUSED${NC}  The vendor step would refuse (local files under .agentic-framework/, T-3850)," >&2
             echo -e "          so the upgrade refused before any step wrote: nothing was changed." >&2
             echo -e "          Keep them: list them in .fwvendor-preserve.yaml, then re-run fw upgrade." >&2
             echo -e "          Lose them: re-run with ${BOLD}--allow-delete-locals${NC} (logged Tier-2; copies kept)." >&2
+            # T-5516: an edited framework file may be a local patch this release now
+            # carries (aef-greenfield-test, T-5507): then neither keep nor lose it.
+            if [[ "$_pre_vendor_out" == *"edited locally"* ]]; then
+                echo -e "          Reverse it: if the edited files carry a local patch that this release now" >&2
+                echo -e "          includes, undo the patch (git checkout -- <file>, or git revert <patch commit>)," >&2
+                echo -e "          then re-run fw upgrade." >&2
+            fi
             return 1
         fi
     fi
@@ -2460,13 +2577,13 @@ CRONREGEOF
             _t4697_wrote "$_cg_src"
             if _cg_out=$(cd "$target_dir" && PROJECT_ROOT="$target_dir" FW_REEXEC_DEPTH=1 "$FRAMEWORK_ROOT/bin/fw" cron generate 2>&1); then
                 if [ "$_cs_added" -gt 0 ]; then
-                    echo -e "  ${GREEN}OK${NC}  Cron source regenerated — run 'fw cron install' to deploy"
+                    echo -e "  ${GREEN}OK${NC}  Cron source regenerated — run: $(_emit_user_command_in "$target_dir" "cron install")  to deploy"
                 elif [ "$(cat "$_cg_src" 2>/dev/null)" != "$_cg_before" ]; then
                     changes=$((changes + 1))
-                    echo -e "  ${GREEN}REGENERATED${NC}  Cron source (framework cron renderer changed) — run 'fw cron install' to deploy"
+                    echo -e "  ${GREEN}REGENERATED${NC}  Cron source (framework cron renderer changed) — run: $(_emit_user_command_in "$target_dir" "cron install")  to deploy"
                 fi
             else
-                echo -e "  ${YELLOW}WARN${NC}  'fw cron generate' failed — run it manually, then 'fw cron install'"
+                echo -e "  ${YELLOW}WARN${NC}  'fw cron generate' failed — run it manually: $(_emit_user_command_in "$target_dir" "cron generate") && $(_fw_cmd) cron install"
                 printf '%s\n' "$_cg_out" | sed 's/^/        /'
             fi
         fi
@@ -3018,6 +3135,35 @@ print(sum(len(v) for v in data.get('hooks', {}).values()))
         fi
     fi
 
+    # T-5405: publishing to Anthropic is blocked by default (operator ruling 2026-11-24).
+    # Keep the seven permissions.deny entries in step with PUBLISH_TO_ANTHROPIC; every other
+    # entry is left alone. Runs for every branch above (converged, regenerated, created).
+    if [ -f "$settings_file" ] && [ -f "$FRAMEWORK_ROOT/lib/publish_ban.py" ]; then
+        local _pb_mode _pb_out _pb_act _pb_what
+        _pb_mode=$(PROJECT_ROOT="$target_dir" python3 "$FRAMEWORK_ROOT/lib/publish_ban.py" mode 2>/dev/null || echo deny)
+        if [ "$dry_run" = true ]; then
+            _pb_out=$(python3 -c "
+import sys; sys.path.insert(0, sys.argv[1]); import publish_ban as p
+h = p.present(__import__('pathlib').Path(sys.argv[2])); m = sys.argv[3]
+print('would-add' if m != 'allow' and len(h) < len(p.TOOLS) else 'would-remove' if m == 'allow' and h else 'none')
+" "$FRAMEWORK_ROOT/lib" "$settings_file" "$_pb_mode" 2>/dev/null || echo none)
+            if [ "$_pb_out" != none ]; then
+                echo -e "  ${CYAN}WOULD UPDATE${NC}  publish-to-Anthropic deny rules (${_pb_out#would-}, PUBLISH_TO_ANTHROPIC=$_pb_mode)"
+                changes=$((changes + 1))
+            fi
+        else
+            _pb_out=$(python3 "$FRAMEWORK_ROOT/lib/publish_ban.py" ensure "$settings_file" "$_pb_mode" 2>/dev/null || echo "skipped	")
+            _pb_act="${_pb_out%%	*}"; _pb_what="${_pb_out#*	}"
+            case "$_pb_act" in
+                added|removed)
+                    _t4697_wrote .claude/settings.json
+                    echo -e "  ${GREEN}${_pb_act^^}${NC}  publish-to-Anthropic deny rules: $_pb_what (PUBLISH_TO_ANTHROPIC=$_pb_mode)"
+                    changes=$((changes + 1)) ;;
+                skipped) echo -e "  ${YELLOW}WARN${NC}  could not update publish-to-Anthropic deny rules in $settings_file (unparseable JSON?)" ;;
+            esac
+        fi
+    fi
+
     # ── 6. .mcp.json (MCP server configuration) ──
     echo -e "${YELLOW}[6/10] MCP server configuration (.mcp.json)${NC}"
 
@@ -3416,6 +3562,68 @@ MCPJSON
         echo -e "        git -C \"$target_dir\" rm -r --cached -- .context/dispatch"
     fi
 
+    # T-5373: keylock's flock anchors persist under .context/locks/ by design,
+    # ignored only by the framework's own root .gitignore.
+    # shellcheck source=lib/locks-gitignore.sh
+    source "$FRAMEWORK_ROOT/lib/locks-gitignore.sh"
+    local _lk_added _lk_tracked
+    if [ "$dry_run" = true ]; then
+        _lk_added=$(fw_locks_ensure_ignored "$target_dir" --dry-run)
+    else
+        _lk_added=$(fw_locks_ensure_ignored "$target_dir")
+    fi
+    if [ "${_lk_added:-0}" -gt 0 ]; then
+        changes=$((changes + 1))
+        if [ "$dry_run" = true ]; then
+            echo -e "  ${CYAN}WOULD ADD${NC}  lock-file ignore rule to .context/.gitignore"
+            [ -e "$target_dir/.context/.gitignore" ] || _t4692_would+=(".context/.gitignore")
+        else
+            _t4697_wrote .context/.gitignore
+            echo -e "  ${GREEN}ADDED${NC}  lock-file ignore rule to .context/.gitignore"
+        fi
+    else
+        echo -e "  ${GREEN}OK${NC}  Lock files (.context/locks/) gitignored"
+    fi
+    _lk_tracked=$(fw_locks_tracked "$target_dir" | wc -l | tr -d ' ')
+    if [ "${_lk_tracked:-0}" -gt 0 ]; then
+        echo -e "  ${YELLOW}NOTE${NC}  $_lk_tracked file(s) under .context/locks are already tracked; untrack with:"
+        echo -e "        git -C \"$target_dir\" rm -r --cached -- .context/locks"
+    fi
+
+    # T-5271: the fleet cockpit's /drop page writes operator files (possibly
+    # sensitive) into .context/inbox/files/, ignored by no project until now.
+    # shellcheck source=lib/inbox-files-gitignore.sh
+    source "$FRAMEWORK_ROOT/lib/inbox-files-gitignore.sh"
+    local _if_added
+    local -a _if_paths=()
+    local _if_p
+    if [ "$dry_run" = true ]; then
+        _if_added=$(fw_inbox_files_ensure_ignored "$target_dir" --dry-run)
+    else
+        _if_added=$(fw_inbox_files_ensure_ignored "$target_dir")
+    fi
+    if [ "${_if_added:-0}" -gt 0 ]; then
+        changes=$((changes + 1))
+        if [ "$dry_run" = true ]; then
+            echo -e "  ${CYAN}WOULD ADD${NC}  dropped-files ignore rule (/inbox/files/) to .context/.gitignore"
+            [ -e "$target_dir/.context/.gitignore" ] || _t4692_would+=(".context/.gitignore")
+        else
+            _t4697_wrote .context/.gitignore
+            echo -e "  ${GREEN}ADDED${NC}  dropped-files ignore rule (/inbox/files/) to .context/.gitignore"
+        fi
+    else
+        echo -e "  ${GREEN}OK${NC}  Dropped files (.context/inbox/files/) gitignored"
+    fi
+    while IFS= read -r _if_p; do
+        [ -n "$_if_p" ] && _if_paths+=("$_if_p")
+    done < <(fw_inbox_files_tracked "$target_dir")
+    if [ "${#_if_paths[@]}" -gt 0 ]; then
+        echo -e "  ${YELLOW}NOTE${NC}  ${#_if_paths[@]} dropped file(s) under .context/inbox/files are already tracked (an ignore rule does not untrack):"
+        printf '        %s\n' "${_if_paths[@]}" | head -20
+        echo -e "        untrack with (files stay on disk):"
+        echo "        git -C \"$target_dir\" rm --cached --$(printf ' %q' "${_if_paths[@]}")"
+    fi
+
     # ── 9. Version tracking (.framework.yaml) ──
     echo -e "${YELLOW}[9/10] Version tracking${NC}"
 
@@ -3556,7 +3764,7 @@ EOF
                 echo -e "  ${GREEN}${_ef_verb}${NC}  Enforcement baseline${_ef_why}"
                 changes=$((changes + 1))
             else
-                echo -e "  ${YELLOW}SKIP${NC}  Could not write enforcement baseline — run: fw enforcement baseline"
+                echo -e "  ${YELLOW}SKIP${NC}  Could not write enforcement baseline — run: $(_emit_user_command_in "$target_dir" "enforcement baseline")"
                 skipped=$((skipped + 1))
             fi ;;
         warn-drift)
@@ -3673,7 +3881,7 @@ EOF
             echo -e "${BOLD}Next steps:${NC}"
             echo "  1. Review changes: cd $target_dir && git diff"
             _t4704_commit_next_step "$target_dir"
-            echo "  3. Run: fw doctor  # Verify health"
+            echo "  3. Run: $(_emit_user_command_in "$target_dir" "doctor")  # Verify health"
             _t3882_cron_next_step "$target_dir" "$_cron_added_ids"
 
             # T-2094 F10 (T-2078 V1-C): post-upgrade fw doctor advisory.
@@ -4005,7 +4213,7 @@ _t3113_emit_worktree_advisory() {
     else
         echo ""
         echo -e "  $stale of $count linked worktree(s) run older enforcement than this project."
-        echo -e "  Land and remove:  fw integrate run bleeding-edge --push  (then fw worktree gc)"
+        echo -e "  Land and remove:  $(_emit_user_command "integrate run bleeding-edge --push")  (then $(_fw_cmd) worktree gc)"
         echo -e "  Or refresh in place: fw upgrade <worktree-path>"
     fi
     return 0  # always 0 — advisory, never blocks the upgrade

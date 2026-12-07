@@ -22,6 +22,7 @@
 # Read-only: NEVER writes to disk. Mutating verbs land in T-1920 (weight/driver).
 # Confirmation of proposed scores lands in T-1924 (`fw bvp confirm`).
 
+declare -F _emit_user_command >/dev/null 2>&1 || source "$(dirname "${BASH_SOURCE[0]}")/fw-command.sh" 2>/dev/null || true  # printed-command builder (T-5304)
 set -eo pipefail
 
 # Resolved by bin/fw before sourcing.
@@ -142,36 +143,6 @@ def _append_confirmation_row(row):
         return True, None
     except (OSError, TypeError, ValueError) as exc:
         return False, str(exc)
-# T-856 (832-local, re-applied on 1.7.740 under T-1005): telemetry for scores an
-# agent confirms. Upstream T-3487 made the confirm gate opt-in, which carries the
-# operator's 2026-09-25 ruling "scoring just happens"; the second half of that
-# ruling -- "we want to have telemetry about it ... collect data so we can analyze
-# it and improve it" -- is this ledger, which upstream does not have.
-def _telemetry(event):
-    """Append one JSONL row per agent-confirmed score. Append-only, and written
-    ONLY on the agent path -- logging a human-approved action as automatic would
-    make the ledger unable to answer the question it exists for. Never raises:
-    telemetry that can break the verb it observes is worse than none."""
-    import json as _json
-    try:
-        # FW_BVP_AUTO_TELEMETRY_PATH exists so a TEST never writes into the ledger the
-        # operator analyses: an append-only ledger cannot be cleaned up afterwards.
-        # T-1245: its own name since be.2 — upstream's T-4478 confirmation ledger reads
-        # FW_BVP_TELEMETRY_PATH, and one override for both put two ledgers in one file.
-        override = os.environ.get('FW_BVP_AUTO_TELEMETRY_PATH')
-        if override:
-            path = Path(override)
-            path.parent.mkdir(parents=True, exist_ok=True)
-        else:
-            d = PROJECT_ROOT / '.context' / 'telemetry'
-            d.mkdir(parents=True, exist_ok=True)
-            path = d / 'bvp-auto-approval.jsonl'
-        row = dict(event)
-        row.setdefault('ts', _utc_now())
-        with open(path, 'a') as fh:
-            fh.write(_json.dumps(row, sort_keys=True) + "\n")
-    except Exception as exc:  # pragma: no cover - never break the verb
-        print(f"WARN: auto-approval telemetry not written ({exc})", file=sys.stderr)
 
 
 # ----------------------------------------------------------- §ACD agent gate
@@ -350,12 +321,15 @@ def parse_frontmatter(path):
         return None
 
 
-def collect_tasks():
-    """Yield (path, frontmatter) for all active+completed task files."""
-    patterns = [
-        PROJECT_ROOT / '.tasks' / 'active' / 'T-*.md',
-        PROJECT_ROOT / '.tasks' / 'completed' / 'T-*.md',
-    ]
+def collect_tasks(include_completed_dir=True):
+    """Yield (path, frontmatter) for all active+completed task files.
+
+    T-5492: include_completed_dir=False skips .tasks/completed/ before parsing.
+    The default ranking drops every file there anyway (T-2224), so parsing the
+    archive (~90% of the corpus) only cost time: ~19s per `fw bvp` here."""
+    patterns = [PROJECT_ROOT / '.tasks' / 'active' / 'T-*.md']
+    if include_completed_dir:
+        patterns.append(PROJECT_ROOT / '.tasks' / 'completed' / 'T-*.md')
     for pattern in patterns:
         for p in sorted(glob.glob(str(pattern))):
             p = Path(p)
@@ -514,12 +488,37 @@ def cmd_rank(filter_quadrant=None, include_proposed=False, include_completed=Fal
     update) bypass the status check; the path check catches them. T-2196 was
     the canonical evidence: in completed/, status:started-work, sitting at
     HV-LC #2 one session after T-2223 shipped."""
+    rows, refused = rank_rows(include_proposed=include_proposed,
+                              include_completed=include_completed)
+    return _print_rank(rows, refused, filter_quadrant, include_proposed)
+
+
+_COST_HEALTH_MOD = None
+
+
+def _cost_health():
+    """lib/bvp_cost_health.py — the one uncosted-reason classifier (T-5492)."""
+    global _COST_HEALTH_MOD
+    if _COST_HEALTH_MOD is None:
+        lib_dir = str(FRAMEWORK_ROOT / 'lib')
+        if lib_dir not in sys.path:
+            sys.path.insert(0, lib_dir)
+        import bvp_cost_health  # noqa: E402
+        _COST_HEALTH_MOD = bvp_cost_health
+    return _COST_HEALTH_MOD
+
+
+def rank_rows(include_proposed=False, include_completed=False):
+    """The ranking's rows and refusals, before display (T-5492: shared with
+    `fw doctor` / the audit through lib/bvp_py). A row whose cost is unknown
+    carries `cost_reason` (lib/bvp_cost_health.uncosted_reason); every other
+    field is what cmd_rank has always computed."""
     policy = load_policy()
     weights = driver_weights(policy)
     tw = TaskWeights(weights)  # T-4986: each task ranked under its own driver set
     rows = []
     refused = []
-    for path, fm in collect_tasks():
+    for path, fm in collect_tasks(include_completed_dir=include_completed):
         # T-2223 + T-2224: skip work-completed rows by default so the rank lists
         # actionable tasks only. Two legs:
         #   - status field == 'work-completed' (T-2223): canonical case
@@ -565,8 +564,13 @@ def cmd_rank(filter_quadrant=None, include_proposed=False, include_completed=Fal
             'source': source,
             'set': set_name or '',
             'all_no_signal': _proposal_is_all_no_signal(fm) if source == 'proposed' else False,
+            'cost_reason': (_cost_health().uncosted_reason(fm, include_proposed)
+                            if cost is None else None),
         })
+    return rows, refused
 
+
+def _print_rank(rows, refused, filter_quadrant, include_proposed):
     if not rows and refused:
         _print_refused_rank(refused, include_proposed)
         return 3
@@ -632,7 +636,7 @@ def cmd_rank(filter_quadrant=None, include_proposed=False, include_completed=Fal
         print(f"      Quadrant thresholds are computed over the {len(cost_vals)} "
               f"task(s) that do have one"
               + (" and were not excluded above." if _nosignal_ids else "."))
-        print("      Cost becomes measurable once `components:` is resolved; see T-3068.")
+        print("      They are listed by reason under UNMEASURED after the table; see T-3068.")
         print()
 
     # T-3485: same disclosure discipline as the cost-unknown NOTE above — a
@@ -680,10 +684,31 @@ def cmd_rank(filter_quadrant=None, include_proposed=False, include_completed=Fal
         for r in rows:
             cost_str = f"{r['cost']:.1f}" if r['cost'] is not None else '-'
             print(f"{r['id']:<10} {r['bvp_raw']:>6} {r['bvp_norm']:>6.2f} {cost_str:>6} {r['quadrant']:>6}  {r['set']:<10} {r['name']}")
+    _print_unmeasured(rows)
     if refused:
         _print_refused_rows(refused, include_proposed)
         return 3
     return 0
+
+
+def _print_unmeasured(rows):
+    """T-5492: the uncosted tasks as their own group, with the reason. They keep
+    QUAD '-' in the table above; nothing here gives them a cost or a position."""
+    unmeasured = [r for r in rows if r['cost'] is None and not r.get('all_no_signal')]
+    if not unmeasured:
+        return
+    ch = _cost_health()
+    print()
+    print(f"UNMEASURED — {len(unmeasured)} task(s) with no cost, so no quadrant position "
+          f"(never scored as zero, T-3068):")
+    for reason in ch.REASONS:
+        group = [r for r in unmeasured if (r.get('cost_reason') or ch.REASON_OTHER) == reason]
+        if not group:
+            continue
+        print(f"  {reason} ({len(group)}) — {ch.REASON_LABELS[reason]}")
+        print(f"    next: {ch.REASON_NEXT[reason]}")
+        for r in group:
+            print(f"    {r['id']:<10} {r['bvp_norm']:>6.2f}  {r['name']}")
 
 
 def _print_refused_rows(refused, include_proposed):
@@ -1473,40 +1498,6 @@ def cmd_confirm(args):
         fm['bvp_scores_driver_set'] = _set_name
     elif 'bvp_scores_driver_set' in fm:
         del fm['bvp_scores_driver_set']
-    # T-856: capture the proposal BEFORE it is cleared, so telemetry can compare
-    # what the estimator said against what was written.
-    _proposed_scores = {}
-    if proposed:
-        _latest = proposed[-1] if isinstance(proposed, list) else proposed
-        if isinstance(_latest, dict):
-            _src = _latest.get('scores') if 'scores' in _latest else _latest
-            _proposed_scores = {k: v for k, v in (_src or {}).items()
-                                if isinstance(v, (int, float)) and not isinstance(v, bool)}
-    # T-1156 (OBS-391): keep EVERY proposal, not just the latest -- confirm clears the list below, and
-    # with it the estimator's reasoning. Two proposals that disagree are the signal: "exact" against
-    # the latest alone reads as right-first-time when it was right the second time. Values are
-    # stringified where YAML gave a non-JSON type (timestamps), so the row is never lost to a dump error.
-    def _jsonable(v):
-        if isinstance(v, dict):
-            return {str(k): _jsonable(x) for k, x in v.items()}
-        if isinstance(v, (list, tuple)):
-            return [_jsonable(x) for x in v]
-        if v is None or isinstance(v, (bool, int, float, str)):
-            return v
-        return str(v)
-    _history = []
-    for _entry in (proposed if isinstance(proposed, list) else ([proposed] if proposed else [])):
-        if not isinstance(_entry, dict):
-            continue
-        _scores = _entry.get('scores') if 'scores' in _entry else {
-            k: v for k, v in _entry.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
-        _history.append(_jsonable({
-            'ts': _entry.get('ts', _entry.get('at')),
-            'estimator': _entry.get('estimator'),
-            'scores': _scores or {},
-            'rationale': _entry.get('rationale'),
-            'rubric_sha': _entry.get('rubric_sha'),
-        }))
 
     fm['bvp_scores'] = confirmed
     fm['bvp_scores_proposed'] = []  # M3 — cleared; estimator may re-populate next sweep.
@@ -1536,33 +1527,6 @@ def cmd_confirm(args):
     new_body = raw[:m.start(1)] + new_fm_text + raw[m.end(1):]
     _atomic_write_text(task_path, new_body)
 
-    # T-856 telemetry -- written AFTER the write succeeds, so the ledger records
-    # what actually landed. Agent path only (T-3487's confirmed_via).
-    if confirmed_via == 'agent':
-        _delta = {k: (confirmed.get(k) - _proposed_scores.get(k))
-                  for k in sorted(set(confirmed) & set(_proposed_scores))
-                  if confirmed.get(k) != _proposed_scores.get(k)}
-        _telemetry({
-            'event': 'bvp_confirm_auto',
-            'verb': 'confirm',
-            'switch': 'T-3487 (FW_REQUIRE_BVP_CONFIRM_APPROVAL unset)',
-            'target': task_id,
-            'task_file': str(task_path.relative_to(PROJECT_ROOT)),
-            'proposal_existed': bool(_proposed_scores),
-            'proposed': _proposed_scores,
-            'confirmed': confirmed,
-            'overrides': overrides or {},
-            'delta_vs_proposed': _delta,
-            'proposer_exact': bool(_proposed_scores) and not _delta and not overrides,
-            # T-1156: the whole proposal trail, and whether the FIRST proposal was already right.
-            'proposal_count': len(_history),
-            'proposal_history': _history,
-            'proposer_exact_first': bool(_history) and not overrides
-                                    and {k: int(v) for k, v in (_history[0].get('scores') or {}).items()
-                                         if isinstance(v, (int, float)) and not isinstance(v, bool)} == confirmed,
-            'os_user': os.environ.get('USER', 'unknown'),
-        })
-
     print(f"OK: confirmed bvp_scores for {task_id}")
     print(f"  Scores: {confirmed}")
     if overrides:
@@ -1571,6 +1535,20 @@ def cmd_confirm(args):
     if _set_name:
         print(f"  Driver set: {_set_name}")
     print(f"  bvp_scores_proposed: cleared (M3 — estimator may re-propose if next pass diverges by ≥2)")
+
+    # T-5555: the calibration ledger (.context/bvp/telemetry.jsonl) — delta against
+    # the latest ESTIMATE row for the same task text. Never fails the confirm.
+    try:
+        _lib = str(FRAMEWORK_ROOT / 'lib')
+        if _lib not in sys.path:
+            sys.path.insert(0, _lib)
+        import bvp_telemetry as _tel
+        _tel.record_confirm(task_id, new_body, confirmed, confirmed_via=confirmed_via,
+                            overrides=overrides,
+                            frontmatter_proposal=latest if isinstance(latest, dict) else None,
+                            task_path=task_path)
+    except Exception as _exc:  # noqa: BLE001 — telemetry must never fail the verb
+        print(f"WARNING: bvp telemetry: confirm row not written ({_exc})", file=sys.stderr)
 
     # T-4478: record the confirmation. Human confirmations are recorded too — a ledger
     # of agent rows only cannot answer "is the estimator better or worse than the
@@ -2578,6 +2556,9 @@ USAGE:
                                   R3 regression guard (max delta ≤1)
   fw bvp estimate measure-a3 [--n N] [--output PATH]
                                   A3 latency measurement (mean <5s SLA)
+  fw bvp telemetry [--json]       calibration report over .context/bvp/telemetry.jsonl
+                                  (estimates, corrections at confirm, starts vs
+                                  top N, close costs; T-5555). Read-only.
   fw bvp judge T-<id> [--json]
                                   judge a PROPOSED score: presence/sufficiency/
                                   goal-hierarchy (T-3526, D-662). Read-only.
@@ -2698,6 +2679,10 @@ USAGE:
                             run N times, verify max delta ≤1 (R3)
   fw bvp estimate measure-a3 [--n 20] [--output PATH]
                             A3 measurement: mean/p95 latency on N tasks
+  fw bvp estimate T-<id> --judged [--dry-run] [--json] [--backend ID]
+                            judged estimate (T-5557): a model scores the task
+                            text against policy/prompts/bvp-task-scoring.md;
+                            writes a proposal under bvp-estimator-v2-judged
 
 NOTES:
   - bvp_scores_proposed: is advisory; confirmed bvp_scores: is set by
@@ -2706,6 +2691,17 @@ NOTES:
   - Estimator script: agents/termlink/bvp-estimator/estimator.py
 EOF
             return 0
+        fi
+        # T-5557: `--judged` routes to the judged (rubric + model) estimator, which
+        # writes only a bvp_scores_proposed entry under its own estimator id.
+        local _a _judged=0 _rest=()
+        for _a in "$@"; do
+            if [ "$_a" = "--judged" ]; then _judged=1; else _rest+=("$_a"); fi
+        done
+        if [ "$_judged" = 1 ]; then
+            PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
+                python3 "$FRAMEWORK_ROOT/lib/bvp_judged.py" estimate "${_rest[@]}"
+            return $?
         fi
         # Single-task convenience: `fw bvp estimate T-XXX` → `... one T-XXX`
         if echo "$sub" | grep -qE '^T-[0-9]+$'; then
@@ -2769,8 +2765,15 @@ EOF
                 ;;
         esac
         echo "ERROR: unknown estimate-cost subverb: $sub" >&2
-        echo "Try: fw bvp estimate-cost --help" >&2
+        echo "Try: $(_emit_user_command "bvp estimate-cost --help")" >&2
         return 2
+    fi
+    # T-5555: read-only calibration report over the BVP telemetry ledger.
+    if [ "${1:-}" = "telemetry" ]; then
+        shift
+        PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
+            python3 "$FRAMEWORK_ROOT/lib/bvp_telemetry.py" report "$@"
+        return $?
     fi
     # T-2335: `driver --propose` fires a push notification on success so the
     # operator's channel surfaces the pending Sovereign decision. Bash-layer
@@ -2855,11 +2858,11 @@ EOF
             done
             exec env PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
                 PYTHONPATH="$FRAMEWORK_ROOT" \
-                python3 -m lib.bvp_judge_dispatch_cli "${_jdispatch_args[@]}"
+                python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.bvp_judge_dispatch_cli "${_jdispatch_args[@]}"
         fi
         PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
             PYTHONPATH="$FRAMEWORK_ROOT" \
-            python3 -m lib.bvp_judge_cli "$@"
+            python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.bvp_judge_cli "$@"
         return $?
     fi
     _bvp_python_engine "$@"

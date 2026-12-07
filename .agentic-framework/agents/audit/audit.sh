@@ -22,10 +22,7 @@ source "$FRAMEWORK_ROOT/lib/config.sh"
 source "$FRAMEWORK_ROOT/lib/watchtower.sh"
 source "$FRAMEWORK_ROOT/lib/traceability.sh"
 source "$FRAMEWORK_ROOT/lib/audit-anchor-task.sh"   # T-3356: T-1856 anchor_task detection
-# 832 T-535 (re-applied by T-1005): env-overridable, matching the TASKS_DIR idiom in lib/paths.sh. This
-# is the seam the trend-analysis teeth drive — a controlled corpus of audit records can be supplied
-# without touching the real .context/audits, and the run's own output lands in the same sandbox.
-AUDITS_DIR="${AUDITS_DIR:-$CONTEXT_DIR/audits}"
+AUDITS_DIR="$CONTEXT_DIR/audits"
 
 # --- Schedule Subcommand (dispatch before heavy init) ---
 if [ "${1:-}" = "schedule" ]; then
@@ -266,7 +263,7 @@ CRONEOF
                         echo "  Source: $CRON_SOURCE (in sync)"
                     fi
                 else
-                    echo "  ⚠ No project source file — run 'fw audit schedule install' to generate"
+                    echo "  ⚠ No project source file — run: $(_emit_user_command "audit schedule install")  to generate"
                 fi
 
                 echo ""
@@ -286,9 +283,9 @@ CRONEOF
                 echo "Cron schedule: NOT INSTALLED"
                 if [ -f "$CRON_SOURCE" ]; then
                     echo "  Project source exists: $CRON_SOURCE"
-                    echo "  Install with: fw audit schedule install"
+                    echo "  Install with: $(_emit_user_command "audit schedule install")"
                 else
-                    echo "  Install with: fw audit schedule install"
+                    echo "  Install with: $(_emit_user_command "audit schedule install")"
                 fi
             fi
             ;;
@@ -1933,6 +1930,9 @@ for d in ('active', 'completed'):
         status_val=$(awk -F': ' '/^status:/ {sub(/^status:[[:space:]]*/, ""); print; exit}' "$af" \
                      | tr -d ' "' | head -c 32)
         [ "$status_val" = "in-progress" ] || continue
+        # T-5313: a standing arc (standing: true, e.g. the risk arc) never closes
+        # and is quiet between mitigation tasks by design — not stale.
+        grep -qE '^standing:[[:space:]]*true[[:space:]]*(#.*)?$' "$af" && continue
 
         arc_numeric=$(awk -F': ' '/^id:/ {sub(/^id:[[:space:]]*/, ""); print; exit}' "$af" \
                       | tr -d ' "' | head -c 32)
@@ -3149,55 +3149,8 @@ DRIFTEOF
              "expand_patterns.py returned: ${drift_result:-<no output>}" \
              "Run: python3 agents/fabric/lib/expand_patterns.py .fabric/watch-patterns.yaml ."
     elif [ "$drift_unreg" -gt 0 ] 2>/dev/null; then
-        # T-525 (832-local, redesigned onto the T-2735 drift block under T-1005): the raw
-        # unregistered count is a DIFFERENCE of two independently moving quantities --
-        # watched grows with the tree, registered only when someone writes a card -- so
-        # "twenty files added, not carded" and "twenty cards DELETED" printed the same line.
-        # State the ratio and compare registered with the most recent prior daily report,
-        # naming a FALL; with no comparable prior, ABSTAIN rather than print a zero delta.
-        # Severity deliberately unchanged (still WARN, still gated on unregistered > 0).
-        # Cron reports are excluded: they run a reduced section set without this line.
-        fabric_registered=$drift_total   # registered card count (T-525 naming; T-549 mutates these lines)
-        fabric_prev=$({ python3 - "${FABRIC_HISTORY_DIR:-$CONTEXT_DIR/audits}" <<'PYEOF' 2>/dev/null || true
-import glob, os, re, sys
-best = None
-for path in sorted(glob.glob(os.path.join(sys.argv[1], "????-??-??.yaml"))):
-    day = os.path.basename(path)[:-5]
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
-        continue
-    try:
-        with open(path) as fh:
-            m = re.search(r"Fabric:\s*(\d+)\s+registered", fh.read())
-    except Exception:
-        continue
-    if m:
-        best = (day, m.group(1))      # sorted() => last match is the most recent day
-if best:
-    print("%s %s" % best)
-PYEOF
-        } || true)
-        fabric_prev_day=$(echo "$fabric_prev" | awk '{print $1}')
-        fabric_prev_reg=$(echo "$fabric_prev" | awk '{print $2}')
-        if [ -n "$fabric_prev_day" ] && [ "$fabric_prev_day" = "$(date +%Y-%m-%d)" ]; then
-            fabric_prev_day="earlier today"
-        fi
-        fabric_pct=0
-        [ "${drift_watched:-0}" -gt 0 ] && fabric_pct=$(( fabric_registered * 100 / drift_watched ))
-        if [ -z "$fabric_prev_reg" ]; then
-            fabric_dir_note="direction not evaluated — no prior audit report carries a Fabric line"
-            fabric_dir_evidence="first comparable run on this install"
-        elif [ "$fabric_registered" -lt "$fabric_prev_reg" ]; then
-            fabric_dir_note="CARD LOSS: $(( fabric_prev_reg - fabric_registered )) fewer cards than $fabric_prev_day ($fabric_prev_reg -> $fabric_registered)"
-            fabric_dir_evidence="registered cards FELL — this is not the accepted growth case; a deleted or malformed card stops participating in component resolution and its own file then reports as unregistered"
-        elif [ "$fabric_registered" -eq "$fabric_prev_reg" ]; then
-            fabric_dir_note="cards flat since $fabric_prev_day ($fabric_registered)"
-            fabric_dir_evidence="registered is unchanged while the watch set moves, so any change in the unregistered count is tree growth, not carding activity"
-        else
-            fabric_dir_note="+$(( fabric_registered - fabric_prev_reg )) cards since $fabric_prev_day"
-            fabric_dir_evidence="registered GREW; a rising unregistered count alongside this is tree growth outpacing carding, not regression"
-        fi
-        warn "Fabric: $fabric_registered registered, $drift_unreg unregistered (of $drift_watched watched — ${fabric_pct}% covered, ${fabric_dir_note})" \
-             "$drift_unreg file(s) matching watch-patterns.yaml have no component card; $fabric_dir_evidence" \
+        warn "Fabric drift: $drift_unreg source file(s) have no fabric card" \
+             "$drift_unreg unregistered files matching watch-patterns.yaml" \
              "Run: fw fabric scan"
     else
         # T-2737: state the size of the set that was actually measured. The old
@@ -3355,6 +3308,8 @@ _audit_collect() {
 }
 [ -f "$FRAMEWORK_ROOT/lib/verdict_ledger.py" ] && \
     _audit_prefetch vl env PROJECT_ROOT="$PROJECT_ROOT" python3 "$FRAMEWORK_ROOT/lib/verdict_ledger.py" audit
+[ -f "$FRAMEWORK_ROOT/lib/codex_render_backing.py" ] && \
+    _audit_prefetch crb env PROJECT_ROOT="$PROJECT_ROOT" python3 "$FRAMEWORK_ROOT/lib/codex_render_backing.py" audit
 [ -f "$FRAMEWORK_ROOT/lib/human_ac_ticks.py" ] && \
     _audit_prefetch hat env PROJECT_ROOT="$PROJECT_ROOT" python3 "$FRAMEWORK_ROOT/lib/human_ac_ticks.py" audit
 [ -f "$FRAMEWORK_ROOT/lib/accepted_miss.py" ] && \
@@ -3399,6 +3354,57 @@ else
     fail "Reviewer-verdict ledger: lib/verdict_ledger.py is missing — the ledger is UNVERIFIED" \
          "verdict validation code unavailable" \
          "Restore it: bin/fw vendor self (or fw upgrade)"
+fi
+
+# T-5341 (Risk R-NEW-3): codex can vote green on a render criterion without opening the
+# screenshots; in a rung-5 panel attached-only proof still counts. Each committed codex render
+# green must have a peer seat in the same run, on the same criterion, that voted green with a
+# logged view of the images (vote_checker's rule). Read-only, WARN-only, starts no dispatch.
+if [ -f "$FRAMEWORK_ROOT/lib/codex_render_backing.py" ]; then
+    _audit_collect crb
+    _crb_out=$_PF_OUT
+    _crb_rc=$_PF_RC
+    if [ "$_crb_rc" -eq 0 ]; then
+        pass "Codex render greens: $(echo "$_crb_out" | tail -1 | sed 's/^codex render greens: //') — every counted one backed by a viewing peer (T-5341)"
+    elif [ "$_crb_rc" -eq 1 ]; then
+        _crb_n=$(echo "$_crb_out" | grep -c '^UNBACKED' || true)
+        warn "Codex render greens: ${_crb_n} not backed by a viewing peer — $(echo "$_crb_out" | tail -1) (T-5341)" \
+             "$(echo "$_crb_out" | grep '^UNBACKED' | sed 's/^UNBACKED //' | tr '\n' ';')" \
+             "Re-judge each named task with a seat that logs a view: bin/fw reviewer judge T-XXX"
+    else
+        warn "Codex render greens: not checked (rc=$_crb_rc) (T-5341)" \
+             "$(echo "$_crb_out" | tail -2 | tr '\n' ';')" \
+             "Run: python3 lib/codex_render_backing.py audit"
+    fi
+else
+    warn "Codex render greens: not checked — lib/codex_render_backing.py is missing (T-5341)" \
+         "backing check code unavailable" \
+         "Restore it: bin/fw vendor self (or fw upgrade)"
+fi
+
+# T-5329 (Risk R-043): a T3w withdrawal raises no operator notice, so a cleanup loop or a
+# batch withdraw can end wanted jobs, visible only in record history. Count withdrawals per
+# submitter per UTC day in AEF's local dispatch-records store and WARN above the threshold.
+# Read-only, never FAILs. Live withdrawals happen on TermLink's hub; this reads the local store.
+if [ -f "$FRAMEWORK_ROOT/lib/dispatch_records.py" ]; then
+    _wd_thr="$(fw_config WITHDRAWALS_WARN_PER_DAY 5 2>/dev/null)"
+    case "$_wd_thr" in ''|*[!0-9]*) _wd_thr=5 ;; esac
+    _wd_rc=0
+    _wd_out=$(python3 "$FRAMEWORK_ROOT/lib/dispatch_records.py" withdrawals \
+        --root "$PROJECT_ROOT/.context/dispatch-records" --threshold "$_wd_thr" 2>&1) || _wd_rc=$?
+    if [ "$_wd_rc" -eq 0 ] && echo "$_wd_out" | grep -q '^INFO '; then
+        info "Withdrawals per submitter/day: no local dispatch records (local backend not wired) (T-5329)"
+    elif [ "$_wd_rc" -eq 0 ]; then
+        pass "Withdrawals per submitter/day: $(echo "$_wd_out" | tail -1 | sed 's/^withdrawals: //') (T-5329)"
+    elif [ "$_wd_rc" -eq 1 ]; then
+        warn "Withdrawals per submitter/day: $(echo "$_wd_out" | grep -c '^OVER') submitter-day(s) over ${_wd_thr} — $(echo "$_wd_out" | grep '^OVER' | sed 's/^OVER //' | paste -sd ';' -) (T-5329)" \
+             "T3w raises no operator notice; a burst may be a cleanup loop ending wanted jobs" \
+             "Inspect: python3 lib/dispatch_records.py withdrawals --root .context/dispatch-records --threshold ${_wd_thr}"
+    else
+        warn "Withdrawals per submitter/day: not checked (rc=$_wd_rc) (T-5329)" \
+             "$(echo "$_wd_out" | tail -2 | tr '\n' ';')" \
+             "Run: python3 lib/dispatch_records.py withdrawals --root .context/dispatch-records"
+    fi
 fi
 
 # T-3695: the PreToolUse Human-AC tick guard is a TEXT gate (Write|Edit diffed, Bash shell
@@ -3463,6 +3469,9 @@ fi
 # T-5049 (R-58): an outside contributor's commit on bleeding-edge must have arrived through a
 # GitHub PR the operator merged. Unknown author = outside (policy/internal-identities.yaml);
 # gh unavailable = WARN "unverified", never PASS. No policy file = not configured (consumers).
+# T-5580: PR membership is GitHub's word, never the subject's. At pre-push the hook's
+# FW_PUSH_RANGE (inherited by the prefetch) makes the check also judge every pushed commit by
+# provenance, not author e-mail, and turns every "unverified" into a FAIL: the push is refused.
 if [ -f "$FRAMEWORK_ROOT/lib/outside_commits.py" ]; then
     _audit_collect oc
     _oc_out=$_PF_OUT
@@ -3583,53 +3592,6 @@ _audit_review_green_degraded() {
          "Fix the unavailable seat kinds (fw reviewer judge names each reason); opt out per project: fw config set REVIEW_GREEN_DEGRADED 0"
 }
 _audit_review_green_degraded
-# 832: re-applied by T-1005 on 1.7.740.
-# T-873 (G-055/PL-124 sibling): `fw upgrade` step [1/10] replaces CLAUDE.md's
-# governance tail wholesale from the framework template. Project-specific text
-# written INLINE inside a governance section cannot survive that merge, and
-# upgrade.sh knows it: it copies the old file to CLAUDE.md.bak first, diffs the
-# two, and prints a lost-line warning whose own remedy ends "remove
-# CLAUDE.md.bak to clear". That last clause is what makes the .bak an
-# acknowledgement token — durable, and clearable by one command.
-#
-# NOTHING READ IT. Before this check, the only reference to CLAUDE.md.bak
-# anywhere under agents/ or lib/ was the line in upgrade.sh that writes it, so
-# the warning lived exactly as long as the terminal that carried it. Measured
-# 2026-09-25 in this project: a real upgrade dropped 25 lines including the
-# entire T-675 budget-cache passage ("`unknown` is not `ok`"). The degraded file
-# was still uncommitted and still being loaded as the agent's own instructions a
-# day later, and the loss was found by accident while reading something else.
-#
-# THE PREDICATE IS EXISTENCE, NOT CONTENT — deliberately, and it is the whole
-# design. A line-level diff cannot tell a rewording from a deletion: after
-# T-873's fix was correct and complete, 6 lines still read as "absent" whose
-# substance was present and improved. A check gated on that count would have
-# gone red on the finished repair and stayed red with nothing that clears it,
-# which is OBS-293 (a permanently red check trains readers to ignore it). So
-# the count is reported as context and what is ASSERTED is whether a human
-# acknowledged the rewrite. The honest limit: this cannot tell whether the
-# review was done WELL, only whether it was done at all — still strictly more
-# than the zero readers it had.
-# ── T-873 claude-bak-signal: begin (extracted verbatim by tools/_t873-claude-bak-teeth.sh) ──
-_t873_claude="$PROJECT_ROOT/CLAUDE.md"
-_t873_bak="${_t873_claude}.bak"
-if [ -f "$_t873_claude" ] && [ -f "$_t873_bak" ]; then
-    _t873_lost=$( { grep -Fxv -f "$_t873_claude" "$_t873_bak" 2>/dev/null || true; } \
-                  | grep -cvE '^[[:space:]]*$' || true )
-    case "$_t873_lost" in ''|*[!0-9]*) _t873_lost=0 ;; esac
-    if [ "$_t873_lost" -gt 0 ]; then
-        warn "CLAUDE.md governance rewrite unreviewed: $_t873_lost line(s) in CLAUDE.md.bak are absent from CLAUDE.md" \
-             "fw upgrade replaced the governance tail from the framework template and kept the old file as CLAUDE.md.bak. Some of the $_t873_lost may be reworded rather than lost — the diff cannot tell them apart, which is exactly why a human clears this and not a count" \
-             "Review: diff CLAUDE.md.bak CLAUDE.md — re-apply what is still wanted, then clear the signal: rm CLAUDE.md.bak"
-    else
-        warn "CLAUDE.md.bak present with no differing lines — the review is done or was a no-op, but the signal was never cleared" \
-             "Nothing is currently lost, so this is bookkeeping with a deadline: the next fw upgrade overwrites CLAUDE.md.bak with its own backup and takes this evidence with it" \
-             "Clear it: rm CLAUDE.md.bak"
-    fi
-elif [ -f "$_t873_claude" ]; then
-    pass "CLAUDE.md: no pending governance-rewrite review — examined 1 CLAUDE.md, no CLAUDE.md.bak alongside it"
-fi
-# ── T-873 claude-bak-signal: end ──
 
 # T-5180 (T-5171 GO): every criterion an operator widening let a reviewer close (a measured
 # act-in-the-world step) is a WARN of its own, naming the task, criterion, widening id and ruling.
@@ -3970,62 +3932,6 @@ fi
 
 # T-3062: the T-1845 whole-tree scanners used to live here, inside `structure`.
 # They now live in SECTION 1b below. See that block for why.
-
-# 832: re-applied by T-1005 on 1.7.740.
-# T-651: zero-byte untracked files at the repo ROOT are redirect debris.
-#
-# Provenance, because the shape is not obvious: markdown EXECUTED by a shell turns every
-# blockquote line into a redirect. `> Supersedes the note` is not text at that point, it
-# is "truncate a file named Supersedes". 832 accumulated 23 such files over two incidents
-# (2026-08-26, 2026-08-27) named `DEFER`, `rail`, `risk,`, `**their**`, `scope*,` — the
-# first word of each blockquote line.
-#
-# The 0-byte part is diagnostic, not incidental, and it is the reason this comment says
-# EXECUTED rather than the vaguer "unquoted expansion". Argument position (`sh -c "echo
-# $BODY"`) leaves the first file holding echo's remaining words. Command position
-# (`sh -c "$BODY"`, `eval "$BODY"`) leaves every file empty, because a bare redirect has
-# no command to write anything. All 23 were empty. So the markdown reached the shell as a
-# SCRIPT — meaning any line in it that did not begin with `>` was executed. Nothing in the
-# debris tells us whether such a line existed. Established by sandbox reproduction of both
-# forms (tools/_t651-stray-root-files-are-caught.sh leg 1), not by inspection.
-#
-# Why AUDIT and not a pre-commit hook: they are untracked, so no commit hook ever sees
-# them, and `git status` shows them in the noisy `??` block that gets filtered past. They
-# sat for five days in a repo audited twelve times. Nothing was looking at the root.
-#
-# WARN not FAIL: the debris is inert. The reason to surface it is that the SAME accident
-# aimed at an existing path truncates it silently — the files are the visible residue of a
-# mechanism whose invisible case is data loss. Zero-byte is the discriminator that keeps
-# this quiet about legitimate untracked artifacts (screenshots, scratch output).
-if git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
-    _stray=$(git -C "$PROJECT_ROOT" status --porcelain --untracked-files=all -z 2>/dev/null \
-             | tr '\0' '\n' | grep '^??' | sed 's/^?? //' | grep -v '/' \
-             | while IFS= read -r _f; do
-                   [ -n "$_f" ] && [ -f "$PROJECT_ROOT/$_f" ] && [ ! -s "$PROJECT_ROOT/$_f" ] && printf '%s\n' "$_f"
-               done)
-    if [ -n "$_stray" ]; then
-        _stray_n=$(printf '%s\n' "$_stray" | grep -c .)
-        warn "Stray root files: $_stray_n zero-byte untracked file(s) in repo root (T-651)" \
-             "$(printf '%s\n' "$_stray" | head -5)" \
-             "Shell-redirect debris from unquoted markdown. Verify none collide with a tracked path, then remove by explicit name (never a glob — such names can contain *)"
-    else
-        pass "Stray root files: no zero-byte untracked files in repo root"
-    fi
-fi
-
-LARGE_FILE_SCANNER="$FRAMEWORK_ROOT/agents/git/lib/large-file-scan.sh"
-if [ -x "$LARGE_FILE_SCANNER" ]; then
-    _lf_out=$(PROJECT_ROOT="$PROJECT_ROOT" "$LARGE_FILE_SCANNER" scan-tree 2>&1)
-    _lf_rc=$?
-    if [ "$_lf_rc" -ne 0 ]; then
-        _lf_count=$(echo "$_lf_out" | grep -c "\[BLOCK\]" || true)
-        warn "Large-file gate: $_lf_count tracked file(s) above block threshold (T-1845)" \
-             "$(echo "$_lf_out" | head -5)" \
-             "Untrack + add to .gitignore, or allowlist if deliberate: git rm --cached <path> && echo <path> >> .gitignore"
-    else
-        pass "Large-file gate: tracked tree clean"
-    fi
-fi
 
 # T-2244: Self-vendor drift FAIL (F2 N×M daily-cron backstop). Mirrors
 # `bin/fw doctor` Check 2b (T-1434 + T-2243) and the pre-push gate
@@ -4473,16 +4379,6 @@ PY
     [ -n "$_us_cron_cmd" ] && _us_rerun="$_us_cron_cmd"
     local _report="${FW_UNIT_SUITE_REPORT:-$CONTEXT_DIR/audits/${_us_kind}/LATEST.yaml}"
     local _baseline="${FW_UNIT_SUITE_BASELINE:-$CONTEXT_DIR/audits/${_us_kind}/baseline.yaml}"
-
-    # 832 T-934 (re-applied by T-1005 on 1.7.740): skip where there is nothing to run. A vendored
-    # consumer has no tests/unit, so the report can NEVER be produced and this WARN can never clear
-    # (its mitigation, "run agents/audit/unit-suite.sh", does nothing there). The predicate is "is
-    # there a suite", not "am I the framework repo": a present suite with no report still WARNs.
-    local _suite_dir="${FW_UNIT_SUITE_DIR:-$FRAMEWORK_ROOT/tests/${_us_kind%-suite}}"
-    if [ ! -d "$_suite_dir" ] && [ ! -f "$_report" ]; then
-        info "$_us_name (tests/${_us_kind%-suite}) skipped — no suite at $_suite_dir to run (832 T-934)"
-        return 0
-    fi
     if [ ! -f "$_report" ]; then
         warn "$_us_name NOT CHECKED — no report at $_us_rel (T-3302)" \
              "The scheduled runner ($_us_cron) has not produced a report; its reds are invisible until it does" \
@@ -4498,7 +4394,11 @@ PY
     # graded on its own (fields 19-21: fallback state, graded-run label, note).
     local _us_prepush=0
     _audit_is_prepush_scope && _us_prepush=1
-    _parsed=$(python3 - "$_report" "$_baseline" "${PROJECT_ROOT:-}" "$_us_prepush" <<'PYEOF' 2>/dev/null
+    # T-5342: argv[5] = files that passed at this pre-push (check_prepush_range_tests);
+    # their reds in the graded report are stale and do not count for this push.
+    local _us_passed=""
+    [ "$_us_prepush" = 1 ] && [ "${FW_UNIT_SUITE_KIND:-unit}" = unit ] && _us_passed="${_FW_RANGE_PASSED:-}"
+    _parsed=$(python3 - "$_report" "$_baseline" "${PROJECT_ROOT:-}" "$_us_prepush" "$_us_passed" <<'PYEOF' 2>/dev/null
 import sys, os, glob, yaml, datetime
 def _incomplete(r):
     # T-3794: why a run is no basis for a pre-push grade ("" = complete enough).
@@ -4564,6 +4464,32 @@ try:
             break
         if fb_state == "missing":
             fb_note += "; no complete run on record (LAST-COMPLETE.yaml or a dated report in %s)" % rdir
+    # T-5342: drop reds whose file passed at this pre-push, in the graded run
+    # and in LATEST (whose recorded reds are otherwise merged in above).
+    passed_now = set(x for x in (sys.argv[5] if len(sys.argv) > 5 else "").split(",") if x)
+    cleared, cleared_files = 0, set()
+    def _red_file(leg, n):
+        n = str(n)
+        if leg == "bats":
+            return n.split(": ", 1)[0]
+        return os.path.basename(n.split("::", 1)[0].split(": ", 1)[0])
+    if passed_now:
+        for rep_ in ([d] if d is latest else [d, latest]):
+            for g in ("bats", "pytest"):
+                lg = (rep_.get("legs") or {}).get(g) or {}
+                keep = []
+                for n in lg.get("failed") or []:
+                    if _red_file(g, n) in passed_now:
+                        if rep_ is d:
+                            cleared += 1
+                            cleared_files.add(_red_file(g, n))
+                    else:
+                        keep.append(n)
+                if "failed" in lg:
+                    lg["failed"], lg["failed_count"] = keep, len(keep)
+        if cleared and not any(((d.get("legs") or {}).get(g) or {}).get("failed") for g in ("bats", "pytest")) \
+                and not any(((d.get("legs") or {}).get(g) or {}).get("error") for g in ("bats", "pytest")):
+            d["runner_exit"] = 0
     # T-4875: reds whose file passed its one retry in the graded run. A red the
     # (incomplete) LATEST recorded again is not a flake: it failed twice.
     flaky = set()
@@ -4668,14 +4594,16 @@ try:
         fd = os.path.join(os.path.dirname(sys.argv[1]), fd)
         if root and fd.startswith(root + "/"):
             fd = fd[len(root) + 1:]
-    print("%d|%d|%d|%d|%d|%d|%s|%s|%s|%d|%s|%d|%d|%d|%s|%s|%s|%s|%s|%s|%s|%d|%s" % (
+    rcommit = str((d.get("revision") or {}).get("commit") or "") if isinstance(d.get("revision"), dict) else ""
+    print("%d|%d|%d|%d|%d|%d|%s|%s|%s|%d|%s|%d|%d|%d|%s|%s|%s|%s|%s|%s|%s|%d|%s|%d|%s|%s" % (
         total, failed, rc, age_h, to, tos,
         "; ".join(shown).replace("|", "/"), ran,
         ", ".join(ftimed).replace("|", "/"), partial,
         bl_state, n_base, len(new), len(expired), _bound(new), _bound(expired),
         sd.replace("|", "/"), fd.replace("|", "/"),
         fb_state, fb_label.replace("|", "/"), fb_note.replace("|", "/"),
-        len(flaked), _bound(flaked)))
+        len(flaked), _bound(flaked), cleared, ", ".join(sorted(cleared_files)).replace("|", "/"),
+        rcommit))
 except Exception:
     pass
 PYEOF
@@ -4691,11 +4619,29 @@ PYEOF
     local _us_total _us_failed _us_rc _us_age _us_timedout _us_timeout_s _us_names
     local _us_ran _us_ftimed _us_partial
     local _us_bl _us_nbase _us_nnew _us_nexp _us_new _us_exp _us_dir _us_fdir
-    local _us_fb _us_fblabel _us_fbnote _us_nflaky _us_flaky
+    local _us_fb _us_fblabel _us_fbnote _us_nflaky _us_flaky _us_ncleared _us_cleared _us_commit
     IFS='|' read -r _us_total _us_failed _us_rc _us_age _us_timedout _us_timeout_s _us_names \
         _us_ran _us_ftimed _us_partial _us_bl _us_nbase _us_nnew _us_nexp _us_new _us_exp _us_dir _us_fdir \
-        _us_fb _us_fblabel _us_fbnote _us_nflaky _us_flaky <<< "$_parsed"
+        _us_fb _us_fblabel _us_fbnote _us_nflaky _us_flaky _us_ncleared _us_cleared _us_commit <<< "$_parsed"
     local _us_label="$_us_name${_us_dir:+ ($_us_dir)}"
+    # T-5342 (G-138 option b): at pre-push with a known range, every line names
+    # the graded report's commit and how many pushed commits are newer than it.
+    if [ "$_us_prepush" = 1 ] && [ "${FW_UNIT_SUITE_KIND:-unit}" = unit ] && [ -n "${_FW_RANGE_SPEC:-}" ]; then
+        local _us_newer=0 _us_r _us_c _us_stale
+        if [ -n "$_us_commit" ] && git -C "$PROJECT_ROOT" cat-file -e "${_us_commit}^{commit}" 2>/dev/null; then
+            for _us_r in $_FW_RANGE_SPEC; do
+                _us_c=$(git -C "$PROJECT_ROOT" rev-list --count "$_us_r" "^$_us_commit" 2>/dev/null) || _us_c=0
+                _us_newer=$(( _us_newer + ${_us_c:-0} ))
+            done
+            _us_stale="report commit ${_us_commit:0:9}, ${_us_newer} pushed commit(s) newer than it"
+        else
+            _us_stale="report commit ${_us_commit:-unknown}${_us_commit:+ (not in this repo)}, pushed commits newer than it: unknown"
+        fi
+        _us_label="$_us_label [$_us_stale]"
+    fi
+    if [ "${_us_ncleared:-0}" -gt 0 ]; then
+        info "$_us_label: ${_us_ncleared} stale red(s) not counted for this push — their file(s) passed at pre-push: ${_us_cleared} (T-5342)"
+    fi
 
     # T-3794: pre-push, incomplete LATEST, nothing complete to grade instead.
     # WARN would let the push through on a run that measured almost nothing.
@@ -4803,6 +4749,104 @@ PYEOF
          "report parsed but recorded zero tests across both legs — a harness error, not a green corpus (T-3302)" \
          "Run manually and read the output: $_us_rerun"
 }
+
+# T-5342 (G-138): at pre-push, RUN the unit test files the pushed range touches.
+# The ratchet above grades the last nightly report and runs nothing, so commits
+# made after it pushed with their tests never run (2026-11-20: 12 reds, one a
+# real regression), and a stale red then blocked the fix's push. Selection and
+# runner: agents/audit/unit_suite_range.py. The range comes from the pre-push
+# hook (FW_PUSH_RANGE, space-separated A..B); an older installed hook passes
+# none, so it falls back to @{upstream}..HEAD — except inside a test harness,
+# where an audit run must not start running the real suite. Budget:
+# PREPUSH_RANGE_TEST_BUDGET seconds (0 = off; the runner sets 0 in every test it
+# starts, so a test that runs the pre-push audit cannot recurse).
+# Sets _FW_RANGE_SPEC and _FW_RANGE_PASSED for check_unit_suite_report.
+_FW_RANGE_SPEC="" _FW_RANGE_PASSED=""
+check_prepush_range_tests() {
+    _audit_is_prepush_scope || return 0
+    local _rt_budget _rt_range="${FW_PUSH_RANGE:-}" _rt_src="pushed range (pre-push hook)"
+    _rt_budget="$(fw_config PREPUSH_RANGE_TEST_BUDGET 120 2>/dev/null)"
+    [[ "$_rt_budget" =~ ^[0-9]+$ ]] || _rt_budget=120
+    if [ "$_rt_budget" -eq 0 ]; then
+        info "Range unit tests off at pre-push (PREPUSH_RANGE_TEST_BUDGET=0) (T-5342)"
+        return 0
+    fi
+    if [ -z "$_rt_range" ]; then
+        if [ -n "${BATS_TEST_FILENAME:-}${PYTEST_CURRENT_TEST:-}" ]; then
+            info "Range unit tests not run — no FW_PUSH_RANGE, and inside a test harness (T-5342)"
+            return 0
+        fi
+        _rt_range="@{upstream}..HEAD"
+        _rt_src="fallback @{upstream}..HEAD — the installed pre-push hook passed no FW_PUSH_RANGE (fw git install-hooks updates it)"
+    fi
+    local _rt_suite="${FW_UNIT_SUITE_DIR:-$PROJECT_ROOT/tests/unit}"
+    if [ ! -d "$_rt_suite" ]; then
+        info "Range unit tests: no suite directory at $_rt_suite (T-5342)"
+        return 0
+    fi
+    _FW_RANGE_SPEC="$_rt_range"
+    local _rt_out _rt_args=() _r
+    _rt_out=$(mktemp -t fw-rangetest-XXXXXX.json 2>/dev/null) || {
+        warn "Range unit tests NOT RUN — mktemp failed (T-5342)" "No result file could be created" "Check TMPDIR, re-push"
+        return 0
+    }
+    for _r in $_rt_range; do _rt_args+=(--range "$_r"); done
+    local _rt_t0=$SECONDS
+    python3 "$FRAMEWORK_ROOT/agents/audit/unit_suite_range.py" run --root "$PROJECT_ROOT" \
+        --suite-dir "$_rt_suite" --budget "$_rt_budget" \
+        --file-timeout "${FW_UNIT_SUITE_FILE_TIMEOUT:-900}" "${_rt_args[@]}" --out "$_rt_out" \
+        < /dev/null 2>/dev/null
+    local _rt_secs=$(( SECONDS - _rt_t0 ))
+    local _rt_bl="${FW_UNIT_SUITE_BASELINE:-$CONTEXT_DIR/audits/unit-suite/baseline.yaml}"
+    local _g
+    _g=$(python3 "$FRAMEWORK_ROOT/agents/audit/unit_suite_range.py" grade --result "$_rt_out" --baseline "$_rt_bl" 2>/dev/null)
+    rm -f "$_rt_out"
+    local _st _nsel _nran _npass _nnew _new _nbase _base _nfl _fl _nun _un _ncut _cut _err _passed _nchg _blok
+    IFS='|' read -r _st _nsel _nran _npass _nnew _new _nbase _base _nfl _fl _nun _un _ncut _cut _err _passed _nchg _blok <<< "$_g"
+    if [ -z "$_g" ] || [ "${_st:-}" = error ]; then
+        warn "Range unit tests NOT RUN — ${_err:-the selector produced no result} (T-5342)" \
+             "Range: $_rt_range ($_rt_src). The pushed commits' tests are unmeasured, not green" \
+             "Run by hand: python3 agents/audit/unit_suite_range.py run --range '$_rt_range'"
+        return 0
+    fi
+    local _rt_head="Range unit tests ($_rt_range: $_nchg changed file(s), $_nsel test file(s) selected, ${_rt_secs}s, budget ${_rt_budget}s)"
+    local _rt_cutnote=""
+    [ "${_ncut:-0}" -gt 0 ] && _rt_cutnote=" $_ncut more matched over the cap and were not selected: $_cut."
+    if [ "${_nsel:-0}" -eq 0 ]; then
+        info "$_rt_head — no unit test file is changed by or names a file changed in the range (T-5342)"
+        return 0
+    fi
+    _FW_RANGE_PASSED="$_passed"
+    if [ "${_nnew:-0}" -gt 0 ]; then
+        fail "$_rt_head: ${_nnew} red(s) not in the ratchet baseline — graded like a NEW red (T-5342)" \
+             "Measured on the working tree at push. Red: $_new.${_rt_cutnote}" \
+             "Fix the red before pushing, or file a task for it (one bug = one task); re-run one file: bats <file> / python3 -m pytest <file>"
+    fi
+    if [ "${_nfl:-0}" -gt 0 ]; then
+        warn "$_rt_head: ${_nfl} red(s) passed on the one retry — suspected flaky (T-5342, T-4875)" \
+             "Suspected flaky: $_fl" "Investigate each (T-4866); file a task per flaky test"
+    fi
+    if [ "${_nbase:-0}" -gt 0 ]; then
+        warn "$_rt_head: ${_nbase} BASELINED red(s) still red (T-5342, T-3621)" \
+             "Baselined: $_base" "Fix them via their owning tasks (owner: in the baseline)"
+    fi
+    if [ "${_nun:-0}" -gt 0 ]; then
+        warn "$_rt_head: ${_nun} selected file(s) NOT RUN or not finished within the budget (T-5342)" \
+             "Not determined, not green: $_un.${_rt_cutnote}" \
+             "Run them by hand before relying on this push, or raise PREPUSH_RANGE_TEST_BUDGET (bin/fw config set PREPUSH_RANGE_TEST_BUDGET <seconds>)"
+    fi
+    if [ "${_nnew:-0}" -eq 0 ] && [ "${_nfl:-0}" -eq 0 ] && [ "${_nbase:-0}" -eq 0 ] && [ "${_nun:-0}" -eq 0 ]; then
+        if [ "${_ncut:-0}" -gt 0 ]; then
+            warn "$_rt_head: all $_npass selected green, but $_ncut matching file(s) were over the cap and not run (T-5342)" \
+                 "Partial coverage, not green:${_rt_cutnote}" \
+                 "Push in smaller ranges, or run the cut files by hand before relying on this push"
+        else
+            pass "$_rt_head: all $_npass green (T-5342)"
+        fi
+    fi
+    return 0
+}
+check_prepush_range_tests
 check_unit_suite_report
 
 # T-4634: tests/integration ran in no gate — not at commit, not at pre-push, not
@@ -5026,6 +5070,32 @@ check_vec_index_ignored() {
 }
 check_vec_index_ignored
 
+# T-5271: the fleet cockpit's /drop page writes operator files (possibly
+# sensitive) into .context/inbox/files/. A project that does not ignore the path,
+# or already tracks a file under it, can publish a dropped file. WARN, never FAIL.
+check_inbox_files_ignored() {
+    [ -f "$FRAMEWORK_ROOT/lib/inbox-files-gitignore.sh" ] || return 0
+    # shellcheck source=/dev/null
+    source "$FRAMEWORK_ROOT/lib/inbox-files-gitignore.sh"
+    local _out _tr _first
+    if _out=$(fw_inbox_files_problems "$PROJECT_ROOT"); then
+        return 0
+    fi
+    if grep -qx 'not-ignored' <<<"$_out"; then
+        warn "Dropped files can be committed: .context/inbox/files/ is not gitignored" \
+             "git check-ignore --no-index .context/inbox/files/x finds no rule" \
+             "Run: fw upgrade (adds /inbox/files/ to .context/.gitignore) (T-5271)"
+    fi
+    _tr=$(sed -n 's/^tracked //p' <<<"$_out")
+    if [ -n "$_tr" ]; then
+        _first=$(head -1 <<<"$_tr")
+        warn "Dropped files TRACKED by git: $(grep -c . <<<"$_tr") under .context/inbox/files/" \
+             "First: $_first" \
+             "Untrack without deleting: git rm --cached $(printf '%q' "$_first") (and each other path from: git ls-files .context/inbox/files) (T-5271)"
+    fi
+}
+check_inbox_files_ignored
+
 # T-2680 (T-2679 Slice 1). A grep that pins a YAML key at an exact indent, or a
 # `grep -c` on a .context/ store whose failure is folded into 0, reads "none"
 # when the store is reshaped — exit 0, plausible output. T-2676 (harvest.sh) and
@@ -5131,6 +5201,34 @@ check_sidecar_ledger() {
     fi
 
     local _facts _rc _unknown _expired _stored _delivered _total _deadletters
+    # T-5504 (T-4012 IW-4): every urgent decision of the last 7 days, both directions,
+    # is listed; downgrades (sender over the 3/day cap) and open dead-letters WARN.
+    if [ -d "$PROJECT_ROOT/.context/sidecar/urgent" ]; then
+        _ur_json=$(cd "$FRAMEWORK_ROOT" && PROJECT_ROOT="$PROJECT_ROOT" python3 -m lib.sidecar.urgent audit --json 2>/dev/null)
+        if [ -z "$_ur_json" ]; then
+            warn "Sidecar urgent register unreadable" \
+                 "python3 -m lib.sidecar.urgent audit --json produced no output" \
+                 "Run it from $FRAMEWORK_ROOT with PROJECT_ROOT=$PROJECT_ROOT to see the error (T-5504)"
+        else
+            _ur_counts=$(python3 -c 'import json,sys; s=json.load(sys.stdin); o=s["outbound"]; i=s["inbound"]; print(len(o), sum(1 for r in o if r.get("downgraded")), len(i), sum(1 for r in i if r.get("downgraded")), len(s["open_dead_letters"]))' <<<"$_ur_json" 2>/dev/null)
+            read -r _ur_out _ur_outdg _ur_in _ur_indg _ur_dead <<<"${_ur_counts:-0 0 0 0 0}"
+            info "Sidecar urgent (7 d): $_ur_out sent ($_ur_outdg downgraded), $_ur_in received ($_ur_indg downgraded) — list: python3 -m lib.sidecar.urgent audit"
+            while IFS= read -r _ur_line; do
+                [ -n "$_ur_line" ] && info "  urgent: $_ur_line"
+            done < <(cd "$FRAMEWORK_ROOT" && PROJECT_ROOT="$PROJECT_ROOT" python3 -m lib.sidecar.urgent audit 2>/dev/null)
+            if [ "${_ur_outdg:-0}" -gt 0 ] || [ "${_ur_indg:-0}" -gt 0 ]; then
+                warn "Sidecar: urgent cap hit — $(( _ur_outdg + _ur_indg )) urgent message(s) sent/handled as normal" \
+                     "a sender passed 3 urgent per UTC day (T-4012 IW-4); noise, or a real incident" \
+                     "Read the urgent lines above; repeated hits from one sender are the finding (T-5504)"
+            fi
+            if [ "${_ur_dead:-0}" -gt 0 ]; then
+                warn "Sidecar: $_ur_dead dead-lettered message(s) not yet acknowledged by the operator" \
+                     "a retry ladder gave up on them (T-4012 IW-6); they stay on fw operator pending until ack or drop" \
+                     "Operator: bin/fw sidecar dead-letter list, then bin/fw sidecar dead-letter ack|drop <id> (T-5504)"
+            fi
+        fi
+    fi
+
     _facts=$(fw_sidecar_ledger_facts "$PROJECT_ROOT"); _rc=$?
     # No outbox — the ledger has nothing to report. Any DM or consult-inbox
     # WARN above has already been printed by this point, so returning here
@@ -5153,7 +5251,7 @@ check_sidecar_ledger() {
         # dead-letter needs a human to decide whether the message still matters.
         _bad=1
         warn "Sidecar: $_deadletters consult(s) dead-lettered — the retry ladder is exhausted (reason ladder-exhausted)" \
-             "fw sidecar status: dead_letters=$_deadletters of $_total message(s); 16 attempts over ~76 days reached nobody (D-600)" \
+             "fw sidecar status: dead_letters=$_deadletters of $_total message(s); every rung of the retry ladder (20 attempts, urgent 34) reached nobody (D-600, T-5503)" \
              "Run: bin/fw sidecar status --json — a dead-letter is terminal; re-sending means a NEW message, and the peer being unreachable that long is the finding"
     fi
     if [ "${_unknown:-0}" -gt "${_deadletters:-0}" ]; then
@@ -5362,6 +5460,36 @@ check_bvp_driver_scorability() {
 }
 check_bvp_driver_scorability
 
+# T-5490 (Ring20 msg 904e9a20). The BVP sweeps skip task files with
+# uncommitted changes (T-4676). Where sessions commit only their own paths,
+# framework-written task edits pile up and the sweep scores nothing, every
+# night, while its summary line goes only to the cron log. Each cron sweep
+# records its counts; lib/bvp_cost_health.py grades the last one. WARN-only,
+# silent when no sweep has been recorded. `fw doctor` mirrors this (bin/fw).
+#
+# T-5492 (T-5489 GO, option A): the same module counts the ranked tasks
+# (`fw bvp --include-proposed`) that have no cost, split by reason (never
+# scored / blast radius unmeasured / other). WARN when most have none, with
+# the next step per reason; silent when nothing is ranked. No score changes.
+check_bvp_cost_health() {
+    local _lib="$FRAMEWORK_ROOT/lib/bvp_cost_health.py"
+    [ -f "$_lib" ] || return 0
+    local _chk _task _rows _lvl _sum _det _fix
+    for _chk in sweep uncosted; do
+        case "$_chk" in sweep) _task=T-5490 ;; *) _task=T-5492 ;; esac
+        _rows=$(python3 "$_lib" "$_chk" "$PROJECT_ROOT" 2>/dev/null) || continue
+        while IFS=$'\t' read -r _lvl _sum _det _fix; do
+            [ -z "$_lvl" ] && continue
+            if [ "$_lvl" = "WARN" ]; then
+                warn "$_sum" "$_det" "Fix: $_fix ($_task)"
+            else
+                pass "$_sum"
+            fi
+        done <<< "$_rows"
+    done
+}
+check_bvp_cost_health
+
 # T-3429 (arc-006, D-586). Arc-scoped drivers are now added by DEFAULT, on the
 # word of a static reviewer instead of an operator click. That trade is only
 # honest if the reviewer's verdict is still on the entry afterwards: an
@@ -5504,7 +5632,7 @@ check_delegation_surface() {
     _threshold="${FW_DELEGATION_SURFACE_WARN:-50}"
     _facts=$(PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" \
              PYTHONPATH="$FRAMEWORK_ROOT" FW_DELEGATION_SURFACE_WARN="$_threshold" \
-             python3 -m lib.delegation_cli surface --facts 2>/dev/null || true)
+             python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.delegation_cli surface --facts 2>/dev/null || true)
     [ -n "$_facts" ] || return 0
 
     local _level _rc _rj _as _oo _tasks _thr _delegable
@@ -5675,6 +5803,36 @@ check_fabric_underpopulated() {
          "Run: bin/fw fabric enrich --describe-only (fills purpose/subsystem from each file's own header; names what it refuses). Zero-edge cards want a look, not a re-run: bin/fw fabric drift"
 }
 check_fabric_underpopulated
+
+# T-5532. An edge that is not a {target, type} mapping (a plain string, or
+# id/relationship keys) is skipped by every fabric reader, so the card looks
+# connected while the graph is not. 91 such edges sat unflagged until an
+# outside validator found them. Same predicate as `fw fabric drift` section 5.
+# WARN, never FAIL; silent when the project has no .fabric/components/.
+check_fabric_edge_shape() {
+    local _cdir="$PROJECT_ROOT/.fabric/components"
+    [ -d "$_cdir" ] || return 0
+    local _scanner="$FRAMEWORK_ROOT/agents/fabric/lib/edge_shape.py"
+    [ -f "$_scanner" ] || return 0
+    local _raw _n _first
+    _raw=$(python3 "$_scanner" "$_cdir" --limit 3 2>/dev/null) || {
+        warn "Fabric edge shape unreadable" \
+             "the edge-shape scan did not run" \
+             "Run: python3 agents/fabric/lib/edge_shape.py .fabric/components"
+        return 0
+    }
+    _n=$(sed -n 's/^##MALFORMED_EDGES=\([0-9]*\)##$/\1/p' <<<"$_raw")
+    : "${_n:=0}"
+    if [ "$_n" -eq 0 ]; then
+        pass "Fabric: every card edge is a {target, type} mapping"
+        return 0
+    fi
+    _first=$({ grep -v '^##' <<<"$_raw" || true; } | head -1 | sed 's/^ *! //')
+    warn "Fabric: $_n malformed edge(s) (not {target, type})" \
+         "every fabric reader skips them${_first:+ — e.g. $_first}" \
+         "Run: python3 agents/fabric/lib/edge_shape.py .fabric/components --fix"
+}
+check_fabric_edge_shape
 
 # Design-conformance register (T-3691 items 3 + 5, T-3694)
 # Predicate: lib/design_register.py — the same module fw doctor, /approvals and the
@@ -6321,6 +6479,22 @@ if [ -f "$FRAMEWORK_ROOT/lib/subscriptions.py" ]; then
     done < <(PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" python3 "$FRAMEWORK_ROOT/lib/subscriptions.py" audit 2>&1)
 fi
 
+# MCP egress gate (T-5394, G-140): lists every registered MCP server with the egress-capable
+# tools/rules that cover it and the gate; FAIL when the PreToolUse hook is not wired.
+if [ -f "$FRAMEWORK_ROOT/lib/mcp_egress.py" ]; then
+    while IFS=$'\t' read -r _eg_lvl _eg_msg; do
+        case "$_eg_lvl" in
+            PASS) pass "$_eg_msg" ;;
+            FAIL) fail "$_eg_msg" "policy/mcp-egress.yaml / .claude/settings.json" \
+                       "Read the message: unwired hook -> fw upgrade (consumers) or fw hook-enable --name check-mcp-egress --matcher 'mcp__.*' --event PreToolUse; missing publish-ban rules -> fw upgrade" ;;
+            WARN) warn "$_eg_msg" "lib/mcp_egress.py audit" "Run: bin/fw egress audit" ;;
+            INFO|"") ;;
+            *) warn "MCP egress audit emitted unexpected output: ${_eg_lvl:0:120}" "lib/mcp_egress.py audit" \
+                    "Run: python3 lib/mcp_egress.py audit" ;;
+        esac
+    done < <(PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" python3 "$FRAMEWORK_ROOT/lib/mcp_egress.py" audit 2>&1)
+fi
+
 # Check for commit-msg hook (validates task references)
 if [ -f "$PROJECT_ROOT/.git/hooks/commit-msg" ]; then
     pass "Commit-msg hook installed"
@@ -6391,6 +6565,30 @@ if [ -f "$FRAMEWORK_ROOT/lib/approval_queue_age.py" ]; then
         done <<< "$_aq_rows"
     elif [ "$_aq_rc" -eq 0 ]; then
         pass "No Tier 0 approval request pending over ${_aq_hours:-24}h"
+    fi
+fi
+
+# T-5259 (T-4649 slice 0): project extensions. Every modification of the framework
+# in a project is the project operator's recorded decision (.framework-extensions.yaml).
+# INFO lists the register; WARN: a registered path that does not exist, a
+# .fwvendor-preserve.yaml entry with no decision behind it, a vendored file the
+# vendor stamp shows locally modified with no decision. Silent with nothing to say.
+# FAIL (T-5262): a csrf-exemption refused or missing at Watchtower startup, or
+# whose proving test file does not exist.
+if [ -f "$FRAMEWORK_ROOT/lib/extensions.py" ]; then
+    _ext_rows=$(python3 "$FRAMEWORK_ROOT/lib/extensions.py" --project "$PROJECT_ROOT" audit 2>&1) && _ext_rc=0 || _ext_rc=$?
+    if [ "$_ext_rc" -ne 0 ]; then
+        warn "Project extensions check could not run" \
+             "lib/extensions.py audit exited $_ext_rc: $(printf '%s' "$_ext_rows" | head -1)" \
+             "Run: python3 lib/extensions.py --project . audit"
+    elif [ -n "$_ext_rows" ]; then
+        while IFS=$'\t' read -r _ext_lvl _ext_title _ext_ev _ext_mit; do
+            case "$_ext_lvl" in
+                INFO) info "$_ext_title" ;;
+                WARN) warn "$_ext_title" "$_ext_ev" "$_ext_mit" ;;
+                FAIL) fail "$_ext_title" "$_ext_ev" "$_ext_mit" ;;  # T-5262: csrf-exemption
+            esac
+        done <<< "$_ext_rows"
     fi
 fi
 
@@ -6819,6 +7017,34 @@ PYEOF
     else
         pass "Gaps register: no gaps being watched"
     fi
+
+    # T-5313: risk entries (type: risk) — validate the scoring fields and the
+    # mitigation rule (any score >= 6 on an assessed open risk needs a
+    # mitigation_task in the standing arc 'risk'). lib/risk_register.py.
+    _rr_py="$FRAMEWORK_ROOT/lib/risk_register.py"
+    if [ -f "$_rr_py" ]; then
+        _rr_rc=0
+        _rr_out=$(python3 "$_rr_py" --path "$GAPS_FILE" --root "$PROJECT_ROOT" 2>&1) || _rr_rc=$?
+        _rr_errs=$(grep '^ERROR ' <<<"$_rr_out" || true)
+        _rr_warns=$(grep '^WARN  ' <<<"$_rr_out" || true)
+        _rr_sum=$(tail -1 <<<"$_rr_out")
+        if [ "$_rr_rc" -ne 0 ]; then
+            [ -n "$_rr_errs" ] && echo "$_rr_errs" | sed 's/^/    /'
+            fail "Risk register invalid: $_rr_sum" \
+                 "Risk entries in concerns.yaml carry out-of-range scores, unknown actors or wrong arithmetic" \
+                 "Fix the entries listed above (python3 lib/risk_register.py; template .tasks/templates/risk-matrix.md)"
+        elif [ -n "$_rr_warns" ]; then
+            echo "$_rr_warns" | sed 's/^/    /'
+            # T-5314: one block, three kinds of WARN line from risk_register.py —
+            # score >= 6 with no mitigation_task; mitigation_task not found;
+            # mitigation_task not in the standing arc 'risk'.
+            warn "Risk register: mitigation rule not met (see lines above)" \
+                 "Each risk at score >= 6 needs a mitigation_task, and that task must exist in the standing arc 'risk'" \
+                 "No mitigation_task: file one with arc_id: risk and set mitigation_task: on the risk. Not found: correct the id or file the task. Not in the arc: set arc_id: risk on that task"
+        else
+            pass "Risk register: $_rr_sum"
+        fi
+    fi
 else
     echo -e "  ${CYAN}SKIP${NC}  No concerns register (.context/project/concerns.yaml)"
 fi
@@ -7037,26 +7263,11 @@ else
 fi
 
 # C-002 OE: Check commit-msg hook has research artifact check installed
-#
-# T-371: this was `grep -q PATTERN "$hook" 2>/dev/null` with a single else-branch.
-# A MISSING file and a PRESENT file WITHOUT the pattern both make grep exit
-# non-zero, so both collapsed into one warning whose text — "commit-msg hook
-# missing research artifact check" — asserts the hook exists and lacks a sub-check.
-# When this repo was re-cloned after the T-350 incident and lost every hook, that
-# warning fired 270 times across six days while describing the wrong defect: it
-# reported one absent sub-gate when in fact NO commit-msg gate existed at all,
-# including P-002 task-reference enforcement. A warning that misnames the defect is
-# worse than silence, because it answers the question that would otherwise be asked.
-# Partition is now total and explicit: absent / present-without / present-with.
-if [ ! -f "$PROJECT_ROOT/.git/hooks/commit-msg" ]; then
-    warn "C-002: commit-msg hook ABSENT — no gate at all, not merely missing C-002" \
-         ".git/hooks/commit-msg does not exist, so P-002 task-reference enforcement and the C-002 inception gate are BOTH inactive. Hooks live outside version control, so a clone/re-clone/restore silently drops them." \
-         "Install hooks: fw git install-hooks"
-elif grep -q "inception-research-warnings" "$PROJECT_ROOT/.git/hooks/commit-msg" 2>/dev/null; then
+if grep -q "inception-research-warnings" "$PROJECT_ROOT/.git/hooks/commit-msg" 2>/dev/null; then
     pass "C-002: commit-msg hook has research artifact check"
 else
-    warn "C-002: commit-msg hook present but missing research artifact check" \
-         "Hook at .git/hooks/commit-msg exists (P-002 enforcement active) but doesn't contain the C-002 gate" \
+    warn "C-002: commit-msg hook missing research artifact check" \
+         "Hook at .git/hooks/commit-msg doesn't contain C-002 gate" \
          "Reinstall hooks: fw git install-hooks (or manually add C-002)"
 fi
 
@@ -7509,6 +7720,13 @@ for _rid in $_ctl013_recheck; do
         case " $recent_completed " in *" $_rf "*) ;; *) recent_completed="$recent_completed $_rf" ;; esac
     done
 done
+# T-5268: append-only history, one row per line run or skipped, so an unattended
+# run can be matched to an incident later (.context/audits/verify-queue/history.jsonl,
+# shared with verify-queue). Never fails the audit.
+_ctl013_history() {  # task line outcome reason
+    PROJECT_ROOT="$PROJECT_ROOT" python3 "$FRAMEWORK_ROOT/lib/unattended_verification.py" history \
+        --runner ctl-013 --task "$1" --line "$2" --outcome "$3" --reason "$4" >/dev/null 2>&1 || true
+}
 for task_file in $recent_completed; do
     [ -f "$task_file" ] || continue
     task_id=$({ grep "^id:" "$task_file" 2>/dev/null || true; } | head -1 | sed 's/id: //' | tr -d ' ')
@@ -7551,15 +7769,24 @@ for task_file in $recent_completed; do
         cmd_fail=0
         cmd_skipped=0
         cmd_isolated_pass=0
+        _skip_reasons=()
         for cmd in "${verify_cmds[@]}"; do
-            # T-1870/L-391: a verification line that invokes `bin/fw audit`
-            # (or `fw audit`) cannot run during CTL-013 — we're already inside
-            # the audit lock, so the nested call exits "Another audit is
-            # already running" and any downstream grep fails. Skip rather
-            # than report a false positive. Safe pattern in such tasks:
-            # grep the most recent saved audit YAML instead.
-            if echo "$cmd" | grep -qE '(\bbin/)?fw +audit\b'; then
+            # T-5268: one predicate decides, for both unattended rails (this one
+            # and verify-queue / CTL-013b), whether a stored line may run outside
+            # its close: lib/unattended_verification.py. It refuses a nested-audit
+            # invocation (`fw audit`, T-1870/L-391 — we hold the audit lock, so the nested
+            # call always fails), destructive and outward-facing lines, HTTP
+            # writes, process control (kill/pkill/systemctl stop, 0506 P25), and
+            # any line the author marked `# needs: fixture`. A skip is counted
+            # as skipped, never as a pass. If the predicate cannot run, the line
+            # is skipped too (fail closed: this runs unattended on a live host).
+            _uv_rc=0
+            _uv_why=$(python3 "$FRAMEWORK_ROOT/lib/unattended_verification.py" check "$cmd" 2>/dev/null) || _uv_rc=$?
+            if [ "$_uv_rc" -ne 0 ]; then
+                [ "$_uv_rc" -eq 3 ] || _uv_why="unattended-run predicate unavailable (rc=$_uv_rc)"
                 cmd_skipped=$((cmd_skipped + 1))
+                _skip_reasons+=("$_uv_why")
+                _ctl013_history "$task_id" "$cmd" skipped "$_uv_why"
                 continue
             fi
             if [ -n "${FW_AUDIT_VERIFY_DEBUG:-}" ]; then
@@ -7587,6 +7814,11 @@ for task_file in $recent_completed; do
                     # parent-shell coupling); brace-group sidesteps it.
                     _eval_rc=0
                     { eval "$cmd"; } >"$_aud_out" 2>&1 || _eval_rc=$?
+                fi
+                if [ "$_eval_rc" -eq 0 ]; then
+                    _ctl013_history "$task_id" "$cmd" pass ""
+                else
+                    _ctl013_history "$task_id" "$cmd" fail "rc=$_eval_rc"
                 fi
                 if [ "$_eval_rc" -eq 0 ]; then
                     cmd_pass=$((cmd_pass + 1))
@@ -7620,8 +7852,10 @@ for task_file in $recent_completed; do
                     fi
                 fi
                 if [ "$_eval_rc" -eq 0 ]; then
+                    _ctl013_history "$task_id" "$cmd" pass ""
                     cmd_pass=$((cmd_pass + 1))
                 else
+                    _ctl013_history "$task_id" "$cmd" fail "rc=$_eval_rc"
                     cmd_fail=$((cmd_fail + 1))
                     # T-1395: FW_AUDIT_VERIFY_DEBUG=1 dumps captured output (T-1475).
                 fi
@@ -7629,14 +7863,25 @@ for task_file in $recent_completed; do
         done
         if [ "$cmd_fail" -eq 0 ]; then
             _notes=""
-            [ "$cmd_skipped" -gt 0 ] && _notes="${_notes}${_notes:+, }$cmd_skipped skipped — nested-audit invocation"
+            if [ "$cmd_skipped" -gt 0 ]; then
+                # One note per distinct reason, with its count (T-5268).
+                _skip_summary=$(printf '%s\n' "${_skip_reasons[@]}" | sort | uniq -c | \
+                    awk '{n=$1; $1=""; sub(/^ /,""); printf "%s%s skipped — %s", (NR>1?", ":""), n, $0}')
+                _notes="${_notes}${_notes:+, }${_skip_summary}"
+            fi
             [ "$cmd_isolated_pass" -gt 0 ] && _notes="${_notes}${_notes:+, }$cmd_isolated_pass passed only in isolation — OBS-022 bats env-contam"
-            if [ -n "$_notes" ]; then
+            if [ "$cmd_pass" -eq 0 ] && [ "$cmd_skipped" -gt 0 ]; then
+                # T-5268: nothing ran, so nothing was verified. A skip that reads as a
+                # PASS is the vacuous-green class (verify_queue.py UNSAFE note).
+                info "CTL-013: $task_id not re-run unattended — every line skipped ($_notes)"
+                _ctl013_results+=("$task_id SKIPPED")
+            elif [ -n "$_notes" ]; then
                 pass "CTL-013: $task_id verification re-run: $cmd_pass/$((cmd_pass + cmd_fail)) pass ($_notes)"
+                _ctl013_results+=("$task_id PASS")
             else
                 pass "CTL-013: $task_id verification re-run: $cmd_pass/$((cmd_pass + cmd_fail)) pass"
+                _ctl013_results+=("$task_id PASS")
             fi
-            _ctl013_results+=("$task_id PASS")
         else
             warn "CTL-013: $task_id verification re-run: $cmd_fail command(s) failing" \
                  "Verification commands that passed at completion now fail" \
@@ -7707,6 +7952,15 @@ except Exception: print(-1)" 2>/dev/null || echo -1)
     vq_checked=$(echo "$vq_json" | python3 -c "import json,sys
 try: print(json.load(sys.stdin).get('checked', 0))
 except Exception: print(0)" 2>/dev/null || echo 0)
+    # T-5268: name each line the shared predicate refused (INFO, never a pass).
+    while IFS= read -r _vq_skip; do
+        [ -n "$_vq_skip" ] && info "CTL-013b: $_vq_skip"
+    done < <(echo "$vq_json" | python3 -c "import json,sys
+try: d=json.load(sys.stdin)
+except Exception: sys.exit(0)
+for r in d.get('results', []):
+    for s in r.get('skips', []):
+        print(f\"{r['task']} line skipped ({s['why']}): {s['line'][:100]}\")" 2>/dev/null || true)
     if [ "$vq_red" = "-1" ]; then
         info "CTL-013b: review-queue verification re-run produced no verdict (skipped)"
     elif [ "$vq_red" = "0" ]; then
@@ -8031,7 +8285,7 @@ PYEOF
     _um_cli="$FRAMEWORK_ROOT/lib/unclosable_misfiled.py"
     if [ -f "$_um_cli" ] && [ -d "$PROJECT_ROOT/.tasks/active" ]; then
         _um_facts=$(PROJECT_ROOT="$PROJECT_ROOT" PYTHONPATH="$FRAMEWORK_ROOT" \
-                    python3 -m lib.unclosable_misfiled scan --facts 2>/dev/null || true)
+                    python3 "$FRAMEWORK_ROOT/lib/run_module.py" lib.unclosable_misfiled scan --facts 2>/dev/null || true)
         if [ -n "$_um_facts" ]; then
             IFS=$'\t' read -r _um_count _um_ids <<< "$_um_facts"
             if [ "${_um_count:-0}" -gt 0 ] 2>/dev/null; then
@@ -8136,53 +8390,19 @@ fi
 
 # D2: Human Review Queue Aging (Score 20) (T-955: uses single-pass scan)
 # T-373: Tasks awaiting human review are NORMAL. Only escalate when forgotten (>30 days).
-# T-534: details are accumulated PER TIER. They were previously appended to one shared
-# `d2_details` from both the >=720h and >=336h branches, while the fail message printed the
-# fail-tier COUNT against that shared list — so the line read
-#   "2 task(s) waiting >30d: T-093(41d) T-178(36d) T-308(17d) T-310(17d) T-325(14d)"
-# naming three tasks that do not satisfy the threshold it states. PL-159: a bar stated in a
-# message string is not a bar the instrument holds. The defect is invisible unless BOTH tiers
-# are populated, which is why it survived — with only one tier live the shared list happens to
-# equal that tier's list.
-# T-656: the queue is split by WHAT IT IS WAITING FOR, not only by how long.
-# Until now D2 was built from age alone, so a task the human had fully signed off counted
-# identically to one they had not opened. Measured 2026-08-31: T-093 (57d, 7/7 ticked) and
-# T-178 (51d, 6/6 ticked) were half of the >30d FAIL and neither was waiting on judgement.
-# Both groups stay in the message — dropping the signed-off ones would quiet the control by
-# losing the work it found. What changes is that they are named as a different KIND of
-# outstanding, with the command that actually clears them.
 d2_info=0
 d2_warn=0
 d2_fail=0
-d2_fail_details=""
-d2_warn_details=""
-d2_fail_flip=0
-d2_warn_flip=0
-d2_fail_flip_details=""
-d2_warn_flip_details=""
+d2_details=""
 if [ -n "$ACTIVE_SCAN" ]; then
-    while IFS='|' read -r t_id age_hours age_days unticked; do
+    while IFS='|' read -r t_id age_hours age_days; do
         [ -z "$t_id" ] && continue
-        # `unticked` is absent on a scan predating T-656; treat that as "unknown", which
-        # sorts into the judgement group — the conservative side, because over-reporting a
-        # decision as pending costs a glance and under-reporting one costs the decision.
-        [ -z "$unticked" ] && unticked=1
         if [ "$age_hours" -ge 720 ]; then
-            if [ "$unticked" -eq 0 ]; then
-                d2_fail_flip=$((d2_fail_flip + 1))
-                d2_fail_flip_details="$d2_fail_flip_details $t_id(${age_days}d)"
-            else
-                d2_fail=$((d2_fail + 1))
-                d2_fail_details="$d2_fail_details $t_id(${age_days}d)"
-            fi
+            d2_fail=$((d2_fail + 1))
+            d2_details="$d2_details $t_id(${age_days}d)"
         elif [ "$age_hours" -ge 336 ]; then
-            if [ "$unticked" -eq 0 ]; then
-                d2_warn_flip=$((d2_warn_flip + 1))
-                d2_warn_flip_details="$d2_warn_flip_details $t_id(${age_days}d)"
-            else
-                d2_warn=$((d2_warn + 1))
-                d2_warn_details="$d2_warn_details $t_id(${age_days}d)"
-            fi
+            d2_warn=$((d2_warn + 1))
+            d2_details="$d2_details $t_id(${age_days}d)"
         else
             d2_info=$((d2_info + 1))
         fi
@@ -8190,44 +8410,20 @@ if [ -n "$ACTIVE_SCAN" ]; then
 import sys, json
 data = json.load(sys.stdin)
 for item in data['review_queue']['tasks']:
-    print(f\"{item['id']}|{item['age_hours']}|{item['age_days']}|{item.get('unticked', '')}\")
+    print(f\"{item['id']}|{item['age_hours']}|{item['age_days']}\")
 " 2>/dev/null)
 fi
 
 # shellcheck disable=SC2034 # d2_total available for debug/summary
-d2_total=$((d2_info + d2_warn + d2_fail + d2_warn_flip + d2_fail_flip))
-# T-656: the remediation differs per group, so it is composed rather than fixed. Sending
-# someone to `fw task verify` about a task with nothing unchecked is what the old line did
-# — it lists unchecked Human ACs, of which those tasks have none — and it is a large part
-# of why two of them sat for 51 and 57 days looking like they needed something.
-d2_remedy="Review with: fw task verify (lists unchecked Human ACs)"
-if [ "$((d2_fail_flip + d2_warn_flip))" -gt 0 ]; then
-    d2_remedy="$d2_remedy. The signed-off ones need no review at all — close them: fw task update T-XXX --status work-completed (or fw task archive-eligible for all of them)"
-fi
-if [ "$d2_fail" -gt 0 ] || [ "$d2_fail_flip" -gt 0 ]; then
-    # T-534: the >14d tier is appended with its OWN count and label rather than merged into
-    # the >30d list. Dropping it would "fix" the count/list mismatch by hiding a real queue,
-    # so the aging tier stays visible — just under the predicate it actually satisfies.
-    # T-656: same principle one axis over — the signed-off group is named, not merged and
-    # not dropped.
-    d2_msg="D2: Human review queue — $((d2_fail + d2_fail_flip)) task(s) waiting >30d"
-    [ "$d2_fail" -gt 0 ] && d2_msg="$d2_msg: $d2_fail awaiting judgement:$d2_fail_details"
-    [ "$d2_fail_flip" -gt 0 ] && d2_msg="$d2_msg; $d2_fail_flip signed off, awaiting only the status flip:$d2_fail_flip_details"
-    if [ "$((d2_warn + d2_warn_flip))" -gt 0 ]; then
-        d2_msg="$d2_msg; $((d2_warn + d2_warn_flip)) waiting >14d"
-        [ "$d2_warn" -gt 0 ] && d2_msg="$d2_msg:$d2_warn_details"
-        [ "$d2_warn_flip" -gt 0 ] && d2_msg="$d2_msg (of which $d2_warn_flip signed off:$d2_warn_flip_details)"
-    fi
-    fail "$d2_msg" \
+d2_total=$((d2_info + d2_warn + d2_fail))
+if [ "$d2_fail" -gt 0 ]; then
+    fail "D2: Human review queue — $d2_fail task(s) waiting >30d:$d2_details" \
          "Tasks may be forgotten" \
-         "$d2_remedy"
-elif [ "$((d2_warn + d2_warn_flip))" -gt 0 ]; then
-    d2_msg="D2: Human review queue — $((d2_warn + d2_warn_flip)) task(s) waiting >14d"
-    [ "$d2_warn" -gt 0 ] && d2_msg="$d2_msg: $d2_warn awaiting judgement:$d2_warn_details"
-    [ "$d2_warn_flip" -gt 0 ] && d2_msg="$d2_msg; $d2_warn_flip signed off, awaiting only the status flip:$d2_warn_flip_details"
-    warn "$d2_msg" \
+         "Review with: fw task verify (lists unchecked Human ACs)"
+elif [ "$d2_warn" -gt 0 ]; then
+    warn "D2: Human review queue — $d2_warn task(s) waiting >14d:$d2_details" \
          "Aging review items" \
-         "$d2_remedy"
+         "Review with: fw task verify"
 elif [ "$d2_info" -gt 0 ]; then
     pass "D2: Human review queue — $d2_info task(s) awaiting human action (normal)"
 else
@@ -8944,59 +9140,9 @@ esac
 
 # D6: Completion Velocity Trends (Score 15, T-248)
 # Detect sustained drops in task completion rate (7-day rolling average)
-d6_result=$(python3 << 'D6EOF'
-import yaml, glob, os, re
-from datetime import datetime, timedelta, timezone
-from collections import Counter
-
-PROJECT_ROOT = os.environ.get("PROJECT_ROOT", ".")
-TASKS_DIR = os.path.join(PROJECT_ROOT, ".tasks", "completed")
-
-def parse_frontmatter(path):
-    try:
-        content = open(path).read()
-        m = re.match(r'^---\n(.*?)\n---', content, re.DOTALL)
-        if m:
-            return yaml.safe_load(m.group(1)) or {}
-    except Exception:
-        pass
-    return {}
-
-now = datetime.now(timezone.utc)
-cutoff = now - timedelta(days=14)
-
-# Count completions per day (last 14 days)
-daily = Counter()
-for f in glob.glob(os.path.join(TASKS_DIR, "T-*.md")):
-    fm = parse_frontmatter(f)
-    finished = fm.get("date_finished")
-    if not finished:
-        continue
-    try:
-        ts = datetime.fromisoformat(str(finished).replace("Z", "+00:00"))
-        if ts.tzinfo is None:
-            ts = ts.replace(tzinfo=timezone.utc)
-        if ts >= cutoff:
-            day_key = ts.strftime("%Y-%m-%d")
-            daily[day_key] = daily.get(day_key, 0) + 1
-    except (ValueError, TypeError):
-        pass
-
-if len(daily) < 4:
-    print("PASS insufficient_data")
-else:
-    # Compare last 3 days vs previous 7 days
-    dates = sorted(daily.keys())
-    recent = [daily.get((now - timedelta(days=i)).strftime("%Y-%m-%d"), 0) for i in range(3)]
-    earlier = [daily.get((now - timedelta(days=i)).strftime("%Y-%m-%d"), 0) for i in range(3, 10)]
-    recent_avg = sum(recent) / max(len(recent), 1)
-    earlier_avg = sum(earlier) / max(len(earlier), 1)
-    if earlier_avg > 0 and recent_avg < earlier_avg * 0.3:
-        print(f"WARN drop recent_avg={recent_avg:.1f} vs earlier_avg={earlier_avg:.1f}")
-    else:
-        print(f"PASS recent={recent_avg:.1f} earlier={earlier_avg:.1f}")
-D6EOF
-)
+# T-5421 (050 item 2): computed in lib/completion_velocity.py, which also counts
+# partial-complete tasks (work-completed, still in active/ awaiting human review).
+d6_result=$(python3 "$FRAMEWORK_ROOT/lib/completion_velocity.py" "$PROJECT_ROOT" 2>/dev/null || echo "PASS could_not_compute")
 d6_level=$(echo "$d6_result" | awk '{print $1}')
 case "$d6_level" in
     WARN)
@@ -9468,17 +9614,14 @@ else
         pass "Orchestrator-arc MCP scan: $ORCH_STATUS — $ORCH_GATED/$ORCH_TOTAL tools gated"
     else
         if [ "$ORCH_EXIT_CAPTURED" = "1" ]; then
-            ORCH_WARNS=$(awk '/^warnings:/{flag=1; next} /^errors:/{flag=0} flag' "$ORCH_LATEST" 2>/dev/null | head -1 | sed 's/^- //')
-            # T-1649: tag-format drift uses a different remediation path than baseline drift.
-            if echo "$ORCH_WARNS" | grep -q "TAG-FORMAT-DRIFT"; then
-                warn "Orchestrator-arc tag-format drift: live sessions carry non-canonical prefixes" \
-                     "${ORCH_WARNS:-see $ORCH_LATEST}" \
-                     "Fix at source: update spawn callers (see /orchestrator) or add validator (T-1649 cross-repo half)"
-            else
-                warn "Orchestrator-arc MCP scan: drift detected" \
-                     "${ORCH_WARNS:-see $ORCH_LATEST}" \
-                     "Update .context/audits/orchestrator-mcp-baseline.yaml or investigate ratchet/new-tool"
-            fi
+            # T-5423 (050 item 5): one WARN per warning class, each with its own
+            # evidence. The list is YAML with wrapped entries; `awk | head -1` took a
+            # fragment of the first entry and paired the tag-format title (T-1649)
+            # with tool-classification evidence.
+            while IFS=$'\t' read -r _ow_title _ow_evidence _ow_fix; do
+                [ -n "$_ow_title" ] || continue
+                warn "$_ow_title" "$_ow_evidence" "$_ow_fix"
+            done < <(python3 "$FRAMEWORK_ROOT/lib/orchestrator_warnings.py" "$ORCH_LATEST" 2>/dev/null)
         elif [ "$ORCH_EXIT_CAPTURED" = "2" ]; then
             ORCH_ERRS=$(awk '/^errors:/{flag=1; next} /^[a-z]/{flag=0} flag' "$ORCH_LATEST" 2>/dev/null | head -1 | sed 's/^- //')
             fail "Orchestrator-arc MCP scan: regression — gated tool lost its check_task_governance" \
@@ -9758,6 +9901,26 @@ PY
     done
     # T-3507: the pre-loop membership index is scratch state for this section only.
     rm -f "$ARC_MEMBERSHIP_MAP"
+
+    # T-5517 (G-141): close-ready arcs (the /approvals predicate) with no CLOSE /
+    # KEEP-OPEN recommendation are kept off every operator surface, so they are the
+    # agent's work and are listed here. A failure to compute is a WARN, not silence.
+    _aco_out=$(PROJECT_ROOT="$PROJECT_ROOT" timeout 180 python3 "$FRAMEWORK_ROOT/lib/arc_close_recommendation.py" owed 2>&1)
+    _aco_rc=$?
+    if [ "$_aco_rc" -ne 0 ]; then
+        warn "Close-recommendation check for close-ready arcs could not run (exit $_aco_rc)" \
+             "$(printf '%s' "$_aco_out" | tail -1)" \
+             "Run: python3 lib/arc_close_recommendation.py owed"
+    elif [ -n "$_aco_out" ]; then
+        while IFS= read -r _aco_line; do
+            [ -n "$_aco_line" ] || continue
+            warn "$_aco_line" \
+                 "The arc is not shown to the operator (/approvals, fw operator pending) until the agent's close recommendation exists" \
+                 "Write **Recommendation:** CLOSE or KEEP-OPEN with Rationale and Evidence (the demo) in that task's ## Recommendation section"
+        done <<< "$_aco_out"
+    else
+        pass "Every close-ready arc has a close recommendation (T-5517)"
+    fi
 fi
 
 echo ""
@@ -9832,73 +9995,11 @@ else
     fi
 fi
 
-# T-677: A PARTIAL RUN MUST NOT CLOBBER A FULLER RECORD FOR THE SAME DAY.
-#
-# Both the pre-push hook (`--section structure`) and a full `fw audit` wrote
-# $AUDITS_DIR/<date>.yaml, so whichever ran last won. Measured on this project:
-# 08-23..08-29 = 23 findings each, 09-01..09-03 = 26 each, a hand-run full audit =
-# 192. Thirteen of fourteen days of "audit history" held ONLY the structure section.
-#
-# The damage is not the lost file, it is the TREND CORPUS. Trend analysis reads these
-# records, so it could only ever surface structure-section items — which is precisely
-# what it surfaced (fabric, gaps, release lag) and precisely what it never surfaced:
-# CTL-012 fired for 13 consecutive days and was never once promoted as a repeated
-# issue, because it was never in the corpus at all.
-#
-# The evidence needed to prevent this was ALREADY IN EVERY RECORD as `sections:
-# "structure"`, for fourteen days, and nothing read it.
-AUDIT_SECTIONS_LABEL="${SECTIONS:-all}"
-if [ -z "$OUTPUT_DIR" ]; then
-    AUDIT_FILE=$(python3 - "$AUDIT_FILE" "$AUDIT_SECTIONS_LABEL" <<'SECTION_GUARD_EOF'
-import os, re, sys
-
-path, incoming = sys.argv[1], sys.argv[2]
-
-
-def parse(label):
-    """None means 'all sections' — a full run, superset of every partial."""
-    if label == "all":
-        return None
-    return set(x for x in label.split(",") if x)
-
-
-new = parse(incoming)
-if new is not None and os.path.exists(path):
-    old = None
-    with open(path) as fh:
-        for line in fh:
-            m = re.match(r'^sections:\s*"?([^"\n]*)"?\s*$', line)
-            if m:
-                old = parse(m.group(1))
-                break
-            # `sections:` is emitted before these; reaching one means the record
-            # has no key, which (pre-T-677) is how a full run recorded itself.
-            if line.startswith(("summary:", "findings:")):
-                break
-    # Demote when the existing record covers strictly more than this run does.
-    if old is None or new < old:
-        slug = re.sub(r"[^a-z0-9]+", "-", incoming.lower()).strip("-")
-        path = "%s-%s.yaml" % (path[:-5], slug)
-print(path)
-SECTION_GUARD_EOF
-)
-    case "$AUDIT_FILE" in
-        *"$AUDIT_DATE-"*)
-            echo "Note: $AUDIT_DATE already holds a record covering more sections than" >&2
-            echo "      this run; writing alongside it rather than replacing it (T-677)." >&2
-            ;;
-    esac
-fi
-
 # Build YAML content
 {
     echo "# Audit Results - $AUDIT_DATETIME"
     echo "timestamp: $AUDIT_TIMESTAMP"
-    # T-677: emitted ALWAYS, "all" for a full run. Encoding full coverage as the
-    # ABSENCE of the key made a record unable to distinguish "covered everything"
-    # from "didn't say" — the same absence-as-meaning defect as T-675's unmeasured
-    # `ok`. A record that cannot state its own scope cannot be trended honestly.
-    echo "sections: \"$AUDIT_SECTIONS_LABEL\""
+    [ -n "$SECTIONS" ] && echo "sections: \"$SECTIONS\""
     echo "summary:"
     echo "  pass: $PASS_COUNT"
     echo "  warn: $WARN_COUNT"
@@ -10008,83 +10109,24 @@ else
     # Count how many times each warning/failure has appeared (temp file, POSIX-safe — no declare -A)
     ISSUE_COUNTS_FILE=$(mktemp)
 
-    # T-677: count each check at most once per DATE, not once per FILE.
-    #
-    # A date may now hold more than one record (a full audit plus a partial that was
-    # written alongside it rather than clobbering it). Without this, a check present
-    # in both would count twice for one day — the recurrence counter would be
-    # inflated by the very fix that stopped the records being destroyed, and "3+
-    # times" would stop meaning "3+ days".
-    _DATE_KEYED=$(mktemp)
+    # T-5436: one grep + awk per audit file. The old loop forked two seds for every
+    # WARN/FAIL check line of every audit in the window (~490 files, ~70 s of every
+    # audit, the pre-push one included). Same selection, same stripping.
     for audit_file in "${past_audits[@]}"; do
-        _adate=$(basename "$audit_file" .yaml)
-        _adate="${_adate:0:10}"
-        while IFS= read -r line; do
-            if [[ "$line" =~ ^[[:space:]]+check:[[:space:]]* ]]; then
-                check_name=$(echo "$line" | sed 's/.*check: "//' | sed 's/"$//')
-                printf '%s\t%s\n' "$_adate" "$check_name" >> "$_DATE_KEYED"
-            fi
-        done < <(grep -A1 "level: WARN\|level: FAIL" "$audit_file" 2>/dev/null)
-    done
-    # sort -u collapses (date, check) duplicates; the date is then dropped so the
-    # downstream counter still counts occurrences — now one per day at most.
-    sort -u "$_DATE_KEYED" 2>/dev/null | cut -f2- >> "$ISSUE_COUNTS_FILE"
-    rm -f "$_DATE_KEYED"
+        grep -A1 "level: WARN\|level: FAIL" "$audit_file" 2>/dev/null \
+            | awk '/^[[:space:]]+check:/ { sub(/.*check: "/, ""); sub(/"$/, ""); print }'
+    done >> "$ISSUE_COUNTS_FILE"
 
     # Find repeated issues (appeared 3+ times)
-    #
-    # T-535: the aggregation KEY is separated from the RENDERED reading. Previously both were the
-    # verbatim check string, so any check embedding its own measurement minted a fresh key every
-    # run and could never aggregate. Measured on this project's real 9-audit window: the fabric
-    # edges warn was present in 9 of 9 audits and the coverage warn in 7 of 9, yet only ONE line
-    # was ever promoted — "Fabric: 36/40 cards have no edges" — and only because that reading
-    # held still on 08-12/13/14. The detector fired on STASIS while labelled recurrence, and was
-    # least sensitive exactly when a problem was progressing. Same family as PL-222/G-015: there a
-    # moving quantity is baked into a metric, here into an IDENTITY KEY.
-    #
-    # Normalisation preserves identifier tokens ([A-Za-z]{1,6}-[0-9]+) and folds only free-standing
-    # numbers. That distinction is load-bearing, not decorative: a naive s/[0-9]+/N/ collapses
-    # "CTL-028: ..." and "CTL-029: ..." — two different controls — into one key, which would
-    # manufacture a recurrence across unrelated checks. Verified against the 703-file cron corpus:
-    # under this rule CTL-028 and CTL-029 stay distinct, and every collapse that does occur is one
-    # check varying only in its own reading.
-    #
-    # The rendered line shows the MOST RECENT concrete reading, not the normalised key — an
-    # operator is better served by "Fabric: 37/56 cards have no edges" than by "Fabric: N/N".
     repeated_issues=()
     if [ -s "$ISSUE_COUNTS_FILE" ]; then
-        while IFS=$'\t' read -r count check; do
-            [ -z "$count" ] && continue
-            repeated_issues+=("$check ($count times)")
-        done < <(python3 - "$ISSUE_COUNTS_FILE" <<'TRENDPY'
-import re, sys, collections
-
-# Identifier tokens are protected via a DIGIT-FREE placeholder. A placeholder containing digits
-# is itself eaten by the digit pass below — that bug produced a key of " N :  N " during
-# development and made the conservative rule look like the over-merge it exists to prevent.
-IDENT = re.compile(r'\b[A-Za-z]{1,6}-\d+\b')
-
-def key(s):
-    holes = []
-    t = IDENT.sub(lambda m: (holes.append(m.group(0)), '\x00')[1], s)
-    t = re.sub(r'\d+', 'N', t)
-    it = iter(holes)
-    return re.sub('\x00', lambda m: next(it), t)
-
-counts, latest = collections.Counter(), {}
-with open(sys.argv[1], encoding='utf-8', errors='replace') as fh:
-    for line in fh:                      # file order is glob order, i.e. chronological
-        line = line.rstrip('\n')
-        if not line:
-            continue
-        k = key(line)
-        counts[k] += 1
-        latest[k] = line                 # last write wins => most recent reading
-for k, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
-    if n >= 3:
-        print("%d\t%s" % (n, latest[k]))
-TRENDPY
-        )
+        while IFS= read -r count_line; do
+            count=$(echo "$count_line" | awk '{print $1}')
+            check=$(echo "$count_line" | cut -d' ' -f2-)
+            if [ "$count" -ge 3 ] 2>/dev/null; then
+                repeated_issues+=("$check ($count times)")
+            fi
+        done < <(sort "$ISSUE_COUNTS_FILE" | uniq -c | sort -rn)
     fi
     rm -f "$ISSUE_COUNTS_FILE"
 
@@ -10095,31 +10137,14 @@ TRENDPY
         done
         echo ""
         echo -e "${CYAN}Consider creating a practice to address these recurring issues.${NC}"
-        echo "Run: fw context add-learning \"description\" --task T-XXX"
+        echo "Run: $(_emit_user_command "context add-learning \"description\" --task T-XXX")"
     else
         echo -e "${GREEN}No repeated issues in last ${TREND_WINDOW_DAYS} days (across ${#past_audits[@]} audits).${NC}"
     fi
 
     # Show trend summary
     echo ""
-    # T-677: state the corpus composition. "13 audit(s) in last 14 days" was true and
-    # misleading at the same time — 12 of those 13 were structure-only, so no
-    # compliance check could ever appear in a trend. A count of records is not a
-    # statement of coverage, and this line was read as one.
-    _full=0; _partial=0
-    for _af in "${past_audits[@]}"; do
-        if grep -q '^sections: "all"' "$_af" 2>/dev/null || ! grep -q '^sections:' "$_af" 2>/dev/null; then
-            _full=$((_full + 1))
-        else
-            _partial=$((_partial + 1))
-        fi
-    done
-    _dates=$(for _af in "${past_audits[@]}"; do basename "$_af" .yaml | cut -c1-10; done | sort -u | wc -l)
-    echo "Audit history: ${#past_audits[@]} audit(s) across ${_dates} day(s) in last ${TREND_WINDOW_DAYS} days + today"
-    if [ "$_partial" -gt 0 ]; then
-        echo "  Coverage: ${_full} full, ${_partial} partial (section-scoped). Trends can only"
-        echo "  surface a check that was actually RUN in the records above (T-677)."
-    fi
+    echo "Audit history: ${#past_audits[@]} audit(s) in last ${TREND_WINDOW_DAYS} days + today"
 fi
 
 echo ""

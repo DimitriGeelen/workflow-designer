@@ -114,7 +114,7 @@ for ((k = 0; k < N; k++)); do
         task_rule_name "$name" || exit 1
         task_rule_fields "$name" "$wtype" "$horizon" "$owner" || exit 1
         if [ "$wtype" = "inception" ]; then
-            echo "inception tasks are refused in a batch — file them with fw inception start (they need a recommendation)"
+            echo "inception tasks are refused in a batch — file them with $(_emit_user_command "inception start") (they need a recommendation)"
             exit 1
         fi
         # T-2543/T-2577: gated writers' origin rule, same as create-task.
@@ -172,6 +172,10 @@ for _p in "${_written[@]+"${_written[@]}"}"; do
     [[ "$_b" =~ ^(T-[0-9]+) ]] && _created+=("${BASH_REMATCH[1]}")
 done
 [ "${#_created[@]}" -eq 0 ] || fw_id_ledger_created "${_created[@]}"
+
+# T-5391: same as create-task — an outside-contributor task links the PR workflow map.
+source "$FRAMEWORK_ROOT/lib/workflow-map-link.sh"
+for _p in "${_written[@]+"${_written[@]}"}"; do fw_link_workflow_map "$_p"; done
 
 if [ "$_wrc" != "0" ]; then
     echo "create-batch: write failed after ${#_written[@]} of $N file(s); the rest of the reservation is unused — fw task id reconcile reports it" >&2

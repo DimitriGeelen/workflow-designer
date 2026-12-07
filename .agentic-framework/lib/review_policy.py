@@ -105,13 +105,88 @@ def impact(fm: dict, bodies: list[str]) -> dict:
     if len(comps) >= 3:
         medium.append(f"components={len(comps)}")
     tier = "high" if high else "medium" if medium else "low"
+    # T-5364: CONTRIBUTING.md "Pull Request Process" step 6 - a change from outside is
+    # reviewed one risk level higher than the same change made internally. Declared at
+    # intake as the task tag `outside-contributor`.
+    inputs["outside_contributor"] = "outside-contributor" in tags
+    if inputs["outside_contributor"]:
+        reason = "outside contributor (CONTRIBUTING step 6): one level higher"
+        if tier == "low":
+            tier, medium = "medium", medium + [reason]
+        else:
+            tier, high = "high", high + [reason]
+        # T-5581 (SI-8): an outside change to a protected path is rated high, and every protected
+        # path is named. The paths are the pull request's changed files (frontmatter `pr_paths:`,
+        # from `python3 lib/protected_paths.py check --base B --head H`) plus its components.
+        # A `pr_paths:` value that is not a list of paths cannot be classified, so it counts as
+        # protected (fail closed). Absent `pr_paths:` leaves the T-5364 rating unchanged.
+        prot = _protected_reasons(fm)
+        inputs["protected_paths"] = prot
+        if prot:
+            listed = ", ".join(prot[:10]) + (f" (+{len(prot) - 10} more)" if len(prot) > 10 else "")
+            tier, high = "high", high + [f"protected paths (SI-8): {listed}"]
     return {"tier": tier, "inputs": inputs, "reasons": high if high else medium}
+
+
+def _protected_paths_module():
+    """lib/protected_paths.py, loaded from beside this file: review_policy is imported both as
+    `lib.review_policy` and with lib/ on sys.path, and the list must load either way. A missing
+    module raises; it never silently skips the SI-8 rating."""
+    import importlib.util
+    import sys
+
+    mod = sys.modules.get("protected_paths") or sys.modules.get("lib.protected_paths")
+    if mod is not None:
+        return mod
+    spec = importlib.util.spec_from_file_location(
+        "protected_paths", Path(__file__).resolve().parent / "protected_paths.py")
+    if spec is None or spec.loader is None:
+        raise ImportError("lib/protected_paths.py not found: the SI-8 rating cannot run")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    sys.modules["protected_paths"] = mod
+    return mod
+
+
+def _protected_reasons(fm: dict) -> list[str]:
+    """Protected paths among an outside task's `pr_paths:` and components, as 'path (reason)'."""
+    pp = _protected_paths_module()
+    pr =fm.get("pr_paths") if "pr_paths" in fm else []
+    pr = [] if pr is None else pr
+    comps = fm.get("components") or []
+    comps = comps if isinstance(comps, list) else [comps]
+    if not isinstance(pr, list):
+        report = pp.assess(pr)
+    else:
+        report = pp.assess(list(pr) + [str(c) for c in comps if "/" in str(c) or "." in str(c)])
+    return [f"{i['path']} ({i['reason']})" for i in report["protected"]]
 
 
 def required_rung(fm: dict, bodies: list[str]) -> tuple[int, str]:
     """(rung, reason) IW-7 demands for these criteria of a task with frontmatter `fm`."""
     imp = impact(fm, bodies)
-    return TIER_RUNG[imp["tier"]], "; ".join(imp["reasons"]) if imp["reasons"] else "default"
+    rung = TIER_RUNG[imp["tier"]]
+    reasons = list(imp["reasons"]) or ["default"]
+    # T-5369: frontmatter `review_rung_min: 1|3|5` is an operator-declared floor. It can only
+    # raise the rung (more independent reviewers is always safe); it never lowers it.
+    declared = (fm or {}).get("review_rung_min")
+    if declared is not None:
+        floor = _declared_rung(declared)
+        if floor is None:
+            reasons.append(f"review_rung_min: {declared!r} ignored (must be 1, 3 or 5)")
+        elif floor > rung:
+            rung = floor
+            reasons.append(f"review_rung_min: {floor} (declared)")
+    return rung, "; ".join(reasons)
+
+
+def _declared_rung(v) -> int | None:
+    """1, 3 or 5 from an int or numeric string; None for anything else (bools included)."""
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, str) and v.strip().isdigit():
+        v = int(v.strip())
+    return v if isinstance(v, int) and v in (1, 3, 5) else None
 
 
 def rung_label(rung: int, seat: str = "") -> str:

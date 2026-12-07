@@ -76,9 +76,12 @@ def _commit_decision(task_id: str, project: Path) -> dict | None:
             "source": ("via " + via.group(1)) if via else "decision commit"}
 
 
-def inception_decision(path: Path, project: Path = PROJECT) -> dict | None:
-    """Decision record for an inception task file, or None when still undecided."""
-    text = path.read_text(encoding="utf-8", errors="replace")
+def inception_decision(path: Path, project: Path = PROJECT, text: str | None = None) -> dict | None:
+    """Decision record for an inception task file, or None when still undecided.
+    ``text``: the file's content when the caller already read it (T-5478: one read per file,
+    so a file closed mid-scan cannot vanish between two reads)."""
+    if text is None:
+        text = path.read_text(encoding="utf-8", errors="replace")
     d = _file_decision(text)
     if d:
         commit = _commit_decision(_fm(text).get("id", ""), project)
@@ -136,14 +139,26 @@ def _active_tasks() -> list[Path]:
     return sorted((PROJECT / ".tasks" / "active").glob("T-*.md"))
 
 
+def _read_task(p: Path) -> str | None:
+    """T-5478: the text of a listed task file, or None when it is gone. Another worker can
+    close a task (active/ -> completed/) between the listing and this read; that task is no
+    longer active, so it is no longer pending: skip it rather than lose the whole list."""
+    try:
+        return p.read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        return None
+
+
 def undecided_inceptions() -> list[dict]:
     out = []
     for p in _active_tasks():
-        text = p.read_text(encoding="utf-8", errors="replace")
+        text = _read_task(p)
+        if text is None:
+            continue
         fm = _fm(text)
         if fm.get("workflow_type") != "inception" or fm.get("status") in ("captured",):
             continue
-        if inception_decision(p):
+        if inception_decision(p, text=text):
             continue
         if _exploring(text):  # T-5226: not ready for decision; T-5227 routes it by waiting_on
             continue
@@ -158,16 +173,31 @@ def partial_complete() -> tuple[list[dict], list[dict]]:
     os.environ.setdefault("PROJECT_ROOT", str(PROJECT))
     from web.shared import READY, task_review_state  # noqa: E402
     ready, waiting = [], []
+    # T-5517 (G-141): the close-out task of an arc with no close recommendation is the
+    # agent's work (fw task review refuses it), so it is never listed as ready here.
+    try:
+        from lib.arc_close_recommendation import close_tasks_owing  # noqa: E402
+        owing = close_tasks_owing(PROJECT)
+    except Exception:  # a broken arc store must not blank the operator's list
+        owing = {}
     for p in _active_tasks():
-        text = p.read_text(encoding="utf-8", errors="replace")
+        text = _read_task(p)
+        if text is None:
+            continue
         fm = _fm(text)
         if fm.get("workflow_type") == "inception":
             continue
         state, reasons, n = task_review_state(p)
         if state is None:
             continue
+        if not p.exists():  # T-5478: closed while its readiness was computed; not pending now
+            continue
         rec = {"id": fm.get("id", p.name[:6]), "name": fm.get("name", ""), "open_human": n,
                "path": f"/review/{fm.get('id')}", "reasons": list(reasons)}
+        if owing.get(str(fm.get("id", ""))):
+            rec["reasons"].append("arc close recommendation owed by the agent (T-5517)")
+            waiting.append(rec)
+            continue
         (ready if state == READY else waiting).append(rec)
     return ready, waiting
 
@@ -230,6 +260,69 @@ def hub_profile_notices() -> list[dict]:
     return [dict(r, summary=profile_notices.summary(r)) for r in profile_notices.pending(PROJECT)]
 
 
+def arc_wake_limits() -> list[dict]:
+    """T-5252: arcs that hit their daily wake limit today (UTC) — wakes are being refused."""
+    from datetime import datetime, timezone
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    out = []
+    for p in sorted((PROJECT / ".context" / "arcs").glob("*.wakes.jsonl")):
+        refused = 0
+        for raw in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                r = json.loads(raw)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(r, dict) and str(r.get("ts", "")).startswith(day) and r.get("outcome") == "refused-limit":
+                refused += 1
+        if refused:
+            out.append({"arc": p.name[:-len(".wakes.jsonl")], "refused": refused})
+    return out
+
+
+def arc_unapproved_decisions() -> list[dict]:
+    """T-5253: consequential arc-journal decisions without a valid approval (they hold the arc)."""
+    sys.path.insert(0, str(FW))
+    from lib import arc_journal as aj  # noqa: E402
+    out = []
+    for p in sorted((PROJECT / ".context" / "arcs").glob("*.journal.jsonl")):
+        slug = p.name[:-len(".journal.jsonl")]
+        try:
+            items = aj.unapproved(slug, PROJECT)
+        except aj.JournalError:
+            continue
+        for i in items:
+            out.append(dict(i, arc=slug))
+    return out
+
+
+def round_capped_reviews() -> list[dict]:
+    """T-5502 (T-3932 GO): open Human criteria the reviewer judge stopped dispatching because
+    REVIEW_ROUND_CAP rounds on their current text ended without a green, with the history."""
+    sys.path.insert(0, str(FW))
+    os.environ.setdefault("PROJECT_ROOT", str(PROJECT))
+    from lib import verdict_ledger as vl  # noqa: E402
+    return vl.capped_criteria(PROJECT)
+
+
+def _sidecar_urgent():
+    sys.path.insert(0, str(FW))
+    os.environ.setdefault("PROJECT_ROOT", str(PROJECT))
+    from lib.sidecar import urgent  # noqa: E402
+    return urgent
+
+
+def urgent_unread() -> list[dict]:
+    """T-5504 (T-4012 IW-3, IW-7): urgent peer messages, either direction, unread 15+ min."""
+    return [{k: i.get(k) for k in ("side", "id", "peer", "conversation_id", "age_s", "state")}
+            for i in _sidecar_urgent().unread_urgent()]
+
+
+def sidecar_dead_letters() -> list[dict]:
+    """T-5504 (T-4012 IW-6): messages either retry ladder gave up on, until the operator
+    acknowledges or drops them."""
+    return _sidecar_urgent().open_dead_letters()
+
+
 def collect() -> dict:
     ready, waiting = partial_complete()
     try:
@@ -248,7 +341,27 @@ def collect() -> dict:
         outside = outside_commit_alarms()
     except Exception:  # same rule: a broken check must not blank the list (audit FAILs it)
         outside = []
-    return {"hub_profiles": profiles, "outside_commits": outside, "issue_replies": replies, "inceptions": undecided_inceptions(),
+    try:
+        wake_limits = arc_wake_limits()
+    except Exception:  # same rule: a broken ledger must not blank the list
+        wake_limits = []
+    try:
+        arc_decisions = arc_unapproved_decisions()
+    except Exception:  # same rule: a broken journal must not blank the list
+        arc_decisions = []
+    try:
+        capped = round_capped_reviews()
+    except Exception:  # same rule: a broken ledger must not blank the list (audit FAILs it)
+        capped = []
+    try:
+        urgent_rows = urgent_unread()
+    except Exception:  # same rule: a broken register must not blank the list
+        urgent_rows = []
+    try:
+        dead = sidecar_dead_letters()
+    except Exception:  # same rule
+        dead = []
+    return {"urgent_unread": urgent_rows, "dead_letters": dead, "round_capped": capped, "arc_decisions": arc_decisions, "arc_wake_limits": wake_limits, "hub_profiles": profiles, "outside_commits": outside, "issue_replies": replies, "inceptions": undecided_inceptions(),
             "inception_questions": questions, "reviews": ready, "runmes": unrun_runmes(),
             "paid_proposals": pending_proposals(), "waiting_on_agent": len(waiting)}
 
@@ -308,6 +421,51 @@ def render(data: dict) -> str:
             lines.append(f"- {r['summary']}")
         lines.append("")
         n += len(data["hub_profiles"])
+    if data.get("arc_wake_limits"):
+        lines.append("## Arcs at their daily wake limit (owner wakes refused until tomorrow, UTC)")
+        for a in data["arc_wake_limits"]:
+            lines.append(f"- {a['arc']} — {a['refused']} wake(s) refused today — check: fw arc show {a['arc']}")
+        lines.append("")
+        n += len(data["arc_wake_limits"])
+    if data.get("arc_decisions"):
+        lines.append("## Arc decisions waiting for your approval (the arc is held until approved)")
+        for d in data["arc_decisions"]:
+            lines.append(f"- {d['arc']} {d['ref']} [{d.get('category') or 'consequential'}] — {d['text']} "
+                         f"(by {d['by']}) — approve: {d['command']}")
+        lines.append("")
+        n += len(data["arc_decisions"])
+    if data.get("round_capped"):
+        sys.path.insert(0, str(FW))
+        from lib.verdict_ledger import round_history_lines  # noqa: E402
+        lines.append("## Review round cap reached (the judge stopped dispatching; you decide)")
+        for c in data["round_capped"]:
+            lines.append(f"- {c['task']} AC#{c['ac']} — {c['title']} — {c['rounds']} rounds without "
+                         f"green (cap {c['cap']}) — {link('/review/' + c['task'])}")
+            for line in round_history_lines(c["history"][-c["cap"]:], guidance_chars=200):
+                lines.append(f"    {line}")
+        lines.append("  (Restate the criterion, change the work, or tick/untick it yourself; a restated "
+                     "criterion starts a new count.)")
+        lines.append("")
+        n += len(data["round_capped"])
+    if data.get("urgent_unread"):
+        lines.append("## Urgent peer messages unread 15+ min (`fw sidecar waiting`)")
+        for u in data["urgent_unread"]:
+            lines.append(f"- {u['side']} {u['id']} — {'to' if u['side'] == 'outbound' else 'from'} "
+                         f"{u['peer']} — conversation {u.get('conversation_id') or '-'} — "
+                         f"{(u.get('age_s') or 0) // 60} min, {u.get('state')}")
+        lines.append("")
+        n += len(data["urgent_unread"])
+    if data.get("dead_letters"):
+        sys.path.insert(0, str(FW))
+        from lib.fw_command import user_command  # noqa: E402
+        lines.append("## Peer messages dead-lettered (a retry ladder gave up; ack or drop)")
+        for d in data["dead_letters"]:
+            cid = d.get("client_msg_id")
+            lines.append(f"- {cid} — to {d.get('to')} — conversation {d.get('conversation_id') or '-'} — "
+                         f"{d.get('ladder')} ladder, {d.get('attempts')} attempt(s), {d.get('reason')} — "
+                         f"{user_command(f'sidecar dead-letter ack {cid}', PROJECT)}")
+        lines.append("")
+        n += len(data["dead_letters"])
     if n == 0:
         lines.append("Nothing is waiting on the operator.")
     if data["waiting_on_agent"]:
