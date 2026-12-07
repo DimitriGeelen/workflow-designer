@@ -1,0 +1,223 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1559: The id under a step at the bottom of a lane stands on or over the lane's line: lane fit leaves a step 12 px, its id needs 15 (inception-lifecycle agt_1_file, agt_2_conduct: 3 px over)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-07T16:58:48Z
+# ============================================================================
+
+task_id: T-1559
+task_name: "The id under a step at the bottom of a lane stands on or over the lane's line: lane fit leaves a step 12 px, its id needs 15 (inception-lifecycle agt_1_file, agt_2_conduct: 3 px over)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-05T16:18:42Z
+completed: 2026-12-07T16:58:22Z
+duration_days: 2
+updates_count: 3
+first_commit: 2026-12-06T19:20:10+01:00
+last_commit: 2026-12-07T10:37:03+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  prototype kept (drawing rule: a caption over its lane's line moves beside its step; 29 ids on lane lines -> 1, no lane grows, no saved byte changes) as a patch with its measurements and unread shots; not in src. a lane's line through a step's id or an event's/gateway's name counts as crossed; a caption a line runs through moves to the place with the fewest lines through it (prototype fixed: it put git-commit-flow's start name on the top line); leg _t1559 (L1-L4, base 0.55.0-be.1), shot tool. the fewest-lines fallback never takes more crossings (session-capture's start id went under the next box); the leg measures event ids too (they move to the badge layer) and names session-capture n_start as KNOWN (T-1564: no clear place, needs room). shots of the final rule (8 maps x before/after x 1024/1440/1920), read; visual verification, RCA, review criterion. leg and person-sees gate criteria met (leg L1-L4 pass, gate exit 0 on the final src). reviewer verdict. review round 1 (amber) answered — a caption with a line through it moves only to a wholly clear place (no crossing, arrowhead, box, own outline, flow-label row; within 14 px of its step), else to fewer faults, else it stays; 3 px more room beside a gateway's side corner; five captions with no clear place keep their drawing (T-1564); leg L2 measures outline/nearness, new L5 holds flow labels beside their flows; shots incl. 1024 at 100 %; shot generator moved into the evidence dir; T-1565 (dogfood) filed. review round 2 green, applied
+
+# Key outcomes
+outcomes:
+  - 'A harness leg (`tools/_t1559-ids-off-lane-lines-cdp.mjs`, wired in `tests/run-bridge-tests.sh`) opens every corpus map and Greenfield fixture and finds no task id, and no event or gateway name block, that its lane''s top or bottom line runs through (more than half a pixel into the text), except the ones it names with a reason; it also finds that a caption it moved does not now cross another lane line, a flow or a box'
+  - 'Positions and saved bytes are unchanged: the byte-identity legs (`_t358`, `_t1129`) and the corpus position check pass with no re-record'
+  - 'The person-sees gate (`bash tools/person-sees-gate.sh`) exits 0 with the change'
+  - 'Both gate tiers green (`bash tools/pool/round.sh`) and the change pushed (browser green at d14583f24 with T-1566; core green at 5625b07c8, here alone, the pool gave no result; pushed 9963c821b..5625b07c8)'
+  - '[REVIEW] The moved captions read well at 1024, 1440 and 1920'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'a lane''s line through a step''s id or an event''s/gateway''s name counts as crossed; a caption a line runs through moves to the place with the fewest lines through it (prototype fixed: it put git-commit-flow''s start name on the top line); leg _t1559 (L1-L4, base 0.55.0-be.1), shot tool'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1559/AC1-judge-t-1559-r3-99db6cb5abc8.md'
+  - '.context/reviews/evidence/T-1559/AC1-judge-t-1559-r3-f0dbc30cd0cc.md'
+  - '.context/reviews/evidence/T-1559/crosshost-after-1024-n_valid_gate-judge-t-1559-r3-99db6cb5abc8.png'
+  - '.context/reviews/evidence/T-1559/crosshost-allflags-before-after-1920-judge-t-1559-r3-f0dbc30cd0cc.png'
+  - '.context/reviews/evidence/T-1559/promotion-after-1024-n_dup_gate-judge-t-1559-r3-99db6cb5abc8.png'
+  - '.context/reviews/evidence/T-1559/promotion-gateways-before-after-1920-judge-t-1559-r3-f0dbc30cd0cc.png'
+  - '.context/reviews/evidence/T-1559/release-frw_gw_gh-pixels-1920-1440-judge-t-1559-r3-f0dbc30cd0cc.png'
+  - '.context/reviews/evidence/T-1559/release-gates-after-1920-crop-judge-t-1559-r3-99db6cb5abc8.png'
+  - '.context/reviews/evidence/T-1559/release-gates-before-1920-crop-judge-t-1559-r3-99db6cb5abc8.png'
+  - '.context/reviews/evidence/T-1559/release-gh-before-after-1920-judge-t-1559-r3-f0dbc30cd0cc.png'
+  - '.context/reviews/evidence/T-1559/session-after-1024-n_start-judge-t-1559-r3-99db6cb5abc8.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.fabric/components/tools-_t1559-ids-off-lane-lines-cdp.yaml'
+  - '.fabric/components/tools-_t1559-shots.yaml'
+  - '.tasks/active/T-1559-the-id-under-a-step-at-the-bottom-of-a-l.md'
+  - '.tasks/active/T-1564-session-captures-start-event-no-clear-pl.md'
+  - '.tasks/active/T-1565-dogfood-each-release-candidate-on-our-ow.md'
+  - 'docs/reports/T-1559-evidence/crosshost-after-1024-n_exit_gate.png'
+  - 'docs/reports/T-1559-evidence/crosshost-after-1024-n_receive.png'
+  - 'docs/reports/T-1559-evidence/crosshost-after-1024-n_valid_gate.png'
+  - 'docs/reports/T-1559-evidence/crosshost-after-1024.png'
+  - 'docs/reports/T-1559-evidence/crosshost-after-1440.png'
+  - 'docs/reports/T-1559-evidence/crosshost-after-1920.png'
+  - 'docs/reports/T-1559-evidence/crosshost-before-1024-n_exit_gate.png'
+  - 'docs/reports/T-1559-evidence/crosshost-before-1024-n_receive.png'
+  - 'docs/reports/T-1559-evidence/crosshost-before-1024-n_valid_gate.png'
+  - 'docs/reports/T-1559-evidence/crosshost-before-1024.png'
+  - 'docs/reports/T-1559-evidence/crosshost-before-1440.png'
+  - 'docs/reports/T-1559-evidence/crosshost-before-1920.png'
+  - 'docs/reports/T-1559-evidence/gitcommit-after-1024-n_reminder.png'
+  - 'docs/reports/T-1559-evidence/gitcommit-after-1024-n_start.png'
+  - 'docs/reports/T-1559-evidence/gitcommit-after-1024.png'
+  - 'docs/reports/T-1559-evidence/gitcommit-after-1440.png'
+  - 'docs/reports/T-1559-evidence/gitcommit-after-1920.png'
+  - 'docs/reports/T-1559-evidence/gitcommit-before-1024-n_reminder.png'
+  - 'docs/reports/T-1559-evidence/gitcommit-before-1024-n_start.png'
+  - 'docs/reports/T-1559-evidence/gitcommit-before-1024.png'
+  - 'docs/reports/T-1559-evidence/gitcommit-before-1440.png'
+  - 'docs/reports/T-1559-evidence/gitcommit-before-1920.png'
+  - 'docs/reports/T-1559-evidence/healing-after-1024-n_apply.png'
+  - 'docs/reports/T-1559-evidence/healing-after-1024-n_classify.png'
+  - 'docs/reports/T-1559-evidence/healing-after-1024-n_lookup.png'
+  - 'docs/reports/T-1559-evidence/healing-after-1024-n_suggest.png'
+  - 'docs/reports/T-1559-evidence/healing-after-1024.png'
+  - 'docs/reports/T-1559-evidence/healing-after-1440.png'
+  - 'docs/reports/T-1559-evidence/healing-after-1920.png'
+  - 'docs/reports/T-1559-evidence/healing-before-1024-n_apply.png'
+  - 'docs/reports/T-1559-evidence/healing-before-1024-n_classify.png'
+  - 'docs/reports/T-1559-evidence/healing-before-1024-n_lookup.png'
+  - 'docs/reports/T-1559-evidence/healing-before-1024-n_suggest.png'
+  - 'docs/reports/T-1559-evidence/healing-before-1024.png'
+  - 'docs/reports/T-1559-evidence/healing-before-1440.png'
+  - 'docs/reports/T-1559-evidence/healing-before-1920.png'
+  - 'docs/reports/T-1559-evidence/inception-after-1024-n_expl01.png'
+  - 'docs/reports/T-1559-evidence/inception-after-1024-n_reco01.png'
+  - 'docs/reports/T-1559-evidence/inception-after-1024.png'
+  - 'docs/reports/T-1559-evidence/inception-after-1440.png'
+  - 'docs/reports/T-1559-evidence/inception-after-1920.png'
+  - 'docs/reports/T-1559-evidence/inception-before-1024-n_expl01.png'
+  - 'docs/reports/T-1559-evidence/inception-before-1024-n_reco01.png'
+  - 'docs/reports/T-1559-evidence/inception-before-1024.png'
+  - 'docs/reports/T-1559-evidence/inception-before-1440.png'
+  - 'docs/reports/T-1559-evidence/inception-before-1920.png'
+  - 'docs/reports/T-1559-evidence/ladder-after-1024-n_capture.png'
+  - 'docs/reports/T-1559-evidence/ladder-after-1024.png'
+  - 'docs/reports/T-1559-evidence/ladder-after-1440.png'
+  - 'docs/reports/T-1559-evidence/ladder-after-1920.png'
+  - 'docs/reports/T-1559-evidence/ladder-before-1024-n_capture.png'
+  - 'docs/reports/T-1559-evidence/ladder-before-1024.png'
+  - 'docs/reports/T-1559-evidence/ladder-before-1440.png'
+  - 'docs/reports/T-1559-evidence/ladder-before-1920.png'
+  - 'docs/reports/T-1559-evidence/promotion-after-1024-n_apps_gate.png'
+  - 'docs/reports/T-1559-evidence/promotion-after-1024-n_dup_gate.png'
+  - 'docs/reports/T-1559-evidence/promotion-after-1024-n_promote.png'
+  - 'docs/reports/T-1559-evidence/promotion-after-1024-n_ready_gate.png'
+  - 'docs/reports/T-1559-evidence/promotion-after-1024.png'
+  - 'docs/reports/T-1559-evidence/promotion-after-1440.png'
+  - 'docs/reports/T-1559-evidence/promotion-after-1920.png'
+  - 'docs/reports/T-1559-evidence/promotion-before-1024-n_apps_gate.png'
+  - 'docs/reports/T-1559-evidence/promotion-before-1024-n_dup_gate.png'
+  - 'docs/reports/T-1559-evidence/promotion-before-1024-n_promote.png'
+  - 'docs/reports/T-1559-evidence/promotion-before-1024-n_ready_gate.png'
+  - 'docs/reports/T-1559-evidence/promotion-before-1024.png'
+  - 'docs/reports/T-1559-evidence/promotion-before-1440.png'
+  - 'docs/reports/T-1559-evidence/promotion-before-1920.png'
+  - 'docs/reports/T-1559-evidence/release-after-1024-n_commits_gate.png'
+  - 'docs/reports/T-1559-evidence/release-after-1024-n_dry_gate.png'
+  - 'docs/reports/T-1559-evidence/release-after-1024-n_gh.png'
+  - 'docs/reports/T-1559-evidence/release-after-1024-n_gh_gate.png'
+  - 'docs/reports/T-1559-evidence/release-after-1024-n_remote.png'
+  - 'docs/reports/T-1559-evidence/release-after-1024-n_tag_gate.png'
+  - 'docs/reports/T-1559-evidence/release-after-1024.png'
+  - 'docs/reports/T-1559-evidence/release-after-1440.png'
+  - 'docs/reports/T-1559-evidence/release-after-1920.png'
+  - 'docs/reports/T-1559-evidence/release-before-1024-n_commits_gate.png'
+  - 'docs/reports/T-1559-evidence/release-before-1024-n_dry_gate.png'
+  - 'docs/reports/T-1559-evidence/release-before-1024-n_gh.png'
+  - 'docs/reports/T-1559-evidence/release-before-1024-n_gh_gate.png'
+  - 'docs/reports/T-1559-evidence/release-before-1024-n_remote.png'
+  - 'docs/reports/T-1559-evidence/release-before-1024-n_tag_gate.png'
+  - 'docs/reports/T-1559-evidence/release-before-1024.png'
+  - 'docs/reports/T-1559-evidence/release-before-1440.png'
+  - 'docs/reports/T-1559-evidence/release-before-1920.png'
+  - 'docs/reports/T-1559-evidence/session-after-1024-n_capture.png'
+  - 'docs/reports/T-1559-evidence/session-after-1024-n_inbox.png'
+  - 'docs/reports/T-1559-evidence/session-after-1024-n_start.png'
+  - 'docs/reports/T-1559-evidence/session-after-1024.png'
+  - 'docs/reports/T-1559-evidence/session-after-1440.png'
+  - 'docs/reports/T-1559-evidence/session-after-1920.png'
+  - 'docs/reports/T-1559-evidence/session-before-1024-n_capture.png'
+  - 'docs/reports/T-1559-evidence/session-before-1024-n_inbox.png'
+  - 'docs/reports/T-1559-evidence/session-before-1024-n_start.png'
+  - 'docs/reports/T-1559-evidence/session-before-1024.png'
+  - 'docs/reports/T-1559-evidence/session-before-1440.png'
+  - 'docs/reports/T-1559-evidence/session-before-1920.png'
+  - 'docs/reports/T-1559-evidence/shots.mjs'
+  - 'docs/reports/T-1559-prototype/t1559.patch'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1559-ids-off-lane-lines-cdp.mjs'
+  - 'tools/_t1559-shots.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-06T19:20:10'
+    action: 'T-1559: prototype kept (drawing rule: a caption over its lane''s line moves beside its step; 29 ids on lane lines -> 1, no lane grows, no saved byte changes) as a patch with its measurements and unread shots; not in src'
+  - time: '2026-12-07T09:39:18'
+    action: 'T-1559: a lane''s line through a step''s id or an event''s/gateway''s name counts as crossed; a caption a line runs through moves to the place with the fewest lines through it (prototype fixed: it put git-commit-flow''s start name on the top line); leg _t1559 (L1-L4, base 0.55.0-be.1), shot tool'
+  - time: '2026-12-07T09:42:41'
+    action: 'T-1559: the fewest-lines fallback never takes more crossings (session-capture''s start id went under the next box); the leg measures event ids too (they move to the badge layer) and names session-capture n_start as KNOWN (T-1564: no clear place, needs room)'
+  - time: '2026-12-07T09:51:46'
+    action: 'T-1559: shots of the final rule (8 maps x before/after x 1024/1440/1920), read; visual verification, RCA, review criterion'
+  - time: '2026-12-07T09:52:05'
+    action: 'T-1559: leg and person-sees gate criteria met (leg L1-L4 pass, gate exit 0 on the final src)'
+  - time: '2026-12-07T09:55:33'
+    action: 'T-1559: reviewer verdict'
+  - time: '2026-12-07T10:34:44'
+    action: 'T-1559: review round 1 (amber) answered — a caption with a line through it moves only to a wholly clear place (no crossing, arrowhead, box, own outline, flow-label row; within 14 px of its step), else to fewer faults, else it stays; 3 px more room beside a gateway''s side corner; five captions with no clear place keep their drawing (T-1564); leg L2 measures outline/nearness, new L5 holds flow labels beside their flows; shots incl. 1024 at 100 %; shot generator moved into the evidence dir; T-1565 (dogfood) filed'
+  - time: '2026-12-07T10:36:23'
+    action: 'T-1559: reviewer verdict'
+  - time: '2026-12-07T10:37:03'
+    action: 'T-1559: review round 2 green, applied'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 9 commit(s), 2919 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [designer, render, bug]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 2919
+  commits: 10
+  files_changed: 130
+  lines_added: 1694
+  lines_removed: 113
+  footprint_refreshed_at: '2026-12-07T16:58:54Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1559-the-id-under-a-step-at-the-bottom-of-a-l.md
+generated_by: context-agent-hybrid

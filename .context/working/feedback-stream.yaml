@@ -25219,3 +25219,21 @@ scan_id: R-b1d5ecca
 task_id: T-1558
 payload:
   task_file: .tasks/active/T-1558-two-flows-end-on-the-same-point-of-a-ste.md
+---
+kind: scan_emitted
+timestamp: '2026-12-07T16:58:42Z'
+scan_id: R-6355346f
+task_id: T-1559
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-07T16:58:42Z'
+scan_id: R-6355346f
+task_id: T-1559
+payload:
+  task_file: .tasks/active/T-1559-the-id-under-a-step-at-the-bottom-of-a-l.md
