@@ -78,11 +78,12 @@ If be.102 does not carry it yet, keep the fix.
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] `.framework.yaml` version_sha is `ce41cd67f10256f9f78138f8fe6877b241ff9dd9` (v1.8.16-be.102), by operator job 202 (all steps rc=0)
-- [ ] The [4d] fabric normalize line is read from the job log (cards changed, unmapped), `.fabric/components` committed alone, and `fw fabric vocab-check` run
-- [ ] Every declared local fix the upgrade overwrote is resolved, `tools/_t517-vendor-divergence.py` OK; backups diffed and removed; templates settled
+- [x] `.framework.yaml` version_sha is `ce41cd67f10256f9f78138f8fe6877b241ff9dd9` (v1.8.16-be.102), by operator job 202 (all 11 steps rc=0, 19:17Z)
+- [x] The [4d] fabric normalize line is read from the job log (cards changed, unmapped), `.fabric/components` committed alone, and `fw fabric vocab-check` run ([4d]: 203 cards changed, 38 unmapped: 37 plain-string edges, 1 node type 'app'; committed e51e3c568; 'app' -> 'source' be5e595c6; vocab-check 0 findings)
+- [x] Every declared local fix the upgrade overwrote is resolved, `tools/_t517-vendor-divergence.py` OK; backups diffed and removed; templates settled (be.102: 37 of 37 clean, 8676f8edd; no backups; inception.md.upstream superseded and removed; doctor 0 FAIL, WARN 136 -> 135)
+- [ ] be.103 (AEF tagged it 18:31Z, be.102 + T-5612/5613/5614): `.framework.yaml` version_sha `d575f24bf99f655bfeaa8cd1e33149cd63371cad` by operator job 203 (all steps rc=0); its [4d] line read; local fixes re-applied with 832's drift.sh rc fix dropped as adopted (T-5614); `fw fabric validate` run
 - [ ] Core and browser tiers green, pushed
-- [ ] AEF told on consult-832: the [4d] line, fw doctor before/after, both tiers, fw fabric vocab-check
+- [ ] AEF told on consult-832: the [4d] lines, fw doctor before/after, both tiers, fw fabric vocab-check and fw fabric validate
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
