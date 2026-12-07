@@ -24,7 +24,7 @@
       </bpmn:lane>
       <bpmn:lane id="framework" name="Framework · Authority">
         <bpmn:extensionElements>
-          <aef:laneMeta abbr="frw" authority="authority" height="288"/>
+          <aef:laneMeta abbr="frw" authority="authority" height="300"/>
         </bpmn:extensionElements>
         <bpmn:flowNodeRef>frw_end_state</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>frw_1_read</bpmn:flowNodeRef>
@@ -50,7 +50,7 @@
     <bpmn:endEvent id="frw_end_state" name="state synthesized (advisory)">
       <bpmn:extensionElements>
         <aef:uid value="n_report"/>
-        <aef:position x="1382.0" y="284.0"/>
+        <aef:position x="1382.0" y="290.0"/>
         <aef:meta terminalKind="success" state="reported" note="informs the agent's next action; resume sync exists to repair stale memory" exitCode="0"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_10</bpmn:incoming>
@@ -59,7 +59,7 @@
     <bpmn:scriptTask id="frw_1_read" name="read working memory: session + focus">
       <bpmn:extensionElements>
         <aef:uid value="n_wm"/>
-        <aef:position x="170.0" y="270.0"/>
+        <aef:position x="170.0" y="276.0"/>
         <aef:meta tier="1" note="may be STALE after compaction — that is why resume exists; cmd_sync repairs it"/>
         <aef:endpoint>resume.sh:95-99 (get_session:81, get_focus:72)</aef:endpoint>
         <aef:contextReads paths=".context/working/session.yaml, .context/working/focus.yaml"/>
@@ -71,7 +71,7 @@
     <bpmn:scriptTask id="frw_2_read" name="read git state: uncommitted, last commit, branch">
       <bpmn:extensionElements>
         <aef:uid value="n_git"/>
-        <aef:position x="310.0" y="270.0"/>
+        <aef:position x="310.0" y="276.0"/>
         <aef:meta tier="1"/>
         <aef:endpoint>resume.sh:119-127 (get_git_state:61-70)</aef:endpoint>
         <aef:contextReads paths="git status --short, git log -1 --oneline, current branch"/>
@@ -83,7 +83,7 @@
     <bpmn:scriptTask id="frw_3_census" name="census active tasks: actionable vs awaiting-human">
       <bpmn:extensionElements>
         <aef:uid value="n_tasks"/>
-        <aef:position x="450.0" y="270.0"/>
+        <aef:position x="450.0" y="276.0"/>
         <aef:meta tier="1"/>
         <aef:endpoint>resume.sh:130-144 (get_active_tasks:30-59)</aef:endpoint>
         <aef:contextReads paths=".tasks/active/*.md frontmatter (status, owner)"/>
@@ -95,7 +95,7 @@
     <bpmn:scriptTask id="frw_4_parse" name="parse handover: staleness, Where-We-Are, Suggested Action, Open Qs">
       <bpmn:extensionElements>
         <aef:uid value="n_ho"/>
-        <aef:position x="670.0" y="170.0"/>
+        <aef:position x="670.0" y="176.0"/>
         <aef:meta tier="1" softFail="advisory" guard="[TODO] count &gt; 0 -&gt; 'handover has unfilled sections' WARN (does not abort)"/>
         <aef:endpoint>resume.sh:148-186 ([TODO] count -&gt; stale WARN; sed section extracts)</aef:endpoint>
         <aef:contextReads paths=".context/handovers/LATEST.md"/>
@@ -107,7 +107,7 @@
     <bpmn:scriptTask id="frw_5_degrade" name="degrade: 'No handover found'">
       <bpmn:extensionElements>
         <aef:uid value="n_noho"/>
-        <aef:position x="670.0" y="370.0"/>
+        <aef:position x="670.0" y="376.0"/>
         <aef:meta note="synthesis proceeds from the remaining sources — every source is optional" softFail="advisory"/>
         <aef:endpoint>resume.sh:187-188</aef:endpoint>
       </bpmn:extensionElements>
@@ -118,7 +118,7 @@
     <bpmn:scriptTask id="frw_7_rule" name="rule cascade → Recommendations">
       <bpmn:extensionElements>
         <aef:uid value="n_synth"/>
-        <aef:position x="1145.0" y="270.0"/>
+        <aef:position x="1145.0" y="276.0"/>
         <aef:meta decisionOwner="framework" guard="no tasks -&gt; create/review; focus set -&gt; continue focus; else -&gt; set focus; plus: uncommitted&gt;0 -&gt; commit with task ref"/>
         <aef:endpoint>resume.sh:259-272</aef:endpoint>
       </bpmn:extensionElements>
@@ -129,7 +129,7 @@
     <bpmn:exclusiveGateway id="frw_gw_handover" name="handover LATEST.md exists?">
       <bpmn:extensionElements>
         <aef:uid value="g_ho"/>
-        <aef:position x="590.0" y="278.0"/>
+        <aef:position x="590.0" y="284.0"/>
         <aef:meta decisionOwner="framework"/>
         <aef:endpoint>resume.sh:147</aef:endpoint>
         <aef:decisionInput>${-f .context/handovers/LATEST.md}</aef:decisionInput>
@@ -143,7 +143,7 @@
     <bpmn:subProcess id="frw_6_gather" name="gather optional intelligence: discoveries, scan, recent research">
       <bpmn:extensionElements>
         <aef:uid value="n_intel"/>
-        <aef:position x="900.0" y="270.0"/>
+        <aef:position x="900.0" y="276.0"/>
         <aef:meta tier="1" note="FC-11 composite — three optional sources, one collapsed subProcess; each skipped silently if absent"/>
         <aef:endpoint>resume.sh:192-257 (three independent if-exists blocks)</aef:endpoint>
         <aef:constituents>

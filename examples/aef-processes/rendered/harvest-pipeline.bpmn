@@ -24,7 +24,7 @@
       </bpmn:lane>
       <bpmn:lane id="framework" name="Framework · Authority">
         <bpmn:extensionElements>
-          <aef:laneMeta abbr="frw" authority="authority" height="505"/>
+          <aef:laneMeta abbr="frw" authority="authority" height="513"/>
         </bpmn:extensionElements>
         <bpmn:flowNodeRef>frw_end_no</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>frw_end_refused</bpmn:flowNodeRef>
@@ -69,7 +69,7 @@
     <bpmn:endEvent id="frw_end_no" name="No such dir">
       <bpmn:extensionElements>
         <aef:uid value="n_no_dir"/>
-        <aef:position x="523.0" y="493.5"/>
+        <aef:position x="523.0" y="499.1"/>
         <aef:meta terminalKind="error"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_4</bpmn:incoming>
@@ -78,7 +78,7 @@
     <bpmn:endEvent id="frw_end_refused" name="Refused (framework)">
       <bpmn:extensionElements>
         <aef:uid value="n_self"/>
-        <aef:position x="653.0" y="493.5"/>
+        <aef:position x="653.0" y="499.1"/>
         <aef:meta terminalKind="error"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_6</bpmn:incoming>
@@ -87,7 +87,7 @@
     <bpmn:endEvent id="frw_end_no_2" name="No .context — init first">
       <bpmn:extensionElements>
         <aef:uid value="n_no_ctx"/>
-        <aef:position x="793.0" y="493.5"/>
+        <aef:position x="793.0" y="499.1"/>
         <aef:meta terminalKind="error"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_8</bpmn:incoming>
@@ -96,7 +96,7 @@
     <bpmn:endEvent id="frw_end_dry" name="Dry-run — no changes">
       <bpmn:extensionElements>
         <aef:uid value="n_dry"/>
-        <aef:position x="2146.1" y="514.5"/>
+        <aef:position x="2146.1" y="520.1"/>
         <aef:meta terminalKind="success"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_25</bpmn:incoming>
@@ -105,7 +105,7 @@
     <bpmn:endEvent id="frw_end_nothing" name="Nothing new to harvest">
       <bpmn:extensionElements>
         <aef:uid value="n_nothing"/>
-        <aef:position x="2146.1" y="394.5"/>
+        <aef:position x="2146.1" y="400.1"/>
         <aef:meta terminalKind="success"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_26</bpmn:incoming>
@@ -114,7 +114,7 @@
     <bpmn:endEvent id="frw_end_harvested" name="Harvested ✓">
       <bpmn:extensionElements>
         <aef:uid value="n_done"/>
-        <aef:position x="2146.1" y="291.5"/>
+        <aef:position x="2146.1" y="293.9"/>
         <aef:meta terminalKind="success"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_28</bpmn:incoming>
@@ -123,7 +123,7 @@
     <bpmn:serviceTask id="frw_3_read" name="Read source project memory (read-only)">
       <bpmn:extensionElements>
         <aef:uid value="n_source"/>
-        <aef:position x="905.0" y="277.5"/>
+        <aef:position x="905.0" y="279.9"/>
         <aef:meta external="True"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_9</bpmn:incoming>
@@ -133,7 +133,7 @@
     <bpmn:scriptTask id="frw_1_parse" name="Parse args (--dry-run/--verbose/dir)">
       <bpmn:extensionElements>
         <aef:uid value="n_parse"/>
-        <aef:position x="185.0" y="277.5"/>
+        <aef:position x="185.0" y="279.9"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_1</bpmn:incoming>
       <bpmn:outgoing>flow_2</bpmn:outgoing>
@@ -142,7 +142,7 @@
     <bpmn:scriptTask id="frw_2_resolve" name="Resolve project dir → absolute">
       <bpmn:extensionElements>
         <aef:uid value="n_resolve"/>
-        <aef:position x="345.0" y="277.5"/>
+        <aef:position x="345.0" y="279.9"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_2</bpmn:incoming>
       <bpmn:outgoing>flow_3</bpmn:outgoing>
@@ -151,7 +151,7 @@
     <bpmn:scriptTask id="frw_8_harvest" name="Harvest patterns (dedup + append)">
       <bpmn:extensionElements>
         <aef:uid value="n_h_patterns"/>
-        <aef:position x="1259.6" y="170.1"/>
+        <aef:position x="1259.6" y="170.0"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_11</bpmn:incoming>
       <bpmn:outgoing>flow_17</bpmn:outgoing>
@@ -160,7 +160,7 @@
     <bpmn:scriptTask id="frw_7_harvest" name="Harvest learnings (dedup + append)">
       <bpmn:extensionElements>
         <aef:uid value="n_h_learnings"/>
-        <aef:position x="1259.6" y="250.1"/>
+        <aef:position x="1259.6" y="252.0"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_12</bpmn:incoming>
       <bpmn:outgoing>flow_18</bpmn:outgoing>
@@ -169,7 +169,7 @@
     <bpmn:scriptTask id="frw_5_harvest" name="Harvest decisions (dedup + append)">
       <bpmn:extensionElements>
         <aef:uid value="n_h_decisions"/>
-        <aef:position x="1259.6" y="330.1"/>
+        <aef:position x="1259.6" y="334.0"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_13</bpmn:incoming>
       <bpmn:outgoing>flow_19</bpmn:outgoing>
@@ -178,7 +178,7 @@
     <bpmn:scriptTask id="frw_6_harvest" name="Harvest episodics">
       <bpmn:extensionElements>
         <aef:uid value="n_h_episodics"/>
-        <aef:position x="1259.6" y="410.1"/>
+        <aef:position x="1259.6" y="416.0"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_14</bpmn:incoming>
       <bpmn:outgoing>flow_20</bpmn:outgoing>
@@ -187,7 +187,7 @@
     <bpmn:scriptTask id="frw_9_harvest" name="Harvest practices (dedup + append)">
       <bpmn:extensionElements>
         <aef:uid value="n_h_practices"/>
-        <aef:position x="1259.6" y="490.1"/>
+        <aef:position x="1259.6" y="498.0"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_15</bpmn:incoming>
       <bpmn:outgoing>flow_21</bpmn:outgoing>
@@ -196,7 +196,7 @@
     <bpmn:scriptTask id="frw_4_harvest" name="Harvest CLAUDE.md additions">
       <bpmn:extensionElements>
         <aef:uid value="n_h_claude"/>
-        <aef:position x="1259.6" y="570.1"/>
+        <aef:position x="1259.6" y="580.0"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_16</bpmn:incoming>
       <bpmn:outgoing>flow_22</bpmn:outgoing>
@@ -205,7 +205,7 @@
     <bpmn:scriptTask id="frw_10_tally" name="Tally counts (new vs duplicates)">
       <bpmn:extensionElements>
         <aef:uid value="n_summary"/>
-        <aef:position x="1625.0" y="378.5"/>
+        <aef:position x="1625.0" y="382.5"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_23</bpmn:incoming>
       <bpmn:outgoing>flow_24</bpmn:outgoing>
@@ -214,7 +214,7 @@
     <bpmn:scriptTask id="frw_11_log" name="Log harvest + write framework files">
       <bpmn:extensionElements>
         <aef:uid value="n_log"/>
-        <aef:position x="1905.0" y="277.5"/>
+        <aef:position x="1905.0" y="279.9"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_27</bpmn:incoming>
       <bpmn:outgoing>flow_28</bpmn:outgoing>
@@ -223,7 +223,7 @@
     <bpmn:exclusiveGateway id="frw_gw_dir" name="Dir exists?">
       <bpmn:extensionElements>
         <aef:uid value="n_exists_gate"/>
-        <aef:position x="517.0" y="285.5"/>
+        <aef:position x="517.0" y="287.9"/>
         <aef:meta decisionOwner="framework"/>
         <aef:decisionInput>${cd project_dir}</aef:decisionInput>
       </bpmn:extensionElements>
@@ -235,7 +235,7 @@
     <bpmn:exclusiveGateway id="frw_gw_is" name="Is framework itself?">
       <bpmn:extensionElements>
         <aef:uid value="n_self_gate"/>
-        <aef:position x="647.0" y="285.5"/>
+        <aef:position x="647.0" y="287.9"/>
         <aef:meta decisionOwner="framework"/>
         <aef:decisionInput>${project_dir == FRAMEWORK_ROOT}</aef:decisionInput>
       </bpmn:extensionElements>
@@ -247,7 +247,7 @@
     <bpmn:exclusiveGateway id="frw_gw_context" name=".context/project/ present?">
       <bpmn:extensionElements>
         <aef:uid value="n_ctx_gate"/>
-        <aef:position x="787.0" y="285.5"/>
+        <aef:position x="787.0" y="287.9"/>
         <aef:meta decisionOwner="framework"/>
         <aef:decisionInput>${-d project/.context/project}</aef:decisionInput>
       </bpmn:extensionElements>
@@ -259,7 +259,7 @@
     <bpmn:exclusiveGateway id="frw_gw_dry" name="dry-run? new items?">
       <bpmn:extensionElements>
         <aef:uid value="n_mode_gate"/>
-        <aef:position x="1816.0" y="386.5"/>
+        <aef:position x="1816.0" y="390.5"/>
         <aef:meta decisionOwner="framework"/>
         <aef:decisionInput>${dry_run -&gt; dry; new_total&gt;0 -&gt; write; else nothing}</aef:decisionInput>
       </bpmn:extensionElements>
@@ -272,7 +272,7 @@
     <bpmn:parallelGateway id="frw_gw_fan" name="Fan out — 6 memory categories">
       <bpmn:extensionElements>
         <aef:uid value="n_fork"/>
-        <aef:position x="1016.0" y="386.5"/>
+        <aef:position x="1016.0" y="390.5"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_10</bpmn:incoming>
       <bpmn:outgoing>flow_11</bpmn:outgoing>
@@ -286,7 +286,7 @@
     <bpmn:parallelGateway id="frw_gw_join" name="Join — all categories scanned">
       <bpmn:extensionElements>
         <aef:uid value="n_join"/>
-        <aef:position x="1496.0" y="386.5"/>
+        <aef:position x="1496.0" y="390.5"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_17</bpmn:incoming>
       <bpmn:incoming>flow_18</bpmn:incoming>

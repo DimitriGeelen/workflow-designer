@@ -19,8 +19,9 @@ For each map it then PROVES the result before keeping it: the driver run again o
 new store version (rendered == latest store save, T-145), with the post-Clean thumbnail. On any failed proof the
 file is put back as it was.
 
-Usage:  tools/_t1556-corpus-positions.py [--check] <map> [<map> ...]     (map = basename without .bpmn)
+Usage:  tools/_t1556-corpus-positions.py [--check] [--note=TEXT] <map> [<map> ...]     (map = basename without .bpmn)
   --check   report what would change; write nothing
+  --note=   the note of the new store version (default: T-1556's); T-1565's dogfood pass gives its own
 Exit 0 done (or nothing to do), 1 a proof failed (nothing kept for that map), 2 usage.
 """
 import base64
@@ -104,7 +105,14 @@ _TERM = []   # set by the SIGTERM handler
 
 
 def main(argv):
+    global NOTE
     check = '--check' in argv
+    # T-1565: the dogfood pass re-cleans maps for its own reason, so the store version's note can be given;
+    # the default stays T-1556's.
+    for a in argv:
+        if a.startswith('--note='):
+            NOTE = a[len('--note='):] or NOTE
+    argv = [a for a in argv if not a.startswith('--note=')]
     maps = [a for a in argv if not a.startswith('-')]
     if not maps or any(a.startswith('-') and a != '--check' for a in argv):
         sys.stderr.write(__doc__.split('Usage:')[1].split('Exit')[0])

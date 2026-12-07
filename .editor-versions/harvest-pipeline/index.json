@@ -40,5 +40,12 @@
     "note": "T-876 kind=documentation backfill (editor-derived delta)",
     "bytes": 20660,
     "thumb": "v6.png"
+  },
+  {
+    "v": 7,
+    "ts": 1796681771246,
+    "note": "T-1565 dogfood for 0.55.0-be.2: Clean layout positions through the candidate designer",
+    "bytes": 20660,
+    "thumb": "v7.png"
   }
 ]

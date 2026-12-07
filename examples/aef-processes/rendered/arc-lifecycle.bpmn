@@ -26,7 +26,7 @@
       </bpmn:lane>
       <bpmn:lane id="framework" name="Framework · Authority">
         <bpmn:extensionElements>
-          <aef:laneMeta abbr="frw" authority="authority" height="216"/>
+          <aef:laneMeta abbr="frw" authority="authority" height="224"/>
         </bpmn:extensionElements>
         <bpmn:flowNodeRef>frw_end_arc_2</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>frw_end_arc</bpmn:flowNodeRef>
@@ -50,7 +50,7 @@
     <bpmn:startEvent id="agt_start_arc" name="Arc proposed (headline mechanic identified)">
       <bpmn:extensionElements>
         <aef:uid value="n_req"/>
-        <aef:position x="153.9" y="416.0"/>
+        <aef:position x="153.9" y="424.0"/>
         <aef:meta triggeredBy="fw arc create &lt;id&gt; --name --headline-mechanic"/>
         <aef:io>
           <aef:output name="headline_mechanic" type="string"/>
@@ -62,7 +62,7 @@
     <bpmn:endEvent id="frw_end_arc_2" name="Arc closed (immutable)">
       <bpmn:extensionElements>
         <aef:uid value="n_end_closed"/>
-        <aef:position x="1973.9" y="206.0"/>
+        <aef:position x="1973.9" y="208.0"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_12</bpmn:incoming>
     </bpmn:endEvent>
@@ -70,7 +70,7 @@
     <bpmn:endEvent id="frw_end_arc" name="Arc abandoned (immutable)">
       <bpmn:extensionElements>
         <aef:uid value="n_end_abandoned"/>
-        <aef:position x="1973.9" y="314.0"/>
+        <aef:position x="1973.9" y="320.0"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_13</bpmn:incoming>
     </bpmn:endEvent>
@@ -78,7 +78,7 @@
     <bpmn:serviceTask id="agt_3_tag" name="Tag member tasks (arc_id / arc: tag)">
       <bpmn:extensionElements>
         <aef:uid value="n_tag"/>
-        <aef:position x="772.5" y="402.0"/>
+        <aef:position x="772.5" y="410.0"/>
         <aef:meta tier="1" gate="check-arc-id.py (arc_id must resolve; else block exit 2)"/>
         <aef:endpoint>fw arc tag ${arc_id} T-XXXX</aef:endpoint>
         <aef:io>
@@ -92,7 +92,7 @@
     <bpmn:serviceTask id="agt_4_bvp" name="BVP rescore (writes PROPOSED scores only)">
       <bpmn:extensionElements>
         <aef:uid value="n_bvp"/>
-        <aef:position x="1003.3" y="402.0"/>
+        <aef:position x="1003.3" y="410.0"/>
         <aef:meta tier="1"/>
         <aef:endpoint>fw arc rescore ${arc_id}</aef:endpoint>
       </bpmn:extensionElements>
@@ -103,7 +103,7 @@
     <bpmn:serviceTask id="agt_5_work" name="Work member tasks (each = own task-lifecycle + Evolution log)">
       <bpmn:extensionElements>
         <aef:uid value="n_work"/>
-        <aef:position x="1234.2" y="402.0"/>
+        <aef:position x="1234.2" y="410.0"/>
         <aef:meta tier="2"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_6</bpmn:incoming>
@@ -136,7 +136,7 @@
     <bpmn:scriptTask id="agt_1_create" name="Create arc (status draft, immutable arc-NNN)">
       <bpmn:extensionElements>
         <aef:uid value="n_create"/>
-        <aef:position x="310.8" y="402.0"/>
+        <aef:position x="310.8" y="410.0"/>
         <aef:meta tier="1" state="draft"/>
         <aef:endpoint>lib/arc.sh:344</aef:endpoint>
         <aef:artifactsWrites paths=".context/arcs/&lt;slug&gt;.yaml"/>
@@ -151,7 +151,7 @@
     <bpmn:scriptTask id="agt_2_start" name="Start arc (draft → in-progress)">
       <bpmn:extensionElements>
         <aef:uid value="n_start"/>
-        <aef:position x="541.6" y="402.0"/>
+        <aef:position x="541.6" y="410.0"/>
         <aef:meta tier="1" state="in-progress"/>
         <aef:endpoint>fw arc start ${arc_id}</aef:endpoint>
       </bpmn:extensionElements>
@@ -162,7 +162,7 @@
     <bpmn:scriptTask id="agt_6_emit" name="Emit close review surface (Watchtower URL + QR)">
       <bpmn:extensionElements>
         <aef:uid value="n_review"/>
-        <aef:position x="1397.1" y="402.0"/>
+        <aef:position x="1397.1" y="410.0"/>
         <aef:meta tier="1"/>
         <aef:endpoint>fw arc review ${arc_id}</aef:endpoint>
       </bpmn:extensionElements>
@@ -173,7 +173,7 @@
     <bpmn:scriptTask id="frw_2_close" name="Close arc (in-progress → closed) + record demo_evidence">
       <bpmn:extensionElements>
         <aef:uid value="n_close"/>
-        <aef:position x="1773.9" y="182.3"/>
+        <aef:position x="1773.9" y="184.3"/>
         <aef:meta tier="1" state="closed" note="immutable — arc YAML never moved/deleted (F6)"/>
         <aef:endpoint>lib/arc.sh:643</aef:endpoint>
       </bpmn:extensionElements>
@@ -184,7 +184,7 @@
     <bpmn:scriptTask id="frw_1_abandon" name="Abandon arc (reason ≥30 chars)">
       <bpmn:extensionElements>
         <aef:uid value="n_abandon"/>
-        <aef:position x="1773.9" y="309.6"/>
+        <aef:position x="1773.9" y="311.6"/>
         <aef:meta tier="1" state="abandoned" note="side exit reachable from draft or in-progress too"/>
         <aef:endpoint>lib/arc.sh:770</aef:endpoint>
       </bpmn:extensionElements>

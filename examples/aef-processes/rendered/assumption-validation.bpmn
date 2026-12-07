@@ -23,7 +23,7 @@
       </bpmn:lane>
       <bpmn:lane id="framework" name="Framework · Authority">
         <bpmn:extensionElements>
-          <aef:laneMeta abbr="frw" authority="authority" height="204"/>
+          <aef:laneMeta abbr="frw" authority="authority" height="211"/>
         </bpmn:extensionElements>
         <bpmn:flowNodeRef>frw_end_assumption</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>frw_end_invalidated</bpmn:flowNodeRef>
@@ -45,7 +45,7 @@
     <bpmn:startEvent id="agt_start_assumption" name="Assumption identified (linked to a task)">
       <bpmn:extensionElements>
         <aef:uid value="n_req"/>
-        <aef:position x="187.9" y="382.0"/>
+        <aef:position x="187.9" y="389.0"/>
         <aef:meta triggeredBy="fw assumption add '&lt;statement&gt;' --task T-XXX"/>
         <aef:io>
           <aef:output name="statement" type="string"/>
@@ -58,7 +58,7 @@
     <bpmn:endEvent id="frw_end_assumption" name="Assumption validated">
       <bpmn:extensionElements>
         <aef:uid value="n_end_validated"/>
-        <aef:position x="1345.6" y="175.0"/>
+        <aef:position x="1345.6" y="176.8"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_6</bpmn:incoming>
     </bpmn:endEvent>
@@ -66,7 +66,7 @@
     <bpmn:endEvent id="frw_end_invalidated" name="Invalidated → gap/risk registered">
       <bpmn:extensionElements>
         <aef:uid value="n_end_gap"/>
-        <aef:position x="1345.6" y="277.0"/>
+        <aef:position x="1345.6" y="282.2"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_8</bpmn:incoming>
     </bpmn:endEvent>
@@ -74,7 +74,7 @@
     <bpmn:serviceTask id="agt_1_gather" name="Gather evidence (research / test)">
       <bpmn:extensionElements>
         <aef:uid value="n_gather"/>
-        <aef:position x="520.0" y="368.0"/>
+        <aef:position x="520.0" y="375.0"/>
         <aef:meta tier="2" agentType="primary"/>
         <aef:io>
           <aef:output name="evidence" type="string"/>
@@ -87,7 +87,7 @@
     <bpmn:scriptTask id="frw_1_register" name="Register assumption (A-NNN, status untested)">
       <bpmn:extensionElements>
         <aef:uid value="n_add"/>
-        <aef:position x="320.0" y="161.0"/>
+        <aef:position x="320.0" y="162.8"/>
         <aef:meta tier="1" state="untested"/>
         <aef:endpoint>lib/assumption.sh:do_assumption_add</aef:endpoint>
         <aef:artifactsWrites paths="assumptions.yaml"/>
@@ -102,7 +102,7 @@
     <bpmn:scriptTask id="frw_3_mark" name="Mark validated (evidence required)">
       <bpmn:extensionElements>
         <aef:uid value="n_validate"/>
-        <aef:position x="920.0" y="154.0"/>
+        <aef:position x="920.0" y="155.8"/>
         <aef:meta tier="1" state="validated" guard="evidence required (F8)"/>
         <aef:endpoint>fw assumption validate ${assumption_id} --evidence '...'</aef:endpoint>
       </bpmn:extensionElements>
@@ -113,7 +113,7 @@
     <bpmn:scriptTask id="frw_2_mark" name="Mark invalidated (evidence required)">
       <bpmn:extensionElements>
         <aef:uid value="n_invalidate"/>
-        <aef:position x="920.0" y="269.0"/>
+        <aef:position x="920.0" y="270.8"/>
         <aef:meta tier="1" state="invalidated" guard="evidence required (F8)"/>
         <aef:endpoint>fw assumption invalidate ${assumption_id} --evidence '...'</aef:endpoint>
       </bpmn:extensionElements>
@@ -124,7 +124,7 @@
     <bpmn:scriptTask id="frw_4_invalidated" name="Invalidated → register as gap / risk">
       <bpmn:extensionElements>
         <aef:uid value="n_gap"/>
-        <aef:position x="1120.0" y="263.0"/>
+        <aef:position x="1120.0" y="268.2"/>
         <aef:meta tier="1" autoTrigger="gaps register entry"/>
       </bpmn:extensionElements>
       <bpmn:incoming>flow_7</bpmn:incoming>
@@ -134,7 +134,7 @@
     <bpmn:exclusiveGateway id="agt_gw_evidence" name="Evidence supports the assumption?">
       <bpmn:extensionElements>
         <aef:uid value="n_assess"/>
-        <aef:position x="720.0" y="376.0"/>
+        <aef:position x="720.0" y="383.0"/>
         <aef:meta decisionOwner="agent"/>
         <aef:decisionInput>${evidence_supports}</aef:decisionInput>
       </bpmn:extensionElements>
