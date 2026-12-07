@@ -330,11 +330,15 @@ async function main() {
   //   D  the header-strip nudge (T-1068) — a pre-T-601 editor had none. It lives inside bboxScore
   //      (every candidate is judged nudged), so the poison removes that one line.
   const D = '      if (x1 < headerEdge) for (const t of els) t.setAttribute(\'x\', (+t.getAttribute(\'x\') + headerEdge - x1).toFixed(1));\n';
-  for (const [nm, t] of [['A', A], ['B', B], ['C', C], ['D', D]])
+  //   E  T-1559's lane-line crossing in clearLabelsOfFlows (a caption over its lane's line counts as crossed, and is moved
+  //      to a clear place inside): a fifth part that keeps a label in its lane, which a pre-T-601 editor had not either.
+  //      Left in, it put L1 and L3's labels back inside on its own and the arm proved nothing (T-1566).
+  const E = "          if (lane && (isBelow(n) || t.getAttribute('class') === 'node-id-badge') && (r.y2 - PAD > lane.y2 + 0.5 || r.y1 + PAD < lane.y1 - 0.5)) { c += 10; hard++; onLane++; cut++; }\n";
+  for (const [nm, t] of [['A', A], ['B', B], ['C', C], ['D', D], ['E', E]])
     if (!src.includes(t)) { console.log(`SELF-TEST INTEGRITY FAIL — poison target ${nm} missing`); process.exit(2); }
   const f = join(mkdtempSync(join(tmpdir(), 't601-poison-')), 'poisoned-editor.html');
   writeFileSync(f, src.replace(A, 'sc += segCrossings(r) + nodeOverlaps(r, self);')
-                      .replace(B, '').replace(C, '').replace(D, ''));
+                      .replace(B, '').replace(C, '').replace(D, '').replace(E, ''));
   console.log('\npoison arm — pre-T-601 scorer restored (no pool term); L1-L3 must FAIL');
   const pl = legs(await probe(f));
   report(pl);
