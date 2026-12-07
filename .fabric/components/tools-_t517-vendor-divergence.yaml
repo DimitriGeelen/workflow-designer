@@ -39,10 +39,13 @@ interfaces:
 depends_on:
 - target: tools/verification-hygiene.py
   type: calls
-- .agentic-framework/.vendor-divergence.yaml
-- git
+- target: .agentic-framework/.vendor-divergence.yaml
+  type: reads
+- target: git
+  type: calls
 depended_by:
 - target: tests/run-bridge-tests.sh
   type: called_by
-- tests/run-bridge-tests.sh
+- target: tools/_t517-vendor-divergence-teeth.py
+  type: tested_by
 last_enriched: '2026-09-16'

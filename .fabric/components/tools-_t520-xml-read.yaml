@@ -27,7 +27,8 @@ interfaces:
   exits 0'
 depends_on: []
 depended_by:
+- target: tools/_t520-uid-xml-safety.mjs
+  type: called_by
 - target: tools/_t523-xml-structure.py
   type: called_by
-- tools/_t520-uid-xml-safety.mjs
 last_enriched: '2026-09-16'

@@ -41,10 +41,12 @@ depends_on:
   type: reads
 - target: tools/gallery-serve.py
   type: calls
-- src/aef-workflow-designer.html
-- tools/gallery-serve.py
-- tools/_t523-xml-structure.py
-- examples/aef-processes/rendered
+- target: src/aef-workflow-designer.html
+  type: tests
+- target: tools/_t523-xml-structure.py
+  type: calls
+- target: examples/aef-processes/rendered
+  type: reads
 depended_by:
 - target: tests/run-bridge-tests.sh
   type: called_by
@@ -52,6 +54,6 @@ depended_by:
   type: called_by
 - target: tools/_t523-nesting-teeth.py
   type: called_by
-- tests/run-bridge-tests.sh
-- tools/_t523-nesting-teeth.py
+- target: tools/_t523-nesting-teeth.py
+  type: tested_by
 last_enriched: '2026-09-16'

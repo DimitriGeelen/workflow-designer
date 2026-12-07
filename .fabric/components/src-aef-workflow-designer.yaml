@@ -274,6 +274,14 @@ depended_by:
   type: read_by
 - target: tools/serve-gallery.sh
   type: read_by
+- target: tools/_t518-uid-collision.mjs
+  type: tested_by
+- target: tools/_t520-uid-xml-safety.mjs
+  type: tested_by
+- target: tools/_t523-nesting-teeth.py
+  type: tested_by
+- target: tools/_t523-subprocess-nesting.mjs
+  type: tested_by
 last_verified: 2026-09-03
 created_by: T-671
 last_enriched: '2026-10-13'

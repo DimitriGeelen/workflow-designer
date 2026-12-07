@@ -43,14 +43,15 @@ depends_on:
   type: reads
 - target: tools/gallery-serve.py
   type: calls
-- src/aef-workflow-designer.html
-- tools/gallery-serve.py
-- tools/_t520-xml-read.py
-- examples/aef-processes/rendered
+- target: src/aef-workflow-designer.html
+  type: tests
+- target: tools/_t520-xml-read.py
+  type: calls
+- target: examples/aef-processes/rendered
+  type: reads
 depended_by:
 - target: tests/run-bridge-tests.sh
   type: called_by
 - target: tools/_t515-external-uid-conformance.mjs
   type: called_by
-- tests/run-bridge-tests.sh
 last_enriched: '2026-09-16'
