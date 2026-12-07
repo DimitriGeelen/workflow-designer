@@ -123,7 +123,8 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
   **Steps:**
   1. Open `docs/reports/dogfood/0.55.0-be.2/`: per map `<map>-1024.png`, `<map>-1440.png`, `<map>-1920.png` (opening state: the opening zoom draws the smallest text at 9 px, scrolled to the top-left) and `<map>-fit-1920.png` (the whole map).
   2. For each map: is every step, name, id and flow label legible and clear of lines, flows and other shapes; are lanes, the pool and the toolbar whole? arc-lifecycle, assumption-validation, harvest-pipeline and resume-status were re-cleaned for this candidate (steps 2-8 px lower).
-  3. Known and filed, older than this candidate (also in 0.55.0-be.1): in verification-gate and the tier-zero escalation map a flow label runs under a gateway's diamond (T-1569); five captions keep a lane line through them (T-1564); context-memory shows its "declares no authority" notice (the map's own content).
+  3. Known and filed, older than this candidate (also in 0.55.0-be.1): a flow label runs under a shape on exactly three maps, measured over all 24 (verification-gate, the tier-zero escalation map, harvest-pipeline; T-1569); five captions keep a lane line through them (T-1564); context-memory shows its "declares no authority" notice (the map's own content).
+  4. Round 1 (red) fixes: the shots were retaken with storage cleared before each map opens (no "Restored your unsaved work" toast); the version badge reads v0.55.0-be.1 because the release job's first step bumps it, the candidate being the designer whose sha256 the record names. Details in `docs/reports/dogfood/0.55.0-be.2.md`.
   **Expected:** no defect beyond the known ones, and the four re-cleaned maps at least as clean as before
   **If not:** name the map, the width and the element; the release waits for it
 

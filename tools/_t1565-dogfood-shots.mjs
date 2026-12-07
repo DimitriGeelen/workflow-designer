@@ -35,9 +35,16 @@ try {
   await cl.cmd('Page.enable');
   const open = async (w, xml) => {
     await cl.cmd('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: false });
-    await cl.cmd('Page.navigate', { url: 'file://' + SRC });
-    for (let t0 = Date.now(); ; ) { if (await ev(`typeof renderAll==='function'&&typeof adoptImportedXml==='function'&&typeof state!=='undefined'&&!!state&&window._deepLinkSettled!==null`).catch(() => false)) break; if (Date.now() - t0 > 40000) throw new Error('editor load timeout'); await sleep(150); }
-    await ev(`(function(){ try { localStorage.clear(); } catch (e) {} adoptImportedXml(${JSON.stringify(xml)}, { userImport: true }); if (typeof openingZoom === 'function') openingZoom(); return 1; })()`);
+    // A person opening a map has no draft waiting. The designer restores the last map's unsaved draft on load (the
+    // "Restored your unsaved work" toast, T-1565 review round 1), so storage is cleared and the page loaded again.
+    const load = async () => {
+      await cl.cmd('Page.navigate', { url: 'file://' + SRC });
+      for (let t0 = Date.now(); ; ) { if (await ev(`typeof renderAll==='function'&&typeof adoptImportedXml==='function'&&typeof state!=='undefined'&&!!state&&window._deepLinkSettled!==null`).catch(() => false)) break; if (Date.now() - t0 > 40000) throw new Error('editor load timeout'); await sleep(150); }
+    };
+    await load();
+    await ev(`(function(){ try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} return 1; })()`);
+    await load();
+    await ev(`(function(){ adoptImportedXml(${JSON.stringify(xml)}, { userImport: true }); if (typeof openingZoom === 'function') openingZoom(); return 1; })()`);
     await sleep(400);
   };
   const shot = async f => writeFileSync(join(out, f), Buffer.from((await cl.cmd('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
