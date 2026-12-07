@@ -138,8 +138,10 @@ byte changes.
 ### Human
 - [ ] [REVIEW] The moved captions read well at 1024, 1440 and 1920
   **Steps:**
-  1. Open the before/after screenshots in `docs/reports/T-1559-evidence/` (git-commit-flow, session-capture, inception-lifecycle, error-escalation-ladder, healing-loop)
-  2. For each moved id or event name: is it beside or above its own step, legible, and clear of every line, flow and box? Are the last lanes' vertical labels still readable?
+  1. Open the before/after screenshots in `docs/reports/T-1559-evidence/` (`<map>-before-<w>.png` and `<map>-after-<w>.png`, w = 1024, 1440, 1920; maps: gitcommit, session, inception, ladder, healing, release, crosshost, promotion). Before = src without the rule, after = with it; Fit whole diagram.
+  2. For each caption that moved (an id under or beside a task, an event's or gateway's name with its id): is it beside or above its own step, legible, and clear of every line, flow and box? Worth a close look: git-commit-flow's start event (name now one line above it), release-pipeline's "gh CLI available?" (two lines above-left of its diamond), promotion-pipeline's "Already promoted?" (now above the "Rejected" end event's name, about 9 px apart).
+  3. The last lane of each map draws a few px shorter (the pool no longer bulges for an id below it): error-escalation-ladder's last lane label "FRAMEWORK AUTHORITY (HE…" becomes "(H…". Is that acceptable?
+  4. session-capture's start event is unchanged on purpose (no clear place; T-1564).
   **Expected:** every moved caption is clearly its own step's, nothing it moved to is cut or crowded, and no lane label lost words that matter
   **If not:** name the map, width and caption; it goes back to the drawing rule
 
@@ -329,7 +331,36 @@ byte changes.
 node tools/_t1559-ids-off-lane-lines-cdp.mjs > /tmp/.t1559.out 2>&1 && grep -q 'T-1559: PASS' /tmp/.t1559.out
 grep -q '_t1559-ids-off-lane-lines' tests/run-bridge-tests.sh
 
+## Visual Verification
+
+Shots: `docs/reports/T-1559-evidence/<map>-{before,after}-{1024,1440,1920}.png` (`node tools/_t1559-shots.mjs`), read
+2026-12-07 as before/after crops of the 1920 shots (the canvas region that differs), the full 1440 view for the toolbar
+and panels. Person-sees gate on the final src: exit 0 (label-clearance 0 errors; its run on the intermediate version
+caught session-capture's id under agt_1_scan, fixed in 62eac5f1e).
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| git-commit-flow opened | start event name + id | ok | ok | ok | one line above the event, clear of the lane line and agt_1_parse |
+| git-commit-flow opened | hum_2_reminder id | ok | ok | ok | beside its box, off the lane line |
+| session-capture opened | start event name + id | ok | ok | ok | unchanged (KNOWN, T-1564); frw_1_capture beside its box |
+| healing-loop opened | agt_1..4 ids | ok | ok | ok | beside their boxes' lower corners |
+| release-pipeline opened | gateway names (commits, dry-run, gh) | ok | ok | ok | off the lane's top line; below-right / above-left of the diamond, clear of flows |
+| release-pipeline opened | ext_1, ext_2 ids | ok | ok | ok | beside their boxes |
+| cross-host-dispatch opened | "All required flags present?" | ok | ok | ok | off the pool's top line |
+| promotion-pipeline opened | "Already promoted?", "≥3 applications?" | ok | ok | ok | below-left of the diamond; "Already promoted?" close above the Rejected end name (reviewer asked) |
+| inception-lifecycle opened | agt_1_file, agt_2_conduct ids | ok | ok | ok | beside their boxes (the task's trigger) |
+| error-escalation-ladder opened | last lane label | ok | ok | ok | one more character elided ("(H…"), lane draws shorter |
+| all | toolbar, panels | ok | ok | ok | unchanged |
+
 ## RCA
+
+**Symptom:** the id of the lowest task in a lane (and some event or gateway names) stood on or over the lane's line.
+**Root cause:** the caption pass counted a caption as misplaced only when a flow, a box or another label crossed it; a
+lane line through it cost 3 (leaving the lane), so it stayed, and a caption pushed off its place by flows settled on a
+lane line because that was cheapest.
+**Why structurally allowed:** no harness measured captions against lane lines; label-clearance measured flows and boxes.
+**Prevention:** leg `_t1559-ids-off-lane-lines-cdp` (browser tier) holds every caption off the lane lines on the corpus
+and Greenfield's fixtures, every moved caption clear, positions unchanged.
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
