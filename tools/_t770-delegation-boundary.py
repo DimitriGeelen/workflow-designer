@@ -324,7 +324,7 @@ workflow_type: %(wtype)s
 - [ ] [REVIEWER] The audit section renders not-applicable
       **Expected:** the row reads N/A
 - [ ] [REVIEW] The dialogue feels unhurried
-- [ ] [RUBBER-STAMP] Publish the release notes
+- [ ] [RUBBER-STAMP] Log in to the npm account and publish the release notes
 
 ## Verification
 """
@@ -376,8 +376,11 @@ def self_test():
     # Leg 7 — the PD-357 change itself: taste goes to the reviewer, as in AEF (T-3557).
     check("human + [REVIEW] taste -> REVIEWER-JUDGES (AEF), NOT misfiled",
           (b[6], rows[6]["misfiled"], rules[6]), (REVIEWER_JUDGES, False, "aef:taste"))
-    # Leg 8 — negative control for leg 7: an AEF carve-out still returns to the operator.
-    check("human + [RUBBER-STAMP] publish -> OPERATOR-ONLY act-in-the-world (AEF carve-out)",
+    # Leg 8 — negative control for leg 7: an AEF carve-out still returns to the operator. T-1563 (AEF be.101,
+    # T-5482, their operator 2026-12-03 "We don't do rubber stamping anymore"): act-in-the-world is now the
+    # secret/external-account family only, so the fixture acts through a login; a bare publish, whose outcome a
+    # read-only command can see, is `act-outcome-observable` and reviewer-judged (pinned in leg 8d).
+    check("human + [RUBBER-STAMP] login+publish -> OPERATOR-ONLY act-in-the-world (AEF carve-out)",
           (b[7], rules[7]), (OPERATOR_ONLY, "aef:act-in-the-world"))
     # Leg 8b — fail closed: with no AEF classification a Human criterion goes to the operator.
     ac_h = {"section": "Human", "prefix": "REVIEW", "text": "[REVIEW] The dialogue feels unhurried",
@@ -420,18 +423,23 @@ def self_test():
     pin_dir = tempfile.mkdtemp(prefix="t770-pin-")
     pin = os.path.join(pin_dir, "criteria.md")
     with open(pin, "w") as fh:
-        fh.write("### Human\n- [ ] [RUBBER-STAMP] Publish the release to npm\n"
+        fh.write("### Human\n- [ ] [RUBBER-STAMP] Log in to npm and publish the release\n"
                  "- [ ] [REVIEW] The dialogue feels unhurried\n"
                  "- [ ] [REVIEWER] The audit section renders not-applicable\n"
-                 "      **Expected:** the row reads N/A\n")
+                 "      **Expected:** the row reads N/A\n"
+                 "- [ ] [RUBBER-STAMP] Publish the release to npm\n")
     try:
         plain = _classify_ac(pin, "build", False) or []
         flag = _classify_ac(pin, "build", True) or []
     finally:
         os.unlink(pin)
         os.rmdir(pin_dir)
-    check("precedence pin: classify-ac answers both ways", (len(plain), len(flag)), (3, 3))
-    if len(plain) == 3 and len(flag) == 3:
+    check("precedence pin: classify-ac answers both ways", (len(plain), len(flag)), (4, 4))
+    if len(plain) == 4 and len(flag) == 4:
+        # T-1563 (AEF T-5482): an act whose outcome is observable read-only goes to the reviewer, both ways.
+        check("precedence pin: an observable act (publish) is reviewer-judged, flag or not",
+              (plain[3]["delegation_class"], flag[3]["delegation_class"], plain[3].get("class")),
+              (REVIEWER_JUDGES, REVIEWER_JUDGES, "act-outcome-observable"))
         check("precedence pin: act-in-the-world is not moved by --render-surface",
               (plain[0]["delegation_class"], flag[0]["delegation_class"]), (OPERATOR_ONLY, OPERATOR_ONLY))
         check("precedence pin: taste routes like render-surface",
