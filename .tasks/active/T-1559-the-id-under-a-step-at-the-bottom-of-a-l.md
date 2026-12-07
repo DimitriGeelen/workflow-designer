@@ -130,9 +130,9 @@ byte changes.
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] A harness leg (`tools/_t1559-ids-off-lane-lines-cdp.mjs`, wired in `tests/run-bridge-tests.sh`) opens every corpus map and Greenfield fixture and finds no task id, and no event or gateway name block, that its lane's top or bottom line runs through (more than half a pixel into the text), except the ones it names with a reason; it also finds that a caption it moved does not now cross another lane line, a flow or a box
+- [x] A harness leg (`tools/_t1559-ids-off-lane-lines-cdp.mjs`, wired in `tests/run-bridge-tests.sh`) opens every corpus map and Greenfield fixture and finds no task id, and no event or gateway name block, that its lane's top or bottom line runs through (more than half a pixel into the text), except the ones it names with a reason; it also finds that a caption it moved does not now cross another lane line, a flow or a box
 - [ ] Positions and saved bytes are unchanged: the byte-identity legs (`_t358`, `_t1129`) and the corpus position check pass with no re-record
-- [ ] The person-sees gate (`bash tools/person-sees-gate.sh`) exits 0 with the change
+- [x] The person-sees gate (`bash tools/person-sees-gate.sh`) exits 0 with the change
 - [ ] Both gate tiers green (`bash tools/pool/round.sh`) and the change pushed
 
 ### Human
