@@ -4,12 +4,13 @@ name: "Upgrade AEF v1.8.16-be.101 -> v1.8.16-be.102 (fabric vocabulary, T-5563)"
 description: >
   AEF tagged be.102 on 2026-12-07 (consult-832 msg 88028134): the fabric vocabulary agreed with the ontology agent (their T-5563). 13 declared forward edge kinds (uses becomes imports), depended_by generated, 11 node types. fw upgrade has a new step [4d] that runs fw fabric normalize once on our .fabric/components, renames kinds and node types, regenerates depended_by, adds or removes no relation, commits nothing (we commit .fabric/components after). Report asked: the [4d] line (cards changed, unmapped), fw doctor no worse, our tests, fw fabric vocab-check. Same 11-step job as 201 (job 202), then re-vendor as T-1563 did.
 
-status: started-work
+status: work-completed
 workflow_type: build
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [framework, upgrade]
-components: []
+components: [tools/_t524-fabric-validate-teeth.py]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-07T17:02:43Z
-last_update: 2026-12-07T17:02:43Z
-date_finished: null
+last_update: 2026-12-07T22:14:31Z
+date_finished: 2026-12-07T22:14:31Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -81,9 +82,9 @@ If be.102 does not carry it yet, keep the fix.
 - [x] `.framework.yaml` version_sha is `ce41cd67f10256f9f78138f8fe6877b241ff9dd9` (v1.8.16-be.102), by operator job 202 (all 11 steps rc=0, 19:17Z)
 - [x] The [4d] fabric normalize line is read from the job log (cards changed, unmapped), `.fabric/components` committed alone, and `fw fabric vocab-check` run ([4d]: 203 cards changed, 38 unmapped: 37 plain-string edges, 1 node type 'app'; committed e51e3c568; 'app' -> 'source' be5e595c6; vocab-check 0 findings)
 - [x] Every declared local fix the upgrade overwrote is resolved, `tools/_t517-vendor-divergence.py` OK; backups diffed and removed; templates settled (be.102: 37 of 37 clean, 8676f8edd; no backups; inception.md.upstream superseded and removed; doctor 0 FAIL, WARN 136 -> 135)
-- [ ] be.103 (AEF tagged it 18:31Z, be.102 + T-5612/5613/5614): `.framework.yaml` version_sha `d575f24bf99f655bfeaa8cd1e33149cd63371cad` by operator job 203 (all steps rc=0); its [4d] line read; local fixes re-applied with 832's drift.sh rc fix dropped as adopted (T-5614); `fw fabric validate` run
-- [ ] Core and browser tiers green, pushed
-- [ ] AEF told on consult-832: the [4d] lines, fw doctor before/after, both tiers, fw fabric vocab-check and fw fabric validate
+- [x] be.103 (AEF tagged it 18:31Z, be.102 + T-5612/5613/5614): `.framework.yaml` version_sha `d575f24bf99f655bfeaa8cd1e33149cd63371cad` by operator job 203 (all steps rc=0); its [4d] line read; local fixes re-applied with 832's drift.sh rc fix dropped as adopted (T-5614); `fw fabric validate` run — and then be.105 (job 204, bd9d01212, AEF's tag in place of be.103/104). T-5614 checks a different set than 832's T-524, so drift.sh was MERGED (both run) rather than dropped; validate rc 0 on 564 cards; the 37 plain-string edges converted
+- [x] Core and browser tiers green, pushed (green at 44c0f746b on this machine; the pool gave no result, T-1568; pushed 938603086..44c0f746b)
+- [x] AEF told on consult-832: the [4d] lines, fw doctor before/after, both tiers, fw fabric vocab-check and fw fabric validate (combined be.102-be.105 report sent; proposal to fold 832's T-524 checks into validate.py)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -270,6 +271,13 @@ If be.102 does not carry it yet, keep the fix.
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q '^version_sha: bd9d0121210615837ae934868f75d47db0a3ab8d' .framework.yaml
+python3 tools/_t517-vendor-divergence.py > /tmp/.t1567a.out 2>&1 && grep -q '^OK' /tmp/.t1567a.out
+.agentic-framework/bin/fw fabric validate > /tmp/.t1567b.out 2>&1
+.agentic-framework/bin/fw fabric vocab-check > /tmp/.t1567c.out 2>&1 && grep -q 'VOCAB_FINDINGS=0' /tmp/.t1567c.out
+python3 tools/_t524-fabric-validate-teeth.py > /tmp/.t1567d.out 2>&1
+test ! -e CLAUDE.md.bak
+test -f .context/runme/204-upgrade-aef-v1.8.16-be.105/done
 
 ## RCA
 
@@ -367,3 +375,16 @@ If be.102 does not carry it yet, keep the fix.
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1567-upgrade-aef-v1816-be101---v1816-be102-fa.md
 - **Context:** Initial task creation
+
+### 2026-12-07T22:14:31Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-452fb4e9
+- **Timestamp:** 2026-12-07T22:14:38Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none
