@@ -1,0 +1,21 @@
+id: tools/_t1565-dogfood-shots.mjs
+name: _t1565-dogfood-shots
+type: script
+subsystem: instruments
+location: tools/_t1565-dogfood-shots.mjs
+tags: []
+
+purpose: "_t1565-dogfood-shots.mjs — T-1565: every corpus map opened in the candidate designer the way a person opens it, shot for the dogfood read before a release (operator 2026-12-07: \"eat your own dog food\")."
+purpose_source: header-comment
+
+depends_on:
+  # Format: - target: <relative-path>
+  #          type: calls|reads|writes|triggers|renders
+  []
+
+depended_by:
+  # Same format as depends_on — filled by enrich.py or manually
+  []
+
+last_verified: 2026-12-07
+created_by: unknown

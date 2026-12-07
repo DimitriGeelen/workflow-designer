@@ -113,10 +113,22 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] The operator has chosen between positions-only re-clean (the T-1556 tool, dialect kept) and full designer saves (T-448's parked decision) — 2026-12-07 "proceed as suggested": (a) positions only for 0.55.0-be.2; full designer saves become their own decision after the cut, AEF told first
 - [ ] The 4 maps re-cleaned through the 0.55.0-be.2 candidate, each a Clean fixpoint, goldens re-recorded deliberately in their own commit
-- [ ] Shots of all 24 maps at 1024 (100 %), 1440, 1920 read, and judged by the independent reviewer
-- [ ] `tools/release-job.py` has the dogfood step, with a test that a job without it is refused
+- [x] Shots of all 24 maps taken and read: opening state (opening zoom, smallest text >= 9 px) at 1024, 1440 and 1920, plus Fit at 1920 (`tools/_t1565-dogfood-shots.mjs`, 96 shots in `docs/reports/dogfood/0.55.0-be.2/`); read as two-map sheets of the Fit views; findings in `docs/reports/dogfood/0.55.0-be.2.md` (two flow labels under gateway diamonds, older than this candidate: T-1569)
+- [x] `tools/release-job.py` has the dogfood step, with a test that a job without it is refused (`tools/_t1565-dogfood-gate.py` in both job kinds' preflight; `tests/test_t1565_dogfood_gate.py` D1-D8; 910184a18)
+- [ ] The dogfood record `docs/reports/dogfood/0.55.0-be.2.yaml` names this designer's sha256 and the green review, and `python3 tools/_t1565-dogfood-gate.py check --version 0.55.0-be.2` passes (fixpoint run included)
 
 ### Human
+- [ ] [REVIEW] Our 24 maps read well in the 0.55.0-be.2 candidate
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1565 --criterion 1`), on the shots below
+  **Steps:**
+  1. Open `docs/reports/dogfood/0.55.0-be.2/`: per map `<map>-1024.png`, `<map>-1440.png`, `<map>-1920.png` (opening state: the opening zoom draws the smallest text at 9 px, scrolled to the top-left) and `<map>-fit-1920.png` (the whole map).
+  2. For each map: is every step, name, id and flow label legible and clear of lines, flows and other shapes; are lanes, the pool and the toolbar whole? arc-lifecycle, assumption-validation, harvest-pipeline and resume-status were re-cleaned for this candidate (steps 2-8 px lower).
+  3. Known and filed, older than this candidate (also in 0.55.0-be.1): in verification-gate and tier0-escalation a flow label runs under a gateway's diamond (T-1569); five captions keep a lane line through them (T-1564); context-memory shows its "declares no authority" notice (the map's own content).
+  **Expected:** no defect beyond the known ones, and the four re-cleaned maps at least as clean as before
+  **If not:** name the map, the width and the element; the release waits for it
+
+<!-- Human section guidance kept below -->
+
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
