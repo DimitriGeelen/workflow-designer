@@ -217,13 +217,20 @@ def main():
                         "own declaration" % (br, ev[-1] if ev else ""))
 
     # ── Leg 5 — the fallback is actually WIRED, not merely defined. Same five
-    #    real paths with NO components must reach the ladder.
+    #    real paths with NO components must reach the ladder, from the body.
+    #    T-1563 (AEF be.101): upstream T-3513 took this fallback over, measured
+    #    through the component fabric (named cards plus their transitive
+    #    dependents, "N-fabric-paths, M-dependents"), so the value is no longer
+    #    the path count (5); 832's own T-542 count ("N-body-paths") was dropped as
+    #    adopted. What this leg defends is unchanged: a body naming real paths is
+    #    measured, on the ladder, and the evidence says it came from the body.
     br, ev = mod.score_blast_radius({"workflow_type": "build"}, mixed_body, [])
-    if br != 5:
+    src = ev[0] if ev else ""
+    if br not in (1, 3, 5, 7, 9) or not ("fabric-paths" in src or "body-paths" in src):
         failures.append("leg5: %d real paths named in the body with no components: scored "
-                        "%r (%s) instead of 5 — the body-path source is not reached, so the "
+                        "%r (%s) — not on the ladder from the body-path source, so the "
                         "corpus falls back to absent everywhere and nothing ranks"
-                        % (len(REAL_PATHS), br, ev[-1] if ev else ""))
+                        % (len(REAL_PATHS), br, src))
 
     # ── Leg 6 — the envelope OMITS the key rather than carrying a null. A
     #    `blast_radius: null` would satisfy leg 2 and still break the consumer,
