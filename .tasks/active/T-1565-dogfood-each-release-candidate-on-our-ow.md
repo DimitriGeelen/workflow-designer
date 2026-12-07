@@ -384,6 +384,16 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
      commit, that is a calibration failure — recommend GO or NO-GO.
 -->
 
+**Recommendation:** GO — accept the 0.55.0-be.2 dogfood; every finding is measured and filed.
+**Rationale:** Three review rounds found the defect classes on our 24 maps; each was then measured over all 24, so the
+known list is complete, not sampled. One defect is new in this candidate (task-gate's flow label on a lane line, from
+T-1459, cosmetic); everything else is in 0.55.0-be.1 too. Round 3 could not decide (no seat opened every shot); the
+operator chose option 1 on 2026-12-08 ("proceed as suggested": accept, lane names a known item).
+**Evidence:**
+- 4 maps re-cleaned through the candidate, each a Clean fixpoint (877653c82); 20 already at Clean's positions.
+- 96 clean shots (no restored-draft toast) in `docs/reports/dogfood/0.55.0-be.2/`; report `docs/reports/dogfood/0.55.0-be.2.md`.
+- Known, filed: T-1564 (5 captions on lane lines), T-1569 (6 flow labels under shapes, 3 maps), T-1572 (6 flow labels on lane lines, 5 maps; task-gate's new from T-1459), T-1573 (2 long lane names cut short).
+
 ## Decisions
 
 <!-- Record decisions ONLY when choosing between alternatives.
