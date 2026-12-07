@@ -183,5 +183,5 @@ authoring kit changed; the validator did not.
 - T-1522: `Screen:` and `Master:` documentation lines are shown under Notes, not as their own blocks.
 - T-1495: an io field shows its raw reference where the field catalog has a readable name (Greenfield).
 - T-1564: five captions on AEF's maps have no clear place and keep a lane line through them (they need room).
-- T-1569: on verification-gate and the tier-zero escalation map a flow label runs under a gateway's diamond (found
-  by the dogfood pass; 0.55.0-be.1 too).
+- T-1569: a flow label runs under a shape on three of AEF's maps (verification-gate, the tier-zero escalation map,
+  harvest-pipeline; six overlaps, measured over all 24): found by the dogfood pass; 0.55.0-be.1 too.
