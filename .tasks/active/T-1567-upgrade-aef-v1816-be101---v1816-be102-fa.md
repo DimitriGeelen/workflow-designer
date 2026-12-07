@@ -64,6 +64,12 @@ date_finished: null
 `.fabric/components` (kinds, node types, generated depended_by) and commits nothing. 832 has 563 cards and tools
 that read them (`fw fabric`, the BVP estimator's fabric path, our census tools), so the rename must not break them.
 
+**Follow-up from the be.101 report (AEF msg a5ea0b45, 17:06Z):** AEF filed our drift.sh finding as their T-5614
+(`fw fabric validate` will run the edge-shape check and `fw fabric vocab-check` and exit non-zero on any finding).
+In the re-vendor of the tag that carries T-5614, drop 832's local `return "$rc"` fix in
+`.agentic-framework/agents/fabric/lib/drift.sh` and remove it from `.vendor-divergence.yaml` as adopted upstream.
+If be.102 does not carry it yet, keep the fix.
+
 **Goal:** 832 on be.102, cards normalized and committed, local fixes re-applied, both tiers green, AEF told.
 
 **Expected outcome:** `.framework.yaml` at be.102; `fw fabric vocab-check` clean (or its findings reported); report sent.
