@@ -134,8 +134,11 @@ def main():
 
     problems = []
 
-    # 1. percentages named in the rule text
-    for pct in {int(x) for x in re.findall(r"(\d{2})\s*%", rules)}:
+    # 1. percentages named in the rule text. A quoted account-usage notice ('"94% used"', AEF T-5349,
+    #    arrived with be.101 under T-1563) is the text's own example of a DIFFERENT limit, one the rule
+    #    says never to stop on; it is no threshold of this gate, so it is not read as one.
+    pct_rules = re.sub(r'"\d{1,3}%\s+used"', "", rules)
+    for pct in {int(x) for x in re.findall(r"(\d{2})\s*%", pct_rules)}:
         if pct not in allowed_pct:
             problems.append(f"rule text names {pct}% — the gate computes only "
                             f"{sorted(allowed_pct)}")
