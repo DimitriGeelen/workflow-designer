@@ -1,7 +1,6 @@
 {
-  "env": {
-    "TERMLINK_IDENTITY_FILE": "/opt/832-Workflow-designer/.context/secrets/termlink-identity.key",
-    "TERMLINK_IDENTITY_NO_CREATE": "1"
+  "worktree": {
+    "bgIsolation": "none"
   },
   "hooks": {
     "PreCompact": [
@@ -162,6 +161,33 @@
         ]
       },
       {
+        "matcher": "SendMessage|SendToProject|SendToProjectContext",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.agentic-framework/bin/fw hook block-cross-session-messages"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.agentic-framework/bin/fw hook check-mcp-egress"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.agentic-framework/bin/fw hook check-hook-wiring"
+          }
+        ]
+      },
+      {
         "matcher": "mcp__termlink__termlink_channel_post",
         "hooks": [
           {
@@ -294,7 +320,12 @@
           {
             "type": "command",
             "command": "${CLAUDE_PROJECT_DIR}/.agentic-framework/bin/fw hook sidecar-receiver-ready"
-          },
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
           {
             "type": "command",
             "command": "${CLAUDE_PROJECT_DIR}/tools/hooks/guard-decision-handover.py",
@@ -304,11 +335,22 @@
       }
     ]
   },
+  "env": {
+    "TERMLINK_IDENTITY_FILE": "/opt/832-Workflow-designer/.context/secrets/termlink-identity.key",
+    "TERMLINK_IDENTITY_NO_CREATE": "1"
+  },
   "permissions": {
     "deny": [
       "EnterWorktree",
       "ExitWorktree",
-      "Bash(git worktree:*)"
+      "Bash(git worktree:*)",
+      "Artifact",
+      "ArtifactComments",
+      "ArtifactData",
+      "ArtifactCheck",
+      "DesignSync",
+      "mcp__claude-artifacts",
+      "mcp__claude_ai_Claude_Docs"
     ]
   }
 }

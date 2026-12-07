@@ -86,20 +86,24 @@ bvp_scores_proposed:
 **Background / trigger:** operator, 2026-12-06: "fw upgrade". 832 runs AEF v1.8.16-be.60 (695627584, job 167,
 2026-11-19); upstream's newest tag is v1.8.16-be.99 (2e79ffc60).
 
-**Problem / hypothesis:** 39 bleeding-edge releases behind. The upgrade is the proven 11-step job (167), as runme job 199.
+**Problem / hypothesis:** 39 bleeding-edge releases behind. The upgrade is the proven 11-step job (167).
+**Target moved twice (2026-12-07):** AEF tagged be.100 and then be.101 for a field test before the operator had run the
+job; job 199 (be.99) and job 200 (be.100) were retired unrun, job 201 (be.101, b7092968e) ran: all 11 steps rc=0,
+2026-12-07 10:36-12:54Z. AEF asked for a report on consult-832: fw doctor no worse, our tests, anything T-5592 refuses.
 
-**Goal:** 832 on be.99 with its local fixes re-applied and both test tiers green.
+**Goal:** 832 on be.101 with its local fixes re-applied and both test tiers green.
 
-**Expected outcome:** `.framework.yaml` at be.99; divergence register clean; nothing lost from backups; pushed.
+**Expected outcome:** `.framework.yaml` at be.101; divergence register clean; nothing lost from backups; pushed; AEF told.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] `.framework.yaml` version_sha is `2e79ffc60e4812ed0e10c9dcf9b4f39138360404` (v1.8.16-be.99), by operator job 199 (all steps rc=0)
-- [ ] Every declared local fix the upgrade overwrote is resolved via `tools/_t1000-revendor-worklist.py`, and `tools/_t517-vendor-divergence.py` reports no STALE entry
+- [x] `.framework.yaml` version_sha is `b7092968e03561ac602a08ed3366434ce21018c2` (v1.8.16-be.101), by operator job 201 (all 11 steps rc=0, `done` written 12:54Z)
+- [x] Every declared local fix the upgrade overwrote is resolved (37: 32 clean, 5 hand-merged, dcdd69d62), and `tools/_t517-vendor-divergence.py` reports no STALE entry (44 diverged, 44 declared)
 - [ ] Every `*.bak` the upgrade left is diffed against the live file and removed only when nothing would be lost (the operator's rule); task templates settled by `tools/_t1192-upgrade-templates.sh`
 - [ ] Core and browser tiers green (pool and here, high-risk), and the push passes the T-1288 gate
+- [ ] AEF told on consult-832: fw doctor before/after, both tiers, anything the new Tier 0 rule (T-5592) refused
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -365,6 +369,22 @@ bvp_scores_proposed:
      - **Why:** [rationale]
      - **Rejected:** [alternatives and why not]
 -->
+
+### 2026-12-07 — backups the upgrade left (operator rule: diff each, remove only when nothing is lost)
+- **CLAUDE.md.bak** vs CLAUDE.md (75 diff lines): every backup-only line is superseded, none lost.
+  (a) 18 example commands `fw ...` now read `.agentic-framework/bin/fw ...` (T-5302: the vendored launcher, 832's
+  own rule); (b) "Path resolution" is extended (a sentence that bare `fw` in prose is shorthand); (c) Copy-Pasteable
+  rule 3 reworded to the `cd <root> && .agentic-framework/bin/fw` form. Added upstream: T-5592 (outside pull requests
+  read as text, never brought here), the stop/handover recommendation names the live band, T-5313 risk matrix for
+  trust-boundary changes. 832's project rules (runme, backups, UI review, push gate, AEF consumer, review routing)
+  are intact. Removed.
+- **.claude/settings.json.bak** vs .claude/settings.json: the live file is a superset. Added: PreToolUse hooks
+  `check-mcp-egress` (mcp__.*) and `check-hook-wiring` (Write|Edit|Bash); allow entries Artifact*, DesignSync,
+  mcp__claude-artifacts, mcp__claude_ai_Claude_Docs. The only backup-only line ("Bash(git worktree:*)" without a
+  comma) is in the live file with one. Removed.
+- **fw doctor** before/after (job 201 captures): 0 FAIL both; WARN 133 -> 134. New: BVP ranking cost coverage (new
+  check), login selector inherited from the environment (new check), claude-fw changed since this session started
+  (expected: relaunch). Gone: two orphan-inbox warnings.
 
 ## Decision
 
