@@ -111,6 +111,17 @@ try:
     r2 = run(d2)
     leg(r.returncode == 1 and 'not committed' in r.stdout and r2.returncode == 1 and 'uncommitted changes' in r2.stdout,
         'D7 an uncommitted or edited record: refused', (r.stdout + r2.stdout).strip()[:200])
+
+    # D9: the operator decided instead of a reviewer (record says review: operator): passes only with the operator's
+    # tick of a [REVIEW] criterion of the record's task in the Human-tick ledger
+    d = make(vid='operator'); cases.append(d)
+    r0 = run(d)
+    ledger = os.path.join(d, '.context', 'reviews', 'human-ac-' + 'ticks.jsonl')
+    with open(ledger, 'w') as fh:
+        fh.write(json.dumps({'task': 'T-1565', 'criterion': '[REVIEW] Our maps read well', 'via': 'watchtower', 'by': 'root'}) + '\n')
+    r1 = run(d)
+    leg(r0.returncode == 1 and 'no operator tick' in r0.stdout and r1.returncode == 0,
+        'D9 review by the operator: refused without the tick, passes with it', (r0.stdout + ' | ' + r1.stdout).strip()[:200])
 finally:
     for d in cases:
         shutil.rmtree(d, ignore_errors=True)

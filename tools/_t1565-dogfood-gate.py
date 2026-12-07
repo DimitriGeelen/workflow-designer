@@ -11,7 +11,8 @@ the release job's half: it refuses to cut a version whose pass did not happen on
   check --version V   exit 0 when all hold, 1 when one does not (each failure named), 2 when it cannot measure:
     1. docs/reports/dogfood/V.yaml is committed and unchanged in the work tree, and says `version: V`
     2. its designer_sha256 is the sha256 of src/aef-workflow-designer.html now (the pass ran on THIS designer)
-    3. its review names a verdict in .context/reviews/verdicts.jsonl that is green, for its task
+    3. its review names a verdict in .context/reviews/verdicts.jsonl that is green, for its task; or says `operator`
+       and the operator's tick of a [REVIEW] criterion of its task is in the Human-tick ledger
     4. its shots directory exists and holds at least `maps` images
     5. every corpus map is a Clean fixpoint under this designer: tools/_t1556-corpus-positions.py --check reports
        "already at Clean's positions" for each (skipped with --no-fixpoint, for tests; never in a release job)
@@ -85,9 +86,26 @@ def check(version, fixpoint=True):
                      % (str(rec.get('designer_sha256', ''))[:12] or '(none)', SRC, now[:12]))
 
     vid, task = str(rec.get('review', '')), str(rec.get('task', ''))
-    ledger = os.path.join(ROOT, '.context', 'reviews', 'verdicts.jsonl')
+    if vid == 'operator':
+        # The review went to the operator (0.55.0-be.2: no reviewer seat could open every shot, 2026-12-08), who ticks
+        # the [REVIEW] criterion on Watchtower; that tick, not a verdict, is the evidence. The Human-tick ledger holds it.
+        ticks = os.path.join(ROOT, '.context', 'reviews', 'human-ac-ticks.jsonl')
+        found = False
+        if task and os.path.isfile(ticks):
+            with open(ticks) as fh:
+                for line in fh:
+                    try:
+                        r = json.loads(line)
+                    except ValueError:
+                        continue
+                    if r.get('task') == task and str(r.get('criterion', '')).startswith('[REVIEW]'):
+                        found = True
+        if not found:
+            fails.append('review: operator, but no operator tick of a [REVIEW] criterion of %s in the Human-tick ledger'
+                         % (task or '(no task)'))
     row = None
-    if vid and os.path.isfile(ledger):
+    ledger = os.path.join(ROOT, '.context', 'reviews', 'verdicts.jsonl')
+    if vid and vid != 'operator' and os.path.isfile(ledger):
         with open(ledger) as fh:
             for line in fh:
                 try:
@@ -96,7 +114,9 @@ def check(version, fixpoint=True):
                     continue
                 if r.get('id') == vid:
                     row = r
-    if not vid:
+    if vid == 'operator':
+        pass                                   # judged above, from the Human-tick ledger
+    elif not vid:
         fails.append('record names no review verdict')
     elif row is None:
         fails.append('review %s is not in the verdict ledger' % vid)
