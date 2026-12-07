@@ -80,7 +80,7 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] The operator has chosen between positions-only re-clean (the T-1556 tool, dialect kept) and full designer saves (T-448's parked decision)
+- [x] The operator has chosen between positions-only re-clean (the T-1556 tool, dialect kept) and full designer saves (T-448's parked decision) — 2026-12-07 "proceed as suggested": (a) positions only for 0.55.0-be.2; full designer saves become their own decision after the cut, AEF told first
 - [ ] The 4 maps re-cleaned through the 0.55.0-be.2 candidate, each a Clean fixpoint, goldens re-recorded deliberately in their own commit
 - [ ] Shots of all 24 maps at 1024 (100 %), 1440, 1920 read, and judged by the independent reviewer
 - [ ] `tools/release-job.py` has the dogfood step, with a test that a job without it is refused
