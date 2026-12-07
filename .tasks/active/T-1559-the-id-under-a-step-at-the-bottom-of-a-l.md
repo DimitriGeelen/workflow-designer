@@ -136,7 +136,7 @@ byte changes.
 - [ ] Both gate tiers green (`bash tools/pool/round.sh`) and the change pushed
 
 ### Human
-- [ ] [REVIEW] The moved captions read well at 1024, 1440 and 1920
+- [x] [REVIEW] The moved captions read well at 1024, 1440 and 1920
   **Judged by:** the independent reviewer (`fw reviewer judge T-1559 --criterion 1`), on the screenshots listed in `## Visual Verification`
   **Steps:**
   1. Open the screenshots in `docs/reports/T-1559-evidence/`: `<map>-{before,after}-1024-<node id>.png` (1024 wide at 100 % zoom, centred on that step; legible) and `<map>-{before,after}-{1024,1440,1920}.png` (Fit whole diagram). Maps: gitcommit, session, inception, ladder, healing, release, crosshost, promotion. Before = src without the rule, after = with it.
@@ -190,6 +190,7 @@ byte changes.
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261207-c88d9eba — reviewer-judge-t-1559-r3-99db6cb5abc8:reviewer (rung rung-3-termlink-single-reviewer), digest b63b22aa42a1; dispatch judge-t-1559-r3-99db6cb5abc8; evidence: .context/reviews/evidence/T-1559/AC1-judge-t-1559-r3-99db6cb5abc8.md, .context/reviews/evidence/T-1559/release-gates-after-1920-crop-judge-t-1559-r3-99db6cb5abc8.png, .context/reviews/evidence/T-1559/release-gates-before-1920-crop-judge-t-1559-r3-99db6cb5abc8.png, .context/reviews/evidence/T-1559/promotion-after-1024-n_dup_gate-judge-t-1559-r3-99db6cb5abc8.png, .context/reviews/evidence/T-1559/crosshost-after-1024-n_valid_gate-judge-t-1559-r3-99db6cb5abc8.png, .context/reviews/evidence/T-1559/session-after-1024-n_start-judge-t-1559-r3-99db6cb5abc8.png; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
