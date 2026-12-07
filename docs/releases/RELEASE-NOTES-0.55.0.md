@@ -183,5 +183,9 @@ authoring kit changed; the validator did not.
 - T-1522: `Screen:` and `Master:` documentation lines are shown under Notes, not as their own blocks.
 - T-1495: an io field shows its raw reference where the field catalog has a readable name (Greenfield).
 - T-1564: five captions on AEF's maps have no clear place and keep a lane line through them (they need room).
+- T-1572: six flow labels stand on a lane line or the pool header line (git-commit-flow 2, healing-loop, task-gate,
+  task-lifecycle, the tier-zero escalation map); legible under their halo, the line runs into both sides. Five are in
+  0.55.0-be.1 too; **task-gate's "agent remediates" is new in this cut**: T-1459 rerouted its flow and the label
+  followed onto the line.
 - T-1569: a flow label runs under a shape on three of AEF's maps (verification-gate, the tier-zero escalation map,
   harvest-pipeline; six overlaps, measured over all 24): found by the dogfood pass; 0.55.0-be.1 too.
