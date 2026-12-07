@@ -98,8 +98,10 @@ def register(tmp, name, cards, sources=(), patterns=None):
     return root
 
 
-GOOD = "id: C-900\nname: a good card\nlocation: tools/carded.py\ntype: tool\n"
-NO_LOCATION = "id: C-901\nname: a card with no location\ntype: tool\n"
+# T-1567 (AEF be.102/be.103): node types are a declared vocabulary now (11, T-5563) and `fw fabric validate` checks
+# it (T-5614), so the fixture cards take a declared type ('script'); 'tool' made the GOOD card a finding (leg 3).
+GOOD = "id: C-900\nname: a good card\nlocation: tools/carded.py\ntype: script\n"
+NO_LOCATION = "id: C-901\nname: a card with no location\ntype: script\n"
 UNPARSEABLE = "id: C-902\nname: [unclosed\n  location: nope\n"
 DUP_A = "id: C-903\nname: first claimant\nlocation: tools/dup.py\n"
 DUP_B = "id: C-903\nname: second claimant\nlocation: tools/dup2.py\n"

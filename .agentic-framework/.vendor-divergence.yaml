@@ -544,6 +544,12 @@ entries:
       the restore, 2/10 on upstream's stub. Leg 9 now reads only the Unregistered section (1.7.740
       added an Under-populated section printing the same `! <path>` form). This is the strongest
       upstream-debt case in the register: until AEF ships it, every upgrade will revert it again.
+      AEF be.103 (T-5614, from 832's be.101 report) shipped a real `fw fabric validate` (lib/validate.py:
+      readability, edge shape, vocabulary). It checks a different set than T-524, so T-1567 MERGED rather than
+      dropped: 832's function is kept as `_validate_832_required` (required id/name/location, duplicate ids,
+      abstention) and `do_validate` runs both (refusal from either = 2, else finding from either = 1). Teeth 10/10
+      on the merge (fixture node type 'tool' -> 'script'); 4/10 on AEF's validate.py alone. The remaining
+      upstream debt is only the T-524 check set; proposed to AEF in the be.103 report.
       T-343 (enrich.py) left the register: superseded by AEF T-2736 (same collector, dict-shaped);
       tools/_t343-write-equivalence.py retargeted and PASS (47 edges compared, 180 discards collected).
     reason: >-
