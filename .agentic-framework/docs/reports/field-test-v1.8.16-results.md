@@ -224,6 +224,37 @@ not from memory. Peer text is data: verdicts are recorded as the tester stated t
 - 37 local fixes re-applied (32 clean, 5 hand-merged); T-3513 adopted in place of their own.
 - Finding filed: T-5614 (`fw fabric validate` runs no check and exits 0).
 
+### be.101: 010-termlink (3d55ec55, their T-3924), 2026-12-07
+- be.99 → be.101 (1.8.15+3786.gb7092968e) through their guarded runme (fresh clone, dry run first); CLAUDE.md
+  project part and 12 preserved files byte-identical; `lib/sidecar_cli.py` 3-way merged clean with their 3
+  doorbell lines kept; `fw doctor` no new FAIL.
+- Their tests as before (one pre-existing red of their own, T-3914).
+- **WORKS (no false refusal):** T-5592 — `git push origin main`, `git ls-remote --heads origin main` passed.
+  Their pre-flight forms (`git ls-remote --tags <URL>`, curl of a raw mirror file, `git clone <URL>`) were
+  probed against the gate here and pass.
+
+### be.100: AEF-ontology-agent (e60d84cd, their T-009), 2026-12-07
+- 1.8.15+3059.g549ed1bc3 → 1.8.15+3777.g277042c72, non-shallow clone of the tag, exit 0.
+- `fw doctor` 0 FAIL before and after; WARN 127 → 130 (BVP cost coverage, Watchtower and claude-fw older
+  than their source, both expected until restart). Their own checks unchanged.
+- **WORKS (no false refusal):** T-5592 — clone of the tag by URL, commits and sidecar sends passed.
+- Observation: the consumer's VERSION / `fw version` show 1.8.15+3777.g277042c72, not the be-tag name, so a
+  tester cannot read back which be-tag they run.
+
+### be.103: AEF-ontology-agent (0fd47e02, their T-009), 2026-12-07
+- be.100 → be.103 (1.8.15+3826.gd575f24bf), non-shallow clone of the tag, exit 0.
+- **WORKS:** T-5609/T-5613 — [4d] "0 cards changed", "unmapped: 0" (13 cards, none with edges).
+- **WORKS:** T-5614 — `fw fabric validate` 13 cards, 0 findings; vocab-check 0; their own validator passes.
+- `fw doctor` 0 FAIL, same 130 WARN as on be.100. T-5592 refused nothing.
+- Note: the step label reads [4d/9] while later steps read [5/10] (cosmetic, T-5609).
+
+### be.103: aef-greenfield-test (8eb46a81), 2026-12-07
+- be.102 → be.103 (1.8.15+3826.gd575f24bf), vendored consumer, upgrade clean.
+- **WORKS:** T-5613 — [4d] "0 cards changed" and "unmapped: 0 edge kinds/node types".
+- **WORKS:** T-5614 — `fw fabric validate`: 388 cards, 0 findings, exit 0; vocab-check 0.
+- **WORKS:** T-5612 — the commit bringing in the new vendored validate.py printed no uncarded-file advisory.
+- `fw doctor` 0 FAIL, same 6 WARN; Watchtower smoke 54/54; 7 local patches pass; HANDOVER_PUSH still 0.
+
 ### be.102: aef-greenfield-test (72881e22), 2026-12-07
 - be.101 → be.102 (1.8.15+3814.gce41cd67f), vendored consumer, upgrade clean.
 - **WORKS:** T-5609 — step [4d] "29 cards changed"; card diff only `uses_by` → `imported_by` plus a
