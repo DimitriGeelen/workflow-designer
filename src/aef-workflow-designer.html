@@ -5472,7 +5472,7 @@ function clearLabelsOfFlows() {
       return Math.max(0, Math.max(n.x - b.x - b.width, b.x - n.x - d.w), Math.max(n.y - b.y - b.height, b.y - n.y - d.h));
     };
     const cost = () => {
-      let c = 0, hard = 0, onLane = 0, under = 0, cut = 0;
+      let c = 0, hard = 0, onLane = 0, under = 0, cut = 0, hidden = 0;
       { let g = Infinity; for (const t of els) { const b = t.getBBox(); if (b.width) g = Math.min(g, gapOwn(b)); } if (g > 14) under++; }
       for (const t of els) {
         const r = boxOf(t); if (!r) continue;
@@ -5489,7 +5489,7 @@ function clearLabelsOfFlows() {
           for (const o of state.nodes) {
             if (o === n) continue;
             const od = dims(o);
-            if (Math.min(b.x + b.width, o.x + od.w) - Math.max(b.x, o.x) > 0.5 && Math.min(b.y + b.height, o.y + od.h) - Math.max(b.y, o.y) > 0.5) { hard++; break; }
+            if (Math.min(b.x + b.width, o.x + od.w) - Math.max(b.x, o.x) > 0.5 && Math.min(b.y + b.height, o.y + od.h) - Math.max(b.y, o.y) > 0.5) { hard++; hidden++; break; }
           }
         }
         // T-1559: the same for an event's or a gateway's name block, counted apart (`under`): it weighs only where a lane's
@@ -5500,7 +5500,7 @@ function clearLabelsOfFlows() {
           if (isBelow(n)) for (const o of state.nodes) {
             if (o === n) continue;
             const od = dims(o);
-            if (Math.min(b.x + b.width, o.x + od.w) - Math.max(b.x, o.x) > 0.5 && Math.min(b.y + b.height, o.y + od.h) - Math.max(b.y, o.y) > 0.5) { under++; break; }
+            if (Math.min(b.x + b.width, o.x + od.w) - Math.max(b.x, o.x) > 0.5 && Math.min(b.y + b.height, o.y + od.h) - Math.max(b.y, o.y) > 0.5) { hidden++; break; }
           }
           if (b.width && onOwnShape(b)) under++;
           const em = parseFloat(getComputedStyle(t).fontSize) || 11;
@@ -5526,13 +5526,15 @@ function clearLabelsOfFlows() {
           if (lane && (isBelow(n) || t.getAttribute('class') === 'node-id-badge') && (r.y2 - PAD > lane.y2 + 0.5 || r.y1 + PAD < lane.y1 - 0.5)) { c += 10; hard++; onLane++; cut++; }
         }
       }
-      return { c, hard, onLane, under, cut };
+      return { c, hard, onLane, under, cut, hidden };
     };
     const now = cost();
     if (!now.hard) continue;                                   // nothing crosses it: leave it where it is
     // T-1559: everything that makes a place not clear, counted (Hc): crossings, and a name or id under another step's
     // box, on its own outline, off its own step, or on a flow label's row (all `under`; see cost()).
-    const Hc = sc => sc.hard + sc.under;
+    // A name under another step's box is hidden, worse than a line through it (T-1068's 73-character start names): it
+    // counts twice, and no choice below puts a block under a box that is not under one where it stands.
+    const Hc = sc => sc.hard + sc.under + 2 * sc.hidden;
     const orig = els.map(t => [t.getAttribute('x'), t.getAttribute('y'), t.getAttribute('text-anchor')]);
     // A gateway/event name may also stand as one line or as two balanced lines (its id caption stays last).
     const isName = t => t.getAttribute('class') === 'node-label';
@@ -5584,13 +5586,16 @@ function clearLabelsOfFlows() {
       ];
     };
     let best = null;
-    const tried = [];
+    const tried = [], WRAP_CAP = { s: 150, m: 165, l: 180 }[labelPrefs.size] || 165;
     search: for (const lines of variants) {
       setLines(lines);
       for (const [x, b0, a] of candsFor(els.length)) {
         put(els, x, b0, a);
         const sc = cost();
-        tried.push({ lines, x, b0, a, sc });
+        // T-1559: a name line wider than the wrap cap (wrapOverlongBelowLabels, T-600) is never a clear place to move to
+        // (the fewest-faults choice below may keep one, as the search above always could)
+        const wide = labelPrefs.wrapNames && els.some(t => isName(t) && t.getBBox().width > WRAP_CAP + 0.5);
+        tried.push({ lines, x, b0, a, sc, wide });
         if (sc.c < now.c && (!best || sc.c < best.sc.c)) best = { lines, x, b0, a, sc };
         if (best && best.sc.c === 0 && !Hc(best.sc)) break search;
       }
@@ -5606,12 +5611,12 @@ function clearLabelsOfFlows() {
     const res = best ? best.sc : now;
     if (now.onLane > 0 || res.cut > 0 || Hc(res) > 0) {
       let clear = null;
-      for (const t of tried) if (!t.sc.cut && !Hc(t.sc) && (!clear || t.sc.c < clear.sc.c)) clear = t;
+      for (const t of tried) if (!t.wide && !t.sc.cut && !Hc(t.sc) && (!clear || t.sc.c < clear.sc.c)) clear = t;
       if (clear) best = clear;
       else {
         // none is clear: the place with the fewest faults, then the cheapest; staying where it is wins a tie
         let few = null;
-        for (const t of tried) if (Hc(t.sc) < Hc(now) && (!few || Hc(t.sc) < Hc(few.sc) || (Hc(t.sc) === Hc(few.sc) && t.sc.c < few.sc.c))) few = t;
+        for (const t of tried) if (t.sc.hidden <= now.hidden && Hc(t.sc) < Hc(now) && (!few || Hc(t.sc) < Hc(few.sc) || (Hc(t.sc) === Hc(few.sc) && t.sc.c < few.sc.c))) few = t;
         best = few;
       }
     }
