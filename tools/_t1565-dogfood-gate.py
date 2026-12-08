@@ -138,7 +138,8 @@ def check(version, fixpoint=True):
     else:
         n = len(glob.glob(os.path.join(shots, '*.png')))
         if n < maps:
-            fails.append('%d shot(s) in %s, fewer than the %d maps' % (n, rec.get('shots'), maps))
+            fails.append('%d shot(s) in %s, fewer than the %d maps (take them: node tools/_t1565-dogfood-shots.mjs %s)'
+                         % (n, rec.get('shots'), maps, rec.get('shots')))
 
     if fixpoint:
         names = sorted(os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(ROOT, CORPUS, '*.bpmn')))
