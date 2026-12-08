@@ -14,6 +14,8 @@ here and is never skipped in a release job.
   D7 the record is not committed (or edited after its commit): refused
   D8 tools/release-job.py writes the dogfood check into the preflight of both job kinds, so no release job runs
      without it
+  D9 a review split over several criteria (a list of verdict ids): passes all green, refused naming one not green
+  D10 `review: operator` is refused: the review is the independent reviewer's, never the operator's (2026-12-08)
 
 Exit 0 all pass, 1 a check failed.
 """
@@ -112,16 +114,27 @@ try:
     leg(r.returncode == 1 and 'not committed' in r.stdout and r2.returncode == 1 and 'uncommitted changes' in r2.stdout,
         'D7 an uncommitted or edited record: refused', (r.stdout + r2.stdout).strip()[:200])
 
-    # D9: the operator decided instead of a reviewer (record says review: operator): passes only with the operator's
-    # tick of a [REVIEW] criterion of the record's task in the Human-tick ledger
-    d = make(vid='operator'); cases.append(d)
-    r0 = run(d)
-    ledger = os.path.join(d, '.context', 'reviews', 'human-ac-' + 'ticks.jsonl')
-    with open(ledger, 'w') as fh:
-        fh.write(json.dumps({'task': 'T-1565', 'criterion': '[REVIEW] Our maps read well', 'via': 'watchtower', 'by': 'root'}) + '\n')
+    # D9: a review split over several criteria names a list of verdicts: passes when every one is green for the task,
+    # refused when any one is not (named)
+    ids = ['V-20991231-aaaaaaa1', 'V-20991231-aaaaaaa2', 'V-20991231-aaaaaaa3']
+    d = make(vid='[%s]' % ', '.join(ids)); cases.append(d)
+    led = os.path.join(d, '.context', 'reviews', 'verdicts.jsonl')
+    with open(led, 'w') as fh:
+        for i in ids:
+            fh.write(json.dumps({'id': i, 'verdict': 'green', 'task': 'T-1565'}) + '\n')
     r1 = run(d)
-    leg(r0.returncode == 1 and 'no operator tick' in r0.stdout and r1.returncode == 0,
-        'D9 review by the operator: refused without the tick, passes with it', (r0.stdout + ' | ' + r1.stdout).strip()[:200])
+    with open(led, 'w') as fh:
+        for i in ids:
+            fh.write(json.dumps({'id': i, 'verdict': 'amber' if i == ids[1] else 'green', 'task': 'T-1565'}) + '\n')
+    r2 = run(d)
+    leg(r1.returncode == 0 and r2.returncode == 1 and ids[1] + ' is amber' in r2.stdout and ids[0] not in r2.stdout,
+        'D9 a list of verdicts: passes all green, refused naming the one not green', (r1.stdout + ' | ' + r2.stdout).strip()[:200])
+
+    # D10: the review is the reviewer's, never the operator's (operator, 2026-12-08): `review: operator` is refused
+    d = make(vid='operator'); cases.append(d)
+    r = run(d)
+    leg(r.returncode == 1 and 'never the operator' in r.stdout,
+        'D10 review: operator is refused (no operator route)', r.stdout.strip()[:160])
 finally:
     for d in cases:
         shutil.rmtree(d, ignore_errors=True)
