@@ -191,3 +191,5 @@ authoring kit changed; the validator did not.
   harvest-pipeline; six overlaps, measured over all 24): found by the dogfood pass; 0.55.0-be.1 too.
 - T-1573: four long lane names are cut short with an ellipsis (error-escalation-ladder's framework lane, the external
   lanes of harvest-pipeline and release-pipeline, context-memory's episodic lane): found by the dogfood review.
+- T-1574: on a gateway, the constituents badge is drawn under the diamond and cut by its edge (three gateways on AEF's
+  maps: git-commit-flow, the tier-zero escalation map, verification-gate): found by the dogfood review; 0.55.0-be.1 too.
