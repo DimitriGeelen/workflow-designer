@@ -49,7 +49,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-07T08:51:08Z
-last_update: 2026-12-08T20:30:43Z
+last_update: 2026-12-08T20:31:44Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -147,7 +147,7 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
      Full-size shots per map (`<map>-fit-1920.png`, `<map>-1920.png`) are in `docs/reports/dogfood/0.55.0-be.2/` for any detail.
   2. For each map: is every step, name, id and flow label legible and clear of lines, flows and other shapes; are the lanes and the pool whole? resume-status was re-cleaned for this candidate (steps 2-8 px lower).
   3. Known and filed, not defects of this candidate: session-capture, promotion-pipeline (two) and release-pipeline keep a lane line through a caption (T-1564); verification-gate and the tier-zero escalation map have a flow label under a shape (T-1569); task-gate ('agent remediates', new since T-1459, named in the release notes), task-lifecycle ('re-check') and the tier-zero escalation map ('approve (... approve) + re-issue') have flow labels on a lane line (T-1572); release-pipeline's external lane name ends in an ellipsis (T-1573).
-  4. Measured in the full-size shots (round 5, one seat read these as crossing a border or a lane line): task-lifecycle's end caption "Task completed (in completed/)" and its id end inside the pool, about 7 px from its right border (`docs/reports/dogfood/0.55.0-be.2/task-lifecycle-fit-1920.png`, x 1440-1600, y 220-280); session-handover's end caption "Handover published (next session can resume)" and its id `frw_end_handover` sit wholly in the Framework lane, the id about 9 px above the lane line (`docs/reports/dogfood/0.55.0-be.2/session-handover-fit-1920.png`, x 1440-1600, y 230-320).
+  4. Measured in the full-size shots (round 5, one seat read these as crossing a border or a lane line): task-lifecycle's end caption "Task completed (in completed/)" and its id end inside the pool, about 7 px from its right border (`docs/reports/dogfood/0.55.0-be.2/task-lifecycle-fit-1920.png`, x 1440-1600, y 220-280); session-handover's end event `frw_end_handover`, its caption and its id, sit wholly in the Framework lane, the id about 9 px above the lane line (`docs/reports/dogfood/0.55.0-be.2/session-handover-fit-1920.png`, x 1440-1600, y 230-320).
   **Expected:** no defect beyond the known ones, and resume-status at least as clean as before
   **If not:** name the map, the sheet, the element and its region; the release waits for it
 - [ ] [REVIEW] All 24 of our maps open well at 1024 in the 0.55.0-be.2 candidate (sheets open1024-1 to open1024-3)
