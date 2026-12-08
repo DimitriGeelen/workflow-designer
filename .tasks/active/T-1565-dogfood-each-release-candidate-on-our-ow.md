@@ -118,10 +118,28 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
 - [ ] The dogfood record `docs/reports/dogfood/0.55.0-be.2.yaml` names this designer's sha256 and the green review, and `python3 tools/_t1565-dogfood-gate.py check --version 0.55.0-be.2` passes (fixpoint run included)
 
 ### Human
-- [ ] [REVIEW] Our 24 maps read well in the 0.55.0-be.2 candidate
-  **Judged by:** the independent reviewer (`fw reviewer judge T-1565 --criterion 1`), on the shots below
+- [ ] [REVIEW] Our 24 maps read well in the 0.55.0-be.2 candidate (no defect beyond known T-1564, T-1569, T-1572, T-1573, and context-memory's no-authority notice; all 15 review sheets listed below)
+  **Judged by:** the independent reviewer (`fw reviewer judge T-1565 --criterion 1`), on the 15 sheets below
   **Steps:**
-  1. Open the 15 sheets in `docs/reports/dogfood/0.55.0-be.2/review/` (all 24 maps; open every one): `fit-01..12-<map>+<map>.png` (two maps per sheet, Fit whole diagram at 1920, canvas only) and `open1024-1..3-*.png` (eight maps per sheet, the opening state at 1024: the opening zoom draws the smallest text at 9 px, scrolled to the top-left; half size). The full-size shots per map (`<map>-1024/1440/1920.png`, `<map>-fit-1920.png`) are in `docs/reports/dogfood/0.55.0-be.2/` for any detail. (Round 3 was undecided because 96 images were too many to open; the operator does not rubber-stamp, so the review stays with the reviewer.)
+  1. Open each of these 15 sheets (together all 24 maps). Twelve show two maps each, Fit whole diagram at 1920, canvas only:
+     - `docs/reports/dogfood/0.55.0-be.2/review/fit-01-arc-lifecycle+assumption-validation.png`
+     - `docs/reports/dogfood/0.55.0-be.2/review/fit-02-audit-process+context-memory.png`
+     - `docs/reports/dogfood/0.55.0-be.2/review/fit-03-cross-host-dispatch+error-escalation-ladder.png`
+     - `docs/reports/dogfood/0.55.0-be.2/review/fit-04-fabric-blast-radius+git-commit-flow.png`
+     - `docs/reports/dogfood/0.55.0-be.2/review/fit-05-harvest-pipeline+healing-loop.png`
+     - `docs/reports/dogfood/0.55.0-be.2/review/fit-06-inception-lifecycle+inception-review.png`
+     - `docs/reports/dogfood/0.55.0-be.2/review/fit-07-promotion-pipeline+release-pipeline.png`
+     - `docs/reports/dogfood/0.55.0-be.2/review/fit-08-resume-status+review-emission.png`
+     - `docs/reports/dogfood/0.55.0-be.2/review/fit-09-revisit-due-scan+session-capture.png`
+     - `docs/reports/dogfood/0.55.0-be.2/review/fit-10-session-handover+task-gate.png`
+     - `docs/reports/dogfood/0.55.0-be.2/review/fit-11-task-lifecycle+escalation-map.png` (task-lifecycle and the tier-zero escalation map)
+     - `docs/reports/dogfood/0.55.0-be.2/review/fit-12-upgrade-process+verification-gate.png`
+     Three show eight maps each in the opening state at 1024 (the opening zoom draws the smallest text at 9 px, scrolled to the top-left; half size):
+     - `docs/reports/dogfood/0.55.0-be.2/review/open1024-1-arc-lifecycle..git-commit-flow.png`
+     - `docs/reports/dogfood/0.55.0-be.2/review/open1024-2-harvest-pipeline..review-emission.png`
+     - `docs/reports/dogfood/0.55.0-be.2/review/open1024-3-revisit-due-scan..verification-gate.png`
+     Full-size shots per map (`<map>-1024/1440/1920.png`, `<map>-fit-1920.png`) are in `docs/reports/dogfood/0.55.0-be.2/` for any detail.
+     Known as well (T-1573, round 4): four long lane names are cut short with an ellipsis (error-escalation-ladder's framework lane, the external lanes of harvest-pipeline and release-pipeline, context-memory's episodic lane).
   2. For each map: is every step, name, id and flow label legible and clear of lines, flows and other shapes; are lanes, the pool and the toolbar whole? arc-lifecycle, assumption-validation, harvest-pipeline and resume-status were re-cleaned for this candidate (steps 2-8 px lower).
   3. Known and filed, older than this candidate (also in 0.55.0-be.1): a flow label runs under a shape on exactly three maps, measured over all 24 (verification-gate, the tier-zero escalation map, harvest-pipeline; T-1569); five captions keep a lane line through them (T-1564); context-memory shows its "declares no authority" notice (the map's own content).
   4. Round 2 (red): six flow labels stand on a lane line or the pool header line, measured over all 24 maps: git-commit-flow ('no ref (P-002 block)', 'blocked'), healing-loop ('advisory only'), task-gate ('agent remediates'), task-lifecycle ('re-check'), the tier-zero escalation map ('approve (... approve) + re-issue'). Filed as T-1572: five are in 0.55.0-be.1 too; task-gate's is new since T-1459 (bisected to 41d6cc18a, its flow rerouted), named as such in the release notes. The fix (lane lines as obstacles for flow labels) moves labels on many maps and gets its own review, after this cut.
