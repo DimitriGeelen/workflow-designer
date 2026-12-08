@@ -3128,3 +3128,9 @@ learnings:
   task: T-1566
   date: 2026-12-07
   context: Added via context agent
+- id: PL-457
+  learning: "Never hand a [REVIEW] criterion to the operator to tick, not even when the reviewer is undecided (operator 2026-12-08: 'I'm not rubber stamping'; AEF T-5482). An undecided or red review means the EVIDENCE or the work must change: make the evidence openable in full (contact sheets, not 96 images), measure the known lists, fix or file, and re-run fw reviewer judge until it decides. The operator decides only AEF's carve-outs (act-in-the-world, tier0-or-bypass, sovereignty)."
+  source: unknown
+  task: T-1565
+  date: 2026-12-08
+  context: Added via context agent

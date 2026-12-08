@@ -118,7 +118,7 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
 - [ ] The dogfood record `docs/reports/dogfood/0.55.0-be.2.yaml` names this designer's sha256 and the green review, and `python3 tools/_t1565-dogfood-gate.py check --version 0.55.0-be.2` passes (fixpoint run included)
 
 ### Human
-- [x] [REVIEW] Our 24 maps read well in the 0.55.0-be.2 candidate
+- [ ] [REVIEW] Our 24 maps read well in the 0.55.0-be.2 candidate
   **Judged by:** the independent reviewer (`fw reviewer judge T-1565 --criterion 1`), on the shots below
   **Steps:**
   1. Open the 15 sheets in `docs/reports/dogfood/0.55.0-be.2/review/` (all 24 maps; open every one): `fit-01..12-<map>+<map>.png` (two maps per sheet, Fit whole diagram at 1920, canvas only) and `open1024-1..3-*.png` (eight maps per sheet, the opening state at 1024: the opening zoom draws the smallest text at 9 px, scrolled to the top-left; half size). The full-size shots per map (`<map>-1024/1440/1920.png`, `<map>-fit-1920.png`) are in `docs/reports/dogfood/0.55.0-be.2/` for any detail. (Round 3 was undecided because 96 images were too many to open; the operator does not rubber-stamp, so the review stays with the reviewer.)
