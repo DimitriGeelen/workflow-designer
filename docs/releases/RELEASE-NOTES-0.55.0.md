@@ -189,3 +189,5 @@ authoring kit changed; the validator did not.
   followed onto the line.
 - T-1569: a flow label runs under a shape on three of AEF's maps (verification-gate, the tier-zero escalation map,
   harvest-pipeline; six overlaps, measured over all 24): found by the dogfood pass; 0.55.0-be.1 too.
+- T-1573: four long lane names are cut short with an ellipsis (error-escalation-ladder's framework lane, the external
+  lanes of harvest-pipeline and release-pipeline, context-memory's episodic lane): found by the dogfood review.
