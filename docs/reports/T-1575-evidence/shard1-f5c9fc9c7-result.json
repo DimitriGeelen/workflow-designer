@@ -1,0 +1,18 @@
+{
+  "tier": "browser",
+  "commit": "f5c9fc9c7f405c60e3cb68388738f874295cc9e7",
+  "exit_code": 1,
+  "result_line": "",
+  "fail_lines": [],
+  "duration_s": 536,
+  "node": "pool-w2",
+  "arch": "x86_64",
+  "launcher": "tools/pool/run-tier.sh (832 T-1406)",
+  "error": null,
+  "shard": "1/4",
+  "shard_plan": "shard-plan-browser-4.tsv",
+  "pids_peak": 151,
+  "pids_max": 2048,
+  "pids_cap_hits": 0,
+  "pids_cgroup": "/sys/fs/cgroup/orch.slice/pool-D-01M9BQ6AT7T4JVKH3BYQEG0133-a1.service"
+}

@@ -1,0 +1,10 @@
+FAIL  C1 the shards together ran exactly the full run's legs  192 in full, 173 in shards; missing ['_t1017-uid-count-teeth', '_t1078-advisory-overlap-cdp', '_t1211-cdp-ready-budget-guard', '_t1559-ids-off-lane-lines-cdp', '_t358-byteid-thirdparty'], extra []
+PASS  C2 no leg ran in two shards  []
+PASS  C3 every leg has the same outcome in its shard as in the full run
+PASS  C4 every job is for the same commit  {'f5c9fc9c7f405c60e3cb68388738f874295cc9e7'}
+full: compute 2137 s on pool-w2, 192 legs, leg-seconds 2113
+shard 1/4: compute 536 s on pool-w2, 28 legs, leg-seconds 490
+shard 2/4: compute 547 s on pool-w2, 49 legs, leg-seconds 525
+shard 3/4: compute 520 s on pool-w2, 47 legs, leg-seconds 497
+shard 4/4: compute 480 s on pool-w2, 49 legs, leg-seconds 459
+slowest shard 547 s = 26% of the full run's compute
