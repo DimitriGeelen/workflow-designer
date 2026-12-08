@@ -49,7 +49,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-07T08:51:08Z
-last_update: 2026-12-08T20:31:44Z
+last_update: 2026-12-08T20:44:23Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -130,7 +130,7 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
      - `docs/reports/dogfood/0.55.0-be.2/review/fit-06-inception-lifecycle+inception-review.png`
      Full-size shots per map (`<map>-fit-1920.png`, `<map>-1920.png`) are in `docs/reports/dogfood/0.55.0-be.2/` for any detail.
   2. For each map: is every step, name, id and flow label legible and clear of lines, flows and other shapes; are the lanes and the pool whole? arc-lifecycle, assumption-validation and harvest-pipeline were re-cleaned for this candidate (steps 2-8 px lower).
-  3. Known and filed, not defects of this candidate: cross-host-dispatch keeps a lane line through one caption (T-1564); harvest-pipeline has a flow label under a gateway (T-1569); git-commit-flow ('no ref (P-002 block)', 'blocked') and healing-loop ('advisory only') have flow labels on a lane line (T-1572); three long lane names end in an ellipsis: error-escalation-ladder's framework lane, harvest-pipeline's external lane, context-memory's episodic lane (T-1573); context-memory shows its "declares no authority" notice (the map's own content).
+  3. Known and filed, not defects of this candidate: cross-host-dispatch keeps a lane line through one caption (T-1564); harvest-pipeline has a flow label under a gateway (T-1569); git-commit-flow ('no ref (P-002 block)', 'blocked') and healing-loop ('advisory only') have flow labels on a lane line (T-1572); three long lane names end in an ellipsis: error-escalation-ladder's framework lane, harvest-pipeline's external lane, context-memory's episodic lane (T-1573); git-commit-flow's gateway `frw_gw_pre` has its purple constituents badge cut by the diamond's lower-left edge (T-1574, round 6; same in 0.55.0-be.1); context-memory shows its "declares no authority" notice (the map's own content).
   4. Measured in the full-size shot (round 5, one seat read it as crossing the border): healing-loop's end caption "Resolved & recorded (antifragile)" and its id end inside the pool, about 7 px from its right border (`docs/reports/dogfood/0.55.0-be.2/healing-loop-fit-1920.png`, x 1440-1600, y 250-310).
   **Expected:** no defect beyond the known ones, and the three re-cleaned maps at least as clean as before
   **If not:** name the map, the sheet, the element and its region; the release waits for it
@@ -146,7 +146,7 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
      - `docs/reports/dogfood/0.55.0-be.2/review/fit-12-upgrade-process+verification-gate.png`
      Full-size shots per map (`<map>-fit-1920.png`, `<map>-1920.png`) are in `docs/reports/dogfood/0.55.0-be.2/` for any detail.
   2. For each map: is every step, name, id and flow label legible and clear of lines, flows and other shapes; are the lanes and the pool whole? resume-status was re-cleaned for this candidate (steps 2-8 px lower).
-  3. Known and filed, not defects of this candidate: session-capture, promotion-pipeline (two) and release-pipeline keep a lane line through a caption (T-1564); verification-gate and the tier-zero escalation map have a flow label under a shape (T-1569); task-gate ('agent remediates', new since T-1459, named in the release notes), task-lifecycle ('re-check') and the tier-zero escalation map ('approve (... approve) + re-issue') have flow labels on a lane line (T-1572); release-pipeline's external lane name ends in an ellipsis (T-1573).
+  3. Known and filed, not defects of this candidate: session-capture, promotion-pipeline (two) and release-pipeline keep a lane line through a caption (T-1564); verification-gate and the tier-zero escalation map have a flow label under a shape (T-1569); task-gate ('agent remediates', new since T-1459, named in the release notes), task-lifecycle ('re-check') and the tier-zero escalation map ('approve (... approve) + re-issue') have flow labels on a lane line (T-1572); release-pipeline's external lane name ends in an ellipsis (T-1573); the gateways `frw_gw_valid` (the tier-zero escalation map) and `frw_gw_rca` (verification-gate) have their purple constituents badge cut by the diamond's lower-left edge (T-1574, round 6; same in 0.55.0-be.1).
   4. Measured in the full-size shots (round 5, one seat read these as crossing a border or a lane line): task-lifecycle's end caption "Task completed (in completed/)" and its id end inside the pool, about 7 px from its right border (`docs/reports/dogfood/0.55.0-be.2/task-lifecycle-fit-1920.png`, x 1440-1600, y 220-280); session-handover's end event `frw_end_handover`, its caption and its id, sit wholly in the Framework lane, the id about 9 px above the lane line (`docs/reports/dogfood/0.55.0-be.2/session-handover-fit-1920.png`, x 1440-1600, y 230-320).
   **Expected:** no defect beyond the known ones, and resume-status at least as clean as before
   **If not:** name the map, the sheet, the element and its region; the release waits for it
@@ -163,7 +163,7 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
   **Expected:** every map opens whole and legible, with no defect beyond the known ones
   **If not:** name the map, the sheet, the element and its region; the release waits for it
 
-  History of earlier rounds (details in `docs/reports/dogfood/0.55.0-be.2.md`): round 1 red (a toast, a missed label: shots retaken with storage cleared); round 2 red (six flow labels on lane lines: T-1572); round 3 undecided (96 images, no seat opened them all: 15 sheets); round 4 amber (lane names cut short: T-1573); round 5 undecided (one seat's regions fell past the sheet edge: sheets padded, criterion split in three).
+  History of earlier rounds (details in `docs/reports/dogfood/0.55.0-be.2.md`): round 1 red (a toast, a missed label: shots retaken with storage cleared); round 2 red (six flow labels on lane lines: T-1572); round 3 undecided (96 images, no seat opened them all: 15 sheets); round 4 amber (lane names cut short: T-1573); round 5 undecided (one seat's regions fell past the sheet edge: sheets padded, criterion split in three); round 6 amber on criteria 1 and 2 (the gateway constituents badge cut by the diamond edge, older than this candidate: T-1574, now known).
 
 <!-- Human section guidance kept below -->
 
