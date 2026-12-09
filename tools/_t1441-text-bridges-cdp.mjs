@@ -80,7 +80,7 @@ try {
   for (const MAP of MAPS) {
     const tag = MAP.replace('.bpmn', '');
     await cmd('Page.navigate', { url: `http://127.0.0.1:${port}/designer.html?load=rendered/${MAP}` });
-    for (let i = 0; i < 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0`).catch(() => false)) break; await sleep(150); }
+    for (let i = 0; i < (+process.env.CDP_READY_MS || 22500) / 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0&&window._deepLinkSettled!=null`).catch(() => false)) break; await sleep(150); }
     await sleep(400);
     const orig = await ev(MODEL);
     const laneCount = await ev(`(state.lanes || []).length`);   // empty lanes are exported too
@@ -137,7 +137,7 @@ try {
       leg(/positions/.test(imp.notice || '') && /conditions/.test(imp.notice || '') && /details/.test(imp.notice || '') && new RegExp(k === 'mermaid' ? 'Mermaid' : 'CSV').test(imp.notice || ''),
           `N${n} [${tag}] the import notice names what ${k} does not carry`, (imp.notice || '(no notice)').slice(0, 160));
       await cmd('Page.navigate', { url: `http://127.0.0.1:${port}/designer.html?load=rendered/${MAP}` });
-      for (let i = 0; i < 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0`).catch(() => false)) break; await sleep(150); }
+      for (let i = 0; i < (+process.env.CDP_READY_MS || 22500) / 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0&&window._deepLinkSettled!=null`).catch(() => false)) break; await sleep(150); }
       await sleep(300);
       await cmd('Page.setInterceptFileChooserDialog', { enabled: true });
     }

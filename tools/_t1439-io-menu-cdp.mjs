@@ -46,7 +46,7 @@ try {
   const waitFor = async (pred, ms = 10000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const e = events.find(pred); if (e) return e; await sleep(50); } return null; };
   await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('DOM.enable');
   await cmd('Page.navigate', { url: `http://127.0.0.1:${port}/designer.html?load=rendered/${MAP_OPEN}` });
-  for (let i = 0; i < 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0`).catch(() => false)) break; await sleep(150); }
+  for (let i = 0; i < (+process.env.CDP_READY_MS || 22500) / 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0&&window._deepLinkSettled!=null`).catch(() => false)) break; await sleep(150); }
   await sleep(400);
   const errors = [];
   for (const e of events) if (e.method === 'Runtime.exceptionThrown') errors.push(e.params.exceptionDetails.text);

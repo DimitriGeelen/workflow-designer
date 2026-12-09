@@ -64,7 +64,7 @@ try {
   for (const MAP of [...MAPS, '@small']) {
     const tag = MAP === '@small' ? 'small-3-steps' : MAP.replace('.bpmn', '');
     await cmd('Page.navigate', { url: `http://127.0.0.1:${port}/designer.html?load=rendered/${MAP === '@small' ? MAPS[0] : MAP}` });
-    for (let i = 0; i < 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0`).catch(() => false)) break; await sleep(150); }
+    for (let i = 0; i < (+process.env.CDP_READY_MS || 22500) / 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0&&window._deepLinkSettled!=null`).catch(() => false)) break; await sleep(150); }
     await sleep(400);
     if (MAP === '@small') {
       await ev(`importBridgeText('csv', 'id,name,type,lane,next\\nsml_start,Order received,startEvent,Sales,sml_check\\nsml_check,Check stock,task,Sales,sml_end\\nsml_end,Order confirmed,endEvent,Sales,\\n', 'small.csv'); 1`);

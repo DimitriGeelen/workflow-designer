@@ -86,7 +86,7 @@ try {
   await cmd('Browser.setDownloadBehavior', { behavior: 'allowAndName', downloadPath: dl, eventsEnabled: true });
   const open = async MAP => {
     await cmd('Page.navigate', { url: `http://127.0.0.1:${port}/designer.html?load=rendered/${MAP}` });
-    for (let i = 0; i < 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0`).catch(() => false)) break; await sleep(150); }
+    for (let i = 0; i < (+process.env.CDP_READY_MS || 22500) / 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0&&window._deepLinkSettled!=null`).catch(() => false)) break; await sleep(150); }
     await sleep(400);
     await cmd('Page.setInterceptFileChooserDialog', { enabled: true });
   };

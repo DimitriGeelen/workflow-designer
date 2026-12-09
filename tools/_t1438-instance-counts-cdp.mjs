@@ -47,7 +47,7 @@ try {
   const ev = async e => { const r = await cmd('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error('eval: ' + JSON.stringify(r.exceptionDetails).slice(0, 300)); return r.result.value; };
   await cmd('Page.enable'); await cmd('Runtime.enable');
   await cmd('Page.navigate', { url: `http://127.0.0.1:${port}/designer.html?load=m/il.bpmn` });
-  for (let i = 0; i < 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0`).catch(() => false)) break; await sleep(150); }
+  for (let i = 0; i < (+process.env.CDP_READY_MS || 22500) / 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0&&window._deepLinkSettled!=null`).catch(() => false)) break; await sleep(150); }
   await sleep(500);
   // the snapshot, from the map's own steps: 3 on the first task-like step, 2 on the second, 1 on the third; plus noise
   const ids = await ev(`state.nodes.filter(n => !/Event$/.test(n.type)).map(n => displayIdOf(n)).slice(0, 4)`);

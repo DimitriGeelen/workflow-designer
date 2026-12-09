@@ -72,7 +72,7 @@ try {
     await cl.cmd('Page.enable'); await cl.cmd('Runtime.enable');
     await cl.cmd('Emulation.setDeviceMetricsOverride', { width: W, height: 900, deviceScaleFactor: 1, mobile: false });
     await cl.cmd('Page.navigate', { url: `http://127.0.0.1:${port}/designer.html?load=rendered/greenfield.bpmn` });
-    for (let i = 0; i < 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0`).catch(() => false)) break; await sleep(150); }
+    for (let i = 0; i < (+process.env.CDP_READY_MS || 22500) / 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0&&window._deepLinkSettled!=null`).catch(() => false)) break; await sleep(150); }
     await sleep(600);
     const m = await ev(MEASURE);
     if (REPORT && W === 1440) for (const l of m.links) console.log('      ' + JSON.stringify(l));

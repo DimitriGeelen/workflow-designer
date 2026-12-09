@@ -180,7 +180,15 @@ try {
     await startBrowser(W);
     await cl.cmd('Emulation.setDeviceMetricsOverride', { width: W, height: 900, deviceScaleFactor: 1, mobile: false });
     await cl.cmd('Page.navigate', { url: `http://127.0.0.1:${port}/designer.html?load=rendered/${map}` });
-    for (let i = 0; i < 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0`).catch(() => false)) break; await sleep(150); }
+    // T-1577: wait for the ?load map to be ADOPTED (window._deepLinkSettled), not for _appReady plus nodes: the starter
+    // map has nodes too, so under load this measured the starter map and named it after the requested one
+    // (2026-12-07 and 2026-12-09: "task-gate"/"inception-review: n_95967300 ... at 548,482", a node in no corpus map).
+    let settled = null;
+    for (let i = 0; i < (+process.env.CDP_READY_MS || 22500) / 150; i++) {
+      settled = await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0?(window._deepLinkSettled||null):null`).catch(() => null);
+      if (settled) break; await sleep(150);
+    }
+    if (settled !== 'adopted') throw new Error(`editor not ready: ${map} was not adopted from ?load (_deepLinkSettled=${settled})`);
     await sleep(500);
     step = `measure ${map} @${W}`;
     return ev(MEASURE);

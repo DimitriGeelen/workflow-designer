@@ -60,7 +60,7 @@ try {
   for (const MAP of MAPS) {
     const tag = MAP.replace('.bpmn', '');
     await cmd('Page.navigate', { url: `http://127.0.0.1:${port}/designer.html?load=rendered/${MAP}` });
-    for (let i = 0; i < 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0`).catch(() => false)) break; await sleep(150); }
+    for (let i = 0; i < (+process.env.CDP_READY_MS || 22500) / 150; i++) { if (await ev(`typeof _appReady!=='undefined'&&_appReady===true&&state.nodes.length>0&&window._deepLinkSettled!=null`).catch(() => false)) break; await sleep(150); }
     await sleep(400);
     const names = await ev(`state.nodes.map(n => n.name || n.label || '').filter(s => s && s.length > 3).slice(0, 40)`);
     // select a node first, so U1 can prove the selection comes back
