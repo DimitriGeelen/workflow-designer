@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-07T22:23:57Z
-last_update: 2026-12-09T08:25:23Z
+last_update: 2026-12-09T18:02:10Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -61,18 +61,18 @@ date_finished: null
 
 **Problem / hypothesis:** With AEF's validate carrying 832's checks, our drift.sh merge is a divergence with nothing left to do; keeping it costs a 3-way re-apply on every upgrade.
 
-**Goal:** Take AEF be.109 (through be.107 and be.108) and drop the drift.sh merge, with 832's checks still enforced (now by AEF's code).
+**Goal:** Take AEF be.110 (through be.107 to be.109) and drop the drift.sh merge, with 832's checks still enforced (now by AEF's code).
 
-**Expected outcome:** 832 on be.109; `.vendor-divergence.yaml` no longer lists drift.sh; `tools/_t524-fabric-validate-teeth.py` green on AEF's code; AEF told with one field report.
+**Expected outcome:** 832 on be.110; `.vendor-divergence.yaml` no longer lists drift.sh; `tools/_t524-fabric-validate-teeth.py` green on AEF's code; AEF told with one field report.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] 832 is on AEF v1.8.16-be.109 (re-vendor protocol T-1000; backups diffed, then removed; templates via `tools/_t1192-upgrade-templates.sh`)
+- [ ] 832 is on AEF v1.8.16-be.110 (re-vendor protocol T-1000; backups diffed, then removed; templates via `tools/_t1192-upgrade-templates.sh`)
 - [ ] The drift.sh merge is dropped: the vendored `agents/fabric/lib/drift.sh` equals AEF's, `.vendor-divergence.yaml` no longer lists it, `_t517-vendor-divergence.py` green, and `tools/_t524-fabric-validate-teeth.py` green on AEF's validate
-- [ ] After `fw upgrade`, Watchtower is restarted (`fw watchtower restart`; a Watchtower started before the upgrade serves the old code, AEF 2026-12-09, their T-5647) and its /terminal page says "The web terminal is turned off"
-- [ ] Core and browser tiers green on the upgrade (round.sh), `fw doctor` no worse than before; AEF told (one field report for be.107-be.109)
+- [ ] After `fw upgrade`, Watchtower runs the new code (be.110's T-5647 restarts it at the end of the upgrade, or names the systemctl line; else `fw watchtower restart`) and its /terminal page says "The web terminal is turned off"; whether the upgrade restarted it itself is noted for AEF
+- [ ] Core and browser tiers green on the upgrade (round.sh), `fw doctor` no worse than before; AEF told (one field report for be.107-be.110, saying whether the upgrade restarted Watchtower itself)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
