@@ -1,0 +1,36 @@
+runme  205-clear-split-marker-browser-gate   sha 9645ab4a2db7   rehearsed 2026-12-09T08:23:09Z   log: /opt/832-Workflow-designer/.context/runme/205-clear-split-marker-browser-gate/run-20261209T124616.log
+Job:   205-clear-split-marker-browser-gate   (T-1575)
+What:  Clear the split-shadow marker of f5c9fc9c7 (a dead pool shard, not a disagreement) and re-run the browser gate
+       Operator's option 1 (2026-12-09). Browser pool shard 1/4 died on pool-w2 without a result (28 of its legs run, all passed); the compare then wrote DIFFER-f5c9fc9c7f40-20261208T205743Z for five legs that never ran (C1), while every leg that ran agrees (C3), the unsplit pool run is green (197/0) and the local run green. A copy is in docs/reports/T-1575-evidence/. Step 1 removes that one marker (no other); step 2 runs the browser gate alone (pool AND here, high-risk), core being green and cached. Green: the agent pushes and prepares the 0.55.0-be.2 release job. Red: nothing leaves the machine; the agent investigates.
+Steps (each asks y/N first):
+  1. remove the one marker read, after checking it is the only one and still C1 only, C3 PASS (a copy stays in docs/reports/T-1575-evidence/) (outward)
+  2. browser gate (pool AND here; ~35 min) (outward)
+
+ok    on bleeding-edge
+ok    the marker's copy is committed
+
+Step 1/2: remove the one marker read, after checking it is the only one and still C1 only, C3 PASS (a copy stays in docs/reports/T-1575-evidence/)
+  runs: [ "$(ls build/tiergate/split-shadow/ | grep -c ^DIFFER-)" = 1 ] && [ -f "$MARKER" ] && grep -q "^FAIL  C1" "$MARKER" && grep -q "^PASS  C3" "$MARKER" && ! grep -qE "^FAIL  C[23]" "$MARKER" && cmp -s "$MARKER" docs/reports/T-1575-evidence/DIFFER-f5c9fc9c7f40-20261208T205743Z || { echo "the marker is not the one read: stop"; return 1; }; rm -v "$MARKER" && ! ls build/tiergate/split-shadow/DIFFER-* 2>/dev/null
+Run step 1/2? [y/N] removed 'build/tiergate/split-shadow/DIFFER-f5c9fc9c7f40-20261208T205743Z'
+ok    step 1/2
+
+Step 2/2: browser gate (pool AND here; ~35 min)
+  runs: bash tools/pool/tier-gate.sh browser || { echo "browser gate RED or refused: nothing pushed; the agent brings it to you"; return 1; }
+Run step 2/2? [y/N] T-1288 browser: high-risk change (tests/run-bridge-tests.sh): browser runs on the pool AND here, side by side; both must be green
+T-1288 browser: running the browser tier on ring20's POOL as 4 shards in parallel, the unsplit run as a non-gating shadow (T-1462, T-1467) ...
+T-1288 browser: running the browser tier HERE as 4 shards at once, each in a clean clone of 22797d972cbf (plan tests/shard-plan-browser-4.tsv) ...
+T-1288 browser: shard-coverage: ok — 4 shard(s) ran each of the 192 browser legs exactly once
+tier browser GREEN: 47 passed, 0 failed, 0 flaky, 0 quarantined, 491 s
+tier browser GREEN: 54 passed, 0 failed, 0 flaky, 0 quarantined, 490 s
+tier browser GREEN: 47 passed, 0 failed, 0 flaky, 0 quarantined, 484 s
+tier browser GREEN: 49 passed, 0 failed, 0 flaky, 0 quarantined, 474 s
+tier browser GREEN: 47 passed, 0 failed, 0 flaky, 0 quarantined, 513 s   [pool: pool-w2, shard 1/4]
+tier browser RED: 53 passed, 1 failed, 0 flaky, 0 quarantined, 519 s   [pool: pool-w2, shard 2/4]
+T-1288 browser: POOL browser tier (shard 2/4) is RED (exit 1). Full output: build/pool/results/832-browser-shard2of4-22797d972cbf-20261209T114651/tier.log
+  [FAIL] The starter map (no query) opens with its text below the readable floor (_t1472-opening-zoom-default-cdp.mjs; T-1472)
+tier browser GREEN: 47 passed, 0 failed, 0 flaky, 0 quarantined, 503 s   [pool: pool-w2, shard 3/4]
+tier browser GREEN: 49 passed, 0 failed, 0 flaky, 0 quarantined, 470 s   [pool: pool-w2, shard 4/4]
+T-1288 browser: REFUSED — the pool (red) and this machine (green) DISAGREE on a high-risk change: find out why
+browser gate RED or refused: nothing pushed; the agent brings it to you
+_: line 1: return: can only `return' from a function or sourced script
+STOPPED: step 2/2 failed (rc=2); later steps not run

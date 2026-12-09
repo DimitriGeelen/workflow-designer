@@ -1,0 +1,1 @@
+Superseded: its step 2 was refused (pool attach failure, fixed by T-1576); the round at d0c8224e4 ran the browser gate green on pool and here (2026-12-09), so this job has nothing left to do.
