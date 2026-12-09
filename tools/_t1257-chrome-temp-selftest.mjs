@@ -22,7 +22,7 @@ function findChrome() { const cache = join(homedir(), '.cache', 'ms-playwright')
 const chromeDirs = () => readdirSync(T).filter(n => n.startsWith('org.chromium.Chromium.'));
 async function launch(udd) {
   const p = spawn(findChrome(), ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--remote-debugging-port=0', `--user-data-dir=${udd}`, 'about:blank'], { stdio: 'ignore' });
-  for (const t0 = Date.now(); Date.now() - t0 < 30000; await sleep(100)) {
+  for (const t0 = Date.now(); Date.now() - t0 < (+process.env.CDP_READY_MS || 30000); await sleep(100)) {
     try { if (readFileSync(join(udd, 'DevToolsActivePort'), 'utf8').trim()) return p; } catch {}
   }
   p.kill('SIGKILL'); throw new Error('Chrome did not start (no DevToolsActivePort)');

@@ -90,7 +90,7 @@ async function probe(editorPath) {
   let ws;
   try {
     let port;
-    for (let i = 0; i < 400 && !port; i++) {
+    for (let i = 0; i < (+process.env.CDP_READY_MS || 40000) / 100 && !port; i++) {
       const f = join(udd, 'DevToolsActivePort');
       if (existsSync(f)) port = +readFileSync(f, 'utf8').split('\n')[0] || undefined;
       await sleep(100);

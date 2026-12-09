@@ -73,7 +73,7 @@ async function measure(editorPath, tag) {
     '--remote-debugging-port=0', `--user-data-dir=${udd}`, 'about:blank'], { stdio: 'ignore' });
   let ws;
   try {
-    let port; for (let i = 0; i < 200 && !port; i++) { try { port = parseInt(readFileSync(join(udd, 'DevToolsActivePort'), 'utf8').split('\n')[0]); } catch (_) { await sleep(100); } }
+    let port; for (let i = 0; i < (+process.env.CDP_READY_MS || 20000) / 100 && !port; i++) { try { port = parseInt(readFileSync(join(udd, 'DevToolsActivePort'), 'utf8').split('\n')[0]); } catch (_) { await sleep(100); } }
     if (!port) throw new Error('Chromium DevTools port timeout');
     ws = cdpShared(await pageWsUrl(port)); await ws.ready; const cmd = ws.cmd;   // T-1395
     const ev = async e => { const r = await cmd('Runtime.evaluate', { expression: e, returnByValue: true }); return r.result.value; };

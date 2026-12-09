@@ -82,7 +82,7 @@ async function realAttach(rounds) {
       let port;
       // 5ms granularity, not the drivers' 100ms: this deliberately catches the browser
       // at the earliest possible instant, which is what makes the race reachable at all.
-      for (let k = 0; k < 6000; k++) {
+      for (let k = 0; k < (+process.env.CDP_READY_MS || 30000) / 5; k++) {
         const f = join(udd, 'DevToolsActivePort');
         if (existsSync(f)) { const t = readFileSync(f, 'utf8').split('\n')[0]; if (t.trim()) { port = +t.trim(); break; } }
         await sleep(5);

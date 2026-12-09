@@ -50,7 +50,7 @@ function findChrome() {
   throw new Error('No Chromium under ' + cache);
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function waitForPortFile(f, timeoutMs = 20000) {
+async function waitForPortFile(f, timeoutMs = (+process.env.CDP_READY_MS || 20000)) {
   const t0 = Date.now();
   for (;;) {
     if (existsSync(f)) {

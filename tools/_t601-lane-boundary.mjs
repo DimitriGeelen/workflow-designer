@@ -134,7 +134,7 @@ async function shoot(editorPath, outFile) {
   let client;
   try {
     let port;
-    for (let i = 0; i < 400; i++) {
+    for (let i = 0; i < (+process.env.CDP_READY_MS || 40000) / 100; i++) {
       const f = join(udd, 'DevToolsActivePort');
       if (existsSync(f)) { const t = readFileSync(f, 'utf8').split('\n')[0]; if (t.trim()) { port = +t.trim(); break; } }
       await sleep(100);
@@ -196,7 +196,7 @@ async function probe(editorPath) {
   let client;
   try {
     let port;
-    for (let i = 0; i < 400; i++) {
+    for (let i = 0; i < (+process.env.CDP_READY_MS || 40000) / 100; i++) {
       const f = join(udd, 'DevToolsActivePort');
       if (existsSync(f)) { const t = readFileSync(f, 'utf8').split('\n')[0]; if (t.trim()) { port = +t.trim(); break; } }
       await sleep(100);

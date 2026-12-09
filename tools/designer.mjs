@@ -165,10 +165,10 @@ async function launch(browser, profile, started, noSandbox) {
   proc.on('error', e => { exited = e.message; });
   const said = () => { const t = stderr.trim().split('\n').filter(Boolean).slice(-3).join(' / '); return t ? `; it said: ${t}` : '; it printed nothing'; };
   const portFile = join(profile, 'DevToolsActivePort');
-  const t0 = Date.now();
+  const t0 = Date.now(), portMs = +process.env.CDP_READY_MS || 20000;   // T-1576: the suite's one budget (T-1211)
   while (!existsSync(portFile) || !readFileSync(portFile, 'utf8').includes('\n')) {
     if (exited !== null) fail(`the browser (${browser}) exited before it was ready (${exited})${said()}`);
-    if (Date.now() - t0 > 20000) fail(`the browser (${browser}) did not open its DevTools port within 20 s${said()}`);
+    if (Date.now() - t0 > portMs) fail(`the browser (${browser}) did not open its DevTools port within ${portMs / 1000} s${said()}`);
     await sleep(50);
   }
   const port = readFileSync(portFile, 'utf8').split('\n')[0].trim();
