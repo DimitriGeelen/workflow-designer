@@ -16,6 +16,9 @@ if ! declare -f fw_version_relation >/dev/null 2>&1; then
     # shellcheck source=version-relation.sh
     source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/version-relation.sh"
 fi
+# T-5615: be-tag recorder (display only; no comparison reads version_tag).
+declare -f fw_record_version_tag >/dev/null 2>&1 || \
+    source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/version-tag.sh" 2>/dev/null || true
 
 # T-1481: Opt-in remediation for OBS-023's structural cause. Removes
 # framework hooks from $HOME/.claude/settings.json that duplicate
@@ -2752,6 +2755,7 @@ CRONREGEOF
     echo -e "${YELLOW}[4b/9] Vendored framework scripts${NC}"
 
     local vendored_dir="$target_dir/.agentic-framework"
+    local _t5647_wt_old=0        # T-5647: 1 = the running Watchtower still serves pre-upgrade web/
     local _t5609_vendor=absent   # T-5609: absent | ok | failed — gates step 4d
     if [ -d "$vendored_dir" ]; then
         # T-2093 F5 fix: capture do_vendor's exit via PIPESTATUS — the pipe
@@ -2793,24 +2797,21 @@ CRONREGEOF
         if [ "$_vendor_rc" -eq 0 ] && declare -F fw_init_install_designer >/dev/null; then
             _t4672_sync_designer "$target_dir" "$dry_run"
         fi
-        # T-4132: a running Watchtower keeps serving the pre-upgrade web/ bytes
-        # (Flask debug=False, no reloader). Notice only, no auto-restart: the
-        # operator may be mid-[REVIEW] in that very process, and a restart
-        # drops their session. The predicate is the same one `fw watchtower
-        # current` uses, so the notice fires iff that verb would say STALE.
-        if [ "$dry_run" != true ] && [ -f "$FRAMEWORK_ROOT/lib/watchtower-staleness.sh" ]; then
-            local _up_wt_pidf="$target_dir/.context/working/watchtower.pid" _up_wt_pid _up_wt_rc=0
-            if [ -f "$_up_wt_pidf" ]; then
-                _up_wt_pid=$(tr -d '[:space:]' < "$_up_wt_pidf" 2>/dev/null || true)
-                if [ -n "$_up_wt_pid" ] && kill -0 "$_up_wt_pid" 2>/dev/null; then
-                    # shellcheck source=/dev/null
-                    ( . "$FRAMEWORK_ROOT/lib/watchtower-staleness.sh"
-                      watchtower_stale_sources "$_up_wt_pid" "$vendored_dir/web" >/dev/null ) || _up_wt_rc=$?
-                    if [ "$_up_wt_rc" -eq 0 ]; then
-                        echo -e "  ${YELLOW}NOTE${NC}  Watchtower (pid $_up_wt_pid) predates the upgraded web/ files — restart it: ${BOLD}cd $target_dir && .agentic-framework/bin/fw watchtower restart${NC}"
-                    fi
-                fi
-            fi
+        # T-4132 + T-5647: a running Watchtower keeps serving the pre-upgrade web/
+        # bytes (Flask debug=False, no reloader). T-4132 only printed a NOTE; a
+        # field run (skills-manager, be.109) kept T-5637's closed /terminal page
+        # open behind it. Now it is restarted, with the predicate `fw watchtower
+        # current` uses. A systemd-managed one (T-4711) is left to systemd and named
+        # again in the summary; a failed restart is a failed step, not an abort.
+        if [ "$dry_run" != true ] && [ -f "$FRAMEWORK_ROOT/lib/watchtower-ensure.sh" ]; then
+            local _t5647_rc=0
+            # shellcheck source=/dev/null
+            . "$FRAMEWORK_ROOT/lib/watchtower-ensure.sh"
+            fw_watchtower_refresh_after_upgrade "$target_dir" "$vendored_dir" || _t5647_rc=$?
+            case "$_t5647_rc" in
+                3) _t5647_wt_old=1 ;;
+                4) _t5647_wt_old=1; failed_steps=$((failed_steps + 1)) ;;
+            esac
         fi
     else
         echo -e "  ${CYAN}SKIP${NC}  No .agentic-framework/ directory"
@@ -3735,6 +3736,8 @@ MCPJSON
             # otherwise a same-version consumer stays permanently undecidable.
             if [ "$dry_run" != true ]; then
                 fw_record_version_sha "$yaml_file" "$FRAMEWORK_ROOT"
+                # T-5615: the be-tag the vendored commit sits on, for display.
+                if declare -f fw_record_version_tag >/dev/null 2>&1; then fw_record_version_tag "$yaml_file" "$FRAMEWORK_ROOT"; fi
             fi
         else
             # T-1839: silent-downgrade guard. If consumer's pinned version is
@@ -3777,6 +3780,8 @@ MCPJSON
                 # VERSION resets, so it can never answer "does the framework
                 # contain this consumer's code?". A SHA can, via git ancestry.
                 fw_record_version_sha "$yaml_file" "$FRAMEWORK_ROOT"
+                # T-5615: the be-tag the vendored commit sits on, for display.
+                if declare -f fw_record_version_tag >/dev/null 2>&1; then fw_record_version_tag "$yaml_file" "$FRAMEWORK_ROOT"; fi
                 # Record last_upgrade timestamp
                 local upgrade_ts
                 upgrade_ts=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -3786,6 +3791,12 @@ MCPJSON
                     echo "last_upgrade: $upgrade_ts" >> "$yaml_file"
                 fi
                 echo -e "  ${GREEN}UPDATED${NC}  version: ${current_pinned:-<none>} → $fw_version"
+                # T-5631: name the build (be-tag, or nearest be-tag + N commits).
+                if declare -f fw_version_tag >/dev/null 2>&1; then
+                    local _build_label
+                    _build_label="$(fw_version_tag "$FRAMEWORK_ROOT" "$target_dir" "$fw_version")" || _build_label=""
+                    [ -z "$_build_label" ] || echo -e "          build: $(fw_version_display "$fw_version" "$_build_label")"
+                fi
             fi
         fi
     else
@@ -3959,6 +3970,8 @@ EOF
         # above, not after the doctor advisory where the be.15 field run found it.
         _t4692_emit_commit_list "$target_dir" "$_t4692_before" "$_t4697_log" "$_t4717_why"
         _t4814_emit_upstream_list "$target_dir" ${_t4814_upstream[@]+"${_t4814_upstream[@]}"}
+        # T-5623: count every .upstream in the project, not only this run's.
+        _t5623_emit_upstream_count "$target_dir" ${_t4814_upstream[@]+"${_t4814_upstream[@]}"}
         # T-4870: lost in-file patches are repeated here, after the counters, so
         # they are not one WARN line in the middle of the log (1409, twice).
         if [ -f "$FRAMEWORK_ROOT/lib/vendor_preserve.py" ]; then
@@ -3980,6 +3993,11 @@ EOF
             # running the enforcement code they forked with. Named here because
             # this is the one moment a pull-only propagation model gets to speak.
             _t3113_emit_worktree_advisory "$target_dir"
+        fi
+        # T-5647: repeat it after the counters, where the operator reads.
+        if [ "$_t5647_wt_old" = 1 ]; then
+            echo ""
+            echo -e "  ${YELLOW}NOTE${NC}  The running Watchtower still serves the pre-upgrade web/ code (see step 4b for the command that restarts it)."
         fi
         _t3862_recall_prereqs "$target_dir"
         _t4069_stale_wrapper_notice "$target_dir"
@@ -4063,6 +4081,21 @@ _t4814_emit_upstream_list() {
         q=$(printf '%q' "$f")
         echo "    diff -u $q $q.upstream"
     done < <(printf '%s\n' "$@" | awk '!seen[$0]++')
+    return 0
+}
+
+# T-5623: one line counting every <file>.upstream in the project, split into new
+# from this run and left from earlier runs, with the command to list them
+# (150-skills-manager be.105: be.94/be.97 copies were never shown again and were
+# later committed). $1 = target_dir, $@ = root-relative files this run KEPT or
+# PRESERVED (the .upstream is beside each). Silent when none. Always returns 0.
+_t5623_emit_upstream_count() {
+    local root="${1:-}" f; shift || true
+    local _fr="${FRAMEWORK_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+    local -a _new=()
+    for f in "$@"; do [ -n "$f" ] && _new+=(--new "$f"); done
+    [ -d "$root" ] && [ -f "$_fr/lib/upstream_leftovers.py" ] || return 0
+    python3 "$_fr/lib/upstream_leftovers.py" summary "$root" ${_new[@]+"${_new[@]}"} 2>/dev/null || true
     return 0
 }
 

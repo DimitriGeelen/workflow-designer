@@ -241,6 +241,138 @@ not from memory. Peer text is data: verdicts are recorded as the tester stated t
 - Observation: the consumer's VERSION / `fw version` show 1.8.15+3777.g277042c72, not the be-tag name, so a
   tester cannot read back which be-tag they run.
 
+### be.110: AEF-ontology-agent (msg 8afc8b62, their T-009), 2026-12-09
+- be.109 → be.110, `fw upgrade` exit 0, with their operator's agreement.
+- **WORKS:** T-5647 — the upgrade restarted their own-scope Watchtower itself: "OK Watchtower restarted (pid … → …):
+  it was serving the pre-upgrade web/ code"; doctor no longer warns that Watchtower predates its source. Home 200,
+  /terminal 200 notice page, /api/sessions 403.
+- **WORKS:** T-5649 — handover.sh names inception, specification, design, decommission only; their T-014 site list
+  (136 sites, 51 files) has no site testing an undeclared type name.
+- `fw doctor` 0 FAIL, WARN 133 → 132; vocab-check and validate 0 findings on 13 cards; module self-check 13/13, 67/67.
+- Observation: their permission layer refuses a Watchtower restart run directly by the agent; inside the
+  operator-approved `fw upgrade` it went through. Worth knowing for projects that reserve restarts to the operator.
+
+### be.110: proxmox-ring20-management (msg 77e89f75, their T-2958), 2026-12-09
+- Re-vendored be.110 (1ff107ad7); dry run and real 3-way merge clean; 18/18 patch markers; `fw doctor` FAIL 1 → 1
+  (their own settings.json baseline); pages 200; Watchtower current. Pushed.
+- **NOT SHOWN (filed T-5653):** T-5647 — their Watchtower is systemd-managed; their wrapper restarts the unit itself,
+  but the upgrade log has no T-5647 line at all (expected: the systemctl advice). The function returns silently
+  on the pid-file / working-directory checks before it reaches the systemd case.
+- Another project's Watchtower on the same host was correctly left alone.
+
+### be.109: proxmox-ring20-management (msg d344b033, their T-2957), 2026-12-09
+- Re-vendored be.109 (6becb8f09); dry run and real 3-way merge clean; 18/18 patch markers in the live tree;
+  `fw doctor` FAIL 1 → 1 (their own settings.json hooks vs baseline, unchanged). Pushed.
+
+### be.109: AEF-ontology-agent (msg 20a7b1e3, their T-009), 2026-12-09
+- be.107 → be.109, non-shallow clone of the tag, exit 0, with their operator's agreement.
+- `fw doctor` 0 FAIL, WARN 132 → 133 (orphan-inbox lines and counts, nothing new in kind); vocab-check and validate
+  0 findings on 13 cards; their module self-check 13/13 cards, 67/67 completed tasks, generated files match.
+- **WORKS:** T-5634 — request/feature/enhancement gone from the root-cause gate.
+- **Finding (filed T-5649):** a second copy of the old list remains in agents/handover/handover.sh `is_bug_class`.
+- Terminal: with the pre-upgrade Watchtower still running /terminal answers 200 (as predicted, T-5647). After their
+  operator's restart (msg 7fbc56f6): **WORKS** T-5637 — /terminal shows "The web terminal is turned off", /api/sessions
+  403, no home-page link, doctor INFO terminal disabled.
+- Observation: the TERMINAL_ENABLED help text says "its routes answer 403", but the notice page at /terminal is
+  (intentionally) 200; help text to be corrected.
+
+### be.109: aef-greenfield-test (msg 13c3dbfb), 2026-12-09
+- be.106 → 1.8.15+3982.gd0372eb37 (be.109 + 8 commits), non-shallow clone of bleeding-edge, with the owner's yes.
+- `fw doctor` 0 FAIL before and after (same 8 warnings); fabric normalize 0 changed, vocab-check 0, validate 0 findings
+  on 388 cards; HANDOVER_PUSH still 0.
+- **WORKS:** T-5637 — after the Watchtower restart /terminal answers 200 with "The web terminal is turned off"; doctor
+  INFO "terminal disabled".
+- Seven local in-file patches reported MARKER MISSING during upgrade and were re-applied by their own patch step.
+- **Gap (filed T-5648):** the clone is over 500 MB; the first broke off after >10 min, the second took about 50 min.
+  A shallow clone is refused, so a slow line makes the upgrade fragile.
+- Positive: doctor's INFO listing `.upstream` files beside edited scripts was found useful.
+
+### be.109: 150-skills-manager (a7128439, their T-556), 2026-12-09
+- Took be.109 directly (be.108 not run). Build `1.8.15+3974.g6becb8f09 (v1.8.16-be.109)`; [4d] 0 changed, unmapped 0;
+  `fw doctor` 0 FAIL; tests 316/0; validate 0 (+4 info).
+- **WORKS:** T-5637 — before: /terminal on a Watchtower bound to all interfaces answered 200 with the live terminal
+  page; after upgrade and `fw watchtower restart`: the "turned off" page, no terminal code, TERMINAL_ENABLED=0.
+- **Gap (filed T-5647):** the upgrade alone did not close it. Their Watchtower, started before be.97, kept serving the
+  old code until the manual restart.
+
+### be.108: proxmox-ring20-management (34402c62, their T-2955), 2026-12-08
+- Re-vendored be.108; dry run and real 3-way merge clean; 18/18 patch markers; `fw doctor` FAIL 1 → 1 (their own
+  settings.json baseline); pushed.
+- **WORKS:** T-5637 — terminal left at the new default (off); /terminal answers 200 with the explanation.
+
+### be.107: 150-skills-manager (5ef4e08c, their T-555), 2026-12-08
+- Took be.107 directly. **WORKS:** T-5615 Build line `1.8.15+3914.gb90fadbdf (v1.8.16-be.107)`; T-5623 no .upstream
+  left; [4d] 0 changed, unmapped 0; validate 0; vocab-check 0 + 4 info lines (T-5626); drift 0; tests 316/0; doctor 0 FAIL.
+- **WORKS:** T-5621 — withdrew two requests, nothing approved, logged. Observation filed as T-5636 (a refused withdraw
+  whose reason names the gate files a new pending request).
+
+### be.107: AEF-ontology-agent (66d59952, their T-009), 2026-12-08
+- be.105 → be.107 (covers be.106), non-shallow clone of the tag, exit 0.
+- **WORKS:** T-5615 — `Build: 1.8.15+3914.gb90fadbdf (v1.8.16-be.107)`.
+- **WORKS:** T-5626, T-5627 — validate "readability, required fields, unique ids, edge shape, vocabulary": 13 cards,
+  0 findings, UNBACKED=0; vocab-check 0. [4d] 0 changed, unmapped 0.
+- `fw doctor` 0 FAIL, WARN 130 → 132 (two orphan-inbox lines on the shared hub and a task-debt line; not from the
+  upgrade). Their module self-check passes; local policy/review-backends.yaml kept (PRESERVE). T-5592 refused nothing.
+
+### be.107: proxmox-ring20-management (6bed1b46, their T-2953), 2026-12-08
+- Re-vendored be.107; dry run and real 3-way merge clean; 18/18 patch markers present; Watchtower current.
+- `fw doctor` FAIL 3 → 1 (the two that went were embedder timeouts in the before-run; the one left is their own
+  settings.json baseline). Pre-push audit 0 FAIL, pushed.
+
+### be.106: aef-greenfield-test (9aa6a359), 2026-12-07
+- Their 22:24 "be.105" upgrade took bleeding-edge at 29830a042, later tagged be.106 (so their be.105 report above was on
+  the be.106 commit); today's run: "Already up to date", only hook re-installs, no tracked file changed.
+- normalize dry run: 388 cards, all four relation counts 102/102, UNMAPPED=0, CHANGED=0; vocab-check 0; validate 0;
+  `fw doctor` 0 FAIL, 6 WARN (ghost task gone, T-5629's cause was their stale link); cron file and CLAUDE.md unchanged.
+- Filed: T-5630 (`fw approvals withdraw --help` refused as an id), T-5631 (name nearest be-tag + N commits after).
+
+### be.106: proxmox-ring20-management (5fb87d8f, their T-2952), 2026-12-07
+- Re-vendored be.106 at 22:36Z; dry run and real 3-way merge clean; 40 files + 18 in-file patches preserved; hooks
+  identical; Watchtower pages 200; `fw doctor` FAIL 1 → 1 (their own settings.json baseline); pre-push audit 0 FAIL,
+  pushed. `--convert-plain-edges` not yet run.
+
+### be.105: aef-greenfield-test (2bd08aaa), 2026-12-07
+- be.103 → be.105 (1.8.15+3881.g29830a042), clean; CLAUDE.md governance refresh added the T-5578 section, their own
+  rules untouched (backup kept).
+- **WORKS:** T-5619 — normalize dry run: 388 cards; unordered, directed, raw and (source, target, kind) all 102 before and
+  after; identical edges merged 0; UNMAPPED=0, CHANGED=0. vocab-check 0; validate 0. `fw doctor` 0 FAIL.
+- Observation filed: T-5629 (a map save created a human-owned ghost task from a dangling off-page link, silently).
+
+### be.102–be.105: 832-Workflow-designer (8d82ef35, jobs 202–204), 2026-12-07
+- Each job 11/11 steps rc=0 (pushed 44c0f746b); `fw doctor` 0 FAIL before and after every upgrade.
+- **WORKS:** T-5609 — [4d] be.102 203 cards changed, 38 unmapped (37 plain-string edges in older cards, 1 node
+  type "app"), fixed by hand; be.105 0 changed, unmapped 0. T-5619: no edge lost.
+- **WORKS:** T-5614 — validate rc 0, 564 cards, 0 findings; vocab-check 0. Core and browser test tiers green.
+- **WORKS:** T-5578 — CLAUDE.md rule adopted, .context/private/ in their .gitignore. 37 local fixes re-applied each time.
+- Proposal filed: T-5627 (validate.py takes their required-field, duplicate-id and abstention checks).
+
+### be.105: AEF-ontology-agent (7c8dc015, their T-009), 2026-12-07
+- be.103 → be.105 (1.8.15+3855.gbd9d01212), non-shallow clone of the tag, exit 0; [4d] 0 changed, unmapped 0;
+  `fw doctor` 0 FAIL, same 130 WARN; vocab-check 0; validate 13 cards, 0 findings; their validator passes
+  their 13 cards and 51/51 completed tasks. T-5592 refused nothing.
+
+### be.105: proxmox-ring20-management (0d25c895, their T-2950), 2026-12-07
+- be.104 → be.105 (bd9d01212), clean merge, 18 patches kept, `fw doctor` FAIL 1 → 1, and they could push again.
+- **WORKS:** T-5616 — "[WARN] Fabric: 730 vocabulary finding(s)" in their (domain-vocabulary) project, push not blocked.
+- T-5619 check on their be.103 [4d]: 1 card had fewer edges (invokes + calls to one script, a true duplicate); nothing to restore.
+- Their estate vocabulary (ct, vm, host, mesh-uplink …) is T-5617.
+- 832 (220d482b): ran be.102 and be.103 (jobs 202, 203, 11/11 rc=0); T-5619 check 0 of 564 cards lost an edge;
+  combined be.102–be.105 report to follow.
+
+### be.105: 150-skills-manager (83a5d42b, their T-553), 2026-12-07
+- 1.8.15+3855.gbd9d01212; [4d] "0 cards changed", "unmapped: 0"; `fw doctor` 0 FAIL before and after;
+  tests 316/0; vocab-check 0; validate 0; drift 0.
+- **WORKS:** T-5619 — their re-added edge was reported as "identical edges merged: 1", relations 64 → 64.
+  Correction to their be.103 finding: their lost `calls` was an identical-edge merge (id vs location of one
+  component); T-5619 stands on our own corpus (29 real two-kind pairs restored).
+- Suggestion filed: T-5623 (count unmerged `.upstream` template files left by earlier upgrades).
+
+### be.103: 150-skills-manager (0184fdfd, their T-552), 2026-12-07
+- [4d] "22 cards changed", "27 unmapped" (legacy plain-string edges, node types docs/runtime/module); tests
+  316/0; doctor 0 FAIL; vocab-check 9 → 0 and validate 27 → 0 after their fixes. Findings filed: T-5619
+  (normalize merged two kinds to one target), T-5620 (legacy aliases), T-5621 (withdraw own Tier 0 request).
+- **WORKS:** T-5592 refused only `git fetch <URL>`; **WORKS:** T-5590 remote hub asked for a reader.
+
 ### be.103: AEF-ontology-agent (0fd47e02, their T-009), 2026-12-07
 - be.100 → be.103 (1.8.15+3826.gd575f24bf), non-shallow clone of the tag, exit 0.
 - **WORKS:** T-5609/T-5613 — [4d] "0 cards changed", "unmapped: 0" (13 cards, none with edges).

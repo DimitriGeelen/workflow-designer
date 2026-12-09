@@ -128,6 +128,7 @@ from lib import task_commits  # noqa: E402
 from lib import verdict_format  # noqa: E402
 from lib import vote_checker  # noqa: E402
 from lib import delegation_widening  # noqa: E402
+from lib import pr_review_binding  # noqa: E402
 from lib import evidence_need  # noqa: E402
 from lib.delegation import (  # noqa: E402
     GENERATED_ANNOTATION_RE,
@@ -1534,6 +1535,15 @@ def _head_checked(root: Path) -> str:
 
 def _criterion_at(root: Path, rev: str, task_id: str, ac: int) -> str | None:
     """Digest of Human criterion `ac` of `task_id` as it stood at `rev`; None if it did not exist."""
+    blob = _task_text_at(root, rev, task_id)
+    if blob is None:
+        return None
+    crit = next((c for c in human_criteria(blob) if c.index == ac), None)
+    return criterion_digest(crit) if crit else None
+
+
+def _task_text_at(root: Path, rev: str, task_id: str) -> str | None:
+    """The task file of `task_id` as it stood at `rev`; None if it did not exist (T-5624)."""
     rc, listing = _git_out(root, "ls-tree", "-r", "--name-only", rev, "--", ".tasks/active", ".tasks/completed")
     if rc != 0:
         return None
@@ -1542,10 +1552,7 @@ def _criterion_at(root: Path, rev: str, task_id: str, ac: int) -> str | None:
     if not name:
         return None
     rc, blob = _git_out(root, "show", f"{rev}:{name}")
-    if rc != 0:
-        return None
-    crit = next((c for c in human_criteria(blob) if c.index == ac), None)
-    return criterion_digest(crit) if crit else None
+    return blob if rc == 0 else None
 
 
 #: A completion is the dispatch RUNTIME's act, emitted when the worker has exited (T-3580 round 3).
@@ -2292,6 +2299,11 @@ def register_run(run_id: str, task_id: str, *, acs: list[int], rung: str, seats:
                              f"caller's")
         now = datetime.strptime(row["ts"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
         dec = review_policy.ceiling_decision(root, int(rung_due), reason, now)
+        # T-5587 (R-21): outside work (or work that cannot be shown internal) keeps the due rung.
+        tpath, _sub = _find_task(root, task_id)
+        cur = tpath.read_text(encoding="utf-8", errors="replace") if tpath is not None else ""
+        dec = review_policy.hold_for_outside(
+            dec, outside_work_reason(root, task_id, cur, row["revision"]))
         if review_policy.rung_number(rung) != dec["granted"]:
             raise ValueError(f"run {run_id!r} asks for {rung!r}; with rung {dec['due']} due the "
                              f"ceiling decision at registration grants rung {dec['granted']} "
@@ -3570,6 +3582,41 @@ def task_required_strength(root: Path, task_id: str, bodies: list[str], current_
     return rung, why
 
 
+def _strict_frontmatter(text: str):
+    """The task's YAML frontmatter as parsed, or None when it is absent or not valid YAML — no
+    key-regex fallback, which would drop `tags:` and `prs:` and make outside work read as internal."""
+    m = re.match(r"^---\s*\n(.*?)\n---\s*\n", text or "", re.DOTALL)
+    if not m:
+        return None
+    try:
+        import yaml
+        return yaml.safe_load(m.group(1))
+    except Exception:  # noqa: BLE001 - any parse failure is "cannot decide"
+        return None
+
+
+def outside_work_reason(root: Path, task_id: str, current_text: str, revision: str = "") -> str:
+    """T-5587 (R-21): '' only when the task is internal work in EVERY version the ledger reads —
+    now, at the reviewed `revision`, and every committed version (as `task_required_strength`
+    reads them, so dropping the tag later does not reopen the step-down). Otherwise why it is, or
+    may be, outside work: an unreadable history, a missing task file or a frontmatter that cannot
+    be classified all count as outside (fail closed)."""
+    try:
+        seen = [("now", _strict_frontmatter(current_text))]
+        then = _task_text_at(root, revision, task_id) if revision else ""
+        if then:
+            seen.append((f"at reviewed revision {revision[:9]}", _strict_frontmatter(then)))
+        seen += [(f"in the task's committed history at {sha[:9]}", fm)
+                 for sha, fm in _task_history_fms(root, task_id)]
+    except HistoryUnreadable as e:
+        return f"whether {task_id} is outside work cannot be established ({e})"
+    for where, fm in seen:
+        ok, why = review_policy.outside_status(fm)
+        if ok is not False:
+            return f"{task_id} is outside work: {why} ({where})" if ok else f"{task_id}: {why} ({where})"
+    return ""
+
+
 def required_strength(ctx: "_Ctx", crit, revision: str = "") -> tuple[int, str]:
     """(rung, reason) IW-7 requires for `crit` — `task_required_strength` for this one
     criterion (the judge scores all the criteria it dispatches together, which by the policy's
@@ -3618,7 +3665,10 @@ def _strength_fault(ctx: "_Ctx", row: dict, crit) -> tuple[str, str] | None:
                 f"{ctx.task_id} AC#{crit.index} requires rung {need} ({why}); run "
                 f"{run['run_id']!r} is rung {granted} with no ceiling decision that steps down "
                 f"from rung {need}")
-        bad = review_policy.verify_ceiling_decision(root, dec, str(run.get("ts") or ""))
+        # T-5587 (R-21): a step-down never counts for outside work, nor when that is undecidable.
+        owhy = outside_work_reason(root, ctx.task_id, ctx.text, str(row.get("revision") or ""))
+        bad = review_policy.verify_ceiling_decision(root, dec, str(run.get("ts") or ""),
+                                                    outside_why=owhy)
         if bad:
             return "ceiling-unverified", (f"run {run['run_id']!r} steps rung {dec.get('due')} down to "
                                           f"{granted}, but {bad}")
@@ -4573,6 +4623,14 @@ def record(task_id: str, ac_index: int, outcome: str, *, reviewer: str, rung: st
                f"at reviewed revision {revision[:9]} AC#{ac_index} is not the text digest {dg} — "
                f"commit the task before dispatching the review, so it is bound to a revision")
 
+    # T-5624: a verdict on an outside-PR task (`prs:`) is bound to that pull request at its head,
+    # so the T-5586 process status can count it; a missing or moved head refuses the record.
+    rev_text = _task_text_at(root, revision, task_id)
+    pr_fields, why = pr_review_binding.binding(
+        frontmatter(text), frontmatter(rev_text) if rev_text is not None else None)
+    if pr_fields is None:
+        refuse("pr-binding", f"{task_id}: {why}")
+
     try:
         jv = judge_verdict.verdict(_STATE[outcome], guidance,
                                    judged=f"{task_id}#AC{ac_index}", judge=reviewer.strip(),
@@ -4604,6 +4662,7 @@ def record(task_id: str, ac_index: int, outcome: str, *, reviewer: str, rung: st
     }
     if run_id.strip():
         rec["run_id"] = run_id.strip()
+    rec.update(pr_fields)
     if structured is not None:
         rec["format"], rec["structured"] = verdict_format.FORMAT, structured
         # T-5293: measure what the vote cites and record it. Never changes whether it counts

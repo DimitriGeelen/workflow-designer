@@ -65,6 +65,7 @@ from lib import evidence_need  # noqa: E402
 from lib import large_file_limit  # noqa: E402
 from lib import review_model_preflight  # noqa: E402
 from lib import review_policy  # noqa: E402
+from lib import review_seat_evidence  # noqa: E402
 from lib import review_seat_health  # noqa: E402
 from lib import task_commits  # noqa: E402
 from lib import verdict_ledger as vl  # noqa: E402
@@ -420,6 +421,60 @@ def _get_routes(src: str) -> list[str]:
             continue
         out.append(path)
     return out
+
+
+_RENDER_CALLS = {"render_page", "render_template", "render_template_string"}
+_JSON_CALLS = {"jsonify", "dumps"}
+
+
+def _json_only_routes(src: str) -> set[str]:
+    """T-5646: route paths whose view answers JSON and never renders a page. A JSON endpoint
+    (designer_api.py's /api/health, /api/list, ...) has no HTML document to screenshot, so
+    requiring it made every seat return not-evaluated. A view is JSON-only when neither it nor
+    a module function it calls (transitively) calls a render function, and one of them
+    produces JSON (`jsonify`, `json.dumps`, or an `application/json` mimetype). A redirect, a
+    bare Response or a static bundle has no JSON signal and stays a page. Unparsable
+    source drops nothing."""
+    import ast
+    try:
+        tree = ast.parse(src)
+    except (SyntaxError, ValueError):
+        return set()
+    funcs = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+
+    def name(f):
+        return f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
+
+    def signals(fn) -> tuple[bool, bool]:
+        renders = json_out = False
+        seen, todo = {fn.name}, [fn]
+        while todo:
+            for node in ast.walk(todo.pop()):
+                if isinstance(node, ast.Constant) and node.value == "application/json":
+                    json_out = True
+                if not isinstance(node, ast.Call):
+                    continue
+                k = name(node.func)
+                if k in _RENDER_CALLS:
+                    renders = True
+                elif k in _JSON_CALLS:
+                    json_out = True
+                elif k in funcs and k not in seen:
+                    seen.add(k)
+                    todo.append(funcs[k])
+        return renders, json_out
+
+    out: set[str] = set()
+    for fn in funcs.values():
+        paths = [d.args[0].value for d in fn.decorator_list
+                 if isinstance(d, ast.Call) and name(d.func) == "route" and d.args
+                 and isinstance(d.args[0], ast.Constant) and isinstance(d.args[0].value, str)]
+        if not paths:
+            continue
+        renders, json_out = signals(fn)
+        if json_out and not renders:
+            out.update(paths)
+    return out
 # T-4455: a criterion names pages as a backticked path with a query (`/search?q=a b`) or as
 # a full URL on this project's Watchtower, backticked or bare (http://<host>:3000/cron).
 _BACKTICK_RE = re.compile(r"`([^`\n]+)`")
@@ -448,6 +503,14 @@ def _own_page(url: str, own_netloc: str, own_port: str) -> str | None:
     return _page_of(path, query)
 
 
+def _names_a_page(page: str) -> bool:
+    """T-5646: the rule `names_page` applies (lib/evidence_need.py `_NOT_A_PAGE`): an /api/
+    endpoint is not a page. The backticked and full-URL branches below used to skip it, so
+    `/api/save` quoted in a criterion's evidence became a required screenshot nobody can take."""
+    first = page.lstrip("/").split("/", 1)[0].split("?", 1)[0].lower()
+    return first not in evidence_need._NOT_A_PAGE
+
+
 def _criterion_pages(root: Path, body: str) -> list[str]:
     own_netloc, own_port = evidence_need.own_origin(root)
     pages: list[str] = []
@@ -456,16 +519,17 @@ def _criterion_pages(root: Path, body: str) -> list[str]:
         raw, span = span, span.strip()
         if _PATH_QUERY_RE.fullmatch(span):
             path, _, query = span.partition("?")
-            pages.append(_page_of(path, query))
+            if _names_a_page(path):
+                pages.append(_page_of(path, query))
             consumed.append(raw)
         elif re.match(r"https?://", span):
             p = _own_page(span, own_netloc, own_port)
-            if p:
+            if p and _names_a_page(p):
                 pages.append(p)
             consumed.append(raw)
     for url in _FULL_URL_RE.findall(_BACKTICK_RE.sub(" ", body)):
         p = _own_page(url.rstrip(".,;:!?"), own_netloc, own_port)
-        if p:
+        if p and _names_a_page(p):
             pages.append(p)
     # T-5493: the bare routes `names_page` counts (`/approvals looks as before`, `<url>/approvals`).
     # Without them a criterion the judge classes as a page criterion had no page to capture, and
@@ -508,7 +572,9 @@ def _pages_for(root: Path, task_id: str, task_text: str, criteria: list[dict]) -
             hit = rel in changed or any(
                 Path(f).name in src for f in changed if f.startswith("web/templates/"))
             if hit:
-                pages += [r for r in _get_routes(src) if "<" not in r]
+                # T-5646: a JSON endpoint is not a page; a criterion naming it still adds it above.
+                not_pages = _json_only_routes(src)
+                pages += [r for r in _get_routes(src) if "<" not in r and r not in not_pages]
     seen, out = set(), []
     for p in pages:
         if p not in seen:
@@ -2372,6 +2438,9 @@ def judge(task_id: str, root: Path, *, criterion_n: int | None = None, dry_run: 
         res.update(error=str(e), code=1)
         return res
     decision = review_policy.ceiling_decision(root, due, reason, now)
+    # T-5587 (R-21): plan the rung the ledger will grant — never a step-down for outside work.
+    decision = review_policy.hold_for_outside(
+        decision, vl.outside_work_reason(root, task_id, task_data.get("text") or "", revision))
     rung, note = decision["granted"], decision["note"]
     spent, ceiling = decision["spent"], decision["ceiling"]
     res.update(rung_due=due, rung=rung, rung_reason=reason, ceiling_note=note,
@@ -2466,6 +2535,12 @@ def judge(task_id: str, root: Path, *, criterion_n: int | None = None, dry_run: 
               for s in seats}
     res["brief"] = briefs[(plan["dispatch"] or seats)[0]["seat"]]
     if dry_run:
+        # T-5640: name every cited image a seat will not be given (codex sees only attachments).
+        warns: dict[str, str] = {}
+        for b in dict.fromkeys(briefs.values()) or [res["brief"]]:
+            for rel, why in review_seat_evidence.unreceived(b, root):
+                warns.setdefault(rel, why)
+        res["image_warnings"] = [[rel, why] for rel, why in warns.items()]
         if rung >= 5 and revision:
             # T-5486: preview what the ledger would let an earlier run's votes fill.
             _note_reuse(res, root, task_id, {
@@ -2852,6 +2927,8 @@ def _print_result(res: dict) -> None:
               f"({u['outcome']}) - not dispatched (T-5486)")
     if res.get("reuse_blocked"):
         print(f"  {res['reuse_blocked']}")
+    for rel, why in res.get("image_warnings") or []:   # T-5640
+        print(f"  WARN cited image {rel} will not reach a review seat: {why}")
     if res["dry_run"]:
         print("\n--- brief ---\n" + res["brief"])
         return

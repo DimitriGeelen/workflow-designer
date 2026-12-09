@@ -15,6 +15,7 @@ SETTINGS = [
     ("CONTEXT_WINDOW", "800000", "Context window size for budget enforcement (tokens)"),
     ("PORT", "3000", "Watchtower web UI listen port"),
     ("WATCHTOWER_ENSURE", "1", "1 = keep this project's Watchtower alive: session start and the cron keep-alive (bin/watchtower.sh ensure) start it when it is down and record the outage. 0 disables the keep-alive for this project. A Watchtower managed by a systemd .service unit is always left to systemd (T-4706, T-4711)"),
+    ("TERMINAL_ENABLED", "0", "1 = Watchtower serves its web terminal (/terminal, its socket and /api/sessions). 0 (default): the terminal is off: /terminal shows a notice saying so, /api/sessions answers 403, the socket is refused and the menu entry is hidden; fw doctor WARNs while it is 1, because Watchtower has no access control of its own yet (T-5637, T-5635)"),
     ("WATCHTOWER_WARM_BEFORE_SERVE", "0", "1 = Watchtower finishes its startup cache warm-up (T-4363) before it serves, so the first request is warm; for a watchdog that can only probe a page. 0 (default) serves at once and warms in the background; probe /health instead, which never waits for the corpus and reports the warm-up state. The cold build can take tens of seconds, so raise WATCHTOWER_START_TIMEOUT with it (T-4854)"),
     ("WATCHTOWER_START_TIMEOUT", "60", "Seconds watchtower start waits for the launched server to answer /api/_identity as this project's Watchtower. On expiry the start stops that server, clears the pid/port/url triple and exits 1, so no server runs without a url file (T-4460)"),
     ("UX_SHOT_WIDTHS", "1024,1440,1920", "Comma-separated viewport widths for fw ux shots (agents/ux-review/ux_shots.py). At least 3 entries, each 320-7680, no duplicates. T-4212"),
@@ -72,6 +73,7 @@ SETTINGS = [
     # T-2842: honoured by shipped code and documented in CLAUDE.md, but absent
     # from the registry — so they were env-var-only and never rendered here.
     ("SCRATCH_WARN_GB", "10", "Size of .context/scratch in GB above which fw doctor WARNs and names the largest subdirs; release lanes are pruned after each release (T-4703)"),
+    ("UPSTREAM_LEFTOVER_WARN_DAYS", "14", "Days a <file>.upstream template copy written by fw upgrade beside a customised template may sit in a project before fw doctor WARNs; younger copies are INFO; advisory, consumers only (T-5623)"),
     ("TMP_USE_WARN_PCT", "85", "Use percent of the filesystem holding $TMPDIR above which fw doctor and the structure audit WARN and name its largest top-level entries; WARN only (T-4846)"),
     ("BRANCH_BEHIND_WARN", "50", "Commits-behind-origin/master threshold for the branch-hygiene WARN and handover merge-back nudge; T-100143/T-100144"),
     ("STALE_ARC_DAYS", "30", "Days without a constituent-task commit before fw audit WARNs an in-progress arc as stale; T-1855"),
