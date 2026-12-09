@@ -534,46 +534,6 @@ entries:
       EXIT-trap watchdog — T-1169 and T-1860 both sit INSIDE the block that never executes and
       structurally cannot report a skip, which is why this ran undetected.
 
-  - path: .agentic-framework/agents/fabric/lib/drift.sh
-    kind: content
-    task: T-524
-    upstream: fix
-    revert_history: >-
-      Reverted to the T-191 stub by THREE upgrades: T-840 (1.7.68, restored by T-853) and the
-      1.7.740 re-vendor (restored by T-1005). Teeth: tools/_t524-fabric-validate-teeth.py 10/10 with
-      the restore, 2/10 on upstream's stub. Leg 9 now reads only the Unregistered section (1.7.740
-      added an Under-populated section printing the same `! <path>` form). This is the strongest
-      upstream-debt case in the register: until AEF ships it, every upgrade will revert it again.
-      AEF be.103 (T-5614, from 832's be.101 report) shipped a real `fw fabric validate` (lib/validate.py:
-      readability, edge shape, vocabulary). It checks a different set than T-524, so T-1567 MERGED rather than
-      dropped: 832's function is kept as `_validate_832_required` (required id/name/location, duplicate ids,
-      abstention) and `do_validate` runs both (refusal from either = 2, else finding from either = 1). Teeth 10/10
-      on the merge (fixture node type 'tool' -> 'script'); 4/10 on AEF's validate.py alone. The remaining
-      upstream debt is only the T-524 check set; proposed to AEF in the be.103 report.
-      T-343 (enrich.py) left the register: superseded by AEF T-2736 (same collector, dict-shaped);
-      tools/_t343-write-equivalence.py retargeted and PASS (47 edges compared, 180 discards collected).
-    reason: >-
-      `do_validate()` was a stub that printed "Deep validation not yet implemented" for every
-      card and then `return 0`. The banner was honest; the exit code was not, so anything
-      consuming the verdict rather than the prose — `fw fabric validate && echo ok`, a CI leg, a
-      P-011 line — got a pass for work that was never done (PL-205: an abstention must be
-      distinguishable from a pass; PL-178: green while asserting nothing). The command has a
-      documented role in the subsystem's own design note (docs/reports/T-191-cf-enforcement-
-      design.md:95,142,282, where the audit is specified to advise it as the stale-edge remedy)
-      and an entry in the CLI dispatcher, so the gap between spec and implementation is the
-      defect rather than a missing feature. It now validates card well-formedness — YAML
-      parseability, the fields real readers assume (id, name, location, each justified in-code by
-      a cited consumer), and id uniqueness — and REFUSES with rc 2 when it evaluates nothing
-      (empty register, unknown component id). Scope is drawn so it does not overlap do_drift:
-      drift is card-versus-world, validate is the card itself.
-      WHY IT MATTERS UPSTREAM: this is the detector half of T-522. That fix made a card missing
-      `location:` non-fatal; it did not make one visible. Measured here, the card is not merely
-      inert — because drift builds its `registered` set by grepping `^location:` (line 25), a
-      card without one makes its own file report as UNREGISTERED, and the printed remedy is
-      `fw fabric scan`, which would mint a SECOND card for that file. Upstream carries the stub
-      verbatim, so a re-vendor without this entry would restore a command that reports success
-      for work it did not do.
-
   - path: .agentic-framework/agents/handover/handover.sh
     kind: content
     task: T-862

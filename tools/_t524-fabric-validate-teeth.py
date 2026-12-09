@@ -141,7 +141,7 @@ try:
 
     bad_block = out.split("! bad.yaml", 1)[-1] if "! bad.yaml" in out else ""
     leg("2 red for the NAMED reason — the finding is on `location`, not merely non-zero",
-        "location:" in bad_block and "missing" in bad_block,
+        "location" in bad_block and "missing" in bad_block,
         "the block reported under bad.yaml was %r. Asserting only rc!=0 would pass on a "
         "validator that crashed, which is the OBS-255 shape." % bad_block[:300])
 
@@ -152,7 +152,9 @@ try:
     # is not among them, AND exactly one card was faulted out of the two checked.
     leg("3 green is a CLASSIFICATION, not absence — findings were reported and the valid card "
         "is not among them",
-        "! bad.yaml" in out and "! good.yaml" not in out and "across 1 card(s) of 2 checked" in out,
+        # T-1571: AEF's validate (T-5627, be.107+) states the count as its machine marker plus "Validated N card(s)"
+        "! bad.yaml" in out and "! good.yaml" not in out and "##FABRIC_VALIDATE_FINDINGS=1##" in out
+        and "Validated 2 card(s)" in out,
         "out=%r. A detector that fires on every input has no discriminating power — and one that "
         "fires on nothing passes a naive 'the good card was not flagged' check for free."
         % out[-400:])
@@ -177,7 +179,7 @@ try:
     root = register(tmp, "empty", {})
     rc, out = validate(root)
     leg("6 an EMPTY register refuses (rc 2) rather than reporting success",
-        rc == 2 and "REFUSE" in out,
+        rc == 2 and "cannot judge" in out and "no cards" in out and "##FABRIC_VALIDATE_FINDINGS=0##" not in out,
         "rc=%d out=%r. 'I validated zero cards' reported as green IS the stub this task "
         "replaces — it printed prose and returned 0 too." % (rc, out[-400:]))
 
@@ -185,13 +187,13 @@ try:
     root = register(tmp, "known", {"good.yaml": GOOD})
     rc, out = validate(root, arg="C-nope")
     leg("7 an unknown component argument refuses (rc 2), distinguishable from a pass",
-        rc == 2 and "REFUSE" in out,
+        rc == 2 and "no component 'C-nope'" in out and "##FABRIC_VALIDATE_FINDINGS=0##" not in out,
         "rc=%d out=%r. A typo'd component id must not be reportable as validated." % (rc, out[-400:]))
 
     # ── leg 8: the real tree ───────────────────────────────────────────────────────────────
     rc, out = validate()
     leg("8 the real register is green (rc 0)",
-        rc == 0 and "OK:" in out,
+        rc == 0 and "##FABRIC_VALIDATE_FINDINGS=0##" in out,
         "rc=%d out=%r. Every current card carries id/name/location, so a red here means this "
         "validator is wrong rather than the tree." % (rc, out[-400:]))
 

@@ -1,0 +1,170 @@
+# Upgrade audit trail (T-617)
+upgrades:
+  - timestamp: 2026-10-01T21:26:55Z
+    from_version: "1.6.354"
+    to_version: "1.7.740"
+    framework_root: "/opt/999-Agentic-Engineering-Framework"
+  - timestamp: 2026-10-05T13:12:09Z
+    from_version: "1.7.740"
+    to_version: "1.8.2"
+    framework_root: "/tmp/t1049-aef182.8ouan3/fw"
+  - timestamp: 2026-10-05T21:19:15Z
+    from_version: "1.8.2"
+    to_version: "1.8.3"
+    framework_root: "/tmp/t1057-aef183.jCtYdR/fw"
+  - timestamp: 2026-10-06T19:39:34Z
+    from_version: "1.8.3"
+    to_version: "1.8.5"
+    framework_root: "/tmp/t1076-aef185.onzUGN/fw"
+  - timestamp: 2026-10-07T12:02:28Z
+    from_version: "1.8.5"
+    to_version: "1.8.6"
+    framework_root: "/tmp/t1082-aef186.eeC8tV/fw"
+  - timestamp: 2026-10-09T18:23:23Z
+    from_version: "1.8.6"
+    to_version: "1.8.8"
+    framework_root: "/tmp/t1104-aef188.xZsPjF/fw"
+  - timestamp: 2026-10-11T10:18:36Z
+    from_version: "1.8.8"
+    to_version: "1.8.9"
+    framework_root: "/tmp/t1122-aef189.EhhDJM/fw"
+  - timestamp: 2026-10-12T18:30:59Z
+    from_version: "1.8.9"
+    to_version: "1.8.9+227.ged683536a"
+    framework_root: "/tmp/t1138-aef.Se5NsW/fw"
+  - timestamp: 2026-10-13T16:52:46Z
+    from_version: "1.8.9+227.ged683536a"
+    to_version: "1.8.9+365.g1146a7450"
+    framework_root: "/tmp/t1167-aef.wNw9UI/fw"
+  - timestamp: 2026-10-15T23:47:19Z
+    from_version: "1.8.9+365.g1146a7450"
+    to_version: "1.8.10+493.g495901b5d"
+    framework_root: "/tmp/t1185-aef.EQDbyT/fw"
+  - timestamp: 2026-10-17T13:15:49Z
+    from_version: "1.8.10+493.g495901b5d"
+    to_version: "1.8.10+533.g956f05f36"
+    framework_root: "/tmp/t1188-aef.aO72Zx/fw"
+  - timestamp: 2026-10-18T20:22:27Z
+    from_version: "1.8.10+533.g956f05f36"
+    to_version: "1.8.11"
+    framework_root: "/tmp/t1204-aef.UtLYPh/fw"
+  - timestamp: 2026-10-19T13:31:23Z
+    from_version: "1.8.11"
+    to_version: "1.8.12"
+    framework_root: "/tmp/t1208-aef.YU2UFS/fw"
+  - timestamp: 2026-10-20T15:24:20Z
+    from_version: "1.8.12"
+    to_version: "1.8.13+320.g346c4ed33"
+    framework_root: "/tmp/t1225-be2.EGzcXP/fw"
+  - timestamp: 2026-10-21T15:24:11Z
+    from_version: "1.8.13+320.g346c4ed33"
+    to_version: "1.8.14+622.gafe974124"
+    framework_root: "/tmp/t1225-be2.XbbWPY/fw"
+  - timestamp: 2026-10-22T19:43:36Z
+    from_version: "1.8.14+622.gafe974124"
+    to_version: "1.8.14+987.g2ec39ef8e"
+    framework_root: "/tmp/t1275-be3.OOuurG/fw"
+  - timestamp: 2026-10-23T09:06:48Z
+    from_version: "1.8.14+987.g2ec39ef8e"
+    to_version: "1.8.14+1064.gfea3e4c76"
+    framework_root: "/var/tmp/t1279-be5.Dbe8fe/fw"
+  - timestamp: 2026-10-23T13:11:32Z
+    from_version: "1.8.14+1064.gfea3e4c76"
+    to_version: "1.8.14+1099.g04dc39868"
+    framework_root: "/var/tmp/t1280-be8.l6ZTOq/fw"
+  - timestamp: 2026-10-27T09:36:12Z
+    from_version: "1.8.14+1099.g04dc39868"
+    to_version: "1.8.14+1440.g0cd951409"
+    framework_root: "/var/tmp/t1281-be31.YO8mfO/fw"
+  - timestamp: 2026-10-27T11:52:20Z
+    from_version: "1.8.14+1440.g0cd951409"
+    to_version: "1.8.14+1471.gcc5842d89"
+    framework_root: "/var/tmp/t1319-be37.5jQ9cG/fw"
+  - timestamp: 2026-10-27T13:25:50Z
+    from_version: "1.8.14+1471.gcc5842d89"
+    to_version: "1.8.14+1481.g42360ecb5"
+    framework_root: "/var/tmp/t1319-be38.Q9imm7/fw"
+  - timestamp: 2026-10-27T18:44:13Z
+    from_version: "1.8.14+1481.g42360ecb5"
+    to_version: "1.8.14+1499.gbe0b8738a"
+    framework_root: "/var/tmp/t1319-be40.sDXyXC/fw"
+  - timestamp: 2026-10-27T21:04:25Z
+    from_version: "1.8.14+1499.gbe0b8738a"
+    to_version: "1.8.14+1568.g2cd03ce60"
+    framework_root: "/var/tmp/t1319-be43.cqOPRR/fw"
+  - timestamp: 2026-10-27T22:16:35Z
+    from_version: "1.8.14+1568.g2cd03ce60"
+    to_version: "1.8.14+1599.g5304d1b56"
+    framework_root: "/var/tmp/t1319-be45.SUYJc2/fw"
+  - timestamp: 2026-10-28T11:53:48Z
+    from_version: "1.8.14+1599.g5304d1b56"
+    to_version: "1.8.14+1730.ga936776c7"
+    framework_root: "/var/tmp/t1319-be48.2Cuew5/fw"
+  - timestamp: 2026-10-28T23:59:12Z
+    from_version: "1.8.14+1730.ga936776c7"
+    to_version: "1.8.14+1837.g370b2688b"
+    framework_root: "/var/tmp/t1334-be50.RDFNzx/fw"
+  - timestamp: 2026-10-29T09:11:27Z
+    from_version: "1.8.14+1837.g370b2688b"
+    to_version: "1.8.15"
+    framework_root: "/var/tmp/t1335-v1815.ewwWXu/fw"
+  - timestamp: 2026-10-31T14:48:02Z
+    from_version: "1.8.15"
+    to_version: "1.8.15+171.g4965587d4"
+    framework_root: "/var/tmp/t1335-v1815.I2dRII/fw"
+  - timestamp: 2026-10-31T21:54:15Z
+    from_version: "1.8.15+171.g4965587d4"
+    to_version: "1.8.15+181.g10c32eca3"
+    framework_root: "/var/tmp/t1335-v1815.5qONQ4/fw"
+  - timestamp: 2026-11-01T19:20:39Z
+    from_version: "1.8.15+181.g10c32eca3"
+    to_version: "1.8.15+415.g0522186b9"
+    framework_root: "/var/tmp/t1335-v1815.WAJnL9/fw"
+  - timestamp: 2026-11-02T20:04:30Z
+    from_version: "1.8.15+415.g0522186b9"
+    to_version: "1.8.15+665.gdb97fbae4"
+    framework_root: "/var/tmp/t1373-v1816be26.YC0UlW/fw"
+  - timestamp: 2026-11-12T08:09:41Z
+    from_version: "1.8.15+665.gdb97fbae4"
+    to_version: "1.8.15+937.g4404da41d"
+    framework_root: "/var/tmp/t1396-v1816be47.PlYGd7/fw"
+  - timestamp: 2026-11-12T18:34:58Z
+    from_version: "1.8.15+937.g4404da41d"
+    to_version: "1.8.15+1049.g1938e2361"
+    framework_root: "/var/tmp/t1401-v1816be48.zyWzvM/fw"
+  - timestamp: 2026-11-16T15:53:56Z
+    from_version: "1.8.15+1049.g1938e2361"
+    to_version: "1.8.15+1630.gc6c0a6738"
+    framework_root: "/var/tmp/t1426-v1816be54.nDlLt7/fw"
+  - timestamp: 2026-11-17T12:16:21Z
+    from_version: "1.8.15+1630.gc6c0a6738"
+    to_version: "1.8.15+1690.g4bd71eecb"
+    framework_root: "/var/tmp/t1430-v1816be55.OZc8j3/fw"
+  - timestamp: 2026-11-17T18:07:52Z
+    from_version: "1.8.15+1690.g4bd71eecb"
+    to_version: "1.8.15+1761.gefdf6aa3c"
+    framework_root: "/var/tmp/t1433-v1816be57.if0N53/fw"
+  - timestamp: 2026-11-19T07:26:25Z
+    from_version: "1.8.15+1761.gefdf6aa3c"
+    to_version: "1.8.15+1953.g695627584"
+    framework_root: "/var/tmp/t1437-v1816be60.Io91dX/fw"
+  - timestamp: 2026-12-07T10:59:54Z
+    from_version: "1.8.15+1953.g695627584"
+    to_version: "1.8.15+3786.gb7092968e"
+    framework_root: "/var/tmp/t1563-v1816be99.hkfMjr/fw"
+  - timestamp: 2026-12-07T18:33:30Z
+    from_version: "1.8.15+3786.gb7092968e"
+    to_version: "1.8.15+3814.gce41cd67f"
+    framework_root: "/var/tmp/t1563-v1816be99.59yXji/fw"
+  - timestamp: 2026-12-07T19:26:59Z
+    from_version: "1.8.15+3814.gce41cd67f"
+    to_version: "1.8.15+3826.gd575f24bf"
+    framework_root: "/var/tmp/t1563-v1816be99.0CW2Bf/fw"
+  - timestamp: 2026-12-07T20:49:02Z
+    from_version: "1.8.15+3826.gd575f24bf"
+    to_version: "1.8.15+3855.gbd9d01212"
+    framework_root: "/var/tmp/t1563-v1816be99.MiaQRu/fw"
+  - timestamp: 2026-12-09T22:29:16Z
+    from_version: "1.8.15+3855.gbd9d01212"
+    to_version: "1.8.15+4043.g6ae03e9d4"
+    framework_root: "/var/tmp/t1571-v1816be111.VcaDxW/fw"
