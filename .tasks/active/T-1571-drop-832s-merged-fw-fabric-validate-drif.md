@@ -1,13 +1,20 @@
 ---
 id: T-1571
-name: "Drop 832's merged fw fabric validate (drift.sh) when AEF T-5627 lands: validate.py takes 832's T-524 checks"
+name: "Drop 832's merged fw fabric validate (drift.sh) when AEF T-5627 lands: validate.py
+  takes 832's T-524 checks"
 description: >
-  AEF msg f33ada1b (2026-12-07): T-5627 folds 832's checks (required id/name/location, duplicate ids, exit 2 on zero cards or no PyYAML) into lib/validate.py with our cases as tests. In the re-vendor of the tag that carries it: drop _validate_832_required and the merged do_validate from .agentic-framework/agents/fabric/lib/drift.sh, take upstream's, run tools/_t524-fabric-validate-teeth.py against it (10/10 expected), and remove drift.sh from .vendor-divergence.yaml as adopted.
+  AEF msg f33ada1b (2026-12-07): T-5627 folds 832's checks (required id/name/location,
+  duplicate ids, exit 2 on zero cards or no PyYAML) into lib/validate.py with our
+  cases as tests. In the re-vendor of the tag that carries it: drop _validate_832_required
+  and the merged do_validate from .agentic-framework/agents/fabric/lib/drift.sh, take
+  upstream's, run tools/_t524-fabric-validate-teeth.py against it (10/10 expected),
+  and remove drift.sh from .vendor-divergence.yaml as adopted.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [framework, upgrade]
 components: []
 related_tasks: []
@@ -38,8 +45,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-07T22:23:57Z
-last_update: 2026-12-09T18:02:10Z
-date_finished: null
+last_update: 2026-12-09T22:09:56Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +57,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-09T22:06:55Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 1
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=1 (body/components:component-fabric-incidental);
+      F4=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F3=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal); F1=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1571: Drop 832's merged fw fabric validate (drift.sh) when AEF T-5627 lands: validate.py takes 832's T-524 checks
@@ -359,3 +386,7 @@ date_finished: null
 
 ### 2026-12-08T01:00:27Z — status-update [task-update-agent]
 - **Change:** horizon: later → next
+
+### 2026-12-09T22:06:54Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
