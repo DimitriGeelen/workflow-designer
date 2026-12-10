@@ -120,6 +120,8 @@ PAIRS = {
     "E-WORKFLOW-KIND":      {"E-XML-WORKFLOW-KIND"},
     # T-1528: the bridge carries scope (canonical, right after kind), so both forms see the same value.
     "W-WORKFLOW-SCOPE":     {"W-XML-WORKFLOW-SCOPE"},
+    # T-1587: the bridge carries aef.terminalKind into aef:meta (META_KEYS), so both forms see the same value.
+    "W-TERMINAL-KIND":      {"W-XML-TERMINAL-KIND"},
 }
 
 # AC4: untestable in PRINCIPLE -- no cross-form document exists to compare.
