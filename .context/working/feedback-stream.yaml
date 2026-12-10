@@ -25381,3 +25381,21 @@ scan_id: R-1702a83f
 task_id: T-1581
 payload:
   task_file: .tasks/active/T-1581-readme-refresh-with-screenshots-of-our-o.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T09:51:35Z'
+scan_id: R-cd7240a6
+task_id: T-1565
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T09:51:35Z'
+scan_id: R-cd7240a6
+task_id: T-1565
+payload:
+  task_file: .tasks/active/T-1565-dogfood-each-release-candidate-on-our-ow.md

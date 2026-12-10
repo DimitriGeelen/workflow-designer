@@ -14,13 +14,13 @@ description: >
   new maps (id/position notes) with the release. AEF's own projects under .agentic-framework/.context/designer/projects
   are AEF's: findings go to AEF, not edits.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_3_run
-owner: human
-horizon: now
+current_node: frw_end_task
+owner: agent
+horizon: null
 tags: [designer, release, dogfood]
-components: []
+components: [tests/run-bridge-tests.sh, tests/test_t1565_dogfood_gate.py, tools/_t1556-corpus-positions.py, tools/_t1565-dogfood-gate.py, tools/_t1565-dogfood-shots.mjs]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -49,8 +49,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-07T08:51:08Z
-last_update: 2026-12-08T20:57:03Z
-date_finished:
+last_update: 2026-12-10T09:51:23Z
+date_finished: 2026-12-10T09:51:23Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -118,7 +118,7 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
 - [x] The dogfood record `docs/reports/dogfood/0.55.0-be.2.yaml` names this designer's sha256 and the green review, and `python3 tools/_t1565-dogfood-gate.py check --version 0.55.0-be.2` passes (fixpoint run included) — the three green verdicts of review round 7 (f5c9fc9c7); the gate takes a list (D9) and refuses `review: operator` (D10)
 
 ### Human
-- [ ] [REVIEW] The first 12 of our maps read well at Fit 1920 in the 0.55.0-be.2 candidate (sheets fit-01 to fit-06; no defect beyond the known ones named below)
+- [x] [REVIEW] The first 12 of our maps read well at Fit 1920 in the 0.55.0-be.2 candidate (sheets fit-01 to fit-06; no defect beyond the known ones named below)
   **Judged by:** the independent reviewer (`fw reviewer judge T-1565 --criterion 1`)
   **Steps:**
   1. Open these 6 sheets. Each shows two maps, Fit whole diagram at 1920, canvas only, inside a 40 px grey margin (the margin is the sheet, not the map; each sheet is 1450 x 1766):
@@ -135,7 +135,8 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
   4. Measured in the full-size shot (round 5, one seat read it as crossing the border): healing-loop's end caption "Resolved & recorded (antifragile)" and its id end inside the pool, about 7 px from its right border (`docs/reports/dogfood/0.55.0-be.2/healing-loop-fit-1920.png`, x 1440-1600, y 250-310).
   **Expected:** no defect beyond the known ones, and the three re-cleaned maps at least as clean as before
   **If not:** name the map, the sheet, the element and its region; the release waits for it
-- [ ] [REVIEW] The other 12 of our maps read well at Fit 1920 in the 0.55.0-be.2 candidate (sheets fit-07 to fit-12; no defect beyond the known ones named below)
+  **Reviewer verdict:** green V-20261210-8370fa5e — reviewer-judge-t-1565-r5-antigravity-9f2dfc8d129d:antigravity (rung rung-5-panel:antigravity), digest 85dad6397817; dispatch judge-t-1565-r5-antigravity-9f2dfc8d129d; evidence: .context/reviews/evidence/T-1565/AC1-judge-t-1565-r5-antigravity-9f2dfc8d129d.md; ledger .context/reviews/verdicts.jsonl
+- [x] [REVIEW] The other 12 of our maps read well at Fit 1920 in the 0.55.0-be.2 candidate (sheets fit-07 to fit-12; no defect beyond the known ones named below)
   **Judged by:** the independent reviewer (`fw reviewer judge T-1565 --criterion 2`)
   **Steps:**
   1. Open these 6 sheets. Each shows two maps, Fit whole diagram at 1920, canvas only, inside a 40 px grey margin (the margin is the sheet, not the map; each sheet is 1450 x 1766):
@@ -152,7 +153,8 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
   4. Measured in the full-size shots (round 5, one seat read these as crossing a border or a lane line): task-lifecycle's end caption "Task completed (in completed/)" and its id end inside the pool, about 7 px from its right border (`docs/reports/dogfood/0.55.0-be.2/task-lifecycle-fit-1920.png`, x 1440-1600, y 220-280); session-handover's end event `frw_end_handover`, its caption and its id, sit wholly in the Framework lane, the id about 9 px above the lane line (`docs/reports/dogfood/0.55.0-be.2/session-handover-fit-1920.png`, x 1440-1600, y 230-320).
   **Expected:** no defect beyond the known ones, and resume-status at least as clean as before
   **If not:** name the map, the sheet, the element and its region; the release waits for it
-- [ ] [REVIEW] All 24 of our maps open well at 1024 in the 0.55.0-be.2 candidate (sheets open1024-1 to open1024-3)
+  **Reviewer verdict:** green V-20261210-b490b449 — reviewer-judge-t-1565-r5-antigravity-9f2dfc8d129d:antigravity (rung rung-5-panel:antigravity), digest c3665655a417; dispatch judge-t-1565-r5-antigravity-9f2dfc8d129d; evidence: .context/reviews/evidence/T-1565/AC2-judge-t-1565-r5-antigravity-9f2dfc8d129d.md; ledger .context/reviews/verdicts.jsonl
+- [x] [REVIEW] All 24 of our maps open well at 1024 in the 0.55.0-be.2 candidate (sheets open1024-1 to open1024-3)
   **Judged by:** the independent reviewer (`fw reviewer judge T-1565 --criterion 3`)
   **Steps:**
   1. Open these 3 sheets. Each shows eight maps in the opening state at 1024 (the opening zoom draws the smallest text at 9 px, scrolled to the top-left; half size), inside a 40 px grey margin (each sheet is 2140 x 984):
@@ -214,6 +216,7 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261210-4d998cc3 — reviewer-judge-t-1565-r5-antigravity-9f2dfc8d129d:antigravity (rung rung-5-panel:antigravity), digest d399bba27166; dispatch judge-t-1565-r5-antigravity-9f2dfc8d129d; evidence: .context/reviews/evidence/T-1565/AC3-judge-t-1565-r5-antigravity-9f2dfc8d129d.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
@@ -353,6 +356,9 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t1565_dogfood_gate.py
+python3 -c "import yaml; d = yaml.safe_load(open('docs/reports/dogfood/0.55.0-be.2.yaml')); assert d['version'] == '0.55.0-be.2' and isinstance(d['review'], list) and d['review']"
+test -f tools/_t1565-dogfood-shots.mjs
 
 ## RCA
 
@@ -463,3 +469,23 @@ operator chose option 1 on 2026-12-08 ("proceed as suggested": accept, lane name
 
 ### 2026-12-07T22:15:20Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-10T09:51:23Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-cd7240a6
+- **Timestamp:** 2026-12-10T09:51:35Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#4 (Agent)** — `tools/release-job.py` has the dogfood step, with a test that a job without it is refused (`tools/_t1565-dogfood-gate.py` in both job kinds' preflight; `tests/test_t1565_dogfood_gate.py` D1-D8; 910184
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/release-job.py in: `tools/release-job.py` has the dogfood step, with a test that a job without it is refused (`tools/_t1565-dogfood-gate.py` in both job kinds' preflight`
+- **AC#5 (Agent)** — The dogfood record `docs/reports/dogfood/0.55.0-be.2.yaml` names this designer's sha256 and the green review, and `python3 tools/_t1565-dogfood-gate.py check --version 0.55.0-be.2` passes (fixpoint ru
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1565-dogfood-gate.py in: The dogfood record `docs/reports/dogfood/0.55.0-be.2.yaml` names this designer's sha256 and the green review, and `python3 tools/_t1565-dogfood-gate.p`
