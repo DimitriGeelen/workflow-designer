@@ -47,7 +47,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T21:22:46Z
-last_update: 2026-12-10T22:11:27Z
+last_update: 2026-12-10T22:11:43Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -99,7 +99,7 @@ bvp_scores_proposed:
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] docs/aef-designer-integration-protocol.md Roles carries the four sentences verbatim as agreed (sentence 2 with "whose io rules and open points the framework rules on"), the ontology module as a role, and the three agreements with their dates and message ids
-- [ ] The thread is told it is recorded (message ids here)
+- [x] The thread is told it is recorded (message ids here) (2026-12-10: AEF-ontology-agent e825eed0, AEF 625a12e7, TermLink 0594b805)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
