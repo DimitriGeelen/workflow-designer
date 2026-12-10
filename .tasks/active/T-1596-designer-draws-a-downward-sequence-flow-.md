@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T19:24:29Z
-last_update: 2026-12-10T21:42:52Z
+last_update: 2026-12-10T23:05:23Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -99,7 +99,7 @@ bvp_scores_proposed:
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] dataLayout moves a task's document row to the nearer side clear of each flow meeting the task's bottom edge (dataBottomPorts, DATA_PORT_CLEAR); a task without such a flow keeps its documents centred (leg 1 still green; the 6 tracked maps with documents export byte-identical SVG before and after; only the ontology map changes)
 - [x] `_t1369-documents-cdp.mjs` leg 7 (fixture tests/fixtures/t1596/doc-over-bottom-flow.bpmn) passes, and fails on the designer before the fix (T1369_SRC) (before: "the flow at x 315 runs through the document or its label (x 281..349)"; after: document at 340..408)
-- [ ] The person-sees gate (tools/person-sees-gate.sh) exits 0, and the browser tier is green
+- [x] The person-sees gate (tools/person-sees-gate.sh) exits 0, and the browser tier is green (person-sees exit 0, 349 s; round at 8f7a20767: browser and core green, pool and local)
 
 ### Human
 - [x] [REVIEW] The ontology map reads cleanly after the fix: the decision sheet stands beside the downward flow, and nothing else moved
