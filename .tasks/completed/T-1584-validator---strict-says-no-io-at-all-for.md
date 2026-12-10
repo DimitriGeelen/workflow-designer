@@ -1,22 +1,28 @@
 ---
-id: T-1586
-name: "Validator accepts aef:input outside aef:io silently; the designer writes the
-  aef:io wrapper"
+id: T-1584
+name: "Validator --strict says 'no io at all' for steps with plain aef:input/aef:output
+  (type=document)"
 description: >
-  aef:input/aef:output directly under extensionElements validate, as do the same inside
-  aef:io; the designer writes the wrapper, and an author only learns that from the
-  designer's text. The validator should say which form is canonical (a note or a finding)
-  so hand-written maps converge. Reported by AEF-ontology-agent (msg 882e9c1d, 2026-12-10)
-  on their first map, glossary-term-ratification.bpmn (their T-106, commit 84521cf),
-  validated with our 0.55.0-be.1 validator as AEF vendors it.
+  W-XML-IO-MISSING counts only object io (typeRef or aef:field); a file-based process
+  with aef:input/aef:output name+type=document on every step still gets 'io_missing:
+  9 step(s) and no io at all', so AUTHORING's 'give each step its inputs and outputs'
+  cannot be met in strict mode. Decide: count plain io, or name the typeRef a document
+  should carry. Reported by AEF-ontology-agent (msg 882e9c1d, 2026-12-10) on their
+  first map, glossary-term-ratification.bpmn (their T-106, commit 84521cf), validated
+  with our 0.55.0-be.1 validator as AEF vendors it. WIDER (T-1589, 2026-12-10): their
+  v4 (3360e5d) writes documents as AUTHORING 4b says (dataObjectReference + dataInput/OutputAssociation
+  on 8 of 11 steps), and the 0.55.0-be.2 validator --strict still says 'io_missing:
+  11 step(s) and no io at all: what any step reads or writes is not recorded', which
+  is false for that map. Data associations must count, or the message must say it
+  counts only object io.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [tools/validate-workflow.py]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -44,9 +50,9 @@ related_tasks: []
 #                                 # FW_I_AM_DEMO_ORCHESTRATOR=1 (env) is passed. Prevents the parent
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
-created: 2026-12-10T18:22:54Z
-last_update: 2026-12-10T20:04:13Z
-date_finished:
+created: 2026-12-10T18:22:53Z
+last_update: 2026-12-10T20:56:39Z
+date_finished: 2026-12-10T20:56:39Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -58,7 +64,7 @@ date_finished:
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
 bvp_scores_proposed:
-  - ts: '2026-12-10T19:28:26Z'
+  - ts: '2026-12-10T19:38:18Z'
     estimator: bvp-estimator-v1-heuristic
     scores:
       D1: 0
@@ -67,37 +73,38 @@ bvp_scores_proposed:
       D4: 0
       F-RECALL: 0
       F2: 0
-      F4: 0
+      F4: 1
       F3: 0
-      F1: 2
+      F1: 0
     rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
-      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
-      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
-      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
-      F1=2 (basis: task body — no hypothesis, so this score has no claim to be wrong
-      about,L2:keyword=import)'
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
     rubric_sha: e4a00f38e801
 ---
 
-# T-1586: Validator accepts aef:input outside aef:io silently; the designer writes the aef:io wrapper
+# T-1584: Validator --strict says 'no io at all' for steps with plain aef:input/aef:output (type=document)
 
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** AEF-ontology-agent (msg 882e9c1d, 2026-12-10) wrote aef:input/aef:output directly under a step's extensionElements; the validator accepted them as io.
+**Background / trigger:** AEF-ontology-agent (msg 882e9c1d) and our T-1589 review: --strict says "no io at all: what any step reads or writes is not recorded" on a map whose steps link documents.
 
-**Problem / hypothesis:** The validator collects io with ext.iter() (anywhere under extensionElements), while the designer reads io only inside aef:io (src, I/O import, byAef(el, 'io')). If so, a hand-written map can pass the validator with io the designer neither shows nor edits.
+**Problem / hypothesis:** The map-wide strict finding counts only object io (typeRef or aef:field), so its message is false when steps carry documents or plain io.
 
-**Goal:** Measure what the designer does with unwrapped io, then make the validator and the designer agree on one canonical form.
+**Goal:** Make the message true without changing what strict asks for (that is AEF's T-5696 to rule).
 
-**Expected outcome:** An unwrapped aef:input/aef:output draws a finding that names the canonical form (aef:io wrapper), and the designer does not silently hide it.
+**Expected outcome:** A document-only map under --strict gets the same code and severity, with a message naming how many steps link documents or carry plain io and that none names its object; AUTHORING section 5 says strict is not for document-only maps.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [x] Repro recorded: validator result and designer round trip for a step with an unwrapped aef:input (shown, kept, or lost) (Updates, triage: kept on save, not shown or edited)
-- [x] The validator reports unwrapped io with a finding naming the aef:io wrapper, with a test leg (positive and a wrapped control) (W-XML-IO-UNWRAPPED, leg 21, fixture tests/fixtures/warn/W-XML-IO-UNWRAPPED.bpmn; 0 of 448 tracked maps fire it)
+- [x] Under --strict, a map whose steps link documents (data associations) or carry plain io gets W-XML-IO-MISSING on <process> with a message saying no object io and how many steps record documents or plain io; a map with nothing keeps the "no io at all" message (the ontology map 3360e5d: "11 step(s) and no object io (typeRef or aef:field): 8 of them link documents or carry plain io …")
+- [x] tests/test_t1377_general_map_checks.py has a leg for each message (a fixture with documents only, and the existing bare fixture) (leg 19: bare, documents and plain io, derived in the test from t1377/strict-no-io.bpmn)
+- [x] AUTHORING section 5's strict row says strict asks for object io and is not for document-only maps; the kit test still passes (T-974 24/24)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -284,8 +291,8 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
-python3 tests/test_t1377_general_map_checks.py > /tmp/.t1586.out 2>&1 && grep -q "^PASS  21 " /tmp/.t1586.out
-python3 tests/test_finding_anchorability.py > /tmp/.t1586a.out 2>&1 && grep -q "^OK: every XmlValidator rule is classified" /tmp/.t1586a.out
+python3 tests/test_t1377_general_map_checks.py > /tmp/.t1584.out 2>&1 && grep -q "^PASS  19 " /tmp/.t1584.out
+grep -q "strict is not for a map whose source names documents but no business object\|Strict is not for a map whose source names documents but no business object" docs/authoring-kit/AUTHORING.md
 
 ## RCA
 
@@ -380,14 +387,38 @@ python3 tests/test_finding_anchorability.py > /tmp/.t1586a.out 2>&1 && grep -q "
 ## Updates
 
 ### 2026-12-10 — triage [agent]
-- **Repro** (build/T-1589/unwrapped-io.bpmn: v4 map with `<aef:input name="report" type="document"/>` directly under agt_3_read's extensionElements): validator 0.55.0-be.2 `VALID -- no findings`; designer 0.55.0-be.2 round trip keeps the element byte-for-byte (moved after aef:position), but the designer's import reads io only inside `aef:io` (src I/O import, `byAef(el, 'io')[0]`), so it is neither shown nor editable as io.
-- **Worse than reported:** the validator counts io the designer hides (`ext.iter()` collects aef:input anywhere, tools/validate-workflow.py ~1810), so G1/G2 judge io a person cannot see.
-- **Proposed fix:** a warning `W-XML-IO-UNWRAPPED` naming the `aef:io` wrapper, plus AUTHORING §4b saying "inside the step's `<aef:io>`" is required, not illustrative. Ship with T-1584/T-1585 (one high-risk gate).
+- **Confirmed** on 0.55.0-be.2 with the ontology agent's v4 (3360e5d): `--strict` → `ERROR [W-XML-IO-MISSING] <process>: io_missing: 11 step(s) and no io at all`, although 8 steps carry data associations to named documents.
+- **Cause:** `_check_general_map_rules` sets `any_io` from `object_io()` only (typeRef or aef:field, tools/validate-workflow.py ~1815); the map-wide strict finding (~1868) then claims nothing is recorded.
+- **Proposed fix (smallest honest one):** keep the strict rule (a strict project asks for object io), but make the message true: count steps with plain io or data associations and say "N step(s) record only documents or plain io; none names its object (typeRef or aef:field)". Whether documents alone should satisfy strict is AEF's call as the strict consumer; ask on the group thread.
+- **Gate:** validator change = high-risk push (pool AND local core) plus browser tier.
 
-### 2026-12-10T18:22:54Z — task-created [task-create-agent]
+### 2026-12-10 — peers answered Q1 (msgs b742d8a6, 469f0226)
+- **AEF:** whether documents alone satisfy strict is a vocabulary ruling for their operator, filed in their inception T-5696.
+- **Ontology agent (fact, not a strict consumer):** a file-based process has no business object to name, so object io on every step cannot be met without inventing a typeRef. A true message says "no object io; N documents are linked", and the guide should say strict is not for document-only maps.
+- **So:** the message fix (and an AUTHORING §5 sentence) can go ahead now; whether strict should accept documents waits on T-5696.
+
+### 2026-12-10T18:22:53Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
-- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1586-validator-accepts-aefinput-outside-aefio.md
+- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1584-validator---strict-says-no-io-at-all-for.md
 - **Context:** Initial task creation
 
-### 2026-12-10T19:28:25Z — status-update [task-update-agent]
+### 2026-12-10T19:38:17Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-10T20:56:39Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-14cdbe18
+- **Timestamp:** 2026-12-10T20:56:41Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#2 (Agent)** — tests/test_t1377_general_map_checks.py has a leg for each message (a fixture with documents only, and the existing bare fixture) (leg 19: bare, documents and plain io, derived in the test from t1377/s
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=t1377/strict-no-io.bpmn in: tests/test_t1377_general_map_checks.py has a leg for each message (a fixture with documents only, and the existing bare fixture) (leg 19: bare, docume`

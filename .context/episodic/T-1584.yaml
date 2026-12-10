@@ -1,0 +1,83 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1584: Validator --strict says 'no io at all' for steps with plain aef:input/aef:output (type=document)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-10T20:56:51Z
+# ============================================================================
+
+task_id: T-1584
+task_name: "Validator --strict says 'no io at all' for steps with plain aef:input/aef:output (type=document)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-10T18:22:53Z
+completed: 2026-12-10T20:56:39Z
+duration_days: 0
+updates_count: 5
+first_commit: 2026-12-10T20:39:02+01:00
+last_commit: 2026-12-10T20:39:02+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  --strict's map-wide io finding names what is recorded (documents or plain io) instead of claiming 'no io at all'; leg 17; AUTHORING section 5 says strict asks for object io and is not for document-only maps
+
+# Key outcomes
+outcomes:
+  - 'Under --strict, a map whose steps link documents (data associations) or carry plain io gets W-XML-IO-MISSING on <process> with a message saying no object io and how many steps record documents or plain io; a map with nothing keeps the "no io at all" message (the ontology map 3360e5d: "11 step(s) and no object io (typeRef or aef:field): 8 of them link documents or carry plain io …")'
+  - 'tests/test_t1377_general_map_checks.py has a leg for each message (a fixture with documents only, and the existing bare fixture) (leg 19: bare, documents and plain io, derived in the test from t1377/strict-no-io.bpmn)'
+  - 'AUTHORING section 5''s strict row says strict asks for object io and is not for document-only maps; the kit test still passes (T-974 24/24)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1584-validator---strict-says-no-io-at-all-for.md'
+  - '.tasks/active/T-1585-validator-prints-a-strict-finding-as-err.md'
+  - '.tasks/active/T-1588-designer-served-by-aef-logs-404-console-.md'
+  - 'docs/authoring-kit/AUTHORING.md'
+  - 'tests/test_t1377_general_map_checks.py'
+  - 'tools/validate-workflow.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-10T20:39:02'
+    action: 'T-1584: --strict''s map-wide io finding names what is recorded (documents or plain io) instead of claiming ''no io at all''; leg 17; AUTHORING section 5 says strict asks for object io and is not for document-only maps'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 153 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 153
+  commits: 2
+  files_changed: 11
+  lines_added: 378
+  lines_removed: 42
+  footprint_refreshed_at: '2026-12-10T20:57:39Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1584-validator---strict-says-no-io-at-all-for.md
+generated_by: context-agent-hybrid

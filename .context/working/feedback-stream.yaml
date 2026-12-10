@@ -25489,3 +25489,39 @@ scan_id: R-684b8ee7
 task_id: T-1570
 payload:
   task_file: .tasks/active/T-1570-release-designer-0550-be2-t-1459-t-1556-.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T20:56:41Z'
+scan_id: R-14cdbe18
+task_id: T-1584
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T20:56:41Z'
+scan_id: R-14cdbe18
+task_id: T-1584
+payload:
+  task_file: .tasks/active/T-1584-validator---strict-says-no-io-at-all-for.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T20:57:04Z'
+scan_id: R-bf37fe1b
+task_id: T-1586
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T20:57:04Z'
+scan_id: R-bf37fe1b
+task_id: T-1586
+payload:
+  task_file: .tasks/active/T-1586-validator-accepts-aefinput-outside-aefio.md

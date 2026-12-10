@@ -11,7 +11,7 @@ description: >
 
 status: started-work
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_3_run
 owner: agent
 horizon: now
 tags: []
@@ -44,7 +44,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:22:54Z
-last_update: 2026-12-10T19:39:52Z
+last_update: 2026-12-10T20:57:37Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -300,6 +300,13 @@ python3 tests/test_t1377_general_map_checks.py > /tmp/.t1585.out 2>&1 && grep -q
      The completion gate (T-1550, G-019) blocks --status work-completed when
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
+**Symptom:** under --strict a new author read "ERROR [W-XML-IO-MISSING]" and could not tell from the line whether it was an error or a warning (AEF-ontology-agent, msg 882e9c1d).
+
+**Root cause:** T-1377 raised STRICT_RULES warnings to ERROR in run_xml and kept the W- code on purpose (one code to grep for both), but nothing on the line or in --json recorded that the severity had been raised.
+
+**Why structurally allowed:** T-1377's legs pinned the severity and the code, never what a reader of one line can tell; the only readers who knew the convention were the ones who wrote it.
+
+**Prevention:** leg 20 of tests/test_t1377_general_map_checks.py pins the note on the line and `strict_raised` in --json through the CLI, and that unraised findings carry neither.
 
 ## Evolution
 

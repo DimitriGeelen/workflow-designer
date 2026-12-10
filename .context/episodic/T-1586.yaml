@@ -1,0 +1,103 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1586: Validator accepts aef:input outside aef:io silently; the designer writes the aef:io wrapper
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-10T20:57:13Z
+# ============================================================================
+
+task_id: T-1586
+task_name: "Validator accepts aef:input outside aef:io silently; the designer writes the aef:io wrapper"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-10T18:22:54Z
+completed: 2026-12-10T20:56:56Z
+duration_days: 0
+updates_count: 4
+first_commit: 2026-12-10T20:30:11+01:00
+last_commit: 2026-12-10T21:04:14+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  triage of the ontology agent's findings T-1584..T-1588 (repros, causes with file:line, proposed fixes, what is AEF's to answer); T-1587 to next. record peers' answers on T-1584 (strict), T-1587 (terminalKind; AEF T-5696) and T-1588 (AEF T-5697). W-XML-IO-UNWRAPPED (G7): an aef:input/aef:output outside aef:io, which the designer keeps but neither shows nor edits; classified (NODE, CONSTRAINS, OUT_OF_SCOPE with a bridge probe), witnessed by a warn fixture, leg 21 with a wrapped control; AUTHORING 4b says the wrapper is required. core fixes from the round — leg 19's documents-only map is a fixture (T-327 emitter fidelity); refusal mapping gains W-XML-IO-UNWRAPPED (832-added as T-1528 did, pin 5bd2ecb0, AEF to adopt); 0.55.0 notes: the next cut's validator changes, row 3 moved
+
+# Key outcomes
+outcomes:
+  - 'Repro recorded: validator result and designer round trip for a step with an unwrapped aef:input (shown, kept, or lost) (Updates, triage: kept on save, not shown or edited)'
+  - 'The validator reports unwrapped io with a finding naming the aef:io wrapper, with a test leg (positive and a wrapped control) (W-XML-IO-UNWRAPPED, leg 21, fixture tests/fixtures/warn/W-XML-IO-UNWRAPPED.bpmn; 0 of 448 tracked maps fire it)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'core fixes from the round — leg 19''s documents-only map is a fixture (T-327 emitter fidelity); refusal mapping gains W-XML-IO-UNWRAPPED (832-added as T-1528 did, pin 5bd2ecb0, AEF to adopt); 0.55.0 notes: the next cut''s validator changes, row 3 moved'
+    source: git-mined
+  - description: 'W-XML-IO-UNWRAPPED (G7): an aef:input/aef:output outside aef:io, which the designer keeps but neither shows nor edits; classified (NODE, CONSTRAINS, OUT_OF_SCOPE with a bridge probe), witnessed by a warn fixture, leg 21 with a wrapped control; AUTHORING 4b says the wrapper is required'
+    source: git-mined
+  - description: 'triage of the ontology agent''s findings T-1584..T-1588 (repros, causes with file:line, proposed fixes, what is AEF''s to answer); T-1587 to next'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1584-validator---strict-says-no-io-at-all-for.md'
+  - '.tasks/active/T-1585-validator-prints-a-strict-finding-as-err.md'
+  - '.tasks/active/T-1586-validator-accepts-aefinput-outside-aefio.md'
+  - '.tasks/active/T-1587-no-honest-non-success-end-state-every-co.md'
+  - '.tasks/active/T-1588-designer-served-by-aef-logs-404-console-.md'
+  - 'docs/authoring-kit/AUTHORING.md'
+  - 'docs/contracts/aef-v2/validator-refusal-mapping.yaml'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'tests/fixtures/t1377/strict-documents-only.bpmn'
+  - 'tests/fixtures/warn/W-XML-IO-UNWRAPPED.bpmn'
+  - 'tests/test_finding_anchorability.py'
+  - 'tests/test_rule_dialect_axis.py'
+  - 'tests/test_rule_form_parity.py'
+  - 'tests/test_t1377_general_map_checks.py'
+  - 'tools/_t1425-shared-contracts.py'
+  - 'tools/validate-workflow.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-10T20:30:11'
+    action: 'T-1586: triage of the ontology agent''s findings T-1584..T-1588 (repros, causes with file:line, proposed fixes, what is AEF''s to answer); T-1587 to next'
+  - time: '2026-12-10T20:33:35'
+    action: 'T-1586: record peers'' answers on T-1584 (strict), T-1587 (terminalKind; AEF T-5696) and T-1588 (AEF T-5697)'
+  - time: '2026-12-10T20:42:05'
+    action: 'T-1586: W-XML-IO-UNWRAPPED (G7): an aef:input/aef:output outside aef:io, which the designer keeps but neither shows nor edits; classified (NODE, CONSTRAINS, OUT_OF_SCOPE with a bridge probe), witnessed by a warn fixture, leg 21 with a wrapped control; AUTHORING 4b says the wrapper is required'
+  - time: '2026-12-10T21:04:14'
+    action: 'T-1586: core fixes from the round — leg 19''s documents-only map is a fixture (T-327 emitter fidelity); refusal mapping gains W-XML-IO-UNWRAPPED (832-added as T-1528 did, pin 5bd2ecb0, AEF to adopt); 0.55.0 notes: the next cut''s validator changes, row 3 moved'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 4 commit(s), 154 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 154
+  commits: 5
+  files_changed: 21
+  lines_added: 483
+  lines_removed: 44
+  footprint_refreshed_at: '2026-12-10T20:57:39Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1586-validator-accepts-aefinput-outside-aefio.md
+generated_by: context-agent-hybrid
