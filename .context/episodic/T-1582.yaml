@@ -1,0 +1,85 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1582: Fast-forward master to bleeding-edge (operator, 2026-12-10: 'make a fast-forward tomorrow')
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-10T19:03:24Z
+# ============================================================================
+
+task_id: T-1582
+task_name: "Fast-forward master to bleeding-edge (operator, 2026-12-10: 'make a fast-forward tomorrow')"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-10T05:57:07Z
+completed: 2026-12-10T19:03:07Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-10T13:06:15+01:00
+last_commit: 2026-12-10T19:36:05+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  runme job 209 — fast-forward master to bleeding-edge on origin and wait for GitHub (operator's request); its checks refuse until job 208 has pushed the 0.55.0-be.2 tag, so the dry-run is re-run after that. job 209 retired until job 208 lands (it blocked the operator's batches); a fresh fast-forward job follows. runme job 210 — fast-forward master to bleeding-edge (job 209's text; dry-run passed now that the 0.55.0-be.2 tag is on origin)
+
+# Key outcomes
+outcomes:
+  - 'A runme job, dry-run passed, that refuses unless `origin/master` is an ancestor of `origin/bleeding-edge` and the 0.55.0-be.2 tag is on origin, then pushes `origin/bleeding-edge` to `master` and waits for GitHub''s `master` to name the same commit — job 210 (job 209''s text, retired until the tag landed), dry-run passed 2026-12-10'
+  - 'After the operator''s run: `git ls-remote` shows `master` = `bleeding-edge` on origin and on GitHub — job 210 done rc=0 at 19:02Z; origin master = origin bleeding-edge = GitHub master = 2b21170c4 (checked after the run)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/209-fast-forward-master/job.sh'
+  - '.context/runme/209-fast-forward-master/retired'
+  - '.context/runme/210-fast-forward-master-be2/dryrun.ok'
+  - '.context/runme/210-fast-forward-master-be2/job.sh'
+  - '.tasks/active/T-1582-fast-forward-master-to-bleeding-edge-ope.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-10T13:06:15'
+    action: 'T-1582: runme job 209 — fast-forward master to bleeding-edge on origin and wait for GitHub (operator''s request); its checks refuse until job 208 has pushed the 0.55.0-be.2 tag, so the dry-run is re-run after that'
+  - time: '2026-12-10T16:41:53'
+    action: 'T-1582: job 209 retired until job 208 lands (it blocked the operator''s batches); a fresh fast-forward job follows'
+  - time: '2026-12-10T19:36:05'
+    action: 'T-1582: runme job 210 — fast-forward master to bleeding-edge (job 209''s text; dry-run passed now that the 0.55.0-be.2 tag is on origin)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 3 commit(s), 786 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 786
+  commits: 4
+  files_changed: 8
+  lines_added: 613
+  lines_removed: 9
+  footprint_refreshed_at: '2026-12-10T19:03:34Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1582-fast-forward-master-to-bleeding-edge-ope.md
+generated_by: context-agent-hybrid
