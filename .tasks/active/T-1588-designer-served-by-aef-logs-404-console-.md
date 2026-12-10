@@ -57,20 +57,20 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF-ontology-agent (msg 882e9c1d): the designer served by AEF logs four console errors on every load (404 on /api/instances, /api/field-catalog, /api/field-profile, /favicon.ico).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** The designer already reads 404 as "not offered"; the console lines are the browser's own network log. The favicon request is ours (no icon link); the others are AEF's to answer without 404 (AEF T-5697).
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Remove our request (the favicon), keep accepting 404 from hosts that have not upgraded (AEF's ask), and follow AEF T-5697.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** The designer makes no /favicon.ico request on any host; a 404 from the host endpoints stays "not offered".
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] The designer carries an inline icon (`<link rel="icon" href="data:,">`), so the browser does not request /favicon.ico
+- [ ] AEF T-5697 (200 instead of 404 when nothing is offered) is recorded here when it lands, or this task names it as open
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.

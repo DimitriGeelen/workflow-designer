@@ -1866,9 +1866,21 @@ class XmlValidator:
                                   "text): \"%s\"" % (" ".join(self.DOC_PREFIXES), self.DOC_FREE,
                                                      l if len(l) <= 60 else l[:57] + "..."))
         if self.strict and steps and not any_io:
-            self.warn("W-XML-IO-MISSING", "<process>",
-                      "io_missing: %d step(s) and no io at all: what any step reads or writes is not recorded"
-                      % len(steps))
+            # T-1584: say what IS recorded. A step that links a document (BPMN data association) or carries a v1.0 io
+            # records something; strict still asks for object io (typeRef or aef:field), but must not claim nothing is
+            # recorded. Whether documents alone should satisfy strict is AEF's to rule (their T-5696).
+            assoc = ("{%s}dataInputAssociation" % BPMN_NS, "{%s}dataOutputAssociation" % BPMN_NS)
+            recording = sum(1 for s in steps
+                            if step_ios[s.get("id")][1] or any(c.tag in assoc for c in s))
+            if recording:
+                self.warn("W-XML-IO-MISSING", "<process>",
+                          "io_missing: %d step(s) and no object io (typeRef or aef:field): %d of them link documents "
+                          "or carry plain io, but none names the object it reads or writes, which is what strict "
+                          "asks for" % (len(steps), recording))
+            else:
+                self.warn("W-XML-IO-MISSING", "<process>",
+                          "io_missing: %d step(s) and no io at all: what any step reads or writes is not recorded"
+                          % len(steps))
 
         # G3
         out = {}

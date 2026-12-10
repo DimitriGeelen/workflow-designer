@@ -57,20 +57,20 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF-ontology-agent (msg 882e9c1d): --strict printed "ERROR [W-XML-IO-MISSING]"; from the line alone a reader cannot tell a warning raised by strict from an error.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** run_xml raises STRICT_RULES warnings to ERROR and keeps the W- code on purpose (one code to grep, T-1377), but says nothing about it.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Keep the code and the "SEV [CODE] location:" prefix; say on the line, and in --json, that strict raised it.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** A raised finding's message ends with "(a warning, raised to ERROR by --strict)" and its JSON carries "strict_raised": true; nothing else changes.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] A finding raised by --strict ends its message with "(a warning, raised to ERROR by --strict)" and carries "strict_raised": true in --json; findings not raised are unchanged (no key, same message)
+- [ ] tests/test_t1377_general_map_checks.py has a leg pinning both, through the CLI
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.

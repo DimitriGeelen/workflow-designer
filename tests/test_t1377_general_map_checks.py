@@ -154,6 +154,28 @@ def main():
     leg(a.returncode == 1 and b.returncode == 2 and "--strict" in h.stdout,
         "15 CLI: --strict turns exit 1 into exit 2, and --help lists it", "%d / %d" % (a.returncode, b.returncode))
 
+    # 17 (T-1584): strict's map-wide finding says what IS recorded. Same code, same severity, same location; a map whose
+    # steps link documents (or carry plain io) is told it has no OBJECT io, never that nothing is recorded.
+    def process_msgs(text):
+        return [f.message for f in vw.run_xml(text, None, True)
+                if f.rule == "W-XML-IO-MISSING" and f.location == "<process>"]
+    docs = bare.replace('<bpmn:documentation>Send the note to the buyer.</bpmn:documentation></bpmn:serviceTask>',
+                        '<bpmn:documentation>Send the note to the buyer.</bpmn:documentation>'
+                        '<bpmn:dataInputAssociation id="di1"><bpmn:sourceRef>note</bpmn:sourceRef>'
+                        '</bpmn:dataInputAssociation></bpmn:serviceTask>'
+                        '<bpmn:dataObject id="note_o"/><bpmn:dataObjectReference id="note" name="note" '
+                        'dataObjectRef="note_o"/>')
+    plain = bare.replace('</bpmn:documentation></bpmn:serviceTask>',
+                         '</bpmn:documentation><bpmn:extensionElements><aef:io><aef:output name="note" '
+                         'type="document"/></aef:io></bpmn:extensionElements></bpmn:serviceTask>')
+    b_m, d_m, p_m = process_msgs(bare), process_msgs(docs), process_msgs(plain)
+    leg(docs != bare and plain != bare and len(b_m) == len(d_m) == len(p_m) == 1
+        and "no io at all" in b_m[0]
+        and all("no object io" in m and "1 of them link documents or carry plain io" in m
+                and "no io at all" not in m for m in d_m + p_m),
+        "17 strict on a map with no object io: documents or plain io are named, never 'no io at all'",
+        "%s / %s / %s" % (b_m, d_m, p_m))
+
     print("\n%d failed leg(s)" % len(fails) if fails else "\nall legs passed")
     return 1 if fails else 0
 

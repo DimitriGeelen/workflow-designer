@@ -1,11 +1,24 @@
 ---
 id: T-1584
-name: "Validator --strict says 'no io at all' for steps with plain aef:input/aef:output (type=document)"
+name: "Validator --strict says 'no io at all' for steps with plain aef:input/aef:output
+  (type=document)"
 description: >
-  W-XML-IO-MISSING counts only object io (typeRef or aef:field); a file-based process with aef:input/aef:output name+type=document on every step still gets 'io_missing: 9 step(s) and no io at all', so AUTHORING's 'give each step its inputs and outputs' cannot be met in strict mode. Decide: count plain io, or name the typeRef a document should carry. Reported by AEF-ontology-agent (msg 882e9c1d, 2026-12-10) on their first map, glossary-term-ratification.bpmn (their T-106, commit 84521cf), validated with our 0.55.0-be.1 validator as AEF vendors it. WIDER (T-1589, 2026-12-10): their v4 (3360e5d) writes documents as AUTHORING 4b says (dataObjectReference + dataInput/OutputAssociation on 8 of 11 steps), and the 0.55.0-be.2 validator --strict still says 'io_missing: 11 step(s) and no io at all: what any step reads or writes is not recorded', which is false for that map. Data associations must count, or the message must say it counts only object io.
+  W-XML-IO-MISSING counts only object io (typeRef or aef:field); a file-based process
+  with aef:input/aef:output name+type=document on every step still gets 'io_missing:
+  9 step(s) and no io at all', so AUTHORING's 'give each step its inputs and outputs'
+  cannot be met in strict mode. Decide: count plain io, or name the typeRef a document
+  should carry. Reported by AEF-ontology-agent (msg 882e9c1d, 2026-12-10) on their
+  first map, glossary-term-ratification.bpmn (their T-106, commit 84521cf), validated
+  with our 0.55.0-be.1 validator as AEF vendors it. WIDER (T-1589, 2026-12-10): their
+  v4 (3360e5d) writes documents as AUTHORING 4b says (dataObjectReference + dataInput/OutputAssociation
+  on 8 of 11 steps), and the 0.55.0-be.2 validator --strict still says 'io_missing:
+  11 step(s) and no io at all: what any step reads or writes is not recorded', which
+  is false for that map. Data associations must count, or the message must say it
+  counts only object io.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +51,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:22:53Z
-last_update: 2026-12-10T18:22:53Z
-date_finished: null
+last_update: 2026-12-10T19:39:01Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +63,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-10T19:38:18Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1584: Validator --strict says 'no io at all' for steps with plain aef:input/aef:output (type=document)
@@ -57,20 +90,21 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF-ontology-agent (msg 882e9c1d) and our T-1589 review: --strict says "no io at all: what any step reads or writes is not recorded" on a map whose steps link documents.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** The map-wide strict finding counts only object io (typeRef or aef:field), so its message is false when steps carry documents or plain io.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Make the message true without changing what strict asks for (that is AEF's T-5696 to rule).
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** A document-only map under --strict gets the same code and severity, with a message naming how many steps link documents or carry plain io and that none names its object; AUTHORING section 5 says strict is not for document-only maps.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] Under --strict, a map whose steps link documents (data associations) or carry plain io gets W-XML-IO-MISSING on <process> with a message saying no object io and how many steps record documents or plain io; a map with nothing keeps the "no io at all" message
+- [ ] tests/test_t1377_general_map_checks.py has a leg for each message (a fixture with documents only, and the existing bare fixture)
+- [ ] AUTHORING section 5's strict row says strict asks for object io and is not for document-only maps; the kit test still passes
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -365,3 +399,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1584-validator---strict-says-no-io-at-all-for.md
 - **Context:** Initial task creation
+
+### 2026-12-10T19:38:17Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
