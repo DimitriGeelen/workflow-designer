@@ -360,6 +360,9 @@ RULE_CARRIERS = {
     # W-XML-GW-AMBIGUOUS. DATA-UNLINKED is graph shape over plain BPMN elements (STRUCTURAL).
     "W-XML-IO-INCOMPLETE":           (("aef:io v1.1",), CONSTRAINS),
     "W-XML-IO-MISSING":              (("aef:io v1.1",), REQUIRES),
+    # T-1586: an aef:input / aef:output that is PRESENT and outside its aef:io wrapper: CONSTRAINS, a map without io
+    # draws none.
+    "W-XML-IO-UNWRAPPED":            (("aef:io v1.1",), CONSTRAINS),
     "W-XML-GW-BRANCH-UNCONDITIONED": (("conditionExpression",), REQUIRES),
     "W-XML-DOC-PREFIX":              (("documentation",), CONSTRAINS),
     "W-XML-DATA-UNLINKED":           (("dataObjectReference",), STRUCTURAL),

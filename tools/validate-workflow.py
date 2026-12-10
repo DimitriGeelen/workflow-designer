@@ -1787,6 +1787,9 @@ class XmlValidator:
         G5 W-XML-DATA-UNLINKED: a dataObjectReference with no name, or linked to no step by a data association.
         G6 W-XML-POSITION-DI: a node whose aef:position and DI bounds differ by more than POSITION_DI_TOLERANCE. The
            designer draws from aef:position (T-340), so another tool that reads the DI shows a different map.
+        G7 W-XML-IO-UNWRAPPED (T-1586): an aef:input / aef:output in a step's extensionElements that is not inside an
+           aef:io. G1 and G2 still count it, but the designer reads io only inside aef:io: it keeps the element on save
+           and neither shows nor edits it, so a person never sees the io this validator judged.
         """
         aef = "{%s}" % AEF_NS
         children = self._flow_children(process)
@@ -1825,6 +1828,15 @@ class XmlValidator:
             sid = step.get("id")
             ext, ios = step_ios[sid]
             meta = None if ext is None else ext.find(aef + "meta")
+            # G7
+            if ios:
+                wrapped = {id(c) for w in ext.iter(aef + "io") for c in w if c.tag in (aef + "input", aef + "output")}
+                for io in ios:
+                    if id(io) not in wrapped:
+                        self.warn("W-XML-IO-UNWRAPPED", "node '%s'" % sid,
+                                  "io_unwrapped: %s \"%s\" is not inside <aef:io>: the designer reads io only there, "
+                                  "so it keeps this element but neither shows nor edits it; put it in the step's "
+                                  "<aef:io>" % (self._local(io.tag), io.get("name") or ""))
             # G1
             index = {"input": 0, "output": 0}
             for io in ios:

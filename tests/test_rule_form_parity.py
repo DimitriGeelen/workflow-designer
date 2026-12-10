@@ -276,6 +276,8 @@ PARITY = {
                                                   "writes no typeRef and no operation"),
     "W-XML-IO-MISSING":            (OUT_OF_SCOPE, "T-1377 G2: fires only in a map with object io (typeRef or "
                                                   "aef:field), which the YAML bridge cannot write"),
+    "W-XML-IO-UNWRAPPED":          (OUT_OF_SCOPE, "T-1586 G7: an aef:input / aef:output outside aef:io; the YAML "
+                                                  "bridge writes io only inside <aef:io>"),
     "W-XML-GW-BRANCH-UNCONDITIONED": (GAP, "edge conditions cross the YAML bridge (yaml-to-bpmn.py writes "
                                            "conditionExpression); no YAML rule for one unconditioned branch"),
     "W-XML-DOC-PREFIX":            (OUT_OF_SCOPE, "T-1377 G4: bpmn:documentation lines; the YAML bridge writes no "
@@ -402,6 +404,10 @@ OUT_OF_SCOPE_PROBES = {
     # T-1377
     "W-XML-IO-INCOMPLETE":         ("an io typeRef or operation on the YAML form", _yaml_bridge_emits_io_v11),
     "W-XML-IO-MISSING":            ("an object io (typeRef or aef:field) on the YAML form", _yaml_bridge_emits_io_v11),
+    # T-1586: expressible only if the bridge writes an io element without ever writing the <aef:io> wrapper.
+    "W-XML-IO-UNWRAPPED":          ("an aef:input / aef:output outside <aef:io> on the YAML form",
+                                    lambda c: [] if _yaml_bridge_writes(r"<aef:io>")
+                                    else _yaml_bridge_writes(r"<aef:(input|output)\b")),
     "W-XML-DOC-PREFIX":            ("bpmn:documentation on the YAML form",
                                     lambda c: _yaml_bridge_writes(r"bpmn:documentation")),
     "W-XML-DATA-UNLINKED":         ("a dataObjectReference or data association on the YAML form",

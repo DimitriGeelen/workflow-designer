@@ -247,7 +247,9 @@ section 4: write what the source says, and declare the rest open.
 
 **One io per object.** Each `<aef:input>` or `<aef:output>` (inside the step's `<aef:io>`) is about one business object:
 an order, a customer, a quote. A step that reads two objects has two inputs. A message that carries several objects
-is typed as the message, not as one of them.
+is typed as the message, not as one of them. The `<aef:io>` wrapper is required, not illustrative: the designer
+reads io only inside it, and keeps an `<aef:input>` or `<aef:output>` written straight under `extensionElements`
+without showing it (`W-XML-IO-UNWRAPPED`).
 
 | on the io | says | if the source does not say it |
 |---|---|---|

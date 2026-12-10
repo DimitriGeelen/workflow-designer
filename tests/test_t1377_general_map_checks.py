@@ -25,7 +25,8 @@ Legs:
   14   strict raises W-XML-GW-AMBIGUOUS too, and leaves every other WARN a WARN;
   15   the CLI end to end: --strict turns exit 1 into exit 2 on a fixture, and is accepted in --help;
   19   strict's map-wide io finding names documents or plain io, never 'no io at all' when they exist (T-1584);
-  20   a finding strict raised says so on its line and in --json, others unchanged (T-1585).
+  20   a finding strict raised says so on its line and in --json, others unchanged (T-1585);
+  21   an aef:input outside aef:io is W-XML-IO-UNWRAPPED; the wrapped control is silent (T-1586).
 Exit 0 = all legs pass.
 """
 import importlib.util
@@ -196,6 +197,16 @@ def main():
         and any(l.startswith("ERROR [W-XML-DATA-UNLINKED] ") and l.endswith(note) for l in ts.stdout.splitlines()),
         "20 strict-raised findings say so on the line and carry strict_raised in --json; others unchanged",
         "%d raised, %d kept, %d without strict" % (len(raised), len(kept), len(fn)))
+
+    # 21 (T-1586): an aef:input outside aef:io is W-XML-IO-UNWRAPPED on its step (the designer neither shows nor edits
+    # it); the same element inside aef:io draws nothing. Both forms otherwise identical.
+    unw = read("warn/W-XML-IO-UNWRAPPED.bpmn")
+    wrapped_form = unw.replace('<aef:input name="note" type="document"/>',
+                               '<aef:io><aef:input name="note" type="document"/></aef:io>')
+    u, w = found(unw), found(wrapped_form)
+    leg(wrapped_form != unw and [(r, s, l) for r, s, l in u] == [("W-XML-IO-UNWRAPPED", "WARN", "node 'T1'")]
+        and not any(r == "W-XML-IO-UNWRAPPED" for r, _, _ in w),
+        "21 io outside aef:io is W-XML-IO-UNWRAPPED on its step; the wrapped control is silent", "%s / %s" % (u, w))
 
     print("\n%d failed leg(s)" % len(fails) if fails else "\nall legs passed")
     return 1 if fails else 0

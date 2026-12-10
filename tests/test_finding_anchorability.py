@@ -160,6 +160,7 @@ ANCHOR = {
     # strict-only "<process>" form is not walked here (the walk runs without --strict).
     "W-XML-IO-INCOMPLETE":              "NODE",
     "W-XML-IO-MISSING":                 "NODE",
+    "W-XML-IO-UNWRAPPED":               "NODE",   # T-1586
     "W-XML-GW-BRANCH-UNCONDITIONED":    "NODE",
     "W-XML-DOC-PREFIX":                 "NODE",
     "W-XML-DATA-UNLINKED":              "NODE",
