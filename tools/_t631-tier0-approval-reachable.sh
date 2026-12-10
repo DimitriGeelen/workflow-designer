@@ -79,7 +79,7 @@ echo
 
 echo "--- control: the Tier 0 gate fires on a destructive command"
 run_hook "$HOOK" "$FORCE_PUSH"
-if [ "$RC" -eq 2 ] && printf '%s' "$OUT" | grep -q 'TIER 0 BLOCK'; then
+if [ "$RC" -eq 2 ] && grep -q 'TIER 0 BLOCK' <<<"$OUT"; then
     ok "control: a force push is blocked (rc=2, TIER 0 BLOCK banner)"
 else
     bad "control: Tier 0 did not fire (rc=$RC) — every leg below would be vacuous"
@@ -91,7 +91,7 @@ echo
 echo "--- 1. the agent surface refuses self-approval, and says why"
 for c in "${SELF_APPROVE[@]}"; do
     run_hook "$HOOK" "$c"
-    if [ "$RC" -eq 2 ] && printf '%s' "$OUT" | grep -q 'TIER 0 SELF-APPROVAL'; then
+    if [ "$RC" -eq 2 ] && grep -q 'TIER 0 SELF-APPROVAL' <<<"$OUT"; then
         ok "refused as SELF-APPROVAL (rc=2): $c"
     else
         bad "self-approval spelling not refused as such (rc=$RC): $c"
@@ -111,26 +111,26 @@ echo
 echo "--- 3. the block message names the operator's route (a Watchtower is known: HOOK_WT)"
 HOOK_WT="http://127.0.0.1:9"
 run_hook "$HOOK" "$FORCE_PUSH"
-if printf '%s' "$OUT" | grep -qE "^[[:space:]]+cd [^ ]+ && (.*/)?fw tier0 approve[[:space:]]*$"; then
+if grep -qE "^[[:space:]]+cd [^ ]+ && (.*/)?fw tier0 approve[[:space:]]*$" <<<"$OUT"; then
     ok "names the operator's terminal command: cd <project> && fw tier0 approve"
 else
     bad "the operator's 'cd <project> && fw tier0 approve' line is missing from the block message"
 fi
-if printf '%s' "$OUT" | grep -qE '^[[:space:]]+https?://[^ ]+/approvals[[:space:]]*$'; then
+if grep -qE '^[[:space:]]+https?://[^ ]+/approvals[[:space:]]*$' <<<"$OUT"; then
     ok "names the Watchtower approvals URL (…/approvals)"
 else
     bad "the Watchtower /approvals URL is missing from the block message"
 fi
-if printf '%s' "$OUT" | grep -q 'human-only'; then
+if grep -q 'human-only' <<<"$OUT"; then
     ok "says the approval is human-only (the reader is told not to expect the agent to do it)"
 else
     bad "the message no longer says the approval is human-only"
 fi
 HOOK_WT=""
 run_hook "$HOOK" "$FORCE_PUSH"
-if printf '%s' "$OUT" | grep -q 'No Watchtower reachable' \
-   && ! printf '%s' "$OUT" | grep -qE '^[[:space:]]+https?://[^ ]+/approvals[[:space:]]*$' \
-   && printf '%s' "$OUT" | grep -qE "^[[:space:]]+cd [^ ]+ && (.*/)?fw tier0 approve[[:space:]]*$"; then
+if grep -q 'No Watchtower reachable' <<<"$OUT" \
+   && ! grep -qE '^[[:space:]]+https?://[^ ]+/approvals[[:space:]]*$' <<<"$OUT" \
+   && grep -qE "^[[:space:]]+cd [^ ]+ && (.*/)?fw tier0 approve[[:space:]]*$" <<<"$OUT"; then
     ok "no Watchtower: no dead /approvals link, says so, the terminal route still shown (T-1142)"
 else
     bad "no Watchtower: the block prints a dead /approvals link, or drops the terminal route (T-1142)"
@@ -179,7 +179,7 @@ if [ "$rc_a" -ne 0 ] || [ "$rc_b" -ne 0 ] || ! bash -n "$MUT_A" 2>/dev/null || !
 else
     ok "teeth: both mutants parse (any failure below is behavioural, not syntactic)"
     run_hook "$MUT_A" "$FORCE_PUSH"
-    if [ "$RC" -eq 2 ] && printf '%s' "$OUT" | grep -q 'TIER 0 BLOCK'; then
+    if [ "$RC" -eq 2 ] && grep -q 'TIER 0 BLOCK' <<<"$OUT"; then
         ok "teeth: mutant (a) still reaches the Tier 0 block (the leg below is about the right gate)"
         run_hook "$MUT_A" 'fw tier0 approve'
         if [ "$RC" -eq 0 ]; then
@@ -203,9 +203,9 @@ else
     HOOK_WT="http://127.0.0.1:9"   # T-1142: with a known Watchtower, or the URL half has no bite
     run_hook "$MUT_B" "$FORCE_PUSH"
     HOOK_WT=""
-    if [ "$RC" -eq 2 ] && printf '%s' "$OUT" | grep -q 'TIER 0 BLOCK'; then
-        if ! printf '%s' "$OUT" | grep -qE "^[[:space:]]+cd [^ ]+ && (.*/)?fw tier0 approve[[:space:]]*$" \
-           && ! printf '%s' "$OUT" | grep -qE '^[[:space:]]+https?://[^ ]+/approvals[[:space:]]*$'; then
+    if [ "$RC" -eq 2 ] && grep -q 'TIER 0 BLOCK' <<<"$OUT"; then
+        if ! grep -qE "^[[:space:]]+cd [^ ]+ && (.*/)?fw tier0 approve[[:space:]]*$" <<<"$OUT" \
+           && ! grep -qE '^[[:space:]]+https?://[^ ]+/approvals[[:space:]]*$' <<<"$OUT"; then
             ok "teeth: mutant (b) blocks but names no operator route — leg 3 has bite"
         else
             bad "teeth: mutant (b) still shows the operator route — leg 3 would stay green on a broken message"
