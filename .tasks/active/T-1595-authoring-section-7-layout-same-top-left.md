@@ -1,13 +1,22 @@
 ---
 id: T-1595
-name: "AUTHORING section 7 layout (same top-left y for events, gateways, tasks) trips the designer's Clean-layout nudge"
+name: "AUTHORING section 7 layout (same top-left y for events, gateways, tasks) trips
+  the designer's Clean-layout nudge"
 description: >
-  AEF-ontology-agent observation 9 (msg d6c4eb4e; T-1589): the designer offers Clean layout for a map that follows AUTHORING section 7 and the exemplar. Cause from the code (mapMessiness, src ~line 11990): aef:position is the top-left corner, so a start event (h 36) or gateway (h 48) at the same y as a task (h 64) has its centre 14 or 8 px off, which counts as a 'wavy row' (1-14 px); 3 or more such nodes show the nudge. The exemplar positions the same way. Measure on the exemplar first, then either tell authors to align centres (y = row centre - h/2) in AUTHORING and the exemplar, or stop counting a shared top edge as wavy.
+  AEF-ontology-agent observation 9 (msg d6c4eb4e; T-1589): the designer offers Clean
+  layout for a map that follows AUTHORING section 7 and the exemplar. Cause from the
+  code (mapMessiness, src ~line 11990): aef:position is the top-left corner, so a
+  start event (h 36) or gateway (h 48) at the same y as a task (h 64) has its centre
+  14 or 8 px off, which counts as a 'wavy row' (1-14 px); 3 or more such nodes show
+  the nudge. The exemplar positions the same way. Measure on the exemplar first, then
+  either tell authors to align centres (y = row centre - h/2) in AUTHORING and the
+  exemplar, or stop counting a shared top edge as wavy.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +47,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T19:24:28Z
-last_update: 2026-12-10T19:24:28Z
-date_finished: null
+last_update: 2026-12-10T21:25:50Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +59,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-10T21:23:41Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 2
+      F2: 0
+      F4: 2
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=2 (body:lightly-promoted); F2=0 (no-signal); F4=2 (basis: task body
+      — no hypothesis, so this score has no claim to be wrong about,L1:keyword=gateway);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1595: AUTHORING section 7 layout (same top-left y for events, gateways, tasks) trips the designer's Clean-layout nudge
@@ -57,20 +86,21 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF-ontology-agent's observation 9 (msg d6c4eb4e; T-1589): the designer offers Clean layout for a map that follows AUTHORING section 7.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** aef:position is a top-left corner; an event (36 px) or gateway (48 px) at the same y as a task (64 px) sits 14 or 8 px off the task's centre, which mapMessiness counts as a wavy row; the exemplar is positioned the same way, so the guide teaches the shape the designer then flags.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Measure it on the exemplar, then make the guide and the exemplar teach rows aligned on their centres (the shape Clean layout produces), so a map written by the guide is not offered Clean.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** The exemplar opens with no Clean-layout offer; AUTHORING section 7 gives the node sizes and says to align centres.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Measured: mapMessiness and the Clean offer on the kit's exemplar before the change (number recorded) (exemplar: 11, offer at 3, nudge shown; the ontology map 3360e5d: 12)
+- [x] AUTHORING section 7 says rows align on their centres, with each node type's size, and the exemplar follows it (validates clean, --strict included) (events +14, gateways +8: 5 positions; VALID no findings, --strict too; kit test 24/24)
+- [x] The exemplar opens in the designer with no Clean-layout offer (mapMessiness below the threshold), pinned by a test leg (0 after; browser leg `_t1595-clean-offer`, tools/_t1595-clean-offer-cdp.mjs; the old exemplar is OFFERED, 11)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +287,9 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node tools/_t1595-clean-offer-cdp.mjs > /tmp/.t1595.out 2>&1 && grep -q "^ok .*exemplar.bpmn: mapMessiness 0" /tmp/.t1595.out
+python3 tools/validate-workflow.py --strict docs/authoring-kit/exemplar.bpmn > /tmp/.t1595v.out 2>&1 && grep -q "^VALID" /tmp/.t1595v.out
+grep -q "A row lines up on its centres, not its tops" docs/authoring-kit/AUTHORING.md
 
 ## RCA
 
@@ -354,3 +387,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1595-authoring-section-7-layout-same-top-left.md
 - **Context:** Initial task creation
+
+### 2026-12-10T21:23:40Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

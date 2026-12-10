@@ -1839,6 +1839,21 @@ fi
 }
 leg browser "_t1369-documents" _leg_224
 
+_leg_t1595() {
+# ── T-1595: a map laid out as AUTHORING section 7 and the kit's exemplar teach is not offered Clean layout ──
+# aef:position is a top-left corner; events and gateways at the tasks' TOP stood 14 / 8 px off the row's centre, which
+# mapMessiness counts as a wavy row, so the guide's own exemplar opened with "This map could use Clean layout" (11 nodes;
+# AEF-ontology-agent's observation 9). Opens docs/authoring-kit/exemplar.bpmn in the real designer: no offer.
+if node "$ROOT/tools/_t1595-clean-offer-cdp.mjs" > "$TMP/leg-_t1595.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "the kit's exemplar is offered Clean layout when opened: the guide's layout (AUTHORING section 7) no longer matches what the designer counts as tidy (run 'node tools/_t1595-clean-offer-cdp.mjs'; T-1595)"
+  show_output "$TMP/leg-_t1595.out" "_t1595-clean-offer-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "_t1595-clean-offer" _leg_t1595
+
 _leg_225() {
 
 # ── T-1381: data stores are drawn as cylinders by T-1369's rule, under the task that writes them, and their lane grows ──

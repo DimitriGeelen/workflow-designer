@@ -367,6 +367,11 @@ human can read it.
   each node inside its own lane's band. The validator then checks that lanes are in the declared
   order and that each lane's height holds its members. It does not check that the result reads
   well.
+  **A row lines up on its centres, not its tops.** `aef:position` is a node's top-left corner, and
+  the designer draws a task 64 px high, a gateway 48 and an event 36. So in a row whose tasks
+  stand at `y`, put a gateway at `y + 8` and an event at `y + 14`. Equal tops leave the smaller
+  shapes 8-14 px high, which the designer reads as an untidy row and answers by offering Clean
+  layout. The exemplar does this.
 - **Or** emit no geometry at all, and **write the flow elements in flow order** in the file. The
   designer lays out an unpositioned map in document order; it does not yet layer by flow. A map
   whose end event comes first in the file is drawn with the end first.

@@ -144,6 +144,16 @@ Found by AEF-ontology-agent's first map (their T-106; 832's review T-1589).
   `extensionElements`, not inside `aef:io`, validated silently, but the designer reads io only inside `aef:io`. It
   kept such an element on save and neither showed nor edited it. It is now a warning on the step, and AUTHORING 4b says
   the wrapper is required. None of our 448 tracked maps has one. Guard: leg 21, `tests/fixtures/warn/W-XML-IO-UNWRAPPED.bpmn`.
+- **A document no longer stands on a flow (T-1596).** A task's documents are drawn centred under it, and a flow to a
+  lane below leaves through the task's bottom centre, so the ontology agent's map drew the flow through the "decision
+  sheet" and its label. A task's documents now stand to the nearer side, clear of every flow meeting its bottom edge.
+  This is drawing only: a document's position is never saved. None of our tracked maps with documents moves (their
+  export is byte-identical); the ontology map's does. Guard: browser leg `_t1369-documents`, leg 7.
+- **The exemplar and AUTHORING section 7 line rows up on their centres (T-1595).** `aef:position` is a top-left
+  corner, and the exemplar put events and gateways at the tasks' top, 14 and 8 px off the row's centre. The designer
+  reads that as an untidy row, so the guide's own exemplar opened with "This map could use Clean layout" (11 nodes
+  counted). Section 7 now gives the sizes (task 64, gateway 48, event 36) and the offsets (+8, +14), and the exemplar
+  follows them (0 counted). Guard: browser leg `_t1595-clean-offer`.
 - **No `/favicon.ico` request (T-1588).** The page carries an inline empty icon, so a host no longer logs a 404 for
   it. The designer still reads a 404 from `/api/instances` or `/api/field-catalog` as "not offered"; AEF T-5697 will
   answer those without a 404.
