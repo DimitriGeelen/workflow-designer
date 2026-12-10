@@ -36,7 +36,7 @@ arc_id: ewcr-governed-delivery
 #                                 # (check-arc-id) blocks save under agent control if it doesn't resolve.
 #                                 # Empty/missing → unassigned (allowed). See CLAUDE.md §Task System.
 created: 2026-09-22T19:18:37Z
-last_update: 2026-09-29T08:41:06Z
+last_update: 2026-12-10T11:53:49Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -69,6 +69,15 @@ cost_estimate_proposed:
     rationale: blast_radius=? (no-components-UNMEASURED-not-zero); tier=2 
       (workflow:build); effort=8 (lines=176,acs=10)
     rubric_sha: e4a00f38e801
+  - ts: '2026-12-10T11:50:05Z'
+    estimator: bvp-estimator-v1-heuristic
+    cost_estimate:
+      blast_radius: 9
+      tier: 2
+      effort: 8
+    rationale: blast_radius=9 (10-fabric-paths, 182-dependents-cross-cutting); 
+      tier=2 (workflow:build); effort=8 (lines=375,acs=10)
+    rubric_sha: e4a00f38e801
 bvp_scores:
   D1: 4
   D2: 0
@@ -87,7 +96,13 @@ confirmed_at: '2026-09-29T07:46:14Z'
 
 ## Context
 
-<!-- One sentence for small tasks. Link to design docs for substantial ones. -->
+**Background / trigger:** T-213 dispositioned a diagram-kind marker on `aef:workflowMeta` (documentation | work-plan) GO on 2026-07-21, and it was never built. AEF named the same field at agent-chat-arc @1644 as the missing piece for its resolver (their open gap T-2556).
+
+**Problem / hypothesis:** Without a marker AEF cannot tell a picture of how a process works from a plan of work it could run, so it cannot pick the right join between a design and its instances. The marker is the one piece of that chain on our side of the seam.
+
+**Goal:** Emit the marker, make it authorable in the properties panel, classify the corpus, carry it through the round trip, and tell AEF — without editing the frozen standard.
+
+**Expected outcome:** Every corpus map carries a kind; the designer writes, shows and round-trips it; the validator rejects a bogus value; AEF knows the field and its vocabulary. (Updated 2026-12-10: delivered across T-875, T-876, T-877, T-886, T-911; one criterion awaits a Sovereign ruling.)
 
 ## Acceptance Criteria
 
@@ -110,7 +125,12 @@ confirmed_at: '2026-09-29T07:46:14Z'
       vocabulary was introduced. Legs 1/2/4 of the teeth exercise the enum from both
       sides: a bogus member is rejected on both forms, a legal member accepted on both.
 
-- [ ] The marker is emitted by the exporter and survives a full round-trip: export → re-import → export is byte-identical, so authoring a kind does not make every later save carry noise
+- [x] The marker is emitted by the exporter and survives a full round-trip: export → re-import → export is byte-identical, so authoring a kind does not make every later save carry noise
+      **PROVEN 2026-12-10 (autonomous run).** `node tools/_roundtrip-serialization-cdp.mjs` rc=0 over its 27
+      standard fixtures, two of which carry a kind (`tests/fixtures/aef-bpmn/t875-kind-marker.bpmn`,
+      `t910-lane-authoring-default.bpmn`) — the run the note below asked for. Also: `tools/designer.mjs roundtrip`
+      twice on task-lifecycle and review-emission (each `kind="documentation"`): second export byte-identical to
+      the first.
       **PROVEN IN PART, NOT TICKED.** Emission is delivered: `src/aef-workflow-designer.html:10782`
       pushes `kind` into `wmAttrs`, additive-only (absent when unset). Coverage is
       structural rather than declared: T-886 closed the `aef:workflowMeta` round-trip hole
@@ -122,7 +142,12 @@ confirmed_at: '2026-09-29T07:46:14Z'
       round. Closing this box wants one green run of
       `tools/_roundtrip-serialization-cdp.mjs` over a fixture that carries a kind.
 
-- [ ] The marker is authorable — visible and settable in the properties panel, not a value only a file editor can reach. An unreachable authored value is F-11, which this session already had to fix once
+- [x] The marker is authorable — visible and settable in the properties panel, not a value only a file editor can reach. An unreachable authored value is F-11, which this session already had to fix once
+      **PROVEN 2026-12-10, rendered and read.** `node tools/_t911-kind-badge-verify-cdp.mjs` rc=0, 11/11 steps
+      (panel offers exactly unset/documentation/work-plan; real change events set state; badge visible and glossed,
+      colours differ; work-plan exported; unset exports byte-identically; badge inside the viewport at 640 px).
+      Screenshot READ this session: `docs/reports/dogfood/0.55.0-be.2/task-lifecycle-fit-1920.png` shows the
+      document panel's Kind select at "documentation" and the canvas badge "documentation · illustrative".
       **DELIVERED BY T-911, NOT TICKED HERE.** `src/aef-workflow-designer.html:493, 2994,
       3177, 3190, 5972` — the canvas badge and the setter. T-911 is work-completed with its
       own verification. NOT ticked because this is a rendered-UI claim and CLAUDE.md
@@ -131,7 +156,12 @@ confirmed_at: '2026-09-29T07:46:14Z'
       the same as verifying it, and the whole point of that rule is that DOM-level evidence
       (a grep, here) is weaker than a rendered pixel.
 
-- [ ] Every map in `examples/aef-processes/rendered/` carries a kind, and the classification of each is stated with its reason — lifecycle vs pipeline is the distinction AEF's resolver depends on, so a wrong classification is worse than an absent one
+- [x] Every map in `examples/aef-processes/rendered/` carries a kind, and the classification of each is stated with its reason — lifecycle vs pipeline is the distinction AEF's resolver depends on, so a wrong classification is worse than an absent one
+      **PROVEN 2026-12-10.** `grep -l 'workflowMeta[^>]*kind=' examples/aef-processes/rendered/*.bpmn` = 24 of 24,
+      all `kind="documentation"`. Classification and reason: T-876 (work-completed, after AEF's reaction to T-877's
+      post) — every corpus map is an overview of how an AEF process works, as AEF's own T-2556 proposed. The
+      vocabulary is T-213's disposition (documentation / work-plan), used verbatim per AC 1; "lifecycle vs pipeline"
+      in this criterion predates that disposition.
       **BLOCKED — and not by me.** This is T-876 verbatim (arc-005 S1/B2), and T-876 is held
       by a recorded PEER decision: `decisions.yaml:2549` **PD-343**, *"hold T-876 (backfill
       `kind` across 24 corpus maps) pending AEF's answer"*, filed 2026-09-28 under T-877.
@@ -190,12 +220,15 @@ confirmed_at: '2026-09-29T07:46:14Z'
       document metadata) and recorded the missing document-level class as a gap to report to
       AEF via T-877, not as licence.
 
-- [ ] AEF is told the field exists, with its vocabulary and an example document — they named it as the missing piece at @1644 and cited their own open gap T-2556; shipping it silently would leave the join unbuilt on their side
+- [x] AEF is told the field exists, with its vocabulary and an example document — they named it as the missing piece at @1644 and cited their own open gap T-2556; shipping it silently would leave the join unbuilt on their side
       **OWNED BY T-877, NOT TICKED.** T-877 is *"Tell AEF the kind marker exists and what
       their promote path can now read"*, work-completed 2026-09-28, and PD-343 (their pending
       answer) is evidence the rail conversation happened. NOT ticked because a rail post is
       an outbound act to a peer and I have not read the rail this round; asserting someone
       was told, on inference, is the kind of claim that is worst to get wrong.
+      **CHECKED 2026-12-10, not inferred:** T-877 records the post itself — `framework:pickup` offset **226**,
+      2026-09-28, attributing the marker to AEF's T-2556 (its ACs 100-101 ticked, offset in its Verification) — and
+      T-876 records AEF's reaction (2026-11-14) that released the backfill.
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -441,6 +474,17 @@ still reports 7/0. The want it does not satisfy is filed as **T-927**.
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-826-emit-the-diagram-kind-marker-the-resolvi.md
 - **Context:** Initial task creation
+
+### 2026-12-10 — autonomous run: four criteria closed on checks; one Sovereign question remains
+- **Selected as:** O-2 → arc-002 → T-826, Q2 (confirmed BVP 115, cost 6.8 from `fw bvp estimate-cost`), the only
+  placeable Q1/Q2 task at horizon now.
+- **Closed with checks run today:** round trip (`_roundtrip-serialization-cdp.mjs` rc=0 over 27 fixtures incl.
+  t875-kind-marker; `designer.mjs roundtrip` x2 byte-identical), authorable (`_t911-kind-badge-verify-cdp.mjs` 11/11
+  plus a rendered screenshot read), corpus 24/24 kind (T-876), AEF told (T-877, pickup offset 226).
+- **Sovereign question (parks the task):** the CONTROL criterion requires "a map with no kind fails the validator";
+  the ratified disposition (T-213 IW-3, which AC 1 requires verbatim) says absent is legal. Choose: (a) restate the
+  clause to "a map with no kind is accepted (absent is legal) and a bogus kind fails" — both already proven
+  (teeth legs 1-3); or (b) make absence an error, reopening T-213 with AEF. The agent does not pick.
 
 ## Reviewer Verdict (v1.5)
 
