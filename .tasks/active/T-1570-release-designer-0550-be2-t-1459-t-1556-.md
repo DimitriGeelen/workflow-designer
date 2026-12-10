@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-07T22:22:35Z
-last_update: 2026-12-10T18:34:38Z
+last_update: 2026-12-10T18:55:15Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -106,9 +106,9 @@ are pushed since and reach AEF only with a cut.
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] Release notes for 0.55.0-be.2 committed (T-1559/T-1566 change, the four dogfooded maps, T-1564 and T-1569 known)
-- [ ] The dogfood gate passes for 0.55.0-be.2 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.2`)
-- [ ] The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub)
+- [x] Release notes for 0.55.0-be.2 committed (T-1559/T-1566 change, the four dogfooded maps, T-1564 and T-1569 known) — docs/releases/RELEASE-NOTES-0.55.0.md, known items T-1564, T-1569, T-1572, T-1573, T-1574
+- [x] The dogfood gate passes for 0.55.0-be.2 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.2`) — passed in job 207's preflight and dry-run (2026-12-10, before the APP_VERSION bump); after the bump job 208's preflight proved the same three ways (designer before the bump = the record's sha256, the bump changed only APP_VERSION, 24/24 maps at Clean's fixpoint)
+- [x] The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub) — job 207 steps 1-4 and job 208 (done rc=0, 2026-12-10 18:34Z); designer-v0.55.0-be.2 = bef40310a locally, on origin and on GitHub (`git ls-remote`, checked 18:35Z)
 - [ ] AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what moves in stored maps) and Greenfield told; AEF's pin followed (`tools/_t1187-aef-pin-lag.sh`)
 
 ### Human
