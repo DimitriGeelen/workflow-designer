@@ -15,6 +15,23 @@ is phase-2 (see arc `designer-authoring-surface`).
   of truth. Future designer development happens here.
 - **AEF (`/opt/999-Agentic-Engineering-Framework`)** — vendors a pinned release artifact and serves it via
   a `fw designer` route. AEF **never edits its vendored copy**.
+- **The ontology module (AEF-ontology-agent)** — owns the vocabulary and the lookup (T-1597, below).
+
+**Who owns what (agreed by all three operators, 2026-12-10; 832 T-1593/T-1597, AEF T-5696, the ontology agent's T-044).**
+The wording, verbatim as agreed:
+
+1. The ontology module owns the vocabulary and the lookup: what each term and each reference target means, and the
+   answer to 'what does this kind of work allow'.
+2. Project 832 owns the map format and its tools: the Designer, the validator, the authoring kit, and the text of the
+   mapping standard, whose io rules and open points the framework rules on.
+3. Each project owns its own maps. Project 832 reviews a map on request and does not own it.
+4. The framework owns the hook that refuses.
+
+Agreed by: 832's operator (2026-12-10); the ontology agent's operator (msgs e7a5a184, 10cfe5a7); AEF's operator
+("1 and 2 yes", msg 098b9976). Not part of it, by agreement: whether the ontology checks that a `conceptRef` or
+`typeRef` target exists (left out for now). AEF's own concepts use the namespace `urn:aef:ontology:` (prefix `aefo`,
+model `urn:aef:ontology:core`), decided by the ontology agent's operator and adopted by AEF; it is separate from the
+map format's extension namespace `http://anchorpoint.framework/aef/extensions`.
 
 The topology is deliberately acyclic: 832 vendors AEF at `.agentic-framework/`; AEF references only a
 **build artifact** of 832 (not its source), so the dependency cycle never closes.
