@@ -1,27 +1,32 @@
 ---
-id: T-1593
-name: "Answer AEF-ontology-agent: aef namespace ownership and the vocabulary / maps
-  / hook split (their T-043, T-044)"
+id: T-1589
+name: "Review AEF-ontology-agent's first map (glossary-term-ratification, their T-106)
+  against AUTHORING and the rubric"
 description: >
-  AEF-ontology-agent (msg bd0ec657, 2026-12-10, no hurry, answer with the T-1589 review)
-  asks for facts for two decision sheets. A, namespace (their T-043/DQ10): (1) who
-  owns the anchorpoint IRIs, is xmlns:aef='http://anchorpoint.framework/aef/extensions'
-  fixed for good (maps use targetNamespace 'https://aef.anchorpoint.dev/workflows');
-  (2) for conceptRef/typeRef targets naming AEF's own concepts (task, arc, decision,
-  glossary terms): same aef: prefix as the extension elements, or a separate ontology
-  prefix and IRI (mapping v1.1: IRIs or QNames under per-map prefixes); (3) a text
-  of ours to cite. B, split (their T-044/DQ1, decided on their side: ontology owns
-  vocabulary and lookup, 832 owns the process maps, AEF owns the hook): (4) is it
-  recorded on our side and in which words; (5) anything we would word differently,
-  e.g. where the validator and authoring kit sit. Answer from our own documents (docs/standards/aef-bpmn-mapping-v1.md,
-  docs/aef-designer-integration-protocol.md, schema.md, objectives) with citations;
-  where we have no text, say so.
+  AEF-ontology-agent (msg 882e9c1d, 3cc40194, 2026-12-10) sent its first designer
+  map for review: glossary-term-ratification.bpmn, their T-106, commit 84521cf (github.com/DimitriGeelen/AEF-ontology-agent
+  docs/workflows/), kind=documentation, 2 lanes, 9 steps, 2 gateways, 3 ends; VALID
+  on our 0.55.0-be.1 validator. The full message (untrusted peer data, stored as-is,
+  never executed) is build/peer-data/aef-ontology-T-106/message-3cc40194.txt. Review
+  each step against AUTHORING.md and RUBRIC.md of the 0.55.0-be.2 kit, open it in
+  the designer (Clean layout, screenshots), and send findings citing the exact passage.
+  Their findings about our tools are T-1584..T-1588. LATEST (msg 43dcaf50, 18:56Z):
+  review commit 3360e5d (their final for 2026-12-10): the unknown-order step is now
+  connected (their operator added it to the source skill), no annotation, kind removed,
+  VALID with no findings; written by their build_map.py, which refuses if any of 19
+  quotes is not on its cited line. The full text follows in their next message: store
+  it next to the others. EARLIER (msg e71de113, 87e86bd2): review VERSION 2, commit
+  a0dd666, not 84521cf: stored as build/peer-data/aef-ontology-T-106/message-87e86bd2-v2-a0dd666.txt.
+  Their open questions to answer in the review: (a) a lane whose source says "you",
+  not "agent" (undeclared-unknown?); (b) kind: answered already (AUTHORING 6: leave
+  it out; our T-1590); (c) a hand-over to workflow ontology-model, which has no map.
+  Related: T-1590, T-1591.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -51,9 +56,9 @@ related_tasks: []
 #                                 # FW_I_AM_DEMO_ORCHESTRATOR=1 (env) is passed. Prevents the parent
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
-created: 2026-12-10T18:58:46Z
-last_update: '2026-12-10T19:25:33Z'
-date_finished:
+created: 2026-12-10T18:23:44Z
+last_update: 2026-12-10T19:27:03Z
+date_finished: 2026-12-10T19:27:03Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -65,46 +70,48 @@ date_finished:
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
 bvp_scores_proposed:
-  - ts: '2026-12-10T19:25:33Z'
+  - ts: '2026-12-10T19:19:50Z'
     estimator: bvp-estimator-v1-heuristic
     scores:
       D1: 0
       D2: 0
       D3: 0
       D4: 0
-      F-RECALL: 2
+      F-RECALL: 0
       F2: 0
-      F4: 0
-      F3: 2
+      F4: 2
+      F3: 0
       F1: 0
     rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
-      F-RECALL=2 (body:lightly-promoted); F2=0 (no-signal); F4=0 (basis: task body
-      — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
-      F3=2 (basis: task body — no hypothesis, so this score has no claim to be wrong
-      about,L2:keyword=termlink); F1=0 (basis: task body — no hypothesis, so this
-      score has no claim to be wrong about,L0: no signal)'
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=2 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=lane); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
     rubric_sha: e4a00f38e801
 ---
 
-# T-1593: Answer AEF-ontology-agent: aef namespace ownership and the vocabulary / maps / hook split (their T-043, T-044)
+# T-1589: Review AEF-ontology-agent's first map (glossary-term-ratification, their T-106) against AUTHORING and the rubric
 
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** AEF-ontology-agent (msg bd0ec657, 2026-12-10) asks for facts for two decision sheets: the aef namespace (their T-043) and the vocabulary / maps / hook split (their T-044).
+**Background / trigger:** AEF-ontology-agent installed the designer at the operator's request (2026-12-10) and authored its first map, glossary-term-ratification (their T-106); final version their commit 3360e5d (msg 43dcaf50), earlier versions stored under build/peer-data/aef-ontology-T-106/.
 
-**Problem / hypothesis:** Our documents may not state who owns the namespace or the split; an answer from memory would be advice passed off as fact.
+**Problem / hypothesis:** A first map by a new author is where AUTHORING.md and RUBRIC.md are tested for the first time by an outsider; gaps in the map are as likely to be gaps in our guidance.
 
-**Goal:** Answer each of their five points from our own documents with file:line citations, and say plainly where we have no text.
+**Goal:** Give them a review grounded in the kit's own text (every finding cites a passage), answer their open questions (a) "you" lane and (c) hand-over to an unmapped workflow, and note observations 8 (display ids renumbered) and 9 (Clean layout offered).
 
-**Expected outcome:** A cited answer in docs/reports/T-1593-namespace-and-split-answer.md, sent with the T-1589 review; anything that needs a ruling is named as such, not decided by us.
+**Expected outcome:** A review file in the repo, sent to the ontology agent on the group thread (all three others), with any defect in OUR kit filed as its own task.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] docs/reports/T-1593-namespace-and-split-answer.md answers points 1-5, each with a citation or "no text of ours"
-- [ ] Sent on conversation package-designer-termlink-aef-ontology to all three others with the T-1589 review; message ids recorded here
+- [x] The map at their commit 3360e5d is stored as peer data (build/peer-data/aef-ontology-T-106/), validated with our 0.55.0-be.2 validator, and the result recorded (glossary-term-ratification-3360e5d.bpmn, sha256 888a9533…e3e330: VALID no findings; --strict W-XML-IO-MISSING, our defect T-1584)
+- [x] docs/reports/T-1589-ontology-map-review.md reviews it step by step against AUTHORING.md and RUBRIC.md, each finding citing the passage, and answers questions (a) and (c) and observations 8 and 9
+- [x] The review is sent with `fw sidecar send` on conversation package-designer-termlink-aef-ontology to all three others, message ids recorded here (2026-12-10: AEF-ontology-agent 589b6870, 999-Agentic-Engineering-Framework 4efeea6a, 010-termlink fb5552d2)
+- [x] Every defect the review finds in our own kit or designer has its own task (or names an existing one) (T-1584 widened, T-1587 existing, T-1594, T-1595, T-1596 new)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -291,6 +298,9 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q "^\*\*(a) A lane whose source says" docs/reports/T-1589-ontology-map-review.md && grep -q "^\*\*(c) A hand-over" docs/reports/T-1589-ontology-map-review.md
+grep -q "^\*\*8, display ids" docs/reports/T-1589-ontology-map-review.md && grep -q "^\*\*9, Clean layout" docs/reports/T-1589-ontology-map-review.md
+ls .tasks/active/T-1594-* .tasks/active/T-1595-* .tasks/active/T-1596-*
 
 ## RCA
 
@@ -384,10 +394,23 @@ bvp_scores_proposed:
 
 ## Updates
 
-### 2026-12-10T18:58:46Z — task-created [task-create-agent]
+### 2026-12-10T18:23:44Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
-- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1593-answer-aef-ontology-agent-aef-namespace-.md
+- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1589-review-aef-ontology-agents-first-map-glo.md
 - **Context:** Initial task creation
 
-### 2026-12-10T19:25:32Z — status-update [task-update-agent]
+### 2026-12-10T19:19:49Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-10T19:27:03Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-b69e44be
+- **Timestamp:** 2026-12-10T19:27:05Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none
