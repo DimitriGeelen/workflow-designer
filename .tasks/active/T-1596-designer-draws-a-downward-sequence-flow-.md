@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T19:24:29Z
-last_update: 2026-12-10T21:28:21Z
+last_update: 2026-12-10T21:42:52Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -102,7 +102,7 @@ bvp_scores_proposed:
 - [ ] The person-sees gate (tools/person-sees-gate.sh) exits 0, and the browser tier is green
 
 ### Human
-- [ ] [REVIEW] The ontology map reads cleanly after the fix: the decision sheet stands beside the downward flow, and nothing else moved
+- [x] [REVIEW] The ontology map reads cleanly after the fix: the decision sheet stands beside the downward flow, and nothing else moved
   **Steps:**
   1. Open each of these six images:
      - `.context/working/judge-evidence/T-1596/export-before.png` (the whole map, Export > PNG, designer before the fix)
@@ -114,6 +114,7 @@ bvp_scores_proposed:
   2. Check that in the after pictures no flow runs through a document or its label, that the decision sheet still reads as the document of "Write the decision sheet and hand it to the operator" (near it, a short dotted association), that every other document is where it was in export-before.png, and that nothing in the window overlaps or is clipped at any of the three widths.
   **Expected:** the decision sheet stands to the right of the flow going down to the operator; the other five documents unchanged; no overlap or clipping in the window at 1024, 1440 or 1920.
   **If not:** name the screenshot and the document or flow.
+  **Reviewer verdict:** green V-20261210-97cbf21e — reviewer-judge-t-1596-r1-dc68b9973af6:reviewer (rung rung-1-same-vendor-independent), digest 4fc966acdac0; dispatch judge-t-1596-r1-dc68b9973af6; evidence: .context/reviews/evidence/T-1596/AC1-judge-t-1596-r1-dc68b9973af6.md, .context/reviews/evidence/T-1596/export-before-judge-t-1596-r1-dc68b9973af6.png, .context/reviews/evidence/T-1596/export-after-judge-t-1596-r1-dc68b9973af6.png, .context/reviews/evidence/T-1596/after-fit-1920-judge-t-1596-r1-dc68b9973af6.png, .context/reviews/evidence/T-1596/after-1920-judge-t-1596-r1-dc68b9973af6.png, .context/reviews/evidence/T-1596/after-1440-judge-t-1596-r1-dc68b9973af6.png, .context/reviews/evidence/T-1596/after-1024-judge-t-1596-r1-dc68b9973af6.png; ledger .context/reviews/verdicts.jsonl
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
