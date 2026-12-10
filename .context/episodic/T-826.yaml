@@ -1,0 +1,106 @@
+# ============================================================================
+# EPISODIC MEMORY - T-826: Emit the diagram-kind marker: the resolving pointer AEF named as the missing piece
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-10T16:44:14Z
+# ============================================================================
+
+task_id: T-826
+task_name: "Emit the diagram-kind marker: the resolving pointer AEF named as the missing piece"
+workflow_type: build
+enrichment_status: complete  # AC checked + decisions recorded
+
+# Timeline
+created: 2026-09-22T19:18:37Z
+completed: 2026-12-10T16:43:30Z
+duration_days: 79
+updates_count: 3
+first_commit: 2026-09-29T10:08:35+02:00
+last_commit: 2026-12-10T12:53:50+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  the two diagram-kind rules go from declared to witnessed and compared — two persistent fixtures, a DOC-META anchor class that refuses the green that was available, and the bridge's erasure of workflowMeta named rather than absorbed as a repair. commit round 3's park to issues — the verb ran at 08:09Z but the status change was left uncommitted; round 4 census found it. four of five open criteria closed on checks run today (round trip over 27 fixtures incl. a kind, authorable 11/11 plus a rendered shot, corpus 24/24, AEF told at pickup 226); the CONTROL criterion contradicts the ratified absent-is-legal rule — Sovereign question recorded, task stays parked in issues; context filled in the four parts (T-4907 gate)
+
+# Key outcomes
+outcomes:
+  - 'T-213''s disposition is read FIRST and its agreed value vocabulary used verbatim — a second vocabulary for a field already dispositioned is the T-786 error, and this time AEF is waiting on the field'
+  - 'The marker is emitted by the exporter and survives a full round-trip: export → re-import → export is byte-identical, so authoring a kind does not make every later save carry noise'
+  - 'The marker is authorable — visible and settable in the properties panel, not a value only a file editor can reach. An unreachable authored value is F-11, which this session already had to fix once'
+  - 'Every map in `examples/aef-processes/rendered/` carries a kind, and the classification of each is stated with its reason — lifecycle vs pipeline is the distinction AEF''s resolver depends on, so a wrong classification is worse than an absent one'
+  - 'The validator rejects an unknown kind value, and that rule satisfies ALL FIVE axes via `tools/_t820-rule-axes.sh` — T-816 passed its own gate with three of five unsatisfied and only the full suite caught it'
+  - 'CONTROL: a map with a bogus kind is proven to fail the validator, a map with no kind is proven to pass it (absent is legal, T-213 IW-3), and the guard is proven to pass on the corpus, or the failures prove nothing'
+  - '`docs/standards/aef-bpmn-mapping-v1.md` Part I is NOT edited. If the marker has no home the frozen standard gives it, that is a question for AEF on the rail, not an edit'
+  - 'AEF is told the field exists, with its vocabulary and an example document — they named it as the missing piece at @1644 and cited their own open gap T-2556; shipping it silently would leave the join unbuilt on their side'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'four of five open criteria closed on checks run today (round trip over 27 fixtures incl. a kind, authorable 11/11 plus a rendered shot, corpus 24/24, AEF told at pickup 226); the CONTROL criterion contradicts the ratified absent-is-legal rule — Sovereign question recorded, task stays parked in issues; context filled in the four parts (T-4907 gate)'
+    source: git-mined
+  - description: 'commit round 3''s park to issues — the verb ran at 08:09Z but the status change was left uncommitted; round 4 census found it'
+    source: git-mined
+  - description: 'the two diagram-kind rules go from declared to witnessed and compared — two persistent fixtures, a DOC-META anchor class that refuses the green that was available, and the bridge''s erasure of workflowMeta named rather than absorbed as a repair'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  - decision: 'PD (T-826, round 3) — `DOC-META`: a new anchor class rather than the green that was available'
+  - decision: 'PD (T-826, round 3) — the bridge ERASES `workflowMeta`, so the pair is declared, not absorbed'
+  - decision: 'PD (T-826, round 3) — refuse the argument rather than implement the filter'
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/inbox.yaml'
+  - '.fabric/components/tools-_t826-kind-rule-axes-teeth.yaml'
+  - '.tasks/active/T-785-the-bridge-baseline-is-red-isolate-and-f.md'
+  - '.tasks/active/T-826-emit-the-diagram-kind-marker-the-resolvi.md'
+  - '.tasks/active/T-925-toolsyaml-to-bpmnpy-drops-document-level.md'
+  - '.tasks/active/T-926-index-in-testfindinganchorabilitypy-meas.md'
+  - '.tasks/active/T-927-the-five-t-820-classification-axes-have-.md'
+  - 'tests/fixtures/invalid/E-WORKFLOW-KIND.yaml'
+  - 'tests/fixtures/invalid/E-XML-WORKFLOW-KIND.bpmn'
+  - 'tests/test_finding_anchorability.py'
+  - 'tests/test_harness_cross_form_agreement.py'
+  - 'tools/_t820-rule-axes.sh'
+  - 'tools/_t826-kind-rule-axes-teeth.sh'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-09-29T10:08:35'
+    action: 'T-826: the two diagram-kind rules go from declared to witnessed and compared — two persistent fixtures, a DOC-META anchor class that refuses the green that was available, and the bridge''s erasure of workflowMeta named rather than absorbed as a repair'
+  - time: '2026-09-29T10:41:05'
+    action: 'T-826: commit round 3''s park to issues — the verb ran at 08:09Z but the status change was left uncommitted; round 4 census found it'
+  - time: '2026-12-10T12:53:50'
+    action: 'T-826: four of five open criteria closed on checks run today (round trip over 27 fixtures incl. a kind, authorable 11/11 plus a rendered shot, corpus 24/24, AEF told at pickup 226); the CONTROL criterion contradicts the ratified absent-is-legal rule — Sovereign question recorded, task stays parked in issues; context filled in the four parts (T-4907 gate)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 5 commit(s), 113604 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 113604
+  commits: 6
+  files_changed: 20
+  lines_added: 2375
+  lines_removed: 94
+  footprint_refreshed_at: '2026-12-10T16:44:27Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-826-emit-the-diagram-kind-marker-the-resolvi.md
+generated_by: context-agent-hybrid

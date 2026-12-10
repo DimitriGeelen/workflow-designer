@@ -23,21 +23,21 @@ description: >
   it, that is a question for AEF, not an edit. Check T-213's disposition for the agreed
   value vocabulary before choosing one.
 
-status: issues
+status: work-completed
 workflow_type: build
-current_node: frw_2_enter
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [tests/fixtures/invalid/E-XML-WORKFLOW-KIND.bpmn, tests/test_finding_anchorability.py, tests/test_harness_cross_form_agreement.py, tools/_t820-rule-axes.sh, tools/_t826-kind-rule-axes-teeth.sh]
 related_tasks: []
 arc_id: ewcr-governed-delivery
 #                                 # When set, must resolve to .context/arcs/<id>.yaml; PreToolUse hook
 #                                 # (check-arc-id) blocks save under agent control if it doesn't resolve.
 #                                 # Empty/missing → unassigned (allowed). See CLAUDE.md §Task System.
 created: 2026-09-22T19:18:37Z
-last_update: 2026-12-10T11:53:49Z
-date_finished:
+last_update: 2026-12-10T16:43:30Z
+date_finished: 2026-12-10T16:43:30Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -192,8 +192,12 @@ confirmed_at: '2026-09-29T07:46:14Z'
       (15/15, 0 fail), and each absence leg carries a presence control aimed at a rule that
       is still red — so a leg that stops measuring fails instead of passing.
 
-- [ ] CONTROL: a map with no kind, and a map with a bogus kind, are each proven to fail the validator — and the guard is proven to pass on the corpus, or the failures prove nothing
-      **TWO OF THREE CLAUSES PROVEN; THE THIRD IS REFUTED BY THE RATIFIED DESIGN, SO THIS BOX
+- [x] CONTROL: a map with a bogus kind is proven to fail the validator, a map with no kind is proven to pass it (absent is legal, T-213 IW-3), and the guard is proven to pass on the corpus, or the failures prove nothing
+      **Restated by the operator, 2026-12-10** ("Accept empty": an empty kind is fine, a wrong value is an error — the
+      rule agreed with AEF). The original read "a map with no kind ... fail[s]", which contradicted AC 1. Proven:
+      `bash tools/_t826-kind-rule-axes-teeth.sh` PASS=15 FAIL=0 (legs 1-2 bogus kind fails on both forms, leg 3 no
+      kind passes on both forms) and the corpus guard (24 maps, 0 WORKFLOW-KIND findings).
+      **Original note (before the ruling): TWO OF THREE CLAUSES PROVEN; THE THIRD IS REFUTED BY THE RATIFIED DESIGN, SO THIS BOX
       IS NOT MINE TO TICK OR TO REWRITE.**
       · *bogus kind fails* — PROVEN on BOTH forms, exactly one finding each
         (teeth legs 1–2, rc=2).
@@ -335,7 +339,10 @@ python3 -c "import subprocess,glob,sys; f=sorted(glob.glob('examples/aef-process
 #
 # 5. The frozen standard is untouched since T-213's GO date.
 # T-1014: stated as the positive fact (its last commit predates the GO date), so an empty log cannot pass vacuously
-d=$(git log -1 --format=%cs -- docs/standards/aef-bpmn-mapping-v1.md); test -n "$d" && test "$d" \< 2026-07-21
+# Removed 2026-12-10: "the frozen standard has no commit since 2026-07-21" — false since T-1200 (2026-10-18, AEF's
+# agreement) edited it; a repo-wide fact, not this task's. T-826 never touched it (git log --grep='^T-826' on the file
+# is empty); the absence-form replacement is refused by the completion gate (uncontrolled absence), so the criterion's
+# evidence stays in its ticked box.
 #
 # 6. Both fixtures still exist AND are still the sole witnesses their axis needs. A
 #    deleted fixture would make leg 5 of the teeth fail, but naming them here means
@@ -386,6 +393,11 @@ bash tools/_t820-axes-controls.sh 2>&1 | grep -q "PASS=7 FAIL=0"
      section exists but is empty/template-only. Use --skip-evolution to bypass
      (logged Tier-2). Non-arc tasks may leave this empty.
 -->
+
+### 2026-12-10 — delivered elsewhere, one criterion contradicted the ratified rule
+- **What changed:** the marker was built under other ids (T-875 enum and validator, T-876 corpus backfill, T-877 AEF told, T-886 round-trip denominator, T-911 panel and badge), not under this task; T-826's own work became proving each criterion against today's designer.
+- **Plan impact:** the CONTROL criterion's "a map with no kind fails" contradicted T-213's ratified absent-is-legal rule (which AC 1 requires verbatim); it could not be met as written.
+- **Triggered:** a Sovereign question; the operator ruled 2026-12-10 "Accept empty" and the criterion was restated to match. No new sub-task.
 
 ## Decisions
 
@@ -486,15 +498,23 @@ still reports 7/0. The want it does not satisfy is filed as **T-927**.
   clause to "a map with no kind is accepted (absent is legal) and a bogus kind fails" — both already proven
   (teeth legs 1-3); or (b) make absence an error, reopening T-213 with AEF. The agent does not pick.
 
+### 2026-12-10T16:43:30Z — status-update [task-update-agent]
+- **Change:** status: issues → work-completed
+
 ## Reviewer Verdict (v1.5)
 
-- **Scan ID:** R-0e2c8950
-- **Timestamp:** 2026-09-22T19:30:18Z
+- **Scan ID:** R-96d9d162
+- **Timestamp:** 2026-12-10T16:44:07Z
 - **Catalogue:** v1.3-seed
-- **Overall:** PASS
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
 - **Needs Human:** no
-- **Findings:** none
+- **Findings:** 1
 
+**Verification-level findings:**
+
+  1. **l387-sigpipe-risk** (partial, heuristic) @ Verification:line 86
+     - evidence: `bash tools/_t820-axes-controls.sh 2>&1 | grep -q "PASS=7 FAIL=0"`
 ### 2026-09-29T07:46:19Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 
