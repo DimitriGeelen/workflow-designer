@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T19:24:29Z
-last_update: 2026-12-10T21:16:11Z
+last_update: 2026-12-10T21:23:18Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -97,16 +97,16 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] dataLayout moves a task's document row to the nearer side clear of each flow meeting the task's bottom edge (dataBottomPorts, DATA_PORT_CLEAR); a task without such a flow keeps its documents centred
-- [ ] `_t1369-documents-cdp.mjs` leg 7 (fixture tests/fixtures/t1596/doc-over-bottom-flow.bpmn) passes, and fails on the designer before the fix (T1369_SRC)
+- [x] dataLayout moves a task's document row to the nearer side clear of each flow meeting the task's bottom edge (dataBottomPorts, DATA_PORT_CLEAR); a task without such a flow keeps its documents centred (leg 1 still green; the 6 tracked maps with documents export byte-identical SVG before and after; only the ontology map changes)
+- [x] `_t1369-documents-cdp.mjs` leg 7 (fixture tests/fixtures/t1596/doc-over-bottom-flow.bpmn) passes, and fails on the designer before the fix (T1369_SRC) (before: "the flow at x 315 runs through the document or its label (x 281..349)"; after: document at 340..408)
 - [ ] The person-sees gate (tools/person-sees-gate.sh) exits 0, and the browser tier is green
 
 ### Human
-- [ ] [REVIEW] The ontology map and a corpus map with documents read cleanly at three widths after the fix
+- [ ] [REVIEW] The ontology map reads cleanly after the fix: the decision sheet stands beside the downward flow, and nothing else moved
   **Steps:**
-  1. Open the screenshots listed under Visual Verification (the ontology map before and after; a corpus map with documents at 1024, 1440, 1920).
-  2. Check that no flow runs through a document or its label, that each document still reads as its step's (near the step, its association line short), and that nothing new overlaps.
-  **Expected:** the decision sheet stands beside the downward flow; other documents unchanged; no new overlap.
+  1. Open the screenshots in .context/working/judge-evidence/T-1596/: export-before.png and export-after.png (the whole map, as Export > PNG gives it), before-/after-1024.png, -1440.png, -1920.png (the opening state at three widths) and before-/after-fit-1920.png (Fit whole diagram).
+  2. Check that in the after pictures no flow runs through a document or its label, that the decision sheet still reads as the document of "Write the decision sheet and hand it to the operator" (near it, a short dotted association), that every other document is where it was, and that nothing new overlaps or is clipped.
+  **Expected:** the decision sheet stands to the right of the flow going down to the operator; the other five documents unchanged; no new overlap; 1024 and 1440 opening states identical to before (the change is off-screen there).
   **If not:** name the screenshot and the document or flow.
 
 ### Human
@@ -294,6 +294,23 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node tools/_t1369-documents-cdp.mjs > /tmp/.t1596.out 2>&1 && grep -q '"ok": true' /tmp/.t1596.out
+grep -q "function dataBottomPorts" src/aef-workflow-designer.html
+
+## Visual Verification
+
+Screenshots in .context/working/judge-evidence/T-1596/ (the ontology map 3360e5d, designer before the fix = HEAD~ src, after = the fix).
+Each read control by control: toolbar (all buttons visible, two rows at 1024), the two import notices, palette, properties
+panel, the map. The opening state at 1024 and 1440 is byte-identical before and after (the changed step is off-screen there);
+at 1920 only the dotted association to the moved decision sheet differs at the right edge. In the export and the fit view the
+decision sheet stands right of the downward flow, its label clear; the other five documents are where they were.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| opening | toolbar | ok | ok | ok | two rows at 1024, as before |
+| opening | notices | ok | ok | ok | documents notice and Clean-layout offer, unchanged |
+| opening | map | ok | ok | ok | identical at 1024/1440; association line moves at 1920 |
+| fit | decision sheet | ok | ok | ok | right of the flow, label clear (fit view shot at 1920) |
 
 ## RCA
 

@@ -16,8 +16,10 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = join(ROOT, 'src', 'aef-workflow-designer.html');
-const RENDERED = join(ROOT, 'examples', 'aef-processes', 'rendered');
+// T-1596: T1565_SRC shoots another designer file (the one before a fix, for a before/after), T1565_MAPDIR maps from
+// another folder (a peer's map under build/peer-data); both default to the corpus run above.
+const SRC = process.env.T1565_SRC ? resolve(process.env.T1565_SRC) : join(ROOT, 'src', 'aef-workflow-designer.html');
+const RENDERED = process.env.T1565_MAPDIR ? resolve(process.env.T1565_MAPDIR) : join(ROOT, 'examples', 'aef-processes', 'rendered');
 const [out, ...only] = process.argv.slice(2);
 if (!out) { console.log('usage: _t1565-dogfood-shots.mjs <outdir> [map ...]'); process.exit(2); }
 mkdirSync(out, { recursive: true });
