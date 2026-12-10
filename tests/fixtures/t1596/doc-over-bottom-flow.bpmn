@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- T-1596 fixture (made up, shaped like AEF-ontology-agent's glossary-term-ratification map): "Write the sheet" makes
+     a document and hands over to a step in the lane below and to the right, so its flow leaves through the task's
+     bottom. The document drawn under the task must stand clear of that flow. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:aef="http://anchorpoint.framework/aef/extensions"
+                  id="Definitions_t1596" targetNamespace="https://aef.anchorpoint.dev/workflows">
+  <bpmn:process id="Process_t1596" isExecutable="false">
+    <bpmn:extensionElements>
+      <aef:workflowMeta id="t1596-doc-over-bottom-flow" version="1" schemaVersion="2"/>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LaneSet_t1596">
+      <bpmn:lane id="agent" name="Agent">
+        <bpmn:extensionElements><aef:laneMeta abbr="agt" authority="initiative" height="260"/></bpmn:extensionElements>
+        <bpmn:flowNodeRef>S</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="human" name="Operator">
+        <bpmn:extensionElements><aef:laneMeta abbr="hum" authority="sovereignty" height="180"/></bpmn:extensionElements>
+        <bpmn:flowNodeRef>T2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:dataObject id="DO_sheet"/>
+    <bpmn:dataObjectReference id="R_SHEET" name="decision sheet" dataObjectRef="DO_sheet"/>
+    <bpmn:startEvent id="S" name="start">
+      <bpmn:extensionElements><aef:uid value="start"/><aef:position x="120.0" y="120.0"/></bpmn:extensionElements>
+      <bpmn:outgoing>F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="T1" name="Write the sheet">
+      <bpmn:extensionElements><aef:uid value="write-sheet"/><aef:position x="260.0" y="120.0"/></bpmn:extensionElements>
+      <bpmn:incoming>F1</bpmn:incoming>
+      <bpmn:outgoing>F2</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DOA_1"><bpmn:targetRef>R_SHEET</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="T2" name="Answer">
+      <bpmn:extensionElements><aef:uid value="answer"/><aef:position x="440.0" y="420.0"/></bpmn:extensionElements>
+      <bpmn:incoming>F2</bpmn:incoming>
+      <bpmn:outgoing>F3</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DIA_1"><bpmn:sourceRef>R_SHEET</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:userTask>
+    <bpmn:endEvent id="E" name="done">
+      <bpmn:extensionElements><aef:uid value="done"/><aef:position x="620.0" y="434.0"/></bpmn:extensionElements>
+      <bpmn:incoming>F3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F1" sourceRef="S" targetRef="T1"><bpmn:extensionElements><aef:uid value="start--write-sheet"/></bpmn:extensionElements></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F2" sourceRef="T1" targetRef="T2"><bpmn:extensionElements><aef:uid value="write-sheet--answer"/></bpmn:extensionElements></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F3" sourceRef="T2" targetRef="E"><bpmn:extensionElements><aef:uid value="answer--done"/></bpmn:extensionElements></bpmn:sequenceFlow>
+  </bpmn:process>
+</bpmn:definitions>

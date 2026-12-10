@@ -10,6 +10,9 @@
 //      (the grown lane is saved, so nothing grows twice);
 //   6. (T-1372) the import notice says how many documents and associations are drawn, and names as "not shown yet"
 //      only a data store or a document no task links to;
+//   7. (T-1596) a flow that leaves its task through the bottom does not run through that task's document or its label:
+//      tests/fixtures/t1596/doc-over-bottom-flow.bpmn (made up, shaped like AEF-ontology-agent's map); the document row
+//      stands at least 8 px clear of the flow's x, and the leg says so if the fixture's flow stops leaving the bottom;
 //   5. a map WITHOUT documents (kitchen-sink is not one: it has one; so tests/fixtures/t1366/plain-event-kinds.bpmn)
 //      draws nothing in the data layer and its lanes do not change.
 // T1369_SRC substitutes another designer file (the BITE: on the pre-T-1369 source, legs 1-3 are red; on the 0.37.0 source, leg 6 is red).
@@ -30,6 +33,7 @@ const SERVER = join(HERE, 'gallery-serve.py');
 const SRC = process.env.T1369_SRC || join(REPO, 'src/aef-workflow-designer.html');
 const MAP = readFileSync(join(REPO, 'tests/fixtures/t1369/documents.bpmn'), 'utf8');
 const PLAIN = readFileSync(join(REPO, 'tests/fixtures/t1366/plain-event-kinds.bpmn'), 'utf8');
+const BOTTOM = readFileSync(join(REPO, 'tests/fixtures/t1596/doc-over-bottom-flow.bpmn'), 'utf8');   // T-1596
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function findChrome() { const cache = join(homedir(), '.cache', 'ms-playwright'); const c = []; if (existsSync(cache)) for (const d of readdirSync(cache)) if (d.startsWith('chromium-')) c.push(join(cache, d, 'chrome-linux64', 'chrome')); c.sort().reverse(); for (const x of c) if (existsSync(x)) return x; throw new Error('no chromium'); }
@@ -94,6 +98,24 @@ const ASSERT = `(() => {
   if (!/1 data store no task links to \\(CRM\\)/.test(n2) || !/1 document no task links to \\(Memo\\)/.test(n2) || !/in the file and saved back unchanged, but not drawn/.test(n2) || !/2 documents drawn/.test(n2))
     errs.push('leg6: with a data store and an unlinked document, both should be NAMED as not drawn: ' + JSON.stringify(n2));
 
+  // 7. T-1596: the document row stands clear of a flow leaving its task through the bottom (drawing only).
+  load(window.__BOTTOM__);
+  var t1 = state.nodes.filter(function(n){ return n.name === 'Write the sheet'; })[0], t2 = state.nodes.filter(function(n){ return n.name === 'Answer'; })[0];
+  var e12 = t1 && t2 && state.edges.filter(function(e){ return findNode(e.source) === t1 && findNode(e.target) === t2; })[0];
+  if (!e12) errs.push('leg7: the fixture lost its tasks or its flow');
+  else {
+    var p0 = computeEdgeGeometry(e12, t1, t2).polyline[0], d1 = dims(t1);
+    var g7 = document.querySelector('#g-data [data-data-object="R_SHEET"]');
+    if (Math.abs(p0.y - (t1.y + d1.h)) > 1.5) errs.push('leg7: NOT MEASURED: the flow no longer leaves "Write the sheet" through its bottom (' + JSON.stringify(p0) + '); rebuild the fixture');
+    else if (!g7) errs.push('leg7: the decision sheet is not drawn');
+    else {
+      var lo = Infinity, hi = -Infinity;
+      Array.from(g7.querySelectorAll('path, text')).forEach(function(x){ var bb = x.getBBox(); lo = Math.min(lo, bb.x); hi = Math.max(hi, bb.x + bb.width); });
+      info.leg7 = { flowX: p0.x, doc: [lo, hi] };
+      if (p0.x > lo - 8 && p0.x < hi + 8) errs.push('leg7: the flow at x ' + Math.round(p0.x) + ' runs through the document or its label (x ' + Math.round(lo) + '..' + Math.round(hi) + ')');
+    }
+  }
+
   load(window.__PLAIN__);
   var before = JSON.stringify(state.lanes.map(function(l){ return [l.id, l.height]; }));
   if (document.querySelectorAll('#g-data > *').length) errs.push('leg5: a map without documents drew something in the data layer');
@@ -120,7 +142,7 @@ async function main() {
     await cmd('Page.enable'); await cmd('Runtime.enable');
     await cmd('Page.navigate', { url: `${BASE}/designer.html` });
     await waitReady(cmd); await sleep(300);
-    await ev(cmd, `window.__MAP__ = ${JSON.stringify(MAP)}; window.__PLAIN__ = ${JSON.stringify(PLAIN)};`);
+    await ev(cmd, `window.__MAP__ = ${JSON.stringify(MAP)}; window.__PLAIN__ = ${JSON.stringify(PLAIN)}; window.__BOTTOM__ = ${JSON.stringify(BOTTOM)};`);
     r = await ev(cmd, ASSERT);
     if (r && r.xml) {
       const p = spawnSync('python3', ['-I', '-c', 'import sys, xml.etree.ElementTree as E; E.fromstring(sys.stdin.buffer.read())'], { input: r.xml });

@@ -17073,6 +17073,24 @@ const DATA_DOC_W = 36, DATA_DOC_H = 50, DATA_DOC_GAP = 34, DATA_DOC_SPACING = 24
 const DATA_STORE_W = 44, DATA_STORE_H = 44, DATA_STORE_RY = 6;   // the cylinder; RY is half the height of its top ellipse
 const DATA_LABEL_PX = 6.4;   // a generous width per character of an 11px label (the .node-label font), for spacing
 const DATA_LANE_MARGIN = 10;   // below the lowest label line, inside the lane
+// T-1596: the room kept on each side of a flow that meets a task's bottom edge, so no document (nor its label) stands on it.
+const DATA_PORT_CLEAR = 14;
+// T-1596: the x of every sequence flow's end on `node`'s bottom edge, from the same geometry the canvas and the DI draw
+// (computeEdgeGeometry, a pure function of the model). A flow that meets the task on another side is not listed.
+function dataBottomPorts(node, nd) {
+  const xs = [], bottom = node.y + nd.h;
+  for (const e of (state && state.edges) || []) {
+    const src = findNode(e.source), tgt = findNode(e.target);
+    if (!src || !tgt || (src !== node && tgt !== node)) continue;
+    const poly = computeEdgeGeometry(e, src, tgt).polyline || [];
+    if (poly.length < 2) continue;
+    const ends = [];
+    if (src === node) ends.push(poly[0]);
+    if (tgt === node) ends.push(poly[poly.length - 1]);
+    for (const p of ends) if (Math.abs(p.y - bottom) <= 1.5 && p.x >= node.x - 1 && p.x <= node.x + nd.w + 1) xs.push(p.x);
+  }
+  return xs;
+}
 // The labels under a document: its name wrapped, then [state]; the lines renderData draws and growLanesForDocuments makes room for.
 function dataLabelLines(d) { return [...(d.name ? wrapText(d.name, DATA_LABEL_CH) : []), ...(d.state ? ['[' + d.state + ']'] : [])]; }
 function dataLayout(s) {
@@ -17125,6 +17143,18 @@ function dataLayout(s) {
     const slotW = d => Math.max(d.w, ...dataLabelLines(d).map(t => t.length * DATA_LABEL_PX));
     const nd = dims(node), total = ds.reduce((a, d) => a + slotW(d), 0) + (ds.length - 1) * DATA_DOC_SPACING;
     let x = node.x + nd.w / 2 - total / 2;
+    // T-1596: a flow that leaves or enters the task through its BOTTOM runs straight down through the row of documents
+    // centred there (the ontology agent's map: "Write the decision sheet" -> the operator's step, through the "decision
+    // sheet" page and its label). Move the row sideways, clear of every such port, to whichever side moves it less.
+    // Drawing only: a document's position is never saved (T-1369), and the flows keep their routes.
+    const ports = dataBottomPorts(node, nd);
+    if (ports.length) {
+      const lo = Math.min(...ports) - DATA_PORT_CLEAR, hi = Math.max(...ports) + DATA_PORT_CLEAR;
+      if (x < hi && x + total > lo) {
+        const right = hi - x, left = x + total - lo;
+        x = right <= left ? hi : lo - total;
+      }
+    }
     for (const doc of ds) {
       const sw = slotW(doc);
       Object.assign(doc, { x: x + (sw - doc.w) / 2, y: node.y + nd.h + DATA_DOC_GAP, anchor: node, placed: 'rule' });

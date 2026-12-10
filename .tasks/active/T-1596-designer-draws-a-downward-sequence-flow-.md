@@ -1,13 +1,21 @@
 ---
 id: T-1596
-name: "Designer draws a downward sequence flow through the document drawn under its step"
+name: "Designer draws a downward sequence flow through the document drawn under its
+  step"
 description: >
-  Seen in T-1589 (AEF-ontology-agent's glossary-term-ratification map, 3360e5d, exported by designer 0.55.0-be.2: build/T-1589/map-3360e5d.png): the flow from 'Write the decision sheet and hand it to the operator' down to the operator's 'Answer with a letter per term' leaves the step's bottom and runs through the 'decision sheet' data object drawn under that step (designer 0.37.0 draws documents under the step) and through its label. Route such a flow clear of the step's documents, or place the documents clear of the step's outgoing flows; add a leg to the crossings harness.
+  Seen in T-1589 (AEF-ontology-agent's glossary-term-ratification map, 3360e5d, exported
+  by designer 0.55.0-be.2: build/T-1589/map-3360e5d.png): the flow from 'Write the
+  decision sheet and hand it to the operator' down to the operator's 'Answer with
+  a letter per term' leaves the step's bottom and runs through the 'decision sheet'
+  data object drawn under that step (designer 0.37.0 draws documents under the step)
+  and through its label. Route such a flow clear of the step's documents, or place
+  the documents clear of the step's outgoing flows; add a leg to the crossings harness.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T19:24:29Z
-last_update: 2026-12-10T19:24:29Z
-date_finished: null
+last_update: 2026-12-10T21:16:11Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +58,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-10T21:16:09Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 2
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=lane); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=2 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L2:keyword=export)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1596: Designer draws a downward sequence flow through the document drawn under its step
@@ -57,20 +85,29 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1589's review of AEF-ontology-agent's map (3360e5d, build/T-1589/map-3360e5d.png): the flow from "Write the decision sheet…" down to the operator's step runs through the "decision sheet" document and its label.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** dataLayout (T-1369) centres a task's documents under it, and a flow to a lower lane leaves through the task's bottom centre, so the two share one x.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Place the document row clear of every flow that meets its task's bottom edge, drawing only (a document's position is never saved; the flows keep their routes).
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** No flow through a document or its label on the ontology map or our corpus; documents with no bottom flow stay centred (leg 1); saves unchanged.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] dataLayout moves a task's document row to the nearer side clear of each flow meeting the task's bottom edge (dataBottomPorts, DATA_PORT_CLEAR); a task without such a flow keeps its documents centred
+- [ ] `_t1369-documents-cdp.mjs` leg 7 (fixture tests/fixtures/t1596/doc-over-bottom-flow.bpmn) passes, and fails on the designer before the fix (T1369_SRC)
+- [ ] The person-sees gate (tools/person-sees-gate.sh) exits 0, and the browser tier is green
+
+### Human
+- [ ] [REVIEW] The ontology map and a corpus map with documents read cleanly at three widths after the fix
+  **Steps:**
+  1. Open the screenshots listed under Visual Verification (the ontology map before and after; a corpus map with documents at 1024, 1440, 1920).
+  2. Check that no flow runs through a document or its label, that each document still reads as its step's (near the step, its association line short), and that nothing new overlaps.
+  **Expected:** the decision sheet stands beside the downward flow; other documents unchanged; no new overlap.
+  **If not:** name the screenshot and the document or flow.
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -354,3 +391,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1596-designer-draws-a-downward-sequence-flow-.md
 - **Context:** Initial task creation
+
+### 2026-12-10T21:16:08Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
