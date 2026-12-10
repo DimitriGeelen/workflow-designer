@@ -3339,6 +3339,22 @@ else
 fi
 }
 leg core "test_t1565_dogfood_gate" _leg_t1565
+_leg_t1580() {
+
+echo
+echo "== A release tag on HEAD is never a cut of the pool's bundle chain (T-1580) =="
+# Release job 207 tagged HEAD and its pool browser step then got no result: chain_cuts had cut at that tag, so the last
+# link (last cut .. HEAD) named no HEAD and every worker refused the job. chain_cuts from tools/pool/submit.sh, in a
+# throwaway repo; teeth against the submit.sh before the fix. ~2 s.
+if bash "$ROOT/tests/test_t1580_chain_cut_at_head.sh" > "$TMP/leg-_t1580.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "the pool's bundle chain can again be cut at a tag on HEAD, so its last link names no HEAD and every worker refuses the job (T-1580 — run 'bash tests/test_t1580_chain_cut_at_head.sh'; rc 2 = could not measure)"
+  show_output "$TMP/leg-_t1580.out" "test_t1580_chain_cut_at_head.sh"
+  fail=$((fail + 1))
+fi
+}
+leg core "test_t1580_chain_cut_at_head" _leg_t1580
 _leg_096() {
 
 echo

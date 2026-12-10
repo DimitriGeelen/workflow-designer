@@ -38,17 +38,22 @@ CHAIN_HARD=${CHAIN_HARD:-268435456}
 CHAIN_DIR="$ROOT/build/pool/stage/chain"; mkdir -p "$CHAIN_DIR"   # inside the stage root: ring20 copies only from there
 CHAIN_CUTS="$CHAIN_DIR/cuts.txt"
 du_range() { git rev-list --objects --disk-usage ${1:+"^$1"} "$2" 2>/dev/null || echo 0; }
+# T-1580: a tag ON HEAD is never a cut. The last link is (last cut .. HEAD); cut at HEAD it holds no commit and names no
+# HEAD, and every worker refuses the job ("the last chain link names no HEAD"). A release job tags HEAD (step 4) before its
+# pool browser run (step 5); job 207 (0.55.0-be.2, 2026-12-10) lost step 5 to this when the tail had grown past CHAIN_MAX.
+at_head() { [ "$(git rev-parse -q --verify "refs/tags/$1^{commit}" 2>/dev/null)" = "$COMMIT" ]; }
 chain_cuts() {  # the release tags the chain ends its links at, oldest first; kept stable across jobs (cuts.txt)
     local kept="" t prev="" last="" cand
     touch "$CHAIN_CUTS"
-    while read -r t; do   # keep the recorded cuts that still lead to HEAD, in order
-        [ -n "$t" ] && git merge-base --is-ancestor "refs/tags/$t" HEAD 2>/dev/null && { kept="$kept $t"; prev=$t; }
+    while read -r t; do   # keep the recorded cuts that still lead to HEAD (strictly: not at HEAD, T-1580), in order
+        [ -n "$t" ] && ! at_head "$t" && git merge-base --is-ancestor "refs/tags/$t" HEAD 2>/dev/null && { kept="$kept $t"; prev=$t; }
     done < "$CHAIN_CUTS"
     # extend: while the tail (last cut .. HEAD) is over CHAIN_MAX, cut at the newest release tag whose own link fits
     while [ "$(du_range "$prev" HEAD)" -gt "$CHAIN_MAX" ]; do
         last=""
         while read -r cand; do
             git merge-base --is-ancestor "refs/tags/$cand" HEAD 2>/dev/null || continue
+            at_head "$cand" && continue   # T-1580
             [ -n "$prev" ] && ! git merge-base --is-ancestor "refs/tags/$prev" "refs/tags/$cand" 2>/dev/null && continue
             [ "$cand" = "$prev" ] && continue
             if [ "$(du_range "$prev" "refs/tags/$cand")" -le "$CHAIN_MAX" ]; then last=$cand; else break; fi
@@ -56,6 +61,7 @@ chain_cuts() {  # the release tags the chain ends its links at, oldest first; ke
         if [ -z "$last" ]; then   # even the next tag alone is over CHAIN_MAX: take it anyway (the size check refuses if it is over the hard limit)
             last=$(git tag -l 'designer-v*' --sort=creatordate | while read -r cand; do
                 git merge-base --is-ancestor "refs/tags/$cand" HEAD 2>/dev/null || continue
+                at_head "$cand" && continue   # T-1580
                 [ -n "$prev" ] && { git merge-base --is-ancestor "refs/tags/$prev" "refs/tags/$cand" 2>/dev/null || continue; [ "$cand" = "$prev" ] && continue; }
                 echo "$cand"; break; done)
             [ -n "$last" ] || break
