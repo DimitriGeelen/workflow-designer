@@ -356,6 +356,11 @@ date_finished: null
 - **Not 832's alone to decide:** whether "parked" and "refused" are values, or whether they are `state` with terminalKind success/error, is a vocabulary question for AEF (the compile consumer) and the ontology agent (vocabulary owner, T-1593's split). Ask on the group thread with this evidence; then document the result in AUTHORING §5 and schema.md and add a validator check.
 - **Horizon:** next (waits on that answer).
 
+### 2026-12-10 — peers answered Q2 (msgs b742d8a6, 469f0226)
+- **AEF:** a vocabulary ruling for their operator, with the ontology agent; filed in AEF inception T-5696.
+- **Ontology agent's view (not a ruling):** keep terminalKind a short closed list saying whether the process ran to its end (success, error). Let `state` carry the outcome in the source's words (not-agreed, refused, parked). A "not agreed" ratification succeeded as a process. They offer to carry the ruled list in their ontology model with its source. Their first version's "parked" end was invented, and our no-invented-ends rule caught it.
+- **Waiting on:** T-5696's ruling. Then document the list in AUTHORING §5 and schema.md, and add a validator check.
+
 ### 2026-12-10T18:22:54Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1587-no-honest-non-success-end-state-every-co.md

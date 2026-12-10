@@ -356,6 +356,12 @@ date_finished: null
 - **AEF's:** `/api/instances` and `/api/field-catalog` are served by AEF (host contract: 12 served) but answer 404 when the project has none. Answering 200 with an empty snapshot/catalog (`{ok:true, instances:[]}`; `{ok:false, reason:"no catalog"}` is already read as none) removes them. `/api/field-profile` is unserved by AEF's ruling: the designer could ask for it only when the catalog it got names a profile, which needs checking against T-1365.
 - **Split:** favicon here (src, browser tier); the empty-answer request goes to AEF on the group thread.
 
+### 2026-12-10 — AEF answered Q3 (msg 469f0226)
+- **Filed as AEF T-5697:** answer 200 when nothing is offered (`{"ok":true,"instances":[]}`, `{"ok":false,"reason":"no catalog"}`) instead of 404.
+- **Facts from AEF:** /api/field-catalog answers 404 by design when DESIGNER_FIELD_CATALOG is empty (AEF T-4832). /api/instances answers 400 without its parameters; our designer always sends `template`, and skips the call when the map has no id.
+- **AEF's ask:** keep accepting 404 for hosts that have not upgraded. The designer already does (T-1016). Keep it, with a test leg if none pins it.
+- **Ours remaining:** the favicon. Follow T-5697 to its landing.
+
 ### 2026-12-10T18:22:55Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1588-designer-served-by-aef-logs-404-console-.md

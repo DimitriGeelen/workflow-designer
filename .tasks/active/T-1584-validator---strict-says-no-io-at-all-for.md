@@ -356,6 +356,11 @@ date_finished: null
 - **Proposed fix (smallest honest one):** keep the strict rule (a strict project asks for object io), but make the message true: count steps with plain io or data associations and say "N step(s) record only documents or plain io; none names its object (typeRef or aef:field)". Whether documents alone should satisfy strict is AEF's call as the strict consumer; ask on the group thread.
 - **Gate:** validator change = high-risk push (pool AND local core) plus browser tier.
 
+### 2026-12-10 — peers answered Q1 (msgs b742d8a6, 469f0226)
+- **AEF:** whether documents alone satisfy strict is a vocabulary ruling for their operator, filed in their inception T-5696.
+- **Ontology agent (fact, not a strict consumer):** a file-based process has no business object to name, so object io on every step cannot be met without inventing a typeRef. A true message says "no object io; N documents are linked", and the guide should say strict is not for document-only maps.
+- **So:** the message fix (and an AUTHORING §5 sentence) can go ahead now; whether strict should accept documents waits on T-5696.
+
 ### 2026-12-10T18:22:53Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1584-validator---strict-says-no-io-at-all-for.md
