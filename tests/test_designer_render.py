@@ -40,6 +40,7 @@ Run (exits 0 on pass, non-zero on failure):
 """
 import functools
 import http.server
+import os
 import socketserver
 import sys
 import threading
@@ -143,7 +144,9 @@ def main():
             page.on("pageerror", lambda e: failures.append(f"uncaught JS exception: {e}"))
 
             page.goto(url, wait_until="load")
-            page.wait_for_selector("svg g.node", timeout=10_000)
+            # T-1583: the suite's one readiness budget (CDP_READY_MS, T-1211), not a fixed 10 s: on a loaded pool worker
+            # the canvas took longer and the release job's render gate failed on load alone (job 208, 2026-12-10).
+            page.wait_for_selector("svg g.node", timeout=int(os.environ.get("CDP_READY_MS") or 10_000))
 
             # (1) RENDER --------------------------------------------------------
             title = page.title()
