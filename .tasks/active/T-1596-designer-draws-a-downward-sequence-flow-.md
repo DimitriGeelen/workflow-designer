@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T19:24:29Z
-last_update: 2026-12-10T21:23:18Z
+last_update: 2026-12-10T21:28:21Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -104,9 +104,15 @@ bvp_scores_proposed:
 ### Human
 - [ ] [REVIEW] The ontology map reads cleanly after the fix: the decision sheet stands beside the downward flow, and nothing else moved
   **Steps:**
-  1. Open the screenshots in .context/working/judge-evidence/T-1596/: export-before.png and export-after.png (the whole map, as Export > PNG gives it), before-/after-1024.png, -1440.png, -1920.png (the opening state at three widths) and before-/after-fit-1920.png (Fit whole diagram).
-  2. Check that in the after pictures no flow runs through a document or its label, that the decision sheet still reads as the document of "Write the decision sheet and hand it to the operator" (near it, a short dotted association), that every other document is where it was, and that nothing new overlaps or is clipped.
-  **Expected:** the decision sheet stands to the right of the flow going down to the operator; the other five documents unchanged; no new overlap; 1024 and 1440 opening states identical to before (the change is off-screen there).
+  1. Open each of these six images:
+     - `.context/working/judge-evidence/T-1596/export-before.png` (the whole map, Export > PNG, designer before the fix)
+     - `.context/working/judge-evidence/T-1596/export-after.png` (the same, after the fix)
+     - `.context/working/judge-evidence/T-1596/after-fit-1920.png` (Fit whole diagram at 1920, after)
+     - `.context/working/judge-evidence/T-1596/after-1920.png` (the opening state at 1920, after)
+     - `.context/working/judge-evidence/T-1596/after-1440.png` (the opening state at 1440, after)
+     - `.context/working/judge-evidence/T-1596/after-1024.png` (the opening state at 1024, after)
+  2. Check that in the after pictures no flow runs through a document or its label, that the decision sheet still reads as the document of "Write the decision sheet and hand it to the operator" (near it, a short dotted association), that every other document is where it was in export-before.png, and that nothing in the window overlaps or is clipped at any of the three widths.
+  **Expected:** the decision sheet stands to the right of the flow going down to the operator; the other five documents unchanged; no overlap or clipping in the window at 1024, 1440 or 1920.
   **If not:** name the screenshot and the document or flow.
 
 ### Human
