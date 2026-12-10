@@ -29,10 +29,12 @@ open(sys.argv[2], "w").write(s.replace(old, "    await new Promise(r => setTimeo
 PY
 
 out=$(cd "$ROOT" && timeout 300 node "$T573" --src "$W/slow.html" 2>&1); rc=$?
-leg $([ "$rc" = 0 ] && grep -q 'legs passed' <<<"$out"; echo $?) "1 _t573 passes against a slow-loading editor" "rc=$rc $(tail -1 <<<"$out" | cut -c1-120)"
+# T-1578: name the probe's failing check, not only its tally (a red here under load said only "7 passed, 1 failed")
+failed_lines() { grep -E '^\s*(FAIL|CANNOT RUN)' <<<"$1" | cut -c1-240 | tr '\n' ' '; }
+leg $([ "$rc" = 0 ] && grep -q 'legs passed' <<<"$out"; echo $?) "1 _t573 passes against a slow-loading editor" "rc=$rc $(tail -1 <<<"$out" | cut -c1-120) $(failed_lines "$out")"
 
 out=$(cd "$ROOT" && timeout 300 node "$T570" --src "$W/slow.html" 2>&1); rc=$?
-leg $([ "$rc" = 0 ] && grep -q 'legs passed' <<<"$out"; echo $?) "2 _t570 probe passes against a slow-loading editor" "rc=$rc $(tail -1 <<<"$out" | cut -c1-120)"
+leg $([ "$rc" = 0 ] && grep -q 'legs passed' <<<"$out"; echo $?) "2 _t570 probe passes against a slow-loading editor" "rc=$rc $(tail -1 <<<"$out" | cut -c1-120) $(failed_lines "$out")"
 
 # Control: the probe with the pre-T-1060 ready-condition (copied next to the original so its
 # relative imports and paths still resolve).
