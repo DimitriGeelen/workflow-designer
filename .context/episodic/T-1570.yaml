@@ -1,0 +1,186 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1570: Release designer 0.55.0-be.2 (T-1459, T-1556-T-1561, T-1566; dogfooded on our own maps, T-1565)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-10T19:30:59Z
+# ============================================================================
+
+task_id: T-1570
+task_name: "Release designer 0.55.0-be.2 (T-1459, T-1556-T-1561, T-1566; dogfooded on our own maps, T-1565)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-07T22:22:35Z
+completed: 2026-12-10T19:30:45Z
+duration_days: 3
+updates_count: 3
+first_commit: 2026-12-07T23:23:03+01:00
+last_commit: 2026-12-10T20:30:44+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  release notes for 0.55.0-be.2 — T-1559/T-1566 (ids and names off the lane lines), the four corpus maps the dogfood pass re-cleaned (T-1565), T-1564 and T-1569 known. release notes — T-1569 names all three maps (measured: six flow-label overlaps). release notes — T-1572 (six flow labels on lane lines; task-gate's new in this cut, from T-1459). release notes name T-1573 (four lane names cut short) under Known, filed. release notes name T-1574 (gateway constituents badge cut by the diamond edge) under Known, filed. dogfood record names the three green verdicts of T-1565's review round 7; T-1574 added to its known items. close T-1571 (AEF be.111, drift.sh merge dropped), T-1576 and T-1577 (harness waits); T-1565 agent criteria ticked (its close is the operator's: owner human). runme job 207 — cut designer 0.55.0-be.2 (bleeding edge; dogfood check passes in its preflight). bump designer to 0.55.0-be.2 (be). release designer 0.55.0-be.2 (be). job 207 retired after its step 5 (T-1580); job 208 resumes the 0.55.0-be.2 cut at the browser tier (207's steps 5-8 unchanged; preflight checks the dogfooded designer differs from the release only in APP_VERSION). dogfood record names T-1565's current green verdicts (re-judged 2026-12-10). G-015 hygiene baseline adopts T-1577's Verification line (operator's option 1, 2026-12-10): it counts a fixed list of 8 harness files, not a growing population (a false positive); T-1577 is closed, so the line cannot be rewritten. Diffed: that line is the only addition; T-102 and T-105 drop out, already clean. T-286, T-189, T-863, T-869 moved from horizon later to now (operator's answer, 2026-12-10). wire tools/_t820-axes-controls.sh (which runs _t820-rule-axes.sh) as a core leg — closing T-826 removed their last live caller and the unwired-guard ratchet turned core red in job 208; ratchet back to 97, no movement. file five findings from AEF-ontology-agent's first map (T-1584 strict io, T-1585 ERROR/W- code, T-1586 aef:io wrapper, T-1587 non-success end states, T-1588 404 console errors under AEF). file the review of AEF-ontology-agent's first map (T-1589; their file stored under build/peer-data, not committed). file T-1590 (AUTHORING section 6 vs the corpus on kind for a real process) and T-1591 (AEF's vendored examples lack source lines; exemplar not vendored), both from AEF-ontology-agent's review of our kit. T-1589's review target is version 2 (a0dd666), stored under build/peer-data; open questions (a) and (c) noted. file T-1592 (the designer keeps but does not draw a text annotation's association; AUTHORING's unknown-order note is invisible), from AEF-ontology-agent. three of four criteria ticked with evidence (notes, dogfood gate, release run with the tag on origin and GitHub); the last waits for AEF's re-pin (their T-5601). T-1589's review target is now the ontology agent's commit 3360e5d (final for today). file T-1593 (answer the ontology agent's namespace and enforcement-split questions, with the T-1589 review). last criterion ticked — AEF's public pin is 0.55.0-be.2 (CURRENT). verification lines (tag at bef40310a, notes, dogfood record)
+
+# Key outcomes
+outcomes:
+  - 'Release notes for 0.55.0-be.2 committed (T-1559/T-1566 change, the four dogfooded maps, T-1564 and T-1569 known) — docs/releases/RELEASE-NOTES-0.55.0.md, known items T-1564, T-1569, T-1572, T-1573, T-1574'
+  - 'The dogfood gate passes for 0.55.0-be.2 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.2`) — passed in job 207''s preflight and dry-run (2026-12-10, before the APP_VERSION bump); after the bump job 208''s preflight proved the same three ways (designer before the bump = the record''s sha256, the bump changed only APP_VERSION, 24/24 maps at Clean''s fixpoint)'
+  - 'The release job (tools/release-job.py be) dry-run passes and the operator''s run is done (tag on origin and GitHub) — job 207 steps 1-4 and job 208 (done rc=0, 2026-12-10 18:34Z); designer-v0.55.0-be.2 = bef40310a locally, on origin and on GitHub (`git ls-remote`, checked 18:35Z)'
+  - 'AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what moves in stored maps) and Greenfield told; AEF''s pin followed (`tools/_t1187-aef-pin-lag.sh`) — AEF re-pinned in their T-5601 (msg 7f9c8204); `tools/_t1187-aef-pin-lag.sh` on 2026-12-10 evening: "CURRENT: AEF serves designer 0.55.0-be.2, 832''s latest release"'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'file five findings from AEF-ontology-agent''s first map (T-1584 strict io, T-1585 ERROR/W- code, T-1586 aef:io wrapper, T-1587 non-success end states, T-1588 404 console errors under AEF)'
+    source: git-mined
+  - description: 'G-015 hygiene baseline adopts T-1577''s Verification line (operator''s option 1, 2026-12-10): it counts a fixed list of 8 harness files, not a growing population (a false positive); T-1577 is closed, so the line cannot be rewritten. Diffed: that line is the only addition; T-102 and T-105 drop out, already clean'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/episodic/T-1571.yaml'
+  - '.context/episodic/T-1576.yaml'
+  - '.context/episodic/T-1577.yaml'
+  - '.context/runme/207-release-designer-0.55.0-be.2/dryrun.ok'
+  - '.context/runme/207-release-designer-0.55.0-be.2/job.sh'
+  - '.context/runme/207-release-designer-0.55.0-be.2/retired'
+  - '.context/runme/207-release-designer-0.55.0-be.2/run-20261210T063901.log'
+  - '.context/runme/207-release-designer-0.55.0-be.2/run-20261210T063901.log.pid'
+  - '.context/runme/208-resume-release-designer-0.55.0-be.2/dryrun.ok'
+  - '.context/runme/208-resume-release-designer-0.55.0-be.2/job.sh'
+  - '.context/working/feedback-stream.yaml'
+  - '.tasks/active/T-1565-dogfood-each-release-candidate-on-our-ow.md'
+  - '.tasks/active/T-1570-release-designer-0550-be2-t-1459-t-1556-.md'
+  - '.tasks/active/T-1584-validator---strict-says-no-io-at-all-for.md'
+  - '.tasks/active/T-1585-validator-prints-a-strict-finding-as-err.md'
+  - '.tasks/active/T-1586-validator-accepts-aefinput-outside-aefio.md'
+  - '.tasks/active/T-1587-no-honest-non-success-end-state-every-co.md'
+  - '.tasks/active/T-1588-designer-served-by-aef-logs-404-console-.md'
+  - '.tasks/active/T-1589-review-aef-ontology-agents-first-map-glo.md'
+  - '.tasks/active/T-1590-authoring-section-6-and-our-corpus-disag.md'
+  - '.tasks/active/T-1591-kit-finding-aefs-vendored-example-maps-c.md'
+  - '.tasks/active/T-1592-designer-does-not-draw-a-text-annotation.md'
+  - '.tasks/active/T-1593-answer-aef-ontology-agent-aef-namespace-.md'
+  - '.tasks/active/T-189-iw-9-v11-mapping-standard-delta--collaps.md'
+  - '.tasks/active/T-286-edge-arrowheads-render-above-node-id-bad.md'
+  - '.tasks/active/T-863-fw-fabric-register-can-never-assign-a-su.md'
+  - '.tasks/active/T-869-s4-measure-the-success-clause-after-deli.md'
+  - '.tasks/completed/T-1571-drop-832s-merged-fw-fabric-validate-drif.md'
+  - '.tasks/completed/T-1576-eleven-cdp-harnesses-wait-a-fixed-15-s-f.md'
+  - '.tasks/completed/T-1577-nine-cdp-harnesses-measure-the-starter-m.md'
+  - 'VERSION'
+  - 'dist/MANIFEST.yaml'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/AUTHORING.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/CONFORMANCE.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/CORRECT.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/GENERATE.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/REVIEW.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/RUBRIC.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/SHA256SUMS'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/SKILL.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/calibration/SOURCE.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/calibration/clean.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/calibration/expected.json'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/calibration/planted.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/designer/SKILL.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/designer/_cdp-profile.mjs'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/designer/designer.mjs'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/exemplar.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/loop.sh'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/validate-workflow.py'
+  - 'dist/aef-authoring-kit-0.55.0-be.2/verify-findings.py'
+  - 'dist/aef-workflow-designer-0.55.0-be.2.html'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'docs/reports/dogfood/0.55.0-be.2.yaml'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/verification-hygiene-baseline.json'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-07T23:23:03'
+    action: 'T-1570: release notes for 0.55.0-be.2 — T-1559/T-1566 (ids and names off the lane lines), the four corpus maps the dogfood pass re-cleaned (T-1565), T-1564 and T-1569 known'
+  - time: '2026-12-07T23:30:09'
+    action: 'T-1570: release notes — T-1569 names all three maps (measured: six flow-label overlaps)'
+  - time: '2026-12-07T23:38:48'
+    action: 'T-1570: release notes — T-1572 (six flow labels on lane lines; task-gate''s new in this cut, from T-1459)'
+  - time: '2026-12-08T21:32:04'
+    action: 'T-1570: release notes name T-1573 (four lane names cut short) under Known, filed'
+  - time: '2026-12-08T21:44:25'
+    action: 'T-1570: release notes name T-1574 (gateway constituents badge cut by the diamond edge) under Known, filed'
+  - time: '2026-12-08T21:57:06'
+    action: 'T-1570: dogfood record names the three green verdicts of T-1565''s review round 7; T-1574 added to its known items'
+  - time: '2026-12-10T01:44:41'
+    action: 'T-1570: close T-1571 (AEF be.111, drift.sh merge dropped), T-1576 and T-1577 (harness waits); T-1565 agent criteria ticked (its close is the operator''s: owner human)'
+  - time: '2026-12-10T01:46:24'
+    action: 'T-1570: runme job 207 — cut designer 0.55.0-be.2 (bleeding edge; dogfood check passes in its preflight)'
+  - time: '2026-12-10T06:39:47'
+    action: 'T-1570: bump designer to 0.55.0-be.2 (be)'
+  - time: '2026-12-10T06:39:55'
+    action: 'T-1570: release designer 0.55.0-be.2 (be)'
+  - time: '2026-12-10T06:48:40'
+    action: 'T-1570: job 207 retired after its step 5 (T-1580); job 208 resumes the 0.55.0-be.2 cut at the browser tier (207''s steps 5-8 unchanged; preflight checks the dogfooded designer differs from the release only in APP_VERSION)'
+  - time: '2026-12-10T10:52:01'
+    action: 'T-1570: dogfood record names T-1565''s current green verdicts (re-judged 2026-12-10)'
+  - time: '2026-12-10T11:21:01'
+    action: 'T-1570: G-015 hygiene baseline adopts T-1577''s Verification line (operator''s option 1, 2026-12-10): it counts a fixed list of 8 harness files, not a growing population (a false positive); T-1577 is closed, so the line cannot be rewritten. Diffed: that line is the only addition; T-102 and T-105 drop out, already clean'
+  - time: '2026-12-10T17:14:56'
+    action: 'T-1570: T-286, T-189, T-863, T-869 moved from horizon later to now (operator''s answer, 2026-12-10)'
+  - time: '2026-12-10T18:34:57'
+    action: 'T-1570: wire tools/_t820-axes-controls.sh (which runs _t820-rule-axes.sh) as a core leg — closing T-826 removed their last live caller and the unwired-guard ratchet turned core red in job 208; ratchet back to 97, no movement'
+  - time: '2026-12-10T19:23:10'
+    action: 'T-1570: file five findings from AEF-ontology-agent''s first map (T-1584 strict io, T-1585 ERROR/W- code, T-1586 aef:io wrapper, T-1587 non-success end states, T-1588 404 console errors under AEF)'
+  - time: '2026-12-10T19:23:45'
+    action: 'T-1570: file the review of AEF-ontology-agent''s first map (T-1589; their file stored under build/peer-data, not committed)'
+  - time: '2026-12-10T19:28:27'
+    action: 'T-1570: file T-1590 (AUTHORING section 6 vs the corpus on kind for a real process) and T-1591 (AEF''s vendored examples lack source lines; exemplar not vendored), both from AEF-ontology-agent''s review of our kit'
+  - time: '2026-12-10T19:28:58'
+    action: 'T-1570: T-1589''s review target is version 2 (a0dd666), stored under build/peer-data; open questions (a) and (c) noted'
+  - time: '2026-12-10T19:34:38'
+    action: 'T-1570: file T-1592 (the designer keeps but does not draw a text annotation''s association; AUTHORING''s unknown-order note is invisible), from AEF-ontology-agent'
+  - time: '2026-12-10T19:55:15'
+    action: 'T-1570: three of four criteria ticked with evidence (notes, dogfood gate, release run with the tag on origin and GitHub); the last waits for AEF''s re-pin (their T-5601)'
+  - time: '2026-12-10T19:56:47'
+    action: 'T-1570: T-1589''s review target is now the ontology agent''s commit 3360e5d (final for today)'
+  - time: '2026-12-10T19:58:48'
+    action: 'T-1570: file T-1593 (answer the ontology agent''s namespace and enforcement-split questions, with the T-1589 review)'
+  - time: '2026-12-10T20:30:28'
+    action: 'T-1570: last criterion ticked — AEF''s public pin is 0.55.0-be.2 (CURRENT)'
+  - time: '2026-12-10T20:30:44'
+    action: 'T-1570: verification lines (tag at bef40310a, notes, dogfood record)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 25 commit(s), 4148 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [release, designer]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 4148
+  commits: 26
+  files_changed: 59
+  lines_added: 30610
+  lines_removed: 112
+  footprint_refreshed_at: '2026-12-10T19:31:08Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1570-release-designer-0550-be2-t-1459-t-1556-.md
+generated_by: context-agent-hybrid

@@ -8,13 +8,13 @@ description: >
   job by tools/release-job.py be; then AEF (consult-832) and Greenfield told, AEF's
   pin followed until it matches.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_3_run
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [release, designer]
-components: []
+components: [src/aef-workflow-designer.html, tests/run-bridge-tests.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -43,8 +43,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-07T22:22:35Z
-last_update: 2026-12-10T19:30:44Z
-date_finished:
+last_update: 2026-12-10T19:30:45Z
+date_finished: 2026-12-10T19:30:45Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -399,3 +399,25 @@ test -f docs/reports/dogfood/0.55.0-be.2.yaml
 
 ### 2026-12-07T22:23:00Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-10T19:30:45Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-684b8ee7
+- **Timestamp:** 2026-12-10T19:30:47Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 3
+
+**Per-AC findings:**
+
+- **AC#2 (Agent)** — The dogfood gate passes for 0.55.0-be.2 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.2`) — passed in job 207's preflight and dry-run (2026-12-10, before the APP_VERSION bump); after the bu
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1565-dogfood-gate.py in: The dogfood gate passes for 0.55.0-be.2 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.2`) — passed in job 207's preflight and dry-run (2026`
+- **AC#3 (Agent)** — The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub) — job 207 steps 1-4 and job 208 (done rc=0, 2026-12-10 18:34Z); designer-v0.55.0-be.2
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/release-job.py in: The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub) — job 207 steps 1-4 and job 208 (do`
+- **AC#4 (Agent)** — AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what moves in stored maps) and Greenfield told; AEF's pin followed (`tools/_t1187-aef-pin-lag.sh`) — AEF re-pinned in their T-5601
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1187-aef-pin-lag.sh in: AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what moves in stored maps) and Greenfield told; AEF's pin followed (`tools/_t118`

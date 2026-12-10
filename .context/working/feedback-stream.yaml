@@ -25471,3 +25471,21 @@ scan_id: R-b1c651be
 task_id: T-1593
 payload:
   task_file: .tasks/active/T-1593-answer-aef-ontology-agent-aef-namespace-.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T19:30:47Z'
+scan_id: R-684b8ee7
+task_id: T-1570
+payload:
+  overall: CONCERN
+  finding_count: 3
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T19:30:47Z'
+scan_id: R-684b8ee7
+task_id: T-1570
+payload:
+  task_file: .tasks/active/T-1570-release-designer-0550-be2-t-1459-t-1556-.md
