@@ -1,0 +1,79 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1599: Fix: _edge-straighten-verify reloads expecting the pristine map, but the designer restores the autosaved edit (red under load)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-10T23:06:59Z
+# ============================================================================
+
+task_id: T-1599
+task_name: "Fix: _edge-straighten-verify reloads expecting the pristine map, but the designer restores the autosaved edit (red under load)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-10T22:08:25Z
+completed: 2026-12-10T23:06:39Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-10T23:09:46+01:00
+last_commit: 2026-12-10T23:09:46+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  _edge-straighten-verify cancels and drops the designer's autosave before each reload (T-234 restores it on a reload of the same link, so under load the 'pristine' reload was the edited map); two reload-is-pristine steps; ES_RELOAD_DELAY_MS reproduces it (unfixed: 2/2 red, fixed: green)
+
+# Key outcomes
+outcomes:
+  - 'Before each reload the probe cancels the pending autosave and removes the stored one; a new step asserts the reloaded map is pristine (e_09 loops, detourY set) (freshReload + FORGET at all three reloads; steps reload-is-pristine and reload-is-pristine-2)'
+  - 'The probe passes alone, and passes with a 1 s delay before each reload (the condition that failed it); without the fix the delayed copy fails (fixed: delay 0 and 1000 both rc=0, every step green; unfixed copy with a 1 s wait: 2/2 red, undo-restores-loop {ok true, vtx 6, no detourY} = the round''s values)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: '_edge-straighten-verify cancels and drops the designer''s autosave before each reload (T-234 restores it on a reload of the same link, so under load the ''pristine'' reload was the edited map); two reload-is-pristine steps; ES_RELOAD_DELAY_MS reproduces it (unfixed: 2/2 red, fixed: green)'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1599-fix-edge-straighten-verify-reloads-expec.md'
+  - 'tools/_edge-straighten-verify-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-10T23:09:46'
+    action: 'T-1599: _edge-straighten-verify cancels and drops the designer''s autosave before each reload (T-234 restores it on a reload of the same link, so under load the ''pristine'' reload was the edited map); two reload-is-pristine steps; ES_RELOAD_DELAY_MS reproduces it (unfixed: 2/2 red, fixed: green)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 58 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 58
+  commits: 2
+  files_changed: 11
+  lines_added: 948
+  lines_removed: 31
+  footprint_refreshed_at: '2026-12-10T23:07:08Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1599-fix-edge-straighten-verify-reloads-expec.md
+generated_by: context-agent-hybrid

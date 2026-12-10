@@ -25561,3 +25561,75 @@ scan_id: R-9ecb6f79
 task_id: T-1597
 payload:
   task_file: .tasks/active/T-1597-record-the-ontology832aef-split-as-a-thi.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T23:05:36Z'
+scan_id: R-a85a318f
+task_id: T-1596
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T23:05:36Z'
+scan_id: R-a85a318f
+task_id: T-1596
+payload:
+  task_file: .tasks/active/T-1596-designer-draws-a-downward-sequence-flow-.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T23:05:52Z'
+scan_id: R-70b33ba8
+task_id: T-1595
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T23:05:52Z'
+scan_id: R-70b33ba8
+task_id: T-1595
+payload:
+  task_file: .tasks/active/T-1595-authoring-section-7-layout-same-top-left.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T23:06:27Z'
+scan_id: R-dc597dcf
+task_id: T-1598
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T23:06:27Z'
+scan_id: R-dc597dcf
+task_id: T-1598
+payload:
+  task_file: .tasks/active/T-1598-fix-t631-tier-0-tooth-pipes-its-captured.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T23:06:49Z'
+scan_id: R-97493bdb
+task_id: T-1599
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T23:06:49Z'
+scan_id: R-97493bdb
+task_id: T-1599
+payload:
+  task_file: .tasks/active/T-1599-fix-edge-straighten-verify-reloads-expec.md

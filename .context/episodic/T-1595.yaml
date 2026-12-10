@@ -1,0 +1,83 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1595: AUTHORING section 7 layout (same top-left y for events, gateways, tasks) trips the designer's Clean-layout nudge
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-10T23:06:01Z
+# ============================================================================
+
+task_id: T-1595
+task_name: "AUTHORING section 7 layout (same top-left y for events, gateways, tasks) trips the designer's Clean-layout nudge"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-10T19:24:28Z
+completed: 2026-12-10T23:05:48Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-10T22:25:50+01:00
+last_commit: 2026-12-10T22:25:50+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  the exemplar and AUTHORING section 7 line rows up on their centres (events +14, gateways +8): the guide's own exemplar was offered Clean layout (mapMessiness 11 -> 0); browser leg _t1595-clean-offer (old exemplar: OFFERED); 0.55.0 notes for T-1595 and T-1596
+
+# Key outcomes
+outcomes:
+  - 'Measured: mapMessiness and the Clean offer on the kit''s exemplar before the change (number recorded) (exemplar: 11, offer at 3, nudge shown; the ontology map 3360e5d: 12)'
+  - 'AUTHORING section 7 says rows align on their centres, with each node type''s size, and the exemplar follows it (validates clean, --strict included) (events +14, gateways +8: 5 positions; VALID no findings, --strict too; kit test 24/24)'
+  - 'The exemplar opens in the designer with no Clean-layout offer (mapMessiness below the threshold), pinned by a test leg (0 after; browser leg `_t1595-clean-offer`, tools/_t1595-clean-offer-cdp.mjs; the old exemplar is OFFERED, 11)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1595-authoring-section-7-layout-same-top-left.md'
+  - 'docs/authoring-kit/AUTHORING.md'
+  - 'docs/authoring-kit/exemplar.bpmn'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1595-clean-offer-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-10T22:25:50'
+    action: 'T-1595: the exemplar and AUTHORING section 7 line rows up on their centres (events +14, gateways +8): the guide''s own exemplar was offered Clean layout (mapMessiness 11 -> 0); browser leg _t1595-clean-offer (old exemplar: OFFERED); 0.55.0 notes for T-1595 and T-1596'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 221 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 221
+  commits: 2
+  files_changed: 15
+  lines_added: 670
+  lines_removed: 42
+  footprint_refreshed_at: '2026-12-10T23:07:08Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1595-authoring-section-7-layout-same-top-left.md
+generated_by: context-agent-hybrid

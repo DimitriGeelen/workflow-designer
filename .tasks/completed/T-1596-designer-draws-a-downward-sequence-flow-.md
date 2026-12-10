@@ -11,13 +11,13 @@ description: >
   and through its label. Route such a flow clear of the step's documents, or place
   the documents clear of the step's outgoing flows; add a leg to the crossings harness.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [src/aef-workflow-designer.html, tools/_t1565-dogfood-shots.mjs]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -46,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T19:24:29Z
-last_update: 2026-12-10T23:05:23Z
-date_finished:
+last_update: 2026-12-10T23:05:26Z
+date_finished: 2026-12-10T23:05:26Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -419,3 +419,23 @@ decision sheet stands right of the downward flow, its label clear; the other fiv
 ### 2026-12-10T21:16:08Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-10T23:05:26Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-a85a318f
+- **Timestamp:** 2026-12-10T23:05:36Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#2 (Agent)** — `_t1369-documents-cdp.mjs` leg 7 (fixture tests/fixtures/t1596/doc-over-bottom-flow.bpmn) passes, and fails on the designer before the fix (T1369_SRC) (before: "the flow at x 315 runs through the docu
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tests/fixtures/t1596/doc-over-bottom-flow.bpmn in: `_t1369-documents-cdp.mjs` leg 7 (fixture tests/fixtures/t1596/doc-over-bottom-flow.bpmn) passes, and fails on the designer before the fix (T1369_SRC)`
+- **AC#3 (Agent)** — The person-sees gate (tools/person-sees-gate.sh) exits 0, and the browser tier is green (person-sees exit 0, 349 s; round at 8f7a20767: browser and core green, pool and local)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/person-sees-gate.sh in: The person-sees gate (tools/person-sees-gate.sh) exits 0, and the browser tier is green (person-sees exit 0, 349 s; round at 8f7a20767: browser and co`

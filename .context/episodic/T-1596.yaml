@@ -1,0 +1,130 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1596: Designer draws a downward sequence flow through the document drawn under its step
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-10T23:05:46Z
+# ============================================================================
+
+task_id: T-1596
+task_name: "Designer draws a downward sequence flow through the document drawn under its step"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-10T19:24:29Z
+completed: 2026-12-10T23:05:26Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-10T22:16:11+01:00
+last_commit: 2026-12-11T00:05:23+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  a task's documents stand clear of a flow that meets its bottom edge (nearer side; drawing only, saves unchanged); _t1369 leg 7 with a fixture shaped like the ontology map, red on the previous designer. person-sees gate green; screenshots before/after at three widths and the export; review criterion restated to what exists (no corpus map has documents); _t1565 shots take T1565_SRC / T1565_MAPDIR. reviewer verdict. reviewer verdict (codex seat codex, recorded by the runtime). reviewer verdict (antigravity seat antigravity, recorded by the runtime). review criterion cites each image by full path (the seats received none: a directory with bare names is not carried by the evidence copier). reviewer verdict V-20261210-97cbf21e (green, criterion 1, screenshots cited by full path) applied. gates green at 8f7a20767
+
+# Key outcomes
+outcomes:
+  - 'dataLayout moves a task''s document row to the nearer side clear of each flow meeting the task''s bottom edge (dataBottomPorts, DATA_PORT_CLEAR); a task without such a flow keeps its documents centred (leg 1 still green; the 6 tracked maps with documents export byte-identical SVG before and after; only the ontology map changes)'
+  - '`_t1369-documents-cdp.mjs` leg 7 (fixture tests/fixtures/t1596/doc-over-bottom-flow.bpmn) passes, and fails on the designer before the fix (T1369_SRC) (before: "the flow at x 315 runs through the document or its label (x 281..349)"; after: document at 340..408)'
+  - 'The person-sees gate (tools/person-sees-gate.sh) exits 0, and the browser tier is green (person-sees exit 0, 349 s; round at 8f7a20767: browser and core green, pool and local)'
+  - '[REVIEW] The ontology map reads cleanly after the fix: the decision sheet stands beside the downward flow, and nothing else moved'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'a task''s documents stand clear of a flow that meets its bottom edge (nearer side; drawing only, saves unchanged); _t1369 leg 7 with a fixture shaped like the ontology map, red on the previous designer'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1596/AC1-judge-t-1596-r1-1b37d9e7c3bf.md'
+  - '.context/reviews/evidence/T-1596/AC1-judge-t-1596-r1-914222383abb.md'
+  - '.context/reviews/evidence/T-1596/AC1-judge-t-1596-r1-cbba77416376.md'
+  - '.context/reviews/evidence/T-1596/AC1-judge-t-1596-r1-dc68b9973af6.md'
+  - '.context/reviews/evidence/T-1596/after-1024-0_0_1024_900-crop.png'
+  - '.context/reviews/evidence/T-1596/after-1024-judge-t-1596-r1-1b37d9e7c3bf.png'
+  - '.context/reviews/evidence/T-1596/after-1024-judge-t-1596-r1-dc68b9973af6.png'
+  - '.context/reviews/evidence/T-1596/after-1440-0_0_1440_900-crop.png'
+  - '.context/reviews/evidence/T-1596/after-1440-judge-t-1596-r1-1b37d9e7c3bf.png'
+  - '.context/reviews/evidence/T-1596/after-1440-judge-t-1596-r1-dc68b9973af6.png'
+  - '.context/reviews/evidence/T-1596/after-1920-0_0_1920_900-crop.png'
+  - '.context/reviews/evidence/T-1596/after-1920-judge-t-1596-r1-dc68b9973af6.png'
+  - '.context/reviews/evidence/T-1596/after-fit-1920-962_235_109_130-crop.png'
+  - '.context/reviews/evidence/T-1596/after-fit-1920-970_195_120_215-crop.png'
+  - '.context/reviews/evidence/T-1596/after-fit-1920-judge-t-1596-r1-1b37d9e7c3bf.png'
+  - '.context/reviews/evidence/T-1596/after-fit-1920-judge-t-1596-r1-dc68b9973af6.png'
+  - '.context/reviews/evidence/T-1596/before-fit-1920-judge-t-1596-r1-1b37d9e7c3bf.png'
+  - '.context/reviews/evidence/T-1596/export-after-1361_184_196_236-crop.png'
+  - '.context/reviews/evidence/T-1596/export-after-judge-t-1596-r1-1b37d9e7c3bf.png'
+  - '.context/reviews/evidence/T-1596/export-after-judge-t-1596-r1-dc68b9973af6.png'
+  - '.context/reviews/evidence/T-1596/export-before-1361_184_196_236-crop.png'
+  - '.context/reviews/evidence/T-1596/export-before-judge-t-1596-r1-1b37d9e7c3bf.png'
+  - '.context/reviews/evidence/T-1596/export-before-judge-t-1596-r1-dc68b9973af6.png'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1596-designer-draws-a-downward-sequence-flow-.md'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/fixtures/t1596/doc-over-bottom-flow.bpmn'
+  - 'tools/_t1369-documents-cdp.mjs'
+  - 'tools/_t1565-dogfood-shots.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-10T22:16:11'
+    action: 'T-1596: a task''s documents stand clear of a flow that meets its bottom edge (nearer side; drawing only, saves unchanged); _t1369 leg 7 with a fixture shaped like the ontology map, red on the previous designer'
+  - time: '2026-12-10T22:23:18'
+    action: 'T-1596: person-sees gate green; screenshots before/after at three widths and the export; review criterion restated to what exists (no corpus map has documents); _t1565 shots take T1565_SRC / T1565_MAPDIR'
+  - time: '2026-12-10T22:24:27'
+    action: 'T-1596: reviewer verdict'
+  - time: '2026-12-10T22:25:27'
+    action: 'T-1596: reviewer verdict (codex seat codex, recorded by the runtime)'
+  - time: '2026-12-10T22:27:34'
+    action: 'T-1596: reviewer verdict (antigravity seat antigravity, recorded by the runtime)'
+  - time: '2026-12-10T22:28:21'
+    action: 'T-1596: review criterion cites each image by full path (the seats received none: a directory with bare names is not carried by the evidence copier)'
+  - time: '2026-12-10T22:29:38'
+    action: 'T-1596: reviewer verdict'
+  - time: '2026-12-10T22:42:52'
+    action: 'T-1596: reviewer verdict V-20261210-97cbf21e (green, criterion 1, screenshots cited by full path) applied'
+  - time: '2026-12-11T00:05:23'
+    action: 'T-1596: gates green at 8f7a20767'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 9 commit(s), 220 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 220
+  commits: 10
+  files_changed: 44
+  lines_added: 925
+  lines_removed: 55
+  footprint_refreshed_at: '2026-12-10T23:07:08Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1596-designer-draws-a-downward-sequence-flow-.md
+generated_by: context-agent-hybrid
