@@ -1,12 +1,12 @@
 {
  "_note": "G-015 carrier baseline (T-408). Grandfathered population awaiting the operator's leg-1 ruling. A carrier NOT listed here fails the ratchet. Never hand-edit to add entries.",
  "_generated_against": {
-  "task_files": 1040,
-  "files_with_verification_block": 1040,
-  "executable_lines": 4518,
-  "serve-root-diff": 76,
+  "task_files": 1581,
+  "files_with_verification_block": 1581,
+  "executable_lines": 6947,
+  "serve-root-diff": 74,
   "hardcoded-port": 11,
-  "population-pinned": 17
+  "population-pinned": 18
  },
  "carriers": {
   "T-041-render-inception-review-and-run-operator.md": {
@@ -129,17 +129,7 @@
     "serve-root-diff"
    ]
   },
-  "T-102-mapmessiness-false-positive-branch-stack.md": {
-   "6ec7dc88e86dfbd7": [
-    "serve-root-diff"
-   ]
-  },
   "T-104-density-and-branch-pitch-view-settings-a.md": {
-   "6ec7dc88e86dfbd7": [
-    "serve-root-diff"
-   ]
-  },
-  "T-105-baked-verification-gate-gateway-label-collision.md": {
    "6ec7dc88e86dfbd7": [
     "serve-root-diff"
    ]
@@ -327,6 +317,11 @@
     "serve-root-diff"
    ]
   },
+  "T-1577-nine-cdp-harnesses-measure-the-starter-m.md": {
+   "1759fe28d8be07fa": [
+    "population-pinned"
+   ]
+  },
   "T-158-remove-the-bare-v1-contract-version-badg.md": {
    "6ec7dc88e86dfbd7": [
     "serve-root-diff"
@@ -425,10 +420,10 @@
    ]
   },
   "T-276-execute-framework-re-vendor-to-v16763--p.md": {
-   "7f494b73205002d1": [
+   "54d26175a3c25d49": [
     "hardcoded-port"
    ],
-   "54d26175a3c25d49": [
+   "7f494b73205002d1": [
     "hardcoded-port"
    ]
   },
