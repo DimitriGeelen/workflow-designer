@@ -25363,3 +25363,21 @@ scan_id: R-83e30c20
 task_id: T-1571
 payload:
   task_file: .tasks/active/T-1571-drop-832s-merged-fw-fabric-validate-drif.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T05:59:28Z'
+scan_id: R-1702a83f
+task_id: T-1581
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T05:59:28Z'
+scan_id: R-1702a83f
+task_id: T-1581
+payload:
+  task_file: .tasks/active/T-1581-readme-refresh-with-screenshots-of-our-o.md
