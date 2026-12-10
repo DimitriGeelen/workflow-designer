@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- T-1594 fixture (made up): hand-written ids on a map that carries uids. agt_start_begin, agt_1_choose and
+     agt_end_notagreed fit the designer's pattern for their lane (abbr agt) and must survive a save; my_review does not
+     fit and is renamed from its name (agt_2_review); agt_1_answer sits in the hum lane, so its abbr does not fit and it
+     is renamed (hum_1_reply). -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:aef="http://anchorpoint.framework/aef/extensions"
+                  id="Definitions_t1594" targetNamespace="https://aef.anchorpoint.dev/workflows">
+  <bpmn:process id="Process_t1594" isExecutable="false">
+    <bpmn:extensionElements>
+      <aef:workflowMeta id="t1594-fitting-ids" version="1" schemaVersion="2"/>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LaneSet_t1594">
+      <bpmn:lane id="agent" name="Agent">
+        <bpmn:extensionElements><aef:laneMeta abbr="agt" authority="initiative" height="200"/></bpmn:extensionElements>
+        <bpmn:flowNodeRef>agt_start_begin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>agt_1_choose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>my_review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>agt_end_notagreed</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="human" name="Operator">
+        <bpmn:extensionElements><aef:laneMeta abbr="hum" authority="sovereignty" height="160"/></bpmn:extensionElements>
+        <bpmn:flowNodeRef>agt_1_answer</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="agt_start_begin" name="a term is to be proposed">
+      <bpmn:extensionElements><aef:uid value="begin"/><aef:position x="120.0" y="134.0"/></bpmn:extensionElements>
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="agt_1_choose" name="Pick the terms">
+      <bpmn:extensionElements><aef:uid value="choose"/><aef:position x="240.0" y="120.0"/></bpmn:extensionElements>
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="agt_1_answer" name="Reply with a letter">
+      <bpmn:extensionElements><aef:uid value="answer"/><aef:position x="400.0" y="320.0"/></bpmn:extensionElements>
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="my_review" name="Review the answer">
+      <bpmn:extensionElements><aef:uid value="review"/><aef:position x="560.0" y="120.0"/></bpmn:extensionElements>
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="agt_end_notagreed" name="the term is not agreed">
+      <bpmn:extensionElements><aef:uid value="not-agreed"/><aef:position x="720.0" y="134.0"/></bpmn:extensionElements>
+      <bpmn:incoming>f4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="agt_start_begin" targetRef="agt_1_choose"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="agt_1_choose" targetRef="agt_1_answer"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="agt_1_answer" targetRef="my_review"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="my_review" targetRef="agt_end_notagreed"/>
+  </bpmn:process>
+</bpmn:definitions>

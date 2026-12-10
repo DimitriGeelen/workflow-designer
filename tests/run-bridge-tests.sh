@@ -1854,6 +1854,20 @@ fi
 }
 leg browser "_t1595-clean-offer" _leg_t1595
 
+_leg_t1594() {
+# ── T-1594: a hand-written node id that fits the designer's pattern for its lane survives a save ──
+# The ontology agent's map lost every id on its first save (agt_end_notagreed -> agt_end_the). Saves a made-up map with
+# three fitting ids, one that does not fit and one with another lane's abbr, through tools/designer.mjs roundtrip.
+if python3 "$ROOT/tests/test_t1594_fitting_ids.py" > "$TMP/leg-_t1594.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "a hand-written node id that fits the designer's pattern for its lane no longer survives a save, or a non-fitting one is no longer renamed (run 'python3 tests/test_t1594_fitting_ids.py'; T-1594)"
+  show_output "$TMP/leg-_t1594.out" "test_t1594_fitting_ids.py"
+  fail=$((fail + 1))
+fi
+}
+leg browser "_t1594-fitting-ids" _leg_t1594
+
 _leg_225() {
 
 # ── T-1381: data stores are drawn as cylinders by T-1369's rule, under the task that writes them, and their lane grows ──

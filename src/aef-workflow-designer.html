@@ -2578,6 +2578,21 @@ function stepWordOf(node) {
 }
 function isStepNumbered(node) { return stepWordOf(node) === null; }
 
+// T-1594 (operator's option 1, 2026-12-11): the slug of a file id that already fits the designer's own pattern for the
+// node's lane, `<lane abbr>_<n>_<slug>` for an activity or `<lane abbr>_<kind word>_<slug>[_k]` for an event or gateway
+// (computeDisplayId below), else null and the slug is derived from the name as before. A slug never contains `_`.
+function slugOfFittingId(id, lane, type) {
+  if (!id || !lane || !lane.abbr) return null;
+  const m = /^([^_]+)_([^_]+)_([a-z0-9][a-z0-9-]{0,23})(?:_\d+)?$/.exec(id);
+  if (!m || m[1] !== lane.abbr) return null;
+  const word = STEP_WORD[type];
+  if (word ? m[2] !== word : !/^\d+$/.test(m[2])) return null;
+  // A slug of digits only is what designers before the LEADING_TASK_ID skip wrote for a name that starts with a task id
+  // ("T-2204 filing gate" -> fw_1_2204): that is the old defect, not an author's choice, so the name decides again.
+  if (/^\d+$/.test(m[3])) return null;
+  return m[3];
+}
+
 // Compute a node's displayId from its slug, lane, and spatial position.
 // An activity is `<abbr>_<n>_<slug>`, n = 1-based rank by x among the ACTIVITIES of its lane.
 // An event or gateway is `<abbr>_<word>_<slug>`; a second one in the lane with the same word and slug
@@ -18757,7 +18772,10 @@ function parseBpmnXml(text) {
         });
 
       // Derive slug from name if not encoded (T-1218: an unnamed start/end event reads its carried slug, else its id)
-      const slug = unnamedEvent ? (aef.slug || deriveSlug(displayId)) : deriveSlug(name);
+      // T-1594: a named node whose file id already follows the designer's pattern for its own lane keeps that id's slug,
+      // so a hand-written id survives a save (the ontology agent's agt_end_notagreed became agt_end_the).
+      const slug = unnamedEvent ? (aef.slug || deriveSlug(displayId))
+        : (slugOfFittingId(displayId, lanes.find(l => l.id === laneId), type) || deriveSlug(name));
       if (tag === 'startEvent' || tag === 'endEvent') delete aef.slug;
       const aefKept = nodeAefKeptXml(el);   // T-1268
       const originalId = readOriginalId(el, !!(uidEl && uidEl.getAttribute('value')));   // T-1261

@@ -1,13 +1,23 @@
 ---
 id: T-1594
-name: "Designer rewrites a hand-written map's BPMN ids on save (first word of the name); AUTHORING does not say so"
+name: "Designer rewrites a hand-written map's BPMN ids on save (first word of the
+  name); AUTHORING does not say so"
 description: >
-  AEF-ontology-agent observation 8 (msg d6c4eb4e; T-1589). Round trip of their glossary-term-ratification map (3360e5d) in designer 0.55.0-be.2 (tools/designer.mjs roundtrip, build/T-1589/roundtrip.json): every node id is rewritten to <lane abbr>_<n>_<first word of the name> (agt_7_sheet -> agt_7_write, agt_end_notagreed -> agt_end_the, agt_link_model -> agt_link_handoff); uids kept. By design (displayId is derived, never stored, schema.md 1.1), but AUTHORING section 2 asks for ids that name what they are, and the designer replaces them with a word that may name nothing ('the'). Decide: keep the file's id (or its slug) on import when it fits the displayId shape, or say in AUTHORING that ids are the designer's and only the uid is identity.
+  AEF-ontology-agent observation 8 (msg d6c4eb4e; T-1589). Round trip of their glossary-term-ratification
+  map (3360e5d) in designer 0.55.0-be.2 (tools/designer.mjs roundtrip, build/T-1589/roundtrip.json):
+  every node id is rewritten to <lane abbr>_<n>_<first word of the name> (agt_7_sheet
+  -> agt_7_write, agt_end_notagreed -> agt_end_the, agt_link_model -> agt_link_handoff);
+  uids kept. By design (displayId is derived, never stored, schema.md 1.1), but AUTHORING
+  section 2 asks for ids that name what they are, and the designer replaces them with
+  a word that may name nothing ('the'). Decide: keep the file's id (or its slug) on
+  import when it fits the displayId shape, or say in AUTHORING that ids are the designer's
+  and only the uid is identity.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +48,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T19:24:28Z
-last_update: 2026-12-10T19:24:28Z
-date_finished: null
+last_update: 2026-12-10T23:49:33Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +60,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-10T23:46:08Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 2
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 2
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=2 (body:lightly-promoted); F2=0 (no-signal); F4=1 (basis: task body
+      — no hypothesis, so this score has no claim to be wrong about,L1:keyword=lane);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=2 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L2:keyword=import)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1594: Designer rewrites a hand-written map's BPMN ids on save (first word of the name); AUTHORING does not say so
@@ -57,20 +87,22 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF-ontology-agent's observation 8 (msg d6c4eb4e; T-1589): a save of their map rewrote every node id (agt_end_notagreed -> agt_end_the). The operator chose (2026-12-11, AskUserQuestion) option 1: keep ids that fit the designer's own pattern.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** Import sets each named node's slug from the first word of its name (deriveSlug, src ~18760) and save writes the id as `<lane abbr>_<n|kind>_<slug>`; for a map that carries uids nothing keeps the file's id (readOriginalId returns null when a uid exists, T-1261).
 
-**Goal:** <what we are trying to achieve>
+**Goal:** On import, when a node's file id fits the pattern for its own lane (`<that lane's abbr>_<number, or the node's kind word>_<slug>[_k]`), take the slug from the id; any other id is renamed as today.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** The ontology map 3360e5d keeps all its node ids through a save; maps the designer saved itself save byte-identical as before; AUTHORING section 2 says which ids survive.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Import takes the slug from a file id that fits `<lane abbr>_<n|kind>_<slug>[_k]` for the node's own lane; ids that do not fit are derived as before (slugOfFittingId; a digits-only slug, the old LEADING_TASK_ID defect, is re-derived: it caught aef-draft-inception-readiness-v2's fw_1_2204)
+- [ ] A round trip of the ontology map 3360e5d keeps every node id it had; the byte-identity goldens and the corpus round trips are unchanged (browser tier green) (15/15 ids kept; 11/11 goldens identical; browser tier pending)
+- [x] A test leg pins both (a fitting id kept, a non-fitting id renamed, a mismatched lane abbr renamed), red on the designer before the change (tests/test_t1594_fitting_ids.py, browser leg _t1594-fitting-ids; old designer: leg 1 red)
+- [x] AUTHORING section 2 says ids that follow the pattern survive a save, and any other id is the designer's to rename
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +289,8 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t1594_fitting_ids.py > /tmp/.t1594.out 2>&1 && grep -q "all legs passed" /tmp/.t1594.out
+grep -q "function slugOfFittingId" src/aef-workflow-designer.html
 
 ## RCA
 
@@ -354,3 +388,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1594-designer-rewrites-a-hand-written-maps-bp.md
 - **Context:** Initial task creation
+
+### 2026-12-10T23:46:06Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

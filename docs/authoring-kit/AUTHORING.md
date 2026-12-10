@@ -125,6 +125,11 @@ Copy its shape.
   places) keep that name verbatim on both and get distinct keys. Where the source gives
   distinguishing lane or context, cite it in a qualifier note on each; where it gives none, add
   nothing. Never rename either step to make the names unique.
+- **Which BPMN ids survive the designer.** The designer writes a node's id as `<lane abbr>_<n>_<slug>` for an activity
+  (n counts the lane's activities left to right) and `<lane abbr>_<kind>_<slug>` for an event or gateway (`start`,
+  `end`, `gw`, `link`, …). An id you write in that pattern for the node's own lane keeps its slug through a save
+  (`agt_end_notagreed` stays); any other id is renamed from the first word of the name. Ids are presentation: the
+  `aef:uid` is the identity, and it is never rewritten.
 - Plain `<task>` is accepted, as are `userTask`, `serviceTask` and `scriptTask`.
 
 ## 3. What a lane is, and which authority it gets

@@ -159,6 +159,12 @@ Found by AEF-ontology-agent's first map (their T-106; 832's review T-1589).
   (`terminalKind="success" state="not-agreed"`). A value outside the list is a new warning in both forms,
   `W-TERMINAL-KIND` (YAML) and `W-XML-TERMINAL-KIND` (XML). None of our 478 tracked maps fires it. AUTHORING section 5
   and schema.md say so. Guard: leg 22, fixtures `tests/fixtures/warn/W-TERMINAL-KIND.yaml` and `W-XML-TERMINAL-KIND.bpmn`.
+- **A hand-written id that fits survives a save (T-1594; your choice, option 1).** The designer wrote every node id
+  from the first word of its name, so the ontology agent's map lost all its ids on the first save (`agt_end_notagreed`
+  became `agt_end_the`). An id that already follows the designer's pattern for its own lane now keeps its slug; any
+  other id is renamed as before. A slug of digits only (an older designer's way of writing a name that starts with a
+  task id) is still re-derived. What changes in stored maps: a map with such ids keeps them on its next save; maps the
+  designer saved itself save as before (the 11 byte-identity goldens unchanged). Guard: browser leg `_t1594-fitting-ids`.
 - **No `/favicon.ico` request (T-1588).** The page carries an inline empty icon, so a host no longer logs a 404 for
   it. The designer still reads a 404 from `/api/instances` or `/api/field-catalog` as "not offered"; AEF T-5697 will
   answer those without a 404.
