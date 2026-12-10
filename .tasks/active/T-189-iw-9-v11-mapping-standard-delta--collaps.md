@@ -10,7 +10,7 @@ description: >
 status: started-work
 workflow_type: build
 owner: human
-horizon: later
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -19,7 +19,7 @@ related_tasks: []
 #                                 # (check-arc-id) blocks save under agent control if it doesn't resolve.
 #                                 # Empty/missing → unassigned (allowed). See CLAUDE.md §Task System.
 created: 2026-07-11T16:56:45Z
-last_update: '2026-09-26T09:06:19Z'
+last_update: 2026-12-10T16:14:47Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -375,6 +375,9 @@ is instrumented; the ruling is yours.**
 ### 2026-07-11T21:38:37Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: later → now (auto-sync)
+
+### 2026-12-10T16:14:47Z — status-update [task-update-agent]
+- **Change:** horizon: later → now
 
 ## Reviewer Verdict (v1.5)
 

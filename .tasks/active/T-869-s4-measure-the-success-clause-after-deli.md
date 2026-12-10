@@ -16,7 +16,7 @@ description: >
 status: captured
 workflow_type: build
 owner: agent
-horizon: later
+horizon: now
 tags: [arc:hypothesis-first-inceptions, bvp, hypothesis]
 components:
   - .agentic-framework/lib/bvp.sh
@@ -34,7 +34,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-09-26T12:23:10Z
-last_update: '2026-09-26T12:23:30Z'
+last_update: 2026-12-10T16:14:47Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -339,3 +339,6 @@ confirmed_at: '2026-09-26T12:23:49Z'
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-869-s4-measure-the-success-clause-after-deli.md
 - **Context:** Initial task creation
+
+### 2026-12-10T16:14:47Z — status-update [task-update-agent]
+- **Change:** horizon: later → now

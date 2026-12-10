@@ -9,7 +9,7 @@ status: started-work
 workflow_type: build
 current_node: frw_3_run
 owner: human
-horizon: later
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -18,7 +18,7 @@ related_tasks: []
 #                                 # (check-arc-id) blocks save under agent control if it doesn't resolve.
 #                                 # Empty/missing → unassigned (allowed). See CLAUDE.md §Task System.
 created: 2026-07-28T17:29:48Z
-last_update: '2026-09-26T09:06:20Z'
+last_update: 2026-12-10T16:14:47Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -295,6 +295,9 @@ PATH="$HOME/.nvm/versions/node/v22.22.1/bin:$PATH" bash tests/run-bridge-tests.s
 
 ### 2026-07-28T17:48:43Z — status-update [task-update-agent]
 - **Change:** owner: agent → human
+
+### 2026-12-10T16:14:47Z — status-update [task-update-agent]
+- **Change:** horizon: later → now
 
 ## Reviewer Verdict (v1.5)
 
