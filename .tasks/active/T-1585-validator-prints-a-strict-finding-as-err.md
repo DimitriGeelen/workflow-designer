@@ -95,8 +95,8 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] A finding raised by --strict ends its message with "(a warning, raised to ERROR by --strict)" and carries "strict_raised": true in --json; findings not raised are unchanged (no key, same message)
-- [ ] tests/test_t1377_general_map_checks.py has a leg pinning both, through the CLI
+- [x] A finding raised by --strict ends its message with "(a warning, raised to ERROR by --strict)" and carries "strict_raised": true in --json; findings not raised are unchanged (no key, same message)
+- [x] tests/test_t1377_general_map_checks.py has a leg pinning both, through the CLI (leg 20)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -283,6 +283,7 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t1377_general_map_checks.py > /tmp/.t1585.out 2>&1 && grep -q "^PASS  20 " /tmp/.t1585.out
 
 ## RCA
 

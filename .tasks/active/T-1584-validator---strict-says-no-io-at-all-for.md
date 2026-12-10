@@ -102,9 +102,9 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] Under --strict, a map whose steps link documents (data associations) or carry plain io gets W-XML-IO-MISSING on <process> with a message saying no object io and how many steps record documents or plain io; a map with nothing keeps the "no io at all" message
-- [ ] tests/test_t1377_general_map_checks.py has a leg for each message (a fixture with documents only, and the existing bare fixture)
-- [ ] AUTHORING section 5's strict row says strict asks for object io and is not for document-only maps; the kit test still passes
+- [x] Under --strict, a map whose steps link documents (data associations) or carry plain io gets W-XML-IO-MISSING on <process> with a message saying no object io and how many steps record documents or plain io; a map with nothing keeps the "no io at all" message (the ontology map 3360e5d: "11 step(s) and no object io (typeRef or aef:field): 8 of them link documents or carry plain io …")
+- [x] tests/test_t1377_general_map_checks.py has a leg for each message (a fixture with documents only, and the existing bare fixture) (leg 19: bare, documents and plain io, derived in the test from t1377/strict-no-io.bpmn)
+- [x] AUTHORING section 5's strict row says strict asks for object io and is not for document-only maps; the kit test still passes (T-974 24/24)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -291,6 +291,8 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t1377_general_map_checks.py > /tmp/.t1584.out 2>&1 && grep -q "^PASS  19 " /tmp/.t1584.out
+grep -q "strict is not for a map whose source names documents but no business object\|Strict is not for a map whose source names documents but no business object" docs/authoring-kit/AUTHORING.md
 
 ## RCA
 

@@ -96,8 +96,8 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] Repro recorded: validator result and designer round trip for a step with an unwrapped aef:input (shown, kept, or lost)
-- [ ] The validator reports unwrapped io with a finding naming the aef:io wrapper, with a test leg (positive and a wrapped control)
+- [x] Repro recorded: validator result and designer round trip for a step with an unwrapped aef:input (shown, kept, or lost) (Updates, triage: kept on save, not shown or edited)
+- [x] The validator reports unwrapped io with a finding naming the aef:io wrapper, with a test leg (positive and a wrapped control) (W-XML-IO-UNWRAPPED, leg 21, fixture tests/fixtures/warn/W-XML-IO-UNWRAPPED.bpmn; 0 of 448 tracked maps fire it)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -284,6 +284,8 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t1377_general_map_checks.py > /tmp/.t1586.out 2>&1 && grep -q "^PASS  21 " /tmp/.t1586.out
+python3 tests/test_finding_anchorability.py > /tmp/.t1586a.out 2>&1 && grep -q "^OK: every XmlValidator rule is classified" /tmp/.t1586a.out
 
 ## RCA
 

@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:22:55Z
-last_update: 2026-12-10T19:43:12Z
+last_update: 2026-12-10T19:43:59Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -97,7 +97,7 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] The designer carries an inline icon (`<link rel="icon" href="data:,">`), so the browser does not request /favicon.ico
+- [x] The designer carries an inline icon (`<link rel="icon" href="data:,">`), so the browser does not request /favicon.ico (2026-12-10, served over HTTP in Chromium: the previous designer requested /favicon.ico and got 404, 4 console errors; this one makes no request, 3)
 - [ ] AEF T-5697 (200 instead of 404 when nothing is offered) is recorded here when it lands, or this task names it as open
 
 ### Human
@@ -285,6 +285,7 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q '<link rel="icon" href="data:," />' src/aef-workflow-designer.html
 
 ## RCA
 
