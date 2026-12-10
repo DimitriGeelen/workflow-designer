@@ -3355,6 +3355,22 @@ else
 fi
 }
 leg core "test_t1580_chain_cut_at_head" _leg_t1580
+_leg_t820_controls() {
+
+echo
+echo "== The T-820 rule-axes runner still tells a real rule from a bogus one (T-820 controls) =="
+# Its last live caller was T-826's Verification; T-826 closed 2026-12-10 and the unwired-guard ratchet (T-491) went
+# red: a standing guard went dark. tools/_t820-axes-controls.sh runs tools/_t820-rule-axes.sh on known-good and
+# known-bad inputs (7 controls, ~2 s), so both keep a live caller. Wired under T-1570 (the release it blocked).
+if bash "$ROOT/tools/_t820-axes-controls.sh" > "$TMP/leg-_t820-controls.out" 2>&1 && grep -q 'FAIL=0' "$TMP/leg-_t820-controls.out"; then
+  pass=$((pass + 1))
+else
+  report FAIL "the T-820 rule-axes runner no longer separates a real rule from a bogus one (run 'bash tools/_t820-axes-controls.sh')"
+  show_output "$TMP/leg-_t820-controls.out" "_t820-axes-controls.sh"
+  fail=$((fail + 1))
+fi
+}
+leg core "_t820-axes-controls" _leg_t820_controls
 _leg_096() {
 
 echo
