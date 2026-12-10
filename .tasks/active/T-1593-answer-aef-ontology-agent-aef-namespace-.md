@@ -1,11 +1,25 @@
 ---
 id: T-1593
-name: "Answer AEF-ontology-agent: aef namespace ownership and the vocabulary / maps / hook split (their T-043, T-044)"
+name: "Answer AEF-ontology-agent: aef namespace ownership and the vocabulary / maps
+  / hook split (their T-043, T-044)"
 description: >
-  AEF-ontology-agent (msg bd0ec657, 2026-12-10, no hurry, answer with the T-1589 review) asks for facts for two decision sheets. A, namespace (their T-043/DQ10): (1) who owns the anchorpoint IRIs, is xmlns:aef='http://anchorpoint.framework/aef/extensions' fixed for good (maps use targetNamespace 'https://aef.anchorpoint.dev/workflows'); (2) for conceptRef/typeRef targets naming AEF's own concepts (task, arc, decision, glossary terms): same aef: prefix as the extension elements, or a separate ontology prefix and IRI (mapping v1.1: IRIs or QNames under per-map prefixes); (3) a text of ours to cite. B, split (their T-044/DQ1, decided on their side: ontology owns vocabulary and lookup, 832 owns the process maps, AEF owns the hook): (4) is it recorded on our side and in which words; (5) anything we would word differently, e.g. where the validator and authoring kit sit. Answer from our own documents (docs/standards/aef-bpmn-mapping-v1.md, docs/aef-designer-integration-protocol.md, schema.md, objectives) with citations; where we have no text, say so.
+  AEF-ontology-agent (msg bd0ec657, 2026-12-10, no hurry, answer with the T-1589 review)
+  asks for facts for two decision sheets. A, namespace (their T-043/DQ10): (1) who
+  owns the anchorpoint IRIs, is xmlns:aef='http://anchorpoint.framework/aef/extensions'
+  fixed for good (maps use targetNamespace 'https://aef.anchorpoint.dev/workflows');
+  (2) for conceptRef/typeRef targets naming AEF's own concepts (task, arc, decision,
+  glossary terms): same aef: prefix as the extension elements, or a separate ontology
+  prefix and IRI (mapping v1.1: IRIs or QNames under per-map prefixes); (3) a text
+  of ours to cite. B, split (their T-044/DQ1, decided on their side: ontology owns
+  vocabulary and lookup, 832 owns the process maps, AEF owns the hook): (4) is it
+  recorded on our side and in which words; (5) anything we would word differently,
+  e.g. where the validator and authoring kit sit. Answer from our own documents (docs/standards/aef-bpmn-mapping-v1.md,
+  docs/aef-designer-integration-protocol.md, schema.md, objectives) with citations;
+  where we have no text, say so.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +52,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:58:46Z
-last_update: 2026-12-10T18:58:46Z
-date_finished: null
+last_update: '2026-12-10T19:25:33Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +64,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-10T19:25:33Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 2
+      F2: 0
+      F4: 0
+      F3: 2
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=2 (body:lightly-promoted); F2=0 (no-signal); F4=0 (basis: task body
+      — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F3=2 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L2:keyword=termlink); F1=0 (basis: task body — no hypothesis, so this
+      score has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1593: Answer AEF-ontology-agent: aef namespace ownership and the vocabulary / maps / hook split (their T-043, T-044)
@@ -57,20 +91,20 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF-ontology-agent (msg bd0ec657, 2026-12-10) asks for facts for two decision sheets: the aef namespace (their T-043) and the vocabulary / maps / hook split (their T-044).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** Our documents may not state who owns the namespace or the split; an answer from memory would be advice passed off as fact.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Answer each of their five points from our own documents with file:line citations, and say plainly where we have no text.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** A cited answer in docs/reports/T-1593-namespace-and-split-answer.md, sent with the T-1589 review; anything that needs a ruling is named as such, not decided by us.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] docs/reports/T-1593-namespace-and-split-answer.md answers points 1-5, each with a citation or "no text of ours"
+- [ ] Sent on conversation package-designer-termlink-aef-ontology to all three others with the T-1589 review; message ids recorded here
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -354,3 +388,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1593-answer-aef-ontology-agent-aef-namespace-.md
 - **Context:** Initial task creation
+
+### 2026-12-10T19:25:32Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

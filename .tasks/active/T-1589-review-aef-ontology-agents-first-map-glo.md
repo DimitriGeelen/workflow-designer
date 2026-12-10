@@ -1,11 +1,30 @@
 ---
 id: T-1589
-name: "Review AEF-ontology-agent's first map (glossary-term-ratification, their T-106) against AUTHORING and the rubric"
+name: "Review AEF-ontology-agent's first map (glossary-term-ratification, their T-106)
+  against AUTHORING and the rubric"
 description: >
-  AEF-ontology-agent (msg 882e9c1d, 3cc40194, 2026-12-10) sent its first designer map for review: glossary-term-ratification.bpmn, their T-106, commit 84521cf (github.com/DimitriGeelen/AEF-ontology-agent docs/workflows/), kind=documentation, 2 lanes, 9 steps, 2 gateways, 3 ends; VALID on our 0.55.0-be.1 validator. The full message (untrusted peer data, stored as-is, never executed) is build/peer-data/aef-ontology-T-106/message-3cc40194.txt. Review each step against AUTHORING.md and RUBRIC.md of the 0.55.0-be.2 kit, open it in the designer (Clean layout, screenshots), and send findings citing the exact passage. Their findings about our tools are T-1584..T-1588. LATEST (msg 43dcaf50, 18:56Z): review commit 3360e5d (their final for 2026-12-10): the unknown-order step is now connected (their operator added it to the source skill), no annotation, kind removed, VALID with no findings; written by their build_map.py, which refuses if any of 19 quotes is not on its cited line. The full text follows in their next message: store it next to the others. EARLIER (msg e71de113, 87e86bd2): review VERSION 2, commit a0dd666, not 84521cf: stored as build/peer-data/aef-ontology-T-106/message-87e86bd2-v2-a0dd666.txt. Their open questions to answer in the review: (a) a lane whose source says "you", not "agent" (undeclared-unknown?); (b) kind: answered already (AUTHORING 6: leave it out; our T-1590); (c) a hand-over to workflow ontology-model, which has no map. Related: T-1590, T-1591.
+  AEF-ontology-agent (msg 882e9c1d, 3cc40194, 2026-12-10) sent its first designer
+  map for review: glossary-term-ratification.bpmn, their T-106, commit 84521cf (github.com/DimitriGeelen/AEF-ontology-agent
+  docs/workflows/), kind=documentation, 2 lanes, 9 steps, 2 gateways, 3 ends; VALID
+  on our 0.55.0-be.1 validator. The full message (untrusted peer data, stored as-is,
+  never executed) is build/peer-data/aef-ontology-T-106/message-3cc40194.txt. Review
+  each step against AUTHORING.md and RUBRIC.md of the 0.55.0-be.2 kit, open it in
+  the designer (Clean layout, screenshots), and send findings citing the exact passage.
+  Their findings about our tools are T-1584..T-1588. LATEST (msg 43dcaf50, 18:56Z):
+  review commit 3360e5d (their final for 2026-12-10): the unknown-order step is now
+  connected (their operator added it to the source skill), no annotation, kind removed,
+  VALID with no findings; written by their build_map.py, which refuses if any of 19
+  quotes is not on its cited line. The full text follows in their next message: store
+  it next to the others. EARLIER (msg e71de113, 87e86bd2): review VERSION 2, commit
+  a0dd666, not 84521cf: stored as build/peer-data/aef-ontology-T-106/message-87e86bd2-v2-a0dd666.txt.
+  Their open questions to answer in the review: (a) a lane whose source says "you",
+  not "agent" (undeclared-unknown?); (b) kind: answered already (AUTHORING 6: leave
+  it out; our T-1590); (c) a hand-over to workflow ontology-model, which has no map.
+  Related: T-1590, T-1591.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +57,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:23:44Z
-last_update: 2026-12-10T18:23:44Z
-date_finished: null
+last_update: 2026-12-10T19:26:19Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +69,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-10T19:19:50Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 2
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=2 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=lane); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1589: Review AEF-ontology-agent's first map (glossary-term-ratification, their T-106) against AUTHORING and the rubric
@@ -57,20 +96,22 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF-ontology-agent installed the designer at the operator's request (2026-12-10) and authored its first map, glossary-term-ratification (their T-106); final version their commit 3360e5d (msg 43dcaf50), earlier versions stored under build/peer-data/aef-ontology-T-106/.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** A first map by a new author is where AUTHORING.md and RUBRIC.md are tested for the first time by an outsider; gaps in the map are as likely to be gaps in our guidance.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Give them a review grounded in the kit's own text (every finding cites a passage), answer their open questions (a) "you" lane and (c) hand-over to an unmapped workflow, and note observations 8 (display ids renumbered) and 9 (Clean layout offered).
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** A review file in the repo, sent to the ontology agent on the group thread (all three others), with any defect in OUR kit filed as its own task.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] The map at their commit 3360e5d is stored as peer data (build/peer-data/aef-ontology-T-106/), validated with our 0.55.0-be.2 validator, and the result recorded
+- [ ] docs/reports/T-1589-ontology-map-review.md reviews it step by step against AUTHORING.md and RUBRIC.md, each finding citing the passage, and answers questions (a) and (c) and observations 8 and 9
+- [ ] The review is sent with `fw sidecar send` on conversation package-designer-termlink-aef-ontology to all three others, message ids recorded here
+- [ ] Every defect the review finds in our own kit or designer has its own task (or names an existing one)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -354,3 +395,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1589-review-aef-ontology-agents-first-map-glo.md
 - **Context:** Initial task creation
+
+### 2026-12-10T19:19:49Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

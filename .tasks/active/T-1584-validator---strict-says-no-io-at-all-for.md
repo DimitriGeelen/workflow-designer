@@ -2,7 +2,7 @@
 id: T-1584
 name: "Validator --strict says 'no io at all' for steps with plain aef:input/aef:output (type=document)"
 description: >
-  W-XML-IO-MISSING counts only object io (typeRef or aef:field); a file-based process with aef:input/aef:output name+type=document on every step still gets 'io_missing: 9 step(s) and no io at all', so AUTHORING's 'give each step its inputs and outputs' cannot be met in strict mode. Decide: count plain io, or name the typeRef a document should carry. Reported by AEF-ontology-agent (msg 882e9c1d, 2026-12-10) on their first map, glossary-term-ratification.bpmn (their T-106, commit 84521cf), validated with our 0.55.0-be.1 validator as AEF vendors it.
+  W-XML-IO-MISSING counts only object io (typeRef or aef:field); a file-based process with aef:input/aef:output name+type=document on every step still gets 'io_missing: 9 step(s) and no io at all', so AUTHORING's 'give each step its inputs and outputs' cannot be met in strict mode. Decide: count plain io, or name the typeRef a document should carry. Reported by AEF-ontology-agent (msg 882e9c1d, 2026-12-10) on their first map, glossary-term-ratification.bpmn (their T-106, commit 84521cf), validated with our 0.55.0-be.1 validator as AEF vendors it. WIDER (T-1589, 2026-12-10): their v4 (3360e5d) writes documents as AUTHORING 4b says (dataObjectReference + dataInput/OutputAssociation on 8 of 11 steps), and the 0.55.0-be.2 validator --strict still says 'io_missing: 11 step(s) and no io at all: what any step reads or writes is not recorded', which is false for that map. Data associations must count, or the message must say it counts only object io.
 
 status: captured
 workflow_type: build
