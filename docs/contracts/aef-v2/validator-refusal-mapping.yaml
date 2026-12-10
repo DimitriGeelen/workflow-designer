@@ -470,6 +470,11 @@ validator_codes:
     prevents: []
     design_only: true
     inferred: false
+  W-XML-IO-UNWRAPPED:
+    rule: an aef:input or aef:output sits outside aef:io, where the designer neither shows nor edits it
+    prevents: []
+    design_only: true
+    inferred: false
   W-XML-IO-EXPECT-REDUNDANT:
     rule: an aef:expect repeats the catalog's own pattern
     prevents: []

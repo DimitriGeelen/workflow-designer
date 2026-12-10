@@ -127,6 +127,27 @@ carries the skill for working with the designer.
   - **Known:** five captions have no clear place and keep their line (T-1564: they need room in the layout).
   - **Guard:** browser leg `_t1559-ids-off-lane-lines-cdp` (L1-L5). 0.55.0-be.1 fails L1.
 
+### Waiting for the next cut (after `0.55.0-be.2`; not cut yet)
+
+Found by AEF-ontology-agent's first map (their T-106; 832's review T-1589).
+
+- **`--strict` says what a map records (T-1584).** Its map-wide `W-XML-IO-MISSING` said "no io at all: what any step
+  reads or writes is not recorded" on a map whose steps link documents. It still asks for object io (a `typeRef` or
+  `aef:field`), and now says so: "N step(s) and no object io (typeRef or aef:field): M of them link documents or carry
+  plain io …". A map with nothing keeps the old message. AUTHORING section 5 says strict is not for a map whose source
+  names documents but no business object. Whether documents alone should satisfy strict is AEF's to rule (T-5696).
+  - **Guard:** `test_t1377_general_map_checks`, leg 19.
+- **A warning `--strict` raised says so (T-1585).** The line ends with "(a warning, raised to ERROR by --strict)",
+  and `--json` carries `"strict_raised": true` on that finding only. The code (`W-…`) and the `SEV [CODE] location:`
+  prefix are unchanged. Guard: leg 20.
+- **New warning `W-XML-IO-UNWRAPPED` (T-1586).** An `aef:input` or `aef:output` written straight under a step's
+  `extensionElements`, not inside `aef:io`, validated silently, but the designer reads io only inside `aef:io`. It
+  kept such an element on save and neither showed nor edited it. It is now a warning on the step, and AUTHORING 4b says
+  the wrapper is required. None of our 448 tracked maps has one. Guard: leg 21, `tests/fixtures/warn/W-XML-IO-UNWRAPPED.bpmn`.
+- **No `/favicon.ico` request (T-1588).** The page carries an inline empty icon, so a host no longer logs a 404 for
+  it. The designer still reads a 404 from `/api/instances` or `/api/field-catalog` as "not offered"; AEF T-5697 will
+  answer those without a 404.
+
 ## What changes in stored maps
 
 - **`0.55.0-be.1`: nothing changes in what a save writes.** No change touches the save path of a map nobody edits,
@@ -157,9 +178,12 @@ a stable designer (your operator, msg f575bf09). Its `dist/MANIFEST.yaml` says `
 `kit_calibrated: false`; every other key is as in a stable MANIFEST (T-1542). The layout is the same: the artifact,
 `dist/aef-authoring-kit-0.55.0-be.1/` with `SHA256SUMS`, and pull at the tag.
 
-**What changes in Check (`POST /api/validate`):** nothing; the validator is unchanged since 0.52.0.
+**What changes in Check (`POST /api/validate`):** nothing up to `0.55.0-be.2`. In the next cut: the new warning
+`W-XML-IO-UNWRAPPED`, and the strict wording and `strict_raised` key above (T-1584..T-1586).
 
-**The refusal mapping:** 832's pinned copy is your file byte-for-byte (3e24a33b; 832 T-1536).
+**The refusal mapping:** 832's pinned copy was your file byte-for-byte (3e24a33b; 832 T-1536). For the next cut 832
+adds one entry, `W-XML-IO-UNWRAPPED` (design_only, prevents nothing), and pins 5bd2ecb0, as T-1528 did. Please adopt it
+in your copy (T-5189).
 
 **The endpoints:** unchanged since 0.44.0.
 
@@ -167,13 +191,13 @@ a stable designer (your operator, msg f575bf09). Its `dist/MANIFEST.yaml` says `
 
 `tools/_t1425-shared-contracts.py --check` (a core leg) holds the last column to what moved since `designer-v0.54.0`,
 the last stable. "Moved" means the 832 artifact changed, not that the contract did. The designer page and the
-authoring kit changed; the validator did not.
+authoring kit changed, and since `0.55.0-be.2` the validator too (T-1584..T-1586).
 
 | # | Contract | AEF artifact | 832 artifact | Moved in this release |
 |---|---|---|---|---|
 | 1 | Procedure interchange | contracts v2 `procedure.schema.json` v1, ac9aaefc | designer page (export) | yes |
 | 2 | Mapping / compatibility | "designer produces contracts v2" (AEF T-5184, drafting) | authoring kit | yes |
-| 3 | Validation / refusal diagnostics | contracts v2 `refusal.schema.json` v2, c4148a34 | validate-workflow.py | no |
+| 3 | Validation / refusal diagnostics | contracts v2 `refusal.schema.json` v2, c4148a34 | validate-workflow.py | yes |
 | 4 | Runtime projection | projection schema (AEF T-5185, to be frozen) | designer page (overlay renderer) | yes |
 | 5 | Ratification | `task-lifecycle-contract.md` (frozen T-3386) | designer page (save/export proposal-only) | yes |
 

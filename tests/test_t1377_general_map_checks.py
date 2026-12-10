@@ -162,12 +162,7 @@ def main():
     def process_msgs(text):
         return [f.message for f in vw.run_xml(text, None, True)
                 if f.rule == "W-XML-IO-MISSING" and f.location == "<process>"]
-    docs = bare.replace('<bpmn:documentation>Send the note to the buyer.</bpmn:documentation></bpmn:serviceTask>',
-                        '<bpmn:documentation>Send the note to the buyer.</bpmn:documentation>'
-                        '<bpmn:dataInputAssociation id="di1"><bpmn:sourceRef>note</bpmn:sourceRef>'
-                        '</bpmn:dataInputAssociation></bpmn:serviceTask>'
-                        '<bpmn:dataObject id="note_o"/><bpmn:dataObjectReference id="note" name="note" '
-                        'dataObjectRef="note_o"/>')
+    docs = read("t1377/strict-documents-only.bpmn")   # a fixture, not synthesised here (T-327)
     plain = bare.replace('</bpmn:documentation></bpmn:serviceTask>',
                          '</bpmn:documentation><bpmn:extensionElements><aef:io><aef:output name="note" '
                          'type="document"/></aef:io></bpmn:extensionElements></bpmn:serviceTask>')
