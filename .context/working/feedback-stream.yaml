@@ -25291,3 +25291,75 @@ scan_id: R-452fb4e9
 task_id: T-1567
 payload:
   task_file: .tasks/active/T-1567-upgrade-aef-v1816-be101---v1816-be102-fa.md
+---
+kind: scan_emitted
+timestamp: '2026-12-09T06:00:49Z'
+scan_id: R-4e337e66
+task_id: T-593
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-09T06:00:49Z'
+scan_id: R-4e337e66
+task_id: T-593
+payload:
+  task_file: .tasks/active/T-593-ewcr-handoff-envelope-records-an-operato.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T00:41:20Z'
+scan_id: R-17fcad45
+task_id: T-1576
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T00:41:20Z'
+scan_id: R-17fcad45
+task_id: T-1576
+payload:
+  task_file: .tasks/active/T-1576-eleven-cdp-harnesses-wait-a-fixed-15-s-f.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T00:42:16Z'
+scan_id: R-6454f68d
+task_id: T-1577
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T00:42:16Z'
+scan_id: R-6454f68d
+task_id: T-1577
+payload:
+  task_file: .tasks/active/T-1577-nine-cdp-harnesses-measure-the-starter-m.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T00:43:18Z'
+scan_id: R-83e30c20
+task_id: T-1571
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T00:43:18Z'
+scan_id: R-83e30c20
+task_id: T-1571
+payload:
+  task_file: .tasks/active/T-1571-drop-832s-merged-fw-fabric-validate-drif.md

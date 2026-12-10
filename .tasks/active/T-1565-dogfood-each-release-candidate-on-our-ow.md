@@ -16,8 +16,8 @@ description: >
 
 status: started-work
 workflow_type: build
-current_node: frw_1_start
-owner: agent
+current_node: frw_3_run
+owner: human
 horizon: now
 tags: [designer, release, dogfood]
 components: []
@@ -112,13 +112,13 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] The operator has chosen between positions-only re-clean (the T-1556 tool, dialect kept) and full designer saves (T-448's parked decision) — 2026-12-07 "proceed as suggested": (a) positions only for 0.55.0-be.2; full designer saves become their own decision after the cut, AEF told first
-- [ ] The 4 maps re-cleaned through the 0.55.0-be.2 candidate, each a Clean fixpoint, goldens re-recorded deliberately in their own commit
+- [x] The 4 maps re-cleaned through the 0.55.0-be.2 candidate, each a Clean fixpoint, goldens re-recorded deliberately in their own commit (877653c82: maps, editor versions and rendered thumbnails; `_t1556-corpus-positions.py --check` "already at Clean's positions" for all four, 2026-12-10)
 - [x] Shots of all 24 maps taken and read: opening state (opening zoom, smallest text >= 9 px) at 1024, 1440 and 1920, plus Fit at 1920 (`tools/_t1565-dogfood-shots.mjs`, 96 shots in `docs/reports/dogfood/0.55.0-be.2/`); read as two-map sheets of the Fit views; findings in `docs/reports/dogfood/0.55.0-be.2.md` (two flow labels under gateway diamonds, older than this candidate: T-1569)
 - [x] `tools/release-job.py` has the dogfood step, with a test that a job without it is refused (`tools/_t1565-dogfood-gate.py` in both job kinds' preflight; `tests/test_t1565_dogfood_gate.py` D1-D8; 910184a18)
-- [ ] The dogfood record `docs/reports/dogfood/0.55.0-be.2.yaml` names this designer's sha256 and the green review, and `python3 tools/_t1565-dogfood-gate.py check --version 0.55.0-be.2` passes (fixpoint run included)
+- [x] The dogfood record `docs/reports/dogfood/0.55.0-be.2.yaml` names this designer's sha256 and the green review, and `python3 tools/_t1565-dogfood-gate.py check --version 0.55.0-be.2` passes (fixpoint run included) — the three green verdicts of review round 7 (f5c9fc9c7); the gate takes a list (D9) and refuses `review: operator` (D10)
 
 ### Human
-- [x] [REVIEW] The first 12 of our maps read well at Fit 1920 in the 0.55.0-be.2 candidate (sheets fit-01 to fit-06; no defect beyond the known ones named below)
+- [ ] [REVIEW] The first 12 of our maps read well at Fit 1920 in the 0.55.0-be.2 candidate (sheets fit-01 to fit-06; no defect beyond the known ones named below)
   **Judged by:** the independent reviewer (`fw reviewer judge T-1565 --criterion 1`)
   **Steps:**
   1. Open these 6 sheets. Each shows two maps, Fit whole diagram at 1920, canvas only, inside a 40 px grey margin (the margin is the sheet, not the map; each sheet is 1450 x 1766):
@@ -135,8 +135,7 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
   4. Measured in the full-size shot (round 5, one seat read it as crossing the border): healing-loop's end caption "Resolved & recorded (antifragile)" and its id end inside the pool, about 7 px from its right border (`docs/reports/dogfood/0.55.0-be.2/healing-loop-fit-1920.png`, x 1440-1600, y 250-310).
   **Expected:** no defect beyond the known ones, and the three re-cleaned maps at least as clean as before
   **If not:** name the map, the sheet, the element and its region; the release waits for it
-  **Reviewer verdict:** green V-20261208-b024e53c — reviewer-judge-t-1565-r5-antigravity-132411f35811:antigravity (rung rung-5-panel:antigravity), digest 85dad6397817; dispatch judge-t-1565-r5-antigravity-132411f35811; evidence: .context/reviews/evidence/T-1565/AC1-judge-t-1565-r5-antigravity-132411f35811.md; ledger .context/reviews/verdicts.jsonl
-- [x] [REVIEW] The other 12 of our maps read well at Fit 1920 in the 0.55.0-be.2 candidate (sheets fit-07 to fit-12; no defect beyond the known ones named below)
+- [ ] [REVIEW] The other 12 of our maps read well at Fit 1920 in the 0.55.0-be.2 candidate (sheets fit-07 to fit-12; no defect beyond the known ones named below)
   **Judged by:** the independent reviewer (`fw reviewer judge T-1565 --criterion 2`)
   **Steps:**
   1. Open these 6 sheets. Each shows two maps, Fit whole diagram at 1920, canvas only, inside a 40 px grey margin (the margin is the sheet, not the map; each sheet is 1450 x 1766):
@@ -153,8 +152,7 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
   4. Measured in the full-size shots (round 5, one seat read these as crossing a border or a lane line): task-lifecycle's end caption "Task completed (in completed/)" and its id end inside the pool, about 7 px from its right border (`docs/reports/dogfood/0.55.0-be.2/task-lifecycle-fit-1920.png`, x 1440-1600, y 220-280); session-handover's end event `frw_end_handover`, its caption and its id, sit wholly in the Framework lane, the id about 9 px above the lane line (`docs/reports/dogfood/0.55.0-be.2/session-handover-fit-1920.png`, x 1440-1600, y 230-320).
   **Expected:** no defect beyond the known ones, and resume-status at least as clean as before
   **If not:** name the map, the sheet, the element and its region; the release waits for it
-  **Reviewer verdict:** green V-20261208-885e0b09 — reviewer-judge-t-1565-r5-antigravity-132411f35811:antigravity (rung rung-5-panel:antigravity), digest c3665655a417; dispatch judge-t-1565-r5-antigravity-132411f35811; evidence: .context/reviews/evidence/T-1565/AC2-judge-t-1565-r5-antigravity-132411f35811.md; ledger .context/reviews/verdicts.jsonl
-- [x] [REVIEW] All 24 of our maps open well at 1024 in the 0.55.0-be.2 candidate (sheets open1024-1 to open1024-3)
+- [ ] [REVIEW] All 24 of our maps open well at 1024 in the 0.55.0-be.2 candidate (sheets open1024-1 to open1024-3)
   **Judged by:** the independent reviewer (`fw reviewer judge T-1565 --criterion 3`)
   **Steps:**
   1. Open these 3 sheets. Each shows eight maps in the opening state at 1024 (the opening zoom draws the smallest text at 9 px, scrolled to the top-left; half size), inside a 40 px grey margin (each sheet is 2140 x 984):
@@ -216,7 +214,6 @@ takes shots, and stops for a read; the maps committed with the release; AEF told
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
-  **Reviewer verdict:** green V-20261208-54ede155 — reviewer-judge-t-1565-r5-antigravity-132411f35811:antigravity (rung rung-5-panel:antigravity), digest d399bba27166; dispatch judge-t-1565-r5-antigravity-132411f35811; evidence: .context/reviews/evidence/T-1565/AC3-judge-t-1565-r5-antigravity-132411f35811.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 

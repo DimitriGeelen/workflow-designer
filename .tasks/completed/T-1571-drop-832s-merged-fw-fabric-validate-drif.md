@@ -1,23 +1,22 @@
 ---
-id: T-1577
-name: "Nine CDP harnesses measure the starter map when a ?load map is slow to adopt"
+id: T-1571
+name: "Drop 832's merged fw fabric validate (drift.sh) when AEF T-5627 lands: validate.py
+  takes 832's T-524 checks"
 description: >
-  The browser round at 4c327c832 (2026-12-09) went red HERE (pool green) on _t1456
-  C4: 'task-gate: n_95967300 e_c73e8402+e_c63e826f at 548,482'. The same line, with
-  the same node, flows and point, was reported on 2026-12-07 under 'inception-review';
-  n_95967300 is in no corpus map. The harness waited for _appReady && state.nodes.length>0
-  plus 500 ms; the starter map has nodes too, so under load it measured the starter
-  map before the ?load map was adopted (the designer's own note: probes must wait
-  for _deepLinkSettled). Eight more T-14xx harnesses had the same wait and a fixed
-  22.5 s budget.
+  AEF msg f33ada1b (2026-12-07): T-5627 folds 832's checks (required id/name/location,
+  duplicate ids, exit 2 on zero cards or no PyYAML) into lib/validate.py with our
+  cases as tests. In the re-vendor of the tag that carries it: drop _validate_832_required
+  and the merged do_validate from .agentic-framework/agents/fabric/lib/drift.sh, take
+  upstream's, run tools/_t524-fabric-validate-teeth.py against it (10/10 expected),
+  and remove drift.sh from .vendor-divergence.yaml as adopted.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
-tags: []
-components: []
+horizon: null
+tags: [framework, upgrade]
+components: [tools/_t524-fabric-validate-teeth.py]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -45,9 +44,9 @@ related_tasks: []
 #                                 # FW_I_AM_DEMO_ORCHESTRATOR=1 (env) is passed. Prevents the parent
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
-created: 2026-12-09T23:27:38Z
-last_update: 2026-12-09T23:28:05Z
-date_finished:
+created: 2026-12-07T22:23:57Z
+last_update: 2026-12-10T00:43:14Z
+date_finished: 2026-12-10T00:43:14Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -59,7 +58,7 @@ date_finished:
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
 bvp_scores_proposed:
-  - ts: '2026-12-09T23:27:45Z'
+  - ts: '2026-12-09T22:06:55Z'
     estimator: bvp-estimator-v1-heuristic
     scores:
       D1: 0
@@ -67,39 +66,40 @@ bvp_scores_proposed:
       D3: 0
       D4: 0
       F-RECALL: 0
-      F2: 0
-      F4: 1
+      F2: 1
+      F4: 0
       F3: 0
       F1: 0
     rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
-      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
-      so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
-      task body — no hypothesis, so this score has no claim to be wrong about,L0:
-      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
-      to be wrong about,L0: no signal)'
+      F-RECALL=0 (no-signal); F2=1 (body/components:component-fabric-incidental);
+      F4=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F3=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal); F1=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal)'
     rubric_sha: e4a00f38e801
 ---
 
-# T-1577: Nine CDP harnesses measure the starter map when a ?load map is slow to adopt
+# T-1571: Drop 832's merged fw fabric validate (drift.sh) when AEF T-5627 lands: validate.py takes 832's T-524 checks
 
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** The round after the AEF be.111 upgrade (T-1571, at 4c327c832, 2026-12-09) was refused: browser RED here, green on the pool, one leg: `_t1456` C4 "task-gate: n_95967300 e_c73e8402+e_c63e826f at 548,482". The identical line (node, flows, point) was reported here on 2026-12-07 under another map name, "inception-review". `n_95967300` is in no corpus map. The designer did not change between the green round at d0c8224e4 and this one.
+**Background / trigger:** The be.105 upgrade (2026-12-08) kept 832's own fabric checks (T-524) merged into the vendored `agents/fabric/lib/drift.sh`, a recorded vendor divergence. AEF T-5627 takes those checks into AEF's own validate (be.107). AEF has since tagged be.108 (T-5637: Watchtower's web terminal off by default) and be.109 (T-5636 approvals withdraw; T-5638 terminal shortcut hidden). Agreed with AEF (2026-12-08/09): one upgrade be.107 to be.109 after the 0.55.0-be.2 cut, then one field report; AEF's T-5601 waits on the cut.
 
-**Problem / hypothesis:** `_t1456` opened each map with `?load=` and measured once `_appReady && state.nodes.length > 0`, plus 500 ms. The starter map has nodes too, so when the map's fetch was slow (a loaded host) the harness measured the starter map and named it after the map it asked for. The designer's own note (src, `_deepLinkSettled`) says probes must wait for that flag, not `_appReady` plus a sleep. Eight more T-14xx harnesses waited the same way, with a fixed 22.5 s budget outside `CDP_READY_MS`.
+**Problem / hypothesis:** With AEF's validate carrying 832's checks, our drift.sh merge is a divergence with nothing left to do; keeping it costs a 3-way re-apply on every upgrade.
 
-**Goal:** Every harness that opens a map by `?load=` measures that map, never the starter map.
+**Goal:** Take AEF be.110 (through be.107 to be.109) and drop the drift.sh merge, with 832's checks still enforced (now by AEF's code).
 
-**Expected outcome:** `_t1456` waits until the map is adopted (`_deepLinkSettled === 'adopted'`) and refuses to measure otherwise; the eight others wait until the load has settled; all nine read `CDP_READY_MS` for that wait.
+**Expected outcome:** 832 on be.110; `.vendor-divergence.yaml` no longer lists drift.sh; `tools/_t524-fabric-validate-teeth.py` green on AEF's code; AEF told with one field report.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [x] `_t1456` waits for `_deepLinkSettled === 'adopted'` and throws "editor not ready" naming the map otherwise; `_t1438`, `_t1439`, `_t1440`, `_t1441` (2 sites), `_t1442`, `_t1446`, `_t1465`, `_t1470` wait for `_deepLinkSettled != null`; each of these waits reads `CDP_READY_MS` (default 22.5 s alone, as before)
-- [x] The nine pass here, alone (2026-12-10; `_t1456` C4: 0 of 340 flows)
-- [ ] Core and browser tiers green, pool and here, before push
+- [x] 832 is on AEF v1.8.16-be.111 (be.110 superseded: be.111 carries T-5654, which settled the blocked T-1565 tick) (re-vendor protocol T-1000: job 206 pristine 56e60026b, baseline d1b0d86d8, 36 local fixes re-applied clean in 4c327c832; no backups left; the one template `.upstream` superseded and removed by `tools/_t1192-upgrade-templates.sh`)
+- [x] The drift.sh merge is dropped: the vendored `agents/fabric/lib/drift.sh` equals AEF's, `.vendor-divergence.yaml` no longer lists it, `_t517-vendor-divergence.py` green, and `tools/_t524-fabric-validate-teeth.py` green on AEF's validate (10/10, assertions on AEF's FINDINGS marker)
+- [x] After `fw upgrade`, Watchtower runs the new code (be.110's T-5647 restarts it at the end of the upgrade, or names the systemctl line; else `fw watchtower restart`) and its /terminal page says "The web terminal is turned off"; whether the upgrade restarted it itself is noted for AEF — it did ("OK Watchtower restarted ... it was serving the pre-upgrade web/ code"); /terminal says it is off
+- [x] Core and browser tiers green on the upgrade (round.sh), `fw doctor` no worse than before; AEF told (one field report for be.107-be.110, saying whether the upgrade restarted Watchtower itself) — round green at e3176b0be (pool AND here); doctor 0 FAIL before and after, 140 -> 139 WARN; field report for be.107-be.111 sent 2026-12-10
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -286,6 +286,9 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q '^version_sha: 6ae03e9d4ad681cd510640fe6ff0720a298d1adc' .framework.yaml
+python3 tools/_t517-vendor-divergence.py
+python3 tools/_t524-fabric-validate-teeth.py
 
 ## RCA
 
@@ -379,10 +382,34 @@ bvp_scores_proposed:
 
 ## Updates
 
-### 2026-12-09T23:27:38Z — task-created [task-create-agent]
+### 2026-12-07T22:23:57Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
-- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1577-nine-cdp-harnesses-measure-the-starter-m.md
+- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1571-drop-832s-merged-fw-fabric-validate-drif.md
 - **Context:** Initial task creation
 
-### 2026-12-09T23:27:43Z — status-update [task-update-agent]
+### 2026-12-08T01:00:27Z — status-update [task-update-agent]
+- **Change:** horizon: later → next
+
+### 2026-12-09T22:06:54Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-10T00:43:14Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-83e30c20
+- **Timestamp:** 2026-12-10T00:43:18Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — 832 is on AEF v1.8.16-be.111 (be.110 superseded: be.111 carries T-5654, which settled the blocked T-1565 tick) (re-vendor protocol T-1000: job 206 pristine 56e60026b, baseline d1b0d86d8, 36 local fixe
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1192-upgrade-templates.sh in: 832 is on AEF v1.8.16-be.111 (be.110 superseded: be.111 carries T-5654, which settled the blocked T-1565 tick) (re-vendor protocol T-1000: job 206 pri`
+- **AC#2 (Agent)** — The drift.sh merge is dropped: the vendored `agents/fabric/lib/drift.sh` equals AEF's, `.vendor-divergence.yaml` no longer lists it, `_t517-vendor-divergence.py` green, and `tools/_t524-fabric-validat
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=agents/fabric/lib/drift.sh in: The drift.sh merge is dropped: the vendored `agents/fabric/lib/drift.sh` equals AEF's, `.vendor-divergence.yaml` no longer lists it, `_t517-vendor-div`

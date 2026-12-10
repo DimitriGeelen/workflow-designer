@@ -1,20 +1,21 @@
 ---
-id: T-1576
-name: "Eleven CDP harnesses wait a fixed 15 s for DevToolsActivePort instead of reading
-  CDP_READY_MS"
+id: T-1577
+name: "Nine CDP harnesses measure the starter map when a ?load map is slow to adopt"
 description: >
-  Pool browser shard 2/4 at 22797d972 (job 205, 2026-12-09) went red on _t1472-opening-zoom-default-cdp:
-  a harness error, CDP ATTACH FAILED on 127.0.0.1:undefined (Chrome's second start
-  did not write DevToolsActivePort within 15 s on pool-w2). 11 harnesses (_t1438..._t1472)
-  wait 150 x 100 ms for that file; every pool CDP-attach failure on record (6 runs
-  since 2026-11-26) is one of them. T-1211 made the editor-readiness budget read CDP_READY_MS
-  (90 s in the suite) and guards it, but not this wait.
+  The browser round at 4c327c832 (2026-12-09) went red HERE (pool green) on _t1456
+  C4: 'task-gate: n_95967300 e_c73e8402+e_c63e826f at 548,482'. The same line, with
+  the same node, flows and point, was reported on 2026-12-07 under 'inception-review';
+  n_95967300 is in no corpus map. The harness waited for _appReady && state.nodes.length>0
+  plus 500 ms; the starter map has nodes too, so under load it measured the starter
+  map before the ?load map was adopted (the designer's own note: probes must wait
+  for _deepLinkSettled). Eight more T-14xx harnesses had the same wait and a fixed
+  22.5 s budget.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -44,9 +45,9 @@ related_tasks: []
 #                                 # FW_I_AM_DEMO_ORCHESTRATOR=1 (env) is passed. Prevents the parent
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
-created: 2026-12-09T12:22:50Z
-last_update: 2026-12-09T12:29:43Z
-date_finished:
+created: 2026-12-09T23:27:38Z
+last_update: 2026-12-10T00:41:31Z
+date_finished: 2026-12-10T00:41:31Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -58,7 +59,7 @@ date_finished:
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
 bvp_scores_proposed:
-  - ts: '2026-12-09T12:22:54Z'
+  - ts: '2026-12-09T23:27:45Z'
     estimator: bvp-estimator-v1-heuristic
     scores:
       D1: 0
@@ -69,36 +70,36 @@ bvp_scores_proposed:
       F2: 0
       F4: 1
       F3: 0
-      F1: 2
+      F1: 0
     rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
       F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
       so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
       task body — no hypothesis, so this score has no claim to be wrong about,L0:
-      no signal); F1=2 (basis: task body — no hypothesis, so this score has no claim
-      to be wrong about,L2:keyword=editor)'
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
     rubric_sha: e4a00f38e801
 ---
 
-# T-1576: Eleven CDP harnesses wait a fixed 15 s for DevToolsActivePort instead of reading CDP_READY_MS
+# T-1577: Nine CDP harnesses measure the starter map when a ?load map is slow to adopt
 
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** The browser gate before the 0.55.0-be.2 cut (runme job 205, 2026-12-09, at 22797d972) was refused: pool shard 2/4 on pool-w2 red on `_t1472-opening-zoom-default-cdp`, while every other leg and this machine were green. Its first check passed; then "CDP ATTACH FAILED: no page target on 127.0.0.1:undefined" — Chrome's second start did not write DevToolsActivePort within the harness's 15 s. Every pool CDP-attach failure on record (6 runs since 2026-11-26: _t1438, _t1441, _t1465, _t1472) is one of the 11 harnesses that wait exactly 150 x 100 ms for that file.
+**Background / trigger:** The round after the AEF be.111 upgrade (T-1571, at 4c327c832, 2026-12-09) was refused: browser RED here, green on the pool, one leg: `_t1456` C4 "task-gate: n_95967300 e_c73e8402+e_c63e826f at 548,482". The identical line (node, flows, point) was reported here on 2026-12-07 under another map name, "inception-review". `n_95967300` is in no corpus map. The designer did not change between the green round at d0c8224e4 and this one.
 
-**Problem / hypothesis:** T-1211 made every harness's editor-readiness budget read `CDP_READY_MS` (the suite sets 90 s) and guards it, because a loaded host made a different probe miss its own fixed budget each run. The wait for Chrome's DevToolsActivePort is a second budget with the same flaw, outside the guard: 15 s is enough here and on a quiet worker, not on a loaded pool worker.
+**Problem / hypothesis:** `_t1456` opened each map with `?load=` and measured once `_appReady && state.nodes.length > 0`, plus 500 ms. The starter map has nodes too, so when the map's fetch was slow (a loaded host) the harness measured the starter map and named it after the map it asked for. The designer's own note (src, `_deepLinkSettled`) says probes must wait for that flag, not `_appReady` plus a sleep. Eight more T-14xx harnesses waited the same way, with a fixed 22.5 s budget outside `CDP_READY_MS`.
 
-**Goal:** The port wait follows the one suite budget, and the guard keeps it so.
+**Goal:** Every harness that opens a map by `?load=` measures that map, never the starter map.
 
-**Expected outcome:** The 11 harnesses wait `CDP_READY_MS` (default 15 s when run alone, as now) for DevToolsActivePort; `_t1211-cdp-ready-budget-guard.sh` also refuses a DevToolsActivePort wait that does not read it, with teeth; the pool stops reporting these attach failures as red legs.
+**Expected outcome:** `_t1456` waits until the map is adopted (`_deepLinkSettled === 'adopted'`) and refuses to measure otherwise; the eight others wait until the load has settled; all nine read `CDP_READY_MS` for that wait.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [x] Every DevToolsActivePort wait in `tools/*.mjs` reads `CDP_READY_MS`, each keeping its own standalone default (211 waits in 210 files: the 11 inline 15 s loops, ~140 one-line `waitPortFile` helpers, the `waitForPortFile` defaults, multi-line loops, `tools/designer.mjs`); 210 one-line swaps, nothing else changed
-- [x] `tools/_t1211-cdp-ready-budget-guard.sh` scans DevToolsActivePort waits too (`scan_port`), with teeth on an inline-loop probe (_t1472) and a helper probe (_t1194); on HEAD's tools it reports all 211 hard-coded, on the change 0
-- [ ] The 11 harnesses pass here, alone; core and browser tiers green before push
+- [x] `_t1456` waits for `_deepLinkSettled === 'adopted'` and throws "editor not ready" naming the map otherwise; `_t1438`, `_t1439`, `_t1440`, `_t1441` (2 sites), `_t1442`, `_t1446`, `_t1465`, `_t1470` wait for `_deepLinkSettled != null`; each of these waits reads `CDP_READY_MS` (default 22.5 s alone, as before)
+- [x] The nine pass here, alone (2026-12-10; `_t1456` C4: 0 of 340 flows)
+- [x] Core and browser tiers green, pool and here, before push (round at e3176b0be, 2026-12-10; pushed)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -285,6 +286,9 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+test "$(grep -c '_deepLinkSettled' tools/_t1456-routing-lanes-sides-cdp.mjs)" -ge 1
+test "$(grep -l 'state.nodes.length>0&&window._deepLinkSettled!=null' tools/_t1438-instance-counts-cdp.mjs tools/_t1439-io-menu-cdp.mjs tools/_t1440-picture-export-cdp.mjs tools/_t1441-text-bridges-cdp.mjs tools/_t1442-excel-cdp.mjs tools/_t1446-pdf-pages-cdp.mjs tools/_t1465-label-strip-cdp.mjs tools/_t1470-assoc-straight-cdp.mjs | wc -l)" = 8
+node tools/_t1456-routing-lanes-sides-cdp.mjs
 
 ## RCA
 
@@ -378,10 +382,23 @@ bvp_scores_proposed:
 
 ## Updates
 
-### 2026-12-09T12:22:50Z — task-created [task-create-agent]
+### 2026-12-09T23:27:38Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
-- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1576-eleven-cdp-harnesses-wait-a-fixed-15-s-f.md
+- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1577-nine-cdp-harnesses-measure-the-starter-m.md
 - **Context:** Initial task creation
 
-### 2026-12-09T12:22:53Z — status-update [task-update-agent]
+### 2026-12-09T23:27:43Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-10T00:41:31Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-6454f68d
+- **Timestamp:** 2026-12-10T00:42:16Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none

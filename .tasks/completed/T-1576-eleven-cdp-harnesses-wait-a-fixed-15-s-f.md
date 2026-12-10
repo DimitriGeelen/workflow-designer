@@ -1,22 +1,22 @@
 ---
-id: T-1571
-name: "Drop 832's merged fw fabric validate (drift.sh) when AEF T-5627 lands: validate.py
-  takes 832's T-524 checks"
+id: T-1576
+name: "Eleven CDP harnesses wait a fixed 15 s for DevToolsActivePort instead of reading
+  CDP_READY_MS"
 description: >
-  AEF msg f33ada1b (2026-12-07): T-5627 folds 832's checks (required id/name/location,
-  duplicate ids, exit 2 on zero cards or no PyYAML) into lib/validate.py with our
-  cases as tests. In the re-vendor of the tag that carries it: drop _validate_832_required
-  and the merged do_validate from .agentic-framework/agents/fabric/lib/drift.sh, take
-  upstream's, run tools/_t524-fabric-validate-teeth.py against it (10/10 expected),
-  and remove drift.sh from .vendor-divergence.yaml as adopted.
+  Pool browser shard 2/4 at 22797d972 (job 205, 2026-12-09) went red on _t1472-opening-zoom-default-cdp:
+  a harness error, CDP ATTACH FAILED on 127.0.0.1:undefined (Chrome's second start
+  did not write DevToolsActivePort within 15 s on pool-w2). 11 harnesses (_t1438..._t1472)
+  wait 150 x 100 ms for that file; every pool CDP-attach failure on record (6 runs
+  since 2026-11-26) is one of them. T-1211 made the editor-readiness budget read CDP_READY_MS
+  (90 s in the suite) and guards it, but not this wait.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
-tags: [framework, upgrade]
-components: []
+horizon: null
+tags: []
+components: [tools/_align-distribute-diag.mjs, tools/_autoload-verify-cdp.mjs, tools/_autosave-verify-cdp.mjs, tools/_bridge-seam-roundtrip-cdp.mjs, tools/_clean-layout-cdp.mjs, tools/_edge-straighten-verify-cdp.mjs, tools/_editor-behavior-verify-cdp.mjs, tools/_endpoint-hover-verify-cdp.mjs, tools/_endpoint-overlap-verify-cdp.mjs, tools/_horizontal-spacing-verify-cdp.mjs, tools/_label-overlap-probe.mjs, tools/_node-cuts-cdp.mjs, tools/_roundtrip-serialization-cdp.mjs, tools/_saveproject-verify-cdp.mjs, tools/_selection-align-verify-cdp.mjs, tools/_t1091-sticky-lanes-cdp.mjs, tools/_t1154-pool-label-fit-cdp.mjs, tools/_t1164-lane-findings-cdp.mjs, tools/_t1193-slug-readonly-cdp.mjs, tools/_t1194-slug-task-id-cdp.mjs, tools/_t1211-cdp-ready-budget-guard.sh, tools/_t1217-native-link-definition-cdp.mjs, tools/_t1218-unnamed-event-name-cdp.mjs, tools/_t1220-io-extra-attrs-cdp.mjs, tools/_t1243-io-children-cdp.mjs, tools/_t125-lane-compaction-cdp.mjs, tools/_t1257-chrome-temp-selftest.mjs, tools/_t1265-condition-language-cdp.mjs, tools/_t1268-node-aef-children-cdp.mjs, tools/_t1301-io-edit-cdp.mjs, tools/_t1325-element-passthrough-cdp.mjs, tools/_t1326-process-level-kept-cdp.mjs, tools/_t1327-comments-and-notice-cdp.mjs, tools/_t1327-notice-shots.mjs, tools/_t1350-dense-boundary-cdp.mjs, tools/_t1384-advisory-dock-cdp.mjs, tools/_t1392-settings-reach-cdp.mjs, tools/_t1395-cdp-client-selftest.mjs, tools/_t1549-save-reference-cdp.mjs, tools/_t1554-export-fonts-cdp.mjs, tools/_t1556-stack-room-cdp.mjs, tools/_t1559-ids-off-lane-lines-cdp.mjs, tools/_t1565-dogfood-shots.mjs, tools/_t233-ghost-cards-cdp.mjs, tools/_t249-spike-zoom-cdp.mjs, tools/_t251-visual-shots.mjs, tools/_t253-live-url-probe.mjs, tools/_t255-visual-shots.mjs, tools/_t258-annotation-seam-cdp.mjs, tools/_t259-eventdef-preservation-cdp.mjs, tools/_t263-save-target-cdp.mjs, tools/_t264-save-target-guards-cdp.mjs, tools/_t293-endpoint-reach-cdp.mjs, tools/_t308-bare-catch-render-cdp.mjs, tools/_t308-export-byte-identity-cdp.mjs, tools/_t310-lane-position-conflict-cdp.mjs, tools/_t311-doc-comment-roundtrip-cdp.mjs, tools/_t315-lane-grow-on-import-cdp.mjs, tools/_t338-input-fidelity-cdp.mjs, tools/_t341-orphan-lane-probe.mjs, tools/_t347-accepted-element-content-cdp.mjs, tools/_t355-foreign-tag-render-cdp.mjs, tools/_t356-third-party-fidelity-cdp.mjs, tools/_t358-byteid-thirdparty.mjs, tools/_t358-empty-lanes-blast-radius.mjs, tools/_t358-export-determinism.mjs, tools/_t358-lane-provenance-cdp.mjs, tools/_t358-laneless-render-cdp.mjs, tools/_t358-repair-options-cdp.mjs, tools/_t364-aef-ext-roundtrip.mjs, tools/_t364-tie-permutes-ids.mjs, tools/_t366-uid-shape-agnostic.mjs, tools/_t367-aef-injection-footprint.mjs, tools/_t406-doc-comment-provenance-cdp.mjs, tools/_t407-exporter-passthrough-cdp.mjs, tools/_t423-additive-export-cdp.mjs, tools/_t423-carrier-agreement-cdp.mjs, tools/_t423-di-roundtrip-idempotence-cdp.mjs, tools/_t479-endpoint-roundtrip-cdp.mjs, tools/_t482-scalar-projection-falsify.mjs, tools/_t483-structured-projection-falsify.mjs, tools/_t485-unknown-extension-survival.mjs, tools/_t511-unwired-node-roundtrip.mjs, tools/_t513-thirdparty-identity-roundtrip.mjs, tools/_t515-external-uid-conformance.mjs, tools/_t518-uid-collision.mjs, tools/_t520-uid-xml-safety.mjs, tools/_t523-subprocess-nesting.mjs, tools/_t562-workflow-id-helpers-cdp.mjs, tools/_t563-fallback-id-derivation-cdp.mjs, tools/_t565-workflowmeta-emission-census.mjs, tools/_t566-note-field-cdp.mjs, tools/_t570-meta-carriage-cdp.mjs, tools/_t572-bridge-vocabulary-roundtrip-cdp.mjs, tools/_t573-emits-panel-shape-cdp.mjs, tools/_t589-panel-links-cdp.mjs, tools/_t600-label-wrap.mjs, tools/_t601-lane-boundary.mjs, tools/_t602-documentation-roundtrip.mjs, tools/_t603-multiprocess-import.mjs, tools/_t604-cdp-attach-race.mjs, tools/_t618-determinism-roundtrip-cdp.mjs, tools/_t821-fault-surface-cdp.mjs, tools/_t884-instance-overlay-cdp.mjs, tools/_t884-live-proof-cdp.mjs, tools/_t889-authority-first-class-cdp.mjs, tools/_t892-lane-default-cdp.mjs, tools/_t893-authority-marker-shots.mjs, tools/_t976-flow-order-cdp.mjs, tools/_typed-events-cdp.mjs, tools/_undo-verify-cdp.mjs, tools/_versions-verify-cdp.mjs, tools/designer.mjs, tools/gen-rendered-thumbs.mjs]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -44,9 +44,9 @@ related_tasks: []
 #                                 # FW_I_AM_DEMO_ORCHESTRATOR=1 (env) is passed. Prevents the parent
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
-created: 2026-12-07T22:23:57Z
-last_update: 2026-12-09T22:42:19Z
-date_finished:
+created: 2026-12-09T12:22:50Z
+last_update: 2026-12-10T00:41:11Z
+date_finished: 2026-12-10T00:41:11Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -58,7 +58,7 @@ date_finished:
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
 bvp_scores_proposed:
-  - ts: '2026-12-09T22:06:55Z'
+  - ts: '2026-12-09T12:22:54Z'
     estimator: bvp-estimator-v1-heuristic
     scores:
       D1: 0
@@ -66,40 +66,39 @@ bvp_scores_proposed:
       D3: 0
       D4: 0
       F-RECALL: 0
-      F2: 1
-      F4: 0
+      F2: 0
+      F4: 1
       F3: 0
-      F1: 0
+      F1: 2
     rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
-      F-RECALL=0 (no-signal); F2=1 (body/components:component-fabric-incidental);
-      F4=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
-      about,L0: no signal); F3=0 (basis: task body — no hypothesis, so this score
-      has no claim to be wrong about,L0: no signal); F1=0 (basis: task body — no hypothesis,
-      so this score has no claim to be wrong about,L0: no signal)'
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=2 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L2:keyword=editor)'
     rubric_sha: e4a00f38e801
 ---
 
-# T-1571: Drop 832's merged fw fabric validate (drift.sh) when AEF T-5627 lands: validate.py takes 832's T-524 checks
+# T-1576: Eleven CDP harnesses wait a fixed 15 s for DevToolsActivePort instead of reading CDP_READY_MS
 
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** The be.105 upgrade (2026-12-08) kept 832's own fabric checks (T-524) merged into the vendored `agents/fabric/lib/drift.sh`, a recorded vendor divergence. AEF T-5627 takes those checks into AEF's own validate (be.107). AEF has since tagged be.108 (T-5637: Watchtower's web terminal off by default) and be.109 (T-5636 approvals withdraw; T-5638 terminal shortcut hidden). Agreed with AEF (2026-12-08/09): one upgrade be.107 to be.109 after the 0.55.0-be.2 cut, then one field report; AEF's T-5601 waits on the cut.
+**Background / trigger:** The browser gate before the 0.55.0-be.2 cut (runme job 205, 2026-12-09, at 22797d972) was refused: pool shard 2/4 on pool-w2 red on `_t1472-opening-zoom-default-cdp`, while every other leg and this machine were green. Its first check passed; then "CDP ATTACH FAILED: no page target on 127.0.0.1:undefined" — Chrome's second start did not write DevToolsActivePort within the harness's 15 s. Every pool CDP-attach failure on record (6 runs since 2026-11-26: _t1438, _t1441, _t1465, _t1472) is one of the 11 harnesses that wait exactly 150 x 100 ms for that file.
 
-**Problem / hypothesis:** With AEF's validate carrying 832's checks, our drift.sh merge is a divergence with nothing left to do; keeping it costs a 3-way re-apply on every upgrade.
+**Problem / hypothesis:** T-1211 made every harness's editor-readiness budget read `CDP_READY_MS` (the suite sets 90 s) and guards it, because a loaded host made a different probe miss its own fixed budget each run. The wait for Chrome's DevToolsActivePort is a second budget with the same flaw, outside the guard: 15 s is enough here and on a quiet worker, not on a loaded pool worker.
 
-**Goal:** Take AEF be.110 (through be.107 to be.109) and drop the drift.sh merge, with 832's checks still enforced (now by AEF's code).
+**Goal:** The port wait follows the one suite budget, and the guard keeps it so.
 
-**Expected outcome:** 832 on be.110; `.vendor-divergence.yaml` no longer lists drift.sh; `tools/_t524-fabric-validate-teeth.py` green on AEF's code; AEF told with one field report.
+**Expected outcome:** The 11 harnesses wait `CDP_READY_MS` (default 15 s when run alone, as now) for DevToolsActivePort; `_t1211-cdp-ready-budget-guard.sh` also refuses a DevToolsActivePort wait that does not read it, with teeth; the pool stops reporting these attach failures as red legs.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] 832 is on AEF v1.8.16-be.110 (re-vendor protocol T-1000; backups diffed, then removed; templates via `tools/_t1192-upgrade-templates.sh`)
-- [ ] The drift.sh merge is dropped: the vendored `agents/fabric/lib/drift.sh` equals AEF's, `.vendor-divergence.yaml` no longer lists it, `_t517-vendor-divergence.py` green, and `tools/_t524-fabric-validate-teeth.py` green on AEF's validate
-- [ ] After `fw upgrade`, Watchtower runs the new code (be.110's T-5647 restarts it at the end of the upgrade, or names the systemctl line; else `fw watchtower restart`) and its /terminal page says "The web terminal is turned off"; whether the upgrade restarted it itself is noted for AEF
-- [ ] Core and browser tiers green on the upgrade (round.sh), `fw doctor` no worse than before; AEF told (one field report for be.107-be.110, saying whether the upgrade restarted Watchtower itself)
+- [x] Every DevToolsActivePort wait in `tools/*.mjs` reads `CDP_READY_MS`, each keeping its own standalone default (211 waits in 210 files: the 11 inline 15 s loops, ~140 one-line `waitPortFile` helpers, the `waitForPortFile` defaults, multi-line loops, `tools/designer.mjs`); 210 one-line swaps, nothing else changed
+- [x] `tools/_t1211-cdp-ready-budget-guard.sh` scans DevToolsActivePort waits too (`scan_port`), with teeth on an inline-loop probe (_t1472) and a helper probe (_t1194); on HEAD's tools it reports all 211 hard-coded, on the change 0
+- [x] The 11 harnesses pass here, alone; core and browser tiers green before push (round at d0c8224e4: pool AND here both green; pushed with e3176b0be, 2026-12-10)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -286,6 +285,8 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+bash tools/_t1211-cdp-ready-budget-guard.sh
+node tools/_t1472-opening-zoom-default-cdp.mjs
 
 ## RCA
 
@@ -379,14 +380,28 @@ bvp_scores_proposed:
 
 ## Updates
 
-### 2026-12-07T22:23:57Z — task-created [task-create-agent]
+### 2026-12-09T12:22:50Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
-- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1571-drop-832s-merged-fw-fabric-validate-drif.md
+- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1576-eleven-cdp-harnesses-wait-a-fixed-15-s-f.md
 - **Context:** Initial task creation
 
-### 2026-12-08T01:00:27Z — status-update [task-update-agent]
-- **Change:** horizon: later → next
-
-### 2026-12-09T22:06:54Z — status-update [task-update-agent]
+### 2026-12-09T12:22:53Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
-- **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-10T00:41:11Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-17fcad45
+- **Timestamp:** 2026-12-10T00:41:20Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — Every DevToolsActivePort wait in `tools/*.mjs` reads `CDP_READY_MS`, each keeping its own standalone default (211 waits in 210 files: the 11 inline 15 s loops, ~140 one-line `waitPortFile` helpers, th
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/designer.mjs in: Every DevToolsActivePort wait in `tools/*.mjs` reads `CDP_READY_MS`, each keeping its own standalone default (211 waits in 210 files: the 11 inline 15`

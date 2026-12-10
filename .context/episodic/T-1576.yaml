@@ -1,0 +1,289 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1576: Eleven CDP harnesses wait a fixed 15 s for DevToolsActivePort instead of reading CDP_READY_MS
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-10T00:41:29Z
+# ============================================================================
+
+task_id: T-1576
+task_name: "Eleven CDP harnesses wait a fixed 15 s for DevToolsActivePort instead of reading CDP_READY_MS"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-09T12:22:50Z
+completed: 2026-12-10T00:41:11Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-09T13:29:43+01:00
+last_commit: 2026-12-09T13:29:43+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  every DevToolsActivePort wait reads CDP_READY_MS (the suite's one budget, 90 s; standalone defaults kept) — 211 waits in 210 harnesses, 15 s for most, lost on a loaded pool worker (job 205: _t1472 CDP ATTACH FAILED); the T-1211 guard scans these waits too, with teeth
+
+# Key outcomes
+outcomes:
+  - 'Every DevToolsActivePort wait in `tools/*.mjs` reads `CDP_READY_MS`, each keeping its own standalone default (211 waits in 210 files: the 11 inline 15 s loops, ~140 one-line `waitPortFile` helpers, the `waitForPortFile` defaults, multi-line loops, `tools/designer.mjs`); 210 one-line swaps, nothing else changed'
+  - '`tools/_t1211-cdp-ready-budget-guard.sh` scans DevToolsActivePort waits too (`scan_port`), with teeth on an inline-loop probe (_t1472) and a helper probe (_t1194); on HEAD''s tools it reports all 211 hard-coded, on the change 0'
+  - 'The 11 harnesses pass here, alone; core and browser tiers green before push (round at d0c8224e4: pool AND here both green; pushed with e3176b0be, 2026-12-10)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1576-eleven-cdp-harnesses-wait-a-fixed-15-s-f.md'
+  - 'tools/_align-distribute-diag.mjs'
+  - 'tools/_autoload-verify-cdp.mjs'
+  - 'tools/_autosave-verify-cdp.mjs'
+  - 'tools/_bridge-seam-roundtrip-cdp.mjs'
+  - 'tools/_clean-layout-cdp.mjs'
+  - 'tools/_edge-straighten-verify-cdp.mjs'
+  - 'tools/_editor-behavior-verify-cdp.mjs'
+  - 'tools/_endpoint-hover-verify-cdp.mjs'
+  - 'tools/_endpoint-overlap-verify-cdp.mjs'
+  - 'tools/_horizontal-spacing-verify-cdp.mjs'
+  - 'tools/_label-overlap-probe.mjs'
+  - 'tools/_node-cuts-cdp.mjs'
+  - 'tools/_roundtrip-serialization-cdp.mjs'
+  - 'tools/_saveproject-verify-cdp.mjs'
+  - 'tools/_selection-align-verify-cdp.mjs'
+  - 'tools/_set-workflow-kind-cdp.mjs'
+  - 'tools/_t1061-deeplink-settled-cdp.mjs'
+  - 'tools/_t1067-side-label-wrap-cdp.mjs'
+  - 'tools/_t1068-corpus-labels.mjs'
+  - 'tools/_t1069-authority-marker-clearance-cdp.mjs'
+  - 'tools/_t1078-advisory-overlap-cdp.mjs'
+  - 'tools/_t1088-lane-abbr-unique-cdp.mjs'
+  - 'tools/_t1089-save-loaded-as-version-cdp.mjs'
+  - 'tools/_t1090-cross-lane-l-routing-cdp.mjs'
+  - 'tools/_t1091-sticky-lanes-cdp.mjs'
+  - 'tools/_t1092-authority-summary-cdp.mjs'
+  - 'tools/_t1096-data-objects-roundtrip-cdp.mjs'
+  - 'tools/_t1102-unique-display-ids-cdp.mjs'
+  - 'tools/_t1109-deeplink-project-load-cdp.mjs'
+  - 'tools/_t1119-collaboration-roundtrip-cdp.mjs'
+  - 'tools/_t1120-collab-pools-drawn-cdp.mjs'
+  - 'tools/_t1124-hide-empty-fields-cdp.mjs'
+  - 'tools/_t1125-field-profile-cdp.mjs'
+  - 'tools/_t1126-field-suggestions-cdp.mjs'
+  - 'tools/_t1127-element-details-cdp.mjs'
+  - 'tools/_t1128-field-defaults-settings-cdp.mjs'
+  - 'tools/_t1129-optional-select-empty-cdp.mjs'
+  - 'tools/_t1131-dangling-refs-thirdparty-cdp.mjs'
+  - 'tools/_t1134-portal-without-endpoints-cdp.mjs'
+  - 'tools/_t1154-pool-label-fit-cdp.mjs'
+  - 'tools/_t1155-doc-title-verify-cdp.mjs'
+  - 'tools/_t1164-lane-findings-cdp.mjs'
+  - 'tools/_t1168-node-id-map.mjs'
+  - 'tools/_t1168-step-numbers-verify-cdp.mjs'
+  - 'tools/_t1176-toolbar-reach-cdp.mjs'
+  - 'tools/_t1177-panels-cdp.mjs'
+  - 'tools/_t1193-slug-readonly-cdp.mjs'
+  - 'tools/_t1194-slug-task-id-cdp.mjs'
+  - 'tools/_t1211-cdp-ready-budget-guard.sh'
+  - 'tools/_t1217-native-link-definition-cdp.mjs'
+  - 'tools/_t1218-unnamed-event-name-cdp.mjs'
+  - 'tools/_t1220-io-extra-attrs-cdp.mjs'
+  - 'tools/_t1241-business-lens-cdp.mjs'
+  - 'tools/_t1243-io-children-cdp.mjs'
+  - 'tools/_t1249-v11-io-cdp.mjs'
+  - 'tools/_t1249-v11-io-shots.mjs'
+  - 'tools/_t125-lane-compaction-cdp.mjs'
+  - 'tools/_t1256-label-clearance-cdp.mjs'
+  - 'tools/_t1257-chrome-temp-selftest.mjs'
+  - 'tools/_t1261-original-id-cdp.mjs'
+  - 'tools/_t1262-file-identity-cdp.mjs'
+  - 'tools/_t1264-imported-geometry-cdp.mjs'
+  - 'tools/_t1265-condition-language-cdp.mjs'
+  - 'tools/_t1268-node-aef-children-cdp.mjs'
+  - 'tools/_t1271-node-order-cdp.mjs'
+  - 'tools/_t1274-note-box-cdp.mjs'
+  - 'tools/_t1276-name-fit-cdp.mjs'
+  - 'tools/_t1278-sweep-cdp.mjs'
+  - 'tools/_t1282-browse-entry-cdp.mjs'
+  - 'tools/_t1301-io-edit-cdp.mjs'
+  - 'tools/_t1303-io-findings-cdp.mjs'
+  - 'tools/_t1310-req-x-cdp.mjs'
+  - 'tools/_t1312-catalog-picker-cdp.mjs'
+  - 'tools/_t1325-element-passthrough-cdp.mjs'
+  - 'tools/_t1326-process-level-kept-cdp.mjs'
+  - 'tools/_t1327-comments-and-notice-cdp.mjs'
+  - 'tools/_t1327-notice-shots.mjs'
+  - 'tools/_t1339-subprocess-nesting-roundtrip-cdp.mjs'
+  - 'tools/_t1344-boundary-placement-cdp.mjs'
+  - 'tools/_t1345-message-shots.mjs'
+  - 'tools/_t1345-nesting-edit-rules-cdp.mjs'
+  - 'tools/_t1350-dense-boundary-cdp.mjs'
+  - 'tools/_t1365-shots.mjs'
+  - 'tools/_t1365-value-rules-cdp.mjs'
+  - 'tools/_t1366-plain-event-kinds-cdp.mjs'
+  - 'tools/_t1366-shots.mjs'
+  - 'tools/_t1369-documents-cdp.mjs'
+  - 'tools/_t1369-shots.mjs'
+  - 'tools/_t1372-shots.mjs'
+  - 'tools/_t1381-data-stores-cdp.mjs'
+  - 'tools/_t1381-shots.mjs'
+  - 'tools/_t1384-advisory-dock-cdp.mjs'
+  - 'tools/_t1392-settings-reach-cdp.mjs'
+  - 'tools/_t1395-cdp-client-selftest.mjs'
+  - 'tools/_t1438-instance-counts-cdp.mjs'
+  - 'tools/_t1439-io-menu-cdp.mjs'
+  - 'tools/_t1440-picture-export-cdp.mjs'
+  - 'tools/_t1441-text-bridges-cdp.mjs'
+  - 'tools/_t1442-excel-cdp.mjs'
+  - 'tools/_t1446-pdf-pages-cdp.mjs'
+  - 'tools/_t1447-notes-cdp.mjs'
+  - 'tools/_t1456-routing-lanes-sides-cdp.mjs'
+  - 'tools/_t1465-label-strip-cdp.mjs'
+  - 'tools/_t1469-io-badge-clear-cdp.mjs'
+  - 'tools/_t1470-assoc-straight-cdp.mjs'
+  - 'tools/_t1472-opening-zoom-default-cdp.mjs'
+  - 'tools/_t1473-phases-cdp.mjs'
+  - 'tools/_t1474-label-places-zoom-free-cdp.mjs'
+  - 'tools/_t1475-starter-ids-stable-cdp.mjs'
+  - 'tools/_t1492-documentation-panel-cdp.mjs'
+  - 'tools/_t1493-lane-names-cdp.mjs'
+  - 'tools/_t1494-plain-task-title-cdp.mjs'
+  - 'tools/_t1499-notes-vs-phases-cdp.mjs'
+  - 'tools/_t1500-lane-docs-kept-cdp.mjs'
+  - 'tools/_t1502-phase-edit-cdp.mjs'
+  - 'tools/_t1503-phase-view-cdp.mjs'
+  - 'tools/_t1504-phase-add-cdp.mjs'
+  - 'tools/_t1505-phase-boundary-cdp.mjs'
+  - 'tools/_t1507-lane-kept-cdp.mjs'
+  - 'tools/_t1513-phases-follow-pool-cdp.mjs'
+  - 'tools/_t1514-phases-follow-steps-cdp.mjs'
+  - 'tools/_t1515-phase-delete-neighbour-cdp.mjs'
+  - 'tools/_t1517-export-name-version-cdp.mjs'
+  - 'tools/_t1518-focus-fit-cdp.mjs'
+  - 'tools/_t1521-deeplink-version-cdp.mjs'
+  - 'tools/_t1525-lane-undo-cdp.mjs'
+  - 'tools/_t1528-workflow-scope-cdp.mjs'
+  - 'tools/_t1534-clean-undo-phases-cdp.mjs'
+  - 'tools/_t1535-phase-gap-notice-cdp.mjs'
+  - 'tools/_t1544-outside-label-cdp.mjs'
+  - 'tools/_t1549-save-reference-cdp.mjs'
+  - 'tools/_t1554-export-fonts-cdp.mjs'
+  - 'tools/_t1556-stack-room-cdp.mjs'
+  - 'tools/_t1557-foreign-lanes-cdp.mjs'
+  - 'tools/_t1559-ids-off-lane-lines-cdp.mjs'
+  - 'tools/_t1560-select-moves-nothing-cdp.mjs'
+  - 'tools/_t1561-ends-on-outline-cdp.mjs'
+  - 'tools/_t1565-dogfood-shots.mjs'
+  - 'tools/_t233-ghost-cards-cdp.mjs'
+  - 'tools/_t249-spike-zoom-cdp.mjs'
+  - 'tools/_t251-visual-shots.mjs'
+  - 'tools/_t253-live-url-probe.mjs'
+  - 'tools/_t255-visual-shots.mjs'
+  - 'tools/_t258-annotation-seam-cdp.mjs'
+  - 'tools/_t259-eventdef-preservation-cdp.mjs'
+  - 'tools/_t263-save-target-cdp.mjs'
+  - 'tools/_t264-save-target-guards-cdp.mjs'
+  - 'tools/_t293-endpoint-reach-cdp.mjs'
+  - 'tools/_t308-bare-catch-render-cdp.mjs'
+  - 'tools/_t308-export-byte-identity-cdp.mjs'
+  - 'tools/_t310-lane-position-conflict-cdp.mjs'
+  - 'tools/_t311-doc-comment-roundtrip-cdp.mjs'
+  - 'tools/_t315-lane-grow-on-import-cdp.mjs'
+  - 'tools/_t338-input-fidelity-cdp.mjs'
+  - 'tools/_t341-orphan-lane-probe.mjs'
+  - 'tools/_t347-accepted-element-content-cdp.mjs'
+  - 'tools/_t355-foreign-tag-render-cdp.mjs'
+  - 'tools/_t356-third-party-fidelity-cdp.mjs'
+  - 'tools/_t358-byteid-thirdparty.mjs'
+  - 'tools/_t358-empty-lanes-blast-radius.mjs'
+  - 'tools/_t358-export-determinism.mjs'
+  - 'tools/_t358-lane-provenance-cdp.mjs'
+  - 'tools/_t358-laneless-render-cdp.mjs'
+  - 'tools/_t358-repair-options-cdp.mjs'
+  - 'tools/_t364-aef-ext-roundtrip.mjs'
+  - 'tools/_t364-tie-permutes-ids.mjs'
+  - 'tools/_t366-uid-shape-agnostic.mjs'
+  - 'tools/_t367-aef-injection-footprint.mjs'
+  - 'tools/_t406-doc-comment-provenance-cdp.mjs'
+  - 'tools/_t407-exporter-passthrough-cdp.mjs'
+  - 'tools/_t423-additive-export-cdp.mjs'
+  - 'tools/_t423-carrier-agreement-cdp.mjs'
+  - 'tools/_t423-di-roundtrip-idempotence-cdp.mjs'
+  - 'tools/_t479-endpoint-roundtrip-cdp.mjs'
+  - 'tools/_t482-scalar-projection-falsify.mjs'
+  - 'tools/_t483-structured-projection-falsify.mjs'
+  - 'tools/_t485-unknown-extension-survival.mjs'
+  - 'tools/_t511-unwired-node-roundtrip.mjs'
+  - 'tools/_t513-thirdparty-identity-roundtrip.mjs'
+  - 'tools/_t515-external-uid-conformance.mjs'
+  - 'tools/_t518-uid-collision.mjs'
+  - 'tools/_t520-uid-xml-safety.mjs'
+  - 'tools/_t523-subprocess-nesting.mjs'
+  - 'tools/_t562-workflow-id-helpers-cdp.mjs'
+  - 'tools/_t563-fallback-id-derivation-cdp.mjs'
+  - 'tools/_t565-workflowmeta-emission-census.mjs'
+  - 'tools/_t566-note-field-cdp.mjs'
+  - 'tools/_t570-meta-carriage-cdp.mjs'
+  - 'tools/_t572-bridge-vocabulary-roundtrip-cdp.mjs'
+  - 'tools/_t573-emits-panel-shape-cdp.mjs'
+  - 'tools/_t589-panel-links-cdp.mjs'
+  - 'tools/_t600-label-wrap.mjs'
+  - 'tools/_t601-lane-boundary.mjs'
+  - 'tools/_t602-documentation-roundtrip.mjs'
+  - 'tools/_t603-multiprocess-import.mjs'
+  - 'tools/_t604-cdp-attach-race.mjs'
+  - 'tools/_t618-determinism-roundtrip-cdp.mjs'
+  - 'tools/_t821-fault-surface-cdp.mjs'
+  - 'tools/_t884-instance-overlay-cdp.mjs'
+  - 'tools/_t884-live-proof-cdp.mjs'
+  - 'tools/_t889-authority-first-class-cdp.mjs'
+  - 'tools/_t892-lane-default-cdp.mjs'
+  - 'tools/_t893-authority-marker-shots.mjs'
+  - 'tools/_t911-kind-badge-verify-cdp.mjs'
+  - 'tools/_t976-flow-order-cdp.mjs'
+  - 'tools/_typed-events-cdp.mjs'
+  - 'tools/_undo-verify-cdp.mjs'
+  - 'tools/_versions-verify-cdp.mjs'
+  - 'tools/designer.mjs'
+  - 'tools/gen-rendered-thumbs.mjs'
+  - 'tools/readme-shots.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-09T13:29:43'
+    action: 'T-1576: every DevToolsActivePort wait reads CDP_READY_MS (the suite''s one budget, 90 s; standalone defaults kept) — 211 waits in 210 harnesses, 15 s for most, lost on a loaded pool worker (job 205: _t1472 CDP ATTACH FAILED); the T-1211 guard scans these waits too, with teeth'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 738 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 738
+  commits: 2
+  files_changed: 221
+  lines_added: 1944
+  lines_removed: 247
+  footprint_refreshed_at: '2026-12-10T00:44:43Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1576-eleven-cdp-harnesses-wait-a-fixed-15-s-f.md
+generated_by: context-agent-hybrid
