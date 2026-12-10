@@ -10,7 +10,7 @@ description: >
 
 status: started-work
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_3_run
 owner: agent
 horizon: now
 tags: [release, designer]
@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-07T22:22:35Z
-last_update: 2026-12-10T19:30:28Z
+last_update: 2026-12-10T19:30:44Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -296,6 +296,9 @@ are pushed since and reach AEF only with a cut.
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+test "$(git rev-parse -q --verify 'refs/tags/designer-v0.55.0-be.2^{commit}')" = "$(git rev-parse bef40310a^{commit})"
+grep -q "T-1574" docs/releases/RELEASE-NOTES-0.55.0.md
+test -f docs/reports/dogfood/0.55.0-be.2.yaml
 
 ## RCA
 
