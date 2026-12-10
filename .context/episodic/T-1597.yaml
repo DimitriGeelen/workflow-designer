@@ -1,0 +1,80 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1597: Record the ontology/832/AEF split as a third role in the integration protocol, once AEF rules (their T-5696)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-10T22:12:15Z
+# ============================================================================
+
+task_id: T-1597
+task_name: "Record the ontology/832/AEF split as a third role in the integration protocol, once AEF rules (their T-5696)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-10T21:22:46Z
+completed: 2026-12-10T22:11:45Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-10T23:11:27+01:00
+last_commit: 2026-12-10T23:11:43+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  the integration protocol records the ontology module as the third role and the four-sentence split verbatim, as all three operators agreed (2026-12-10), with the aefo namespace. thread told (message ids)
+
+# Key outcomes
+outcomes:
+  - 'docs/aef-designer-integration-protocol.md Roles carries the four sentences verbatim as agreed (sentence 2 with "whose io rules and open points the framework rules on"), the ontology module as a role, and the three agreements with their dates and message ids'
+  - 'The thread is told it is recorded (message ids here) (2026-12-10: AEF-ontology-agent e825eed0, AEF 625a12e7, TermLink 0594b805)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1597-record-the-ontology832aef-split-as-a-thi.md'
+  - 'docs/aef-designer-integration-protocol.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-10T23:11:27'
+    action: 'T-1597: the integration protocol records the ontology module as the third role and the four-sentence split verbatim, as all three operators agreed (2026-12-10), with the aefo namespace'
+  - time: '2026-12-10T23:11:43'
+    action: 'T-1597: thread told (message ids)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 48 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 48
+  commits: 3
+  files_changed: 5
+  lines_added: 526
+  lines_removed: 7
+  footprint_refreshed_at: '2026-12-10T22:12:19Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1597-record-the-ontology832aef-split-as-a-thi.md
+generated_by: context-agent-hybrid
