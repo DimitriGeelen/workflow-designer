@@ -239,6 +239,8 @@ PARITY = {
     # T-1528: the scope marker built on both forms at once from one WORKFLOW_SCOPES set; adds no gap.
     "W-WORKFLOW-SCOPE":     (PAIRED, "W-XML-WORKFLOW-SCOPE (T-1528)"),
     "W-XML-WORKFLOW-SCOPE": (PAIRED, "W-WORKFLOW-SCOPE (T-1528)"),
+    "W-TERMINAL-KIND":      (PAIRED, "W-XML-TERMINAL-KIND (T-1587)"),
+    "W-XML-TERMINAL-KIND":  (PAIRED, "W-TERMINAL-KIND (T-1587)"),
     "E-XML-ABBR-DUP":       (PAIRED, "E-ABBR-DUP (T-816)"),
     "E-XML-FLOW-DANGLING":  (PAIRED, "E-EDGE-DANGLING"),
     "W-XML-GW-OUTGOING":    (PAIRED, "W-GW-OUTGOING"),

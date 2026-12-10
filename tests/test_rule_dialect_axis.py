@@ -197,6 +197,9 @@ CARRIER_CLASS = {
     # has no document-level class.
     "workflowMeta.scope":           SEMANTIC_OPTIONAL,  # UNRATIFIED
     "aef:workflowMeta/@scope":      SEMANTIC_OPTIONAL,  # UNRATIFIED
+    # T-1587: an end's terminalKind, both forms (AEF T-5696 item 4: the closed list success | error).
+    "aef.terminalKind":             SEMANTIC_OPTIONAL,  # UNRATIFIED
+    "aef:meta/@terminalKind":       SEMANTIC_OPTIONAL,  # UNRATIFIED
 }
 
 # Carriers whose class above is this file's reading rather than the standard's
@@ -230,8 +233,13 @@ UNRATIFIED_CARRIERS = {
                               "map it is, AEF's vendoring reads it, absent is read as project (T-1519/T-1528)",
     "aef:workflowMeta/@scope": "§1 has no document-level class at all; XML-form twin of workflowMeta.scope, same "
                                "reading (T-1519/T-1528)",
+    # T-1587: 8 -> 10, a decision. terminalKind is named in the forward-compile standard (it "records the terminal
+    # semantics") but not in mapping v1's frozen §2 key list; its values were ruled by AEF's operator (T-5696 item 4).
+    "aef.terminalKind":       "not in the frozen v1 §2 key list; read as semantic and optional: it says whether the "
+                              "process ran to its end, absent is legal; values ruled by AEF (T-5696, T-1587)",
+    "aef:meta/@terminalKind": "XML-form twin of aef.terminalKind, same reading (T-5696, T-1587)",
 }
-EXPECTED_UNRATIFIED = 8
+EXPECTED_UNRATIFIED = 10
 
 
 # --------------------------------------------------------------------------
@@ -328,6 +336,9 @@ RULE_CARRIERS = {
     # T-1528: the scope marker (T-1519), same predicate on both carriers, so a PAIR.
     "W-WORKFLOW-SCOPE":         (("workflowMeta.scope",), CONSTRAINS),
     "W-XML-WORKFLOW-SCOPE":     (("aef:workflowMeta/@scope",), CONSTRAINS),
+    # T-1587: a terminalKind that is PRESENT and outside the closed list; absent draws nothing.
+    "W-TERMINAL-KIND":          (("aef.terminalKind",), CONSTRAINS),
+    "W-XML-TERMINAL-KIND":      (("aef:meta/@terminalKind",), CONSTRAINS),
     "E-XML-LANE-AUTHORING-DEFAULT": (("aef:laneMeta/@authoringDefault",), CONSTRAINS),
     # T-894 (T-888 clause 4, CI half): reports an element authority that DIFFERS from its
     # lane default. Two carriers, because the finding is about their RELATION — which is

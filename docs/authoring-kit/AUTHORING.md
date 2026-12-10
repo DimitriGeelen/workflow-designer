@@ -334,6 +334,12 @@ separate processes or steps with no recorded place, and `W-XML-DEADEND` says con
 trapped or the source does not record what follows. On a map built from a source that leaves
 the order unknown, the second reading is the true one, and the map is right as it stands.
 
+**How an end says what happened.** `aef:meta terminalKind` on an end event says only whether the process ran to its
+end: `success` or `error`, nothing else (any other value warns, `W-XML-TERMINAL-KIND`). The outcome, in the source's
+own words, goes in `state`: a ratification that ends "not agreed" ran to its end, so
+`<aef:meta terminalKind="success" state="not-agreed"/>`. Write `error` only where the source says the process failed
+or was aborted. Leave `terminalKind` out when the source does not say which it is.
+
 ## 6. Say what kind of map it is
 
 - **A real process**, including an as-is process captured from interviews: leave `kind` out.

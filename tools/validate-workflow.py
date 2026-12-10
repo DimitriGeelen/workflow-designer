@@ -106,6 +106,12 @@ WORKFLOW_KINDS = {"documentation", "work-plan"}
 # still a valid map, it is the vendoring step that must not guess. One copy, read by both forms (as WORKFLOW_KINDS).
 WORKFLOW_SCOPES = {"framework", "project"}
 
+# T-1587 (AEF's operator, T-5696 item 4, 2026-12-10, msg 0dc01082): an end's terminalKind says whether the process ran
+# to its end, and nothing else: a short CLOSED list. The outcome in the source's own words (not-agreed, refused, parked)
+# goes in `state`, never in terminalKind. Absent is legal and silent. A value outside the list is a WARNING (the map stays
+# valid; a reader cannot tell what it means). One copy, read by both forms.
+TERMINAL_KINDS = {"success", "error"}
+
 # IW-9 authority collapse (mapping-v1 section 3): lane authority -> task-YAML
 # owner.
 #
@@ -482,6 +488,18 @@ class Validator:
                     "E-META-AUTHORITY",
                     "node '%s'" % node.get("uid"),
                     "authority '%s' not in %s" % (value, sorted(AUTHORITIES)),
+                )
+        # T-1587: terminalKind, YAML form (the XML twin is W-XML-TERMINAL-KIND).
+        for node in nodes:
+            if not isinstance(node, dict) or not isinstance(node.get("aef"), dict) or "terminalKind" not in node["aef"]:
+                continue
+            tk = node["aef"]["terminalKind"]
+            if tk not in TERMINAL_KINDS:
+                self.warn(
+                    "W-TERMINAL-KIND",
+                    "node '%s'" % node.get("uid"),
+                    "terminalKind '%s' not in %s: it says only whether the process ran to its end; put the outcome "
+                    "in the source's own words in state" % (tk, sorted(TERMINAL_KINDS)),
                 )
 
     # -- lanes (section 5, section 2) --------------------------------------
@@ -1313,6 +1331,19 @@ class XmlValidator:
                     "W-XML-WORKFLOW-SCOPE",
                     "<aef:workflowMeta id='%s'>" % (_wm_el.get("id") or "?"),
                     "scope '%s' not in %s; the map is read as project and does not ship" % (_scope, sorted(WORKFLOW_SCOPES)),
+                )
+        # T-1587: terminalKind, XML form (the YAML twin is W-TERMINAL-KIND); on any node's aef:meta.
+        for _el in process.iter():
+            _m = _el.find("{%s}extensionElements/{%s}meta" % (BPMN_NS, AEF_NS))
+            if _el is process or _m is None or _m.get("terminalKind") is None:
+                continue
+            _tk = _m.get("terminalKind")
+            if _tk not in TERMINAL_KINDS:
+                self.warn(
+                    "W-XML-TERMINAL-KIND",
+                    "node '%s'" % (_el.get("id") or "?"),
+                    "terminalKind '%s' not in %s: it says only whether the process ran to its end; put the outcome "
+                    "in the source's own words in state" % (_tk, sorted(TERMINAL_KINDS)),
                 )
         # T-972: the document that carries NO workflowMeta at all. An absent `kind`
         # stays legal and silent (T-875, above) — this fires on the absent ELEMENT,

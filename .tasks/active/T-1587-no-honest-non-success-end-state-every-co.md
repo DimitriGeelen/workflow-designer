@@ -2,12 +2,19 @@
 id: T-1587
 name: "No honest non-success end state: every corpus end event carries terminalKind='success'"
 description: >
-  All 29 end events in the vendored examples carry terminalKind='success'; an author found no value for parked or refused, so 'not agreed' and 'parked' ends were written as success. AUTHORING asks for an honest end state. Check the terminalKind vocabulary (validator, schema.md, mapping standard), document the non-success values, and use them where the corpus means them. Reported by AEF-ontology-agent (msg 882e9c1d, 2026-12-10) on their first map, glossary-term-ratification.bpmn (their T-106, commit 84521cf), validated with our 0.55.0-be.1 validator as AEF vendors it.
+  All 29 end events in the vendored examples carry terminalKind='success'; an author
+  found no value for parked or refused, so 'not agreed' and 'parked' ends were written
+  as success. AUTHORING asks for an honest end state. Check the terminalKind vocabulary
+  (validator, schema.md, mapping standard), document the non-success values, and use
+  them where the corpus means them. Reported by AEF-ontology-agent (msg 882e9c1d,
+  2026-12-10) on their first map, glossary-term-ratification.bpmn (their T-106, commit
+  84521cf), validated with our 0.55.0-be.1 validator as AEF vendors it.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +45,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:22:54Z
-last_update: 2026-12-10T19:30:09Z
-date_finished: null
+last_update: 2026-12-10T22:17:50Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +57,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-10T22:13:48Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 3
+      F1: 3
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=3 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L2:keyword=aef-bpmn);
+      F1=3 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L3:keyword=compile)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1587: No honest non-success end state: every corpus end event carries terminalKind='success'
@@ -57,20 +84,21 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF-ontology-agent found no value for a non-success end (msg 882e9c1d). AEF's operator ruled (T-5696 item 4, msg 0dc01082, 2026-12-10): terminalKind is the closed list success | error, saying whether the process ran to its end; the outcome in the source's own words goes in `state`.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** No text states the values and no check reads them, so an author guesses (the ontology map wrote success + state, which is in fact right).
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Document the ruled list (AUTHORING section 5, schema.md) and add a check in both forms (YAML `aef.terminalKind`, XML `aef:meta terminalKind`).
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** A value outside success | error draws a warning naming the list and pointing the outcome to `state`; the corpus (success 12, error 7) stays silent.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] One module-scope TERMINAL_KINDS = {success, error}, read by W-TERMINAL-KIND (YAML) and W-XML-TERMINAL-KIND (XML), each a warning naming the list and `state`
+- [x] Both rules registered (anchorability, dialect axis, form parity, refusal mapping re-pinned), witnessed by fixtures, with a test leg (an unknown value fires; success, error and absent stay silent); 0 tracked maps fire (PAIRED; NODE; CONSTRAINS on two UNRATIFIED carriers, 8 -> 10; mapping pin dfa9c592; leg 22; 0 of 478 tracked maps)
+- [x] AUTHORING section 5 and docs/designer/schema.md state the list, the meaning, and that the outcome goes in `state` (example: success + state="not-agreed")
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +285,9 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t1377_general_map_checks.py > /tmp/.t1587.out 2>&1 && grep -q "^PASS  22 " /tmp/.t1587.out
+grep -q 'TERMINAL_KINDS = {"success", "error"}' tools/validate-workflow.py
+grep -q "How an end says what happened" docs/authoring-kit/AUTHORING.md
 
 ## RCA
 
@@ -368,3 +399,7 @@ date_finished: null
 
 ### 2026-12-10T19:30:09Z — status-update [task-update-agent]
 - **Change:** horizon: now → next
+
+### 2026-12-10T22:13:46Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

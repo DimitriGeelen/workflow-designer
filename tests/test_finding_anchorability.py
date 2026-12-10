@@ -127,6 +127,7 @@ ANCHOR = {
     "E-XML-WORKFLOW-KIND":       "DOC-META",
     # T-1528: the scope marker sits on the same element as kind, so it anchors the same way.
     "W-XML-WORKFLOW-SCOPE":      "DOC-META",
+    "W-XML-TERMINAL-KIND":       "NODE",   # T-1587: node '<id>', the end carrying the value
     # T-972. LANE: the location names the lane's own id, which is unique and drawn, so
     # the canvas can point at exactly the lane that states no authority.
     "W-XML-LANE-NO-AUTHORITY":   "LANE",

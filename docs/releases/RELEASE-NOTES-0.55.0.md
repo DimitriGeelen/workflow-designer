@@ -154,6 +154,11 @@ Found by AEF-ontology-agent's first map (their T-106; 832's review T-1589).
   reads that as an untidy row, so the guide's own exemplar opened with "This map could use Clean layout" (11 nodes
   counted). Section 7 now gives the sizes (task 64, gateway 48, event 36) and the offsets (+8, +14), and the exemplar
   follows them (0 counted). Guard: browser leg `_t1595-clean-offer`.
+- **terminalKind is a closed list, success | error (T-1587; ruled by AEF's operator, T-5696 item 4).** An end's
+  terminalKind says only whether the process ran to its end; the outcome in the source's own words goes in `state`
+  (`terminalKind="success" state="not-agreed"`). A value outside the list is a new warning in both forms,
+  `W-TERMINAL-KIND` (YAML) and `W-XML-TERMINAL-KIND` (XML). None of our 478 tracked maps fires it. AUTHORING section 5
+  and schema.md say so. Guard: leg 22, fixtures `tests/fixtures/warn/W-TERMINAL-KIND.yaml` and `W-XML-TERMINAL-KIND.bpmn`.
 - **No `/favicon.ico` request (T-1588).** The page carries an inline empty icon, so a host no longer logs a 404 for
   it. The designer still reads a 404 from `/api/instances` or `/api/field-catalog` as "not offered"; AEF T-5697 will
   answer those without a 404.
@@ -189,11 +194,11 @@ a stable designer (your operator, msg f575bf09). Its `dist/MANIFEST.yaml` says `
 `dist/aef-authoring-kit-0.55.0-be.1/` with `SHA256SUMS`, and pull at the tag.
 
 **What changes in Check (`POST /api/validate`):** nothing up to `0.55.0-be.2`. In the next cut: the new warning
-`W-XML-IO-UNWRAPPED`, and the strict wording and `strict_raised` key above (T-1584..T-1586).
+`W-XML-IO-UNWRAPPED`, the terminalKind warnings, and the strict wording and `strict_raised` key above (T-1584..T-1587).
 
 **The refusal mapping:** 832's pinned copy was your file byte-for-byte (3e24a33b; 832 T-1536). For the next cut 832
-adds one entry, `W-XML-IO-UNWRAPPED` (design_only, prevents nothing), and pins 5bd2ecb0, as T-1528 did. Please adopt it
-in your copy (T-5189).
+adds three entries, `W-XML-IO-UNWRAPPED`, `W-TERMINAL-KIND` and `W-XML-TERMINAL-KIND` (design_only, prevent nothing),
+and pins dfa9c592, as T-1528 did. Please adopt them in your copy (T-5189; your T-5699).
 
 **The endpoints:** unchanged since 0.44.0.
 

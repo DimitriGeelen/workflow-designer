@@ -232,6 +232,8 @@ apply depends on node type.
 | `artifactsWrites` | — | — | ✓ | — | ✓ | — | — | — | — |
 | `triggeredBy` | ✓ | — | — | — | — | — | — | — | — |
 | `emits` | — | ✓ | — | — | — | — | — | — | — |
+| `terminalKind` | — | ✓ | — | — | — | — | — | — | — |
+| `state` | — | ✓ | — | — | — | — | — | — | — |
 | `decisionInput` | — | — | — | — | — | ✓ | — | — | — |
 | `decisionOwner` | — | — | — | — | — | ✓ | — | — | — |
 | `decisionOutputs` | — | — | — | ✓ | — | — | — | — | — |
@@ -268,6 +270,13 @@ Fields used by multiple node types:
   triggers entry (`fw dispatch investigate ${task_id}`).
 - **`emits`** — for endEvent only: event name(s) emitted on completion
   (`event:investigate.ready`).
+- **`terminalKind`** — for endEvent: whether the process ran to its end. A closed list: `success` (it ran to its
+  end) | `error` (it stopped short: a failure, an abort). Absent is legal. Any other value warns
+  (`W-TERMINAL-KIND` / `W-XML-TERMINAL-KIND`). Ruled by AEF's operator (T-5696 item 4, 2026-12-10; 832 T-1587).
+- **`state`** — for endEvent: the outcome, in the source's own words (`not-agreed`, `refused`, `parked`). A
+  ratification that ends "not agreed" ran to its end, so it is `terminalKind: success` with `state: not-agreed`,
+  not an error. In XML both are attributes of the end's `aef:meta`
+  (`<aef:meta terminalKind="success" state="not-agreed"/>`).
 - **`targetWorkflow`** — for link events only: id of the workflow on the
   other side of the handoff. A `linkEventThrow` in workflow A with
   `targetWorkflow = "investigate"` and `linkId = "X1"` is matched by a

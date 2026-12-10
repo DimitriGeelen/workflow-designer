@@ -26,7 +26,8 @@ Legs:
   15   the CLI end to end: --strict turns exit 1 into exit 2 on a fixture, and is accepted in --help;
   19   strict's map-wide io finding names documents or plain io, never 'no io at all' when they exist (T-1584);
   20   a finding strict raised says so on its line and in --json, others unchanged (T-1585);
-  21   an aef:input outside aef:io is W-XML-IO-UNWRAPPED; the wrapped control is silent (T-1586).
+  21   an aef:input outside aef:io is W-XML-IO-UNWRAPPED; the wrapped control is silent (T-1586);
+  22   terminalKind outside success | error warns in both forms; success, error and state are silent (T-1587).
 Exit 0 = all legs pass.
 """
 import importlib.util
@@ -202,6 +203,23 @@ def main():
     leg(wrapped_form != unw and [(r, s, l) for r, s, l in u] == [("W-XML-IO-UNWRAPPED", "WARN", "node 'T1'")]
         and not any(r == "W-XML-IO-UNWRAPPED" for r, _, _ in w),
         "21 io outside aef:io is W-XML-IO-UNWRAPPED on its step; the wrapped control is silent", "%s / %s" % (u, w))
+
+    # 22 (T-1587; AEF T-5696 item 4): terminalKind is the closed list success | error, both forms. An unknown value warns
+    # on its node; success, error and absent are silent. The outcome goes in `state`, which is never read here.
+    xt = read("warn/W-XML-TERMINAL-KIND.bpmn")
+    yt = read("warn/W-TERMINAL-KIND.yaml")
+    def tk(text, yaml_form=False):
+        fs = vw.run_yaml(text) if yaml_form else vw.run_xml(text)
+        return [(f.rule, f.severity, f.location) for f in fs if "TERMINAL-KIND" in f.rule]
+    bad_x, bad_y = tk(xt), tk(yt, True)
+    ok_forms = [tk(xt.replace('terminalKind="parked"', 'terminalKind="%s"' % v)) for v in ("success", "error")] \
+        + [tk(xt.replace('<aef:meta terminalKind="parked"/>', '<aef:meta state="parked"/>'))] \
+        + [tk(yt.replace("terminalKind: parked", "terminalKind: %s" % v), True) for v in ("success", "error")] \
+        + [tk(yt.replace("terminalKind: parked", "state: parked"), True)]
+    leg(bad_x == [("W-XML-TERMINAL-KIND", "WARN", "node 'e'")] and bad_y == [("W-TERMINAL-KIND", "WARN", "node 'n_e'")]
+        and all(o == [] for o in ok_forms) and 'state="parked"' in xt.replace('<aef:meta terminalKind="parked"/>', '<aef:meta state="parked"/>'),
+        "22 terminalKind outside success | error warns in both forms; success, error and an outcome in state are silent",
+        "%s / %s / %s" % (bad_x, bad_y, ok_forms))
 
     print("\n%d failed leg(s)" % len(fails) if fails else "\nall legs passed")
     return 1 if fails else 0
