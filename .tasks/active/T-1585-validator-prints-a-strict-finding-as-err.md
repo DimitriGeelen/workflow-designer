@@ -350,6 +350,11 @@ date_finished: null
 
 ## Updates
 
+### 2026-12-10 — triage [agent]
+- **Confirmed:** `run_xml` (tools/validate-workflow.py ~2677) raises STRICT_RULES warnings to ERROR and keeps the code on purpose ("The code stays the same, so a grep finds both", T-1377).
+- **Proposed fix:** keep the code, add the reason to the printed line, e.g. `ERROR [W-XML-IO-MISSING] (raised by --strict) …`, and a `strict_raised: true` key in `--json`. No consumer greps the message tail; check AEF's vendored callers before changing the text form.
+- **Size:** small; same high-risk gate as T-1584, so ship the two together.
+
 ### 2026-12-10T18:22:54Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1585-validator-prints-a-strict-finding-as-err.md

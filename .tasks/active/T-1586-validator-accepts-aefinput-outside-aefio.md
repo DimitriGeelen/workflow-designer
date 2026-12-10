@@ -1,11 +1,18 @@
 ---
 id: T-1586
-name: "Validator accepts aef:input outside aef:io silently; the designer writes the aef:io wrapper"
+name: "Validator accepts aef:input outside aef:io silently; the designer writes the
+  aef:io wrapper"
 description: >
-  aef:input/aef:output directly under extensionElements validate, as do the same inside aef:io; the designer writes the wrapper, and an author only learns that from the designer's text. The validator should say which form is canonical (a note or a finding) so hand-written maps converge. Reported by AEF-ontology-agent (msg 882e9c1d, 2026-12-10) on their first map, glossary-term-ratification.bpmn (their T-106, commit 84521cf), validated with our 0.55.0-be.1 validator as AEF vendors it.
+  aef:input/aef:output directly under extensionElements validate, as do the same inside
+  aef:io; the designer writes the wrapper, and an author only learns that from the
+  designer's text. The validator should say which form is canonical (a note or a finding)
+  so hand-written maps converge. Reported by AEF-ontology-agent (msg 882e9c1d, 2026-12-10)
+  on their first map, glossary-term-ratification.bpmn (their T-106, commit 84521cf),
+  validated with our 0.55.0-be.1 validator as AEF vendors it.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +45,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:22:54Z
-last_update: 2026-12-10T18:22:54Z
-date_finished: null
+last_update: 2026-12-10T19:30:10Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +57,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-10T19:28:26Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 2
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=2 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L2:keyword=import)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1586: Validator accepts aef:input outside aef:io silently; the designer writes the aef:io wrapper
@@ -57,20 +84,20 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF-ontology-agent (msg 882e9c1d, 2026-12-10) wrote aef:input/aef:output directly under a step's extensionElements; the validator accepted them as io.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** The validator collects io with ext.iter() (anywhere under extensionElements), while the designer reads io only inside aef:io (src, I/O import, byAef(el, 'io')). If so, a hand-written map can pass the validator with io the designer neither shows nor edits.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Measure what the designer does with unwrapped io, then make the validator and the designer agree on one canonical form.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** An unwrapped aef:input/aef:output draws a finding that names the canonical form (aef:io wrapper), and the designer does not silently hide it.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] Repro recorded: validator result and designer round trip for a step with an unwrapped aef:input (shown, kept, or lost)
+- [ ] The validator reports unwrapped io with a finding naming the aef:io wrapper, with a test leg (positive and a wrapped control)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -350,7 +377,15 @@ date_finished: null
 
 ## Updates
 
+### 2026-12-10 — triage [agent]
+- **Repro** (build/T-1589/unwrapped-io.bpmn: v4 map with `<aef:input name="report" type="document"/>` directly under agt_3_read's extensionElements): validator 0.55.0-be.2 `VALID -- no findings`; designer 0.55.0-be.2 round trip keeps the element byte-for-byte (moved after aef:position), but the designer's import reads io only inside `aef:io` (src I/O import, `byAef(el, 'io')[0]`), so it is neither shown nor editable as io.
+- **Worse than reported:** the validator counts io the designer hides (`ext.iter()` collects aef:input anywhere, tools/validate-workflow.py ~1810), so G1/G2 judge io a person cannot see.
+- **Proposed fix:** a warning `W-XML-IO-UNWRAPPED` naming the `aef:io` wrapper, plus AUTHORING §4b saying "inside the step's `<aef:io>`" is required, not illustrative. Ship with T-1584/T-1585 (one high-risk gate).
+
 ### 2026-12-10T18:22:54Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1586-validator-accepts-aefinput-outside-aefio.md
 - **Context:** Initial task creation
+
+### 2026-12-10T19:28:25Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

@@ -7,7 +7,7 @@ description: >
 status: captured
 workflow_type: build
 owner: agent
-horizon: now
+horizon: next
 tags: []
 components: []
 related_tasks: []
@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:22:54Z
-last_update: 2026-12-10T18:22:54Z
+last_update: 2026-12-10T19:30:09Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -350,7 +350,16 @@ date_finished: null
 
 ## Updates
 
+### 2026-12-10 — triage [agent]
+- **Premise partly wrong:** our own corpus (examples/aef-processes/rendered, 24 maps) has 7 `terminalKind="error"` and 12 `"success"`; only AEF's vendored maps (.agentic-framework/.context/designer/projects/) are all `success`.
+- **What is true:** no text states the vocabulary. AUTHORING and schema.md do not list values, the validator does not check them, and the forward-compile standard (docs/standards/aef-bpmn-forward-compile-v1.md:85) says only that terminalKind "records the terminal semantics". AEF's lib/bin/web do not read it at all (grep).
+- **Not 832's alone to decide:** whether "parked" and "refused" are values, or whether they are `state` with terminalKind success/error, is a vocabulary question for AEF (the compile consumer) and the ontology agent (vocabulary owner, T-1593's split). Ask on the group thread with this evidence; then document the result in AUTHORING §5 and schema.md and add a validator check.
+- **Horizon:** next (waits on that answer).
+
 ### 2026-12-10T18:22:54Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1587-no-honest-non-success-end-state-every-co.md
 - **Context:** Initial task creation
+
+### 2026-12-10T19:30:09Z — status-update [task-update-agent]
+- **Change:** horizon: now → next

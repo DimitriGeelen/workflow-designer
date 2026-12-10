@@ -350,6 +350,12 @@ date_finished: null
 
 ## Updates
 
+### 2026-12-10 — triage [agent]
+- **Confirmed** on 0.55.0-be.2 with the ontology agent's v4 (3360e5d): `--strict` → `ERROR [W-XML-IO-MISSING] <process>: io_missing: 11 step(s) and no io at all`, although 8 steps carry data associations to named documents.
+- **Cause:** `_check_general_map_rules` sets `any_io` from `object_io()` only (typeRef or aef:field, tools/validate-workflow.py ~1815); the map-wide strict finding (~1868) then claims nothing is recorded.
+- **Proposed fix (smallest honest one):** keep the strict rule (a strict project asks for object io), but make the message true: count steps with plain io or data associations and say "N step(s) record only documents or plain io; none names its object (typeRef or aef:field)". Whether documents alone should satisfy strict is AEF's call as the strict consumer; ask on the group thread.
+- **Gate:** validator change = high-risk push (pool AND local core) plus browser tier.
+
 ### 2026-12-10T18:22:53Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1584-validator---strict-says-no-io-at-all-for.md

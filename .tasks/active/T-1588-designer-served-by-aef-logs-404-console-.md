@@ -350,6 +350,12 @@ date_finished: null
 
 ## Updates
 
+### 2026-12-10 — triage [agent]
+- **The designer already treats 404 as "not offered"** (loadFieldCatalog ~src 8238: null = none; loadInstanceSnapshot ~13275: "an ABSENT endpoint (404, static hosting) is a state", T-1016). The console lines are the browser's own "Failed to load resource" network log, which page code cannot silence.
+- **Ours:** `/favicon.ico` 404. The designer has no `<link rel="icon">`; a `data:` icon ends that request everywhere (standalone too).
+- **AEF's:** `/api/instances` and `/api/field-catalog` are served by AEF (host contract: 12 served) but answer 404 when the project has none. Answering 200 with an empty snapshot/catalog (`{ok:true, instances:[]}`; `{ok:false, reason:"no catalog"}` is already read as none) removes them. `/api/field-profile` is unserved by AEF's ruling: the designer could ask for it only when the catalog it got names a profile, which needs checking against T-1365.
+- **Split:** favicon here (src, browser tier); the empty-answer request goes to AEF on the group thread.
+
 ### 2026-12-10T18:22:55Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1588-designer-served-by-aef-logs-404-console-.md
