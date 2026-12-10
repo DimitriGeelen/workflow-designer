@@ -1,0 +1,153 @@
+runme  207-release-designer-0.55.0-be.2   sha 4f5f49324843   rehearsed 2026-12-10T00:46:18Z   log: /opt/832-Workflow-designer/.context/runme/207-release-designer-0.55.0-be.2/run-20261210T063901.log
+Job:   207-release-designer-0.55.0-be.2   (T-1570)
+What:  Bleeding-edge cut designer 0.55.0-be.2 (tag only; kit uncalibrated by rule)
+       The second bleeding-edge cut. Since 0.55.0-be.1 (release notes: docs/releases/RELEASE-NOTES-0.55.0.md):
+       - ids and names off the lane lines (T-1559, T-1566); flow ends touch a gateway's or an event's outline (T-1561);
+       - two flows no longer start from one point (T-1558); a flow no longer runs through its own step (T-1459);
+       - selecting a flow no longer moves other labels (T-1560); a map from another tool opens as the file drew it (T-1557, T-1460);
+       - Clean layout leaves the id under a stacked step its room (T-1556); exported pictures carry their fonts (T-1554);
+       - the designer command in the kit (T-1549, T-1550, T-1551).
+       Dogfooded on our own 24 maps first (T-1565): four re-cleaned, 96 shots, reviewed green by all three reviewers (round 7);
+       the release job's dogfood check passes on this designer. Known and filed: T-1564, T-1569, T-1572, T-1573, T-1574.
+       Pushed and green on core and browser, pool and here (e3176b0be). After the cut the agent tells AEF (their T-5601) and Greenfield.
+Steps (each asks y/N first):
+  1. Bump VERSION and APP_VERSION to 0.55.0-be.2 and commit
+  2. Cut bleeding-edge 0.55.0-be.2: scripts/release-designer.sh (kit uncalibrated by rule; MANIFEST channel be) (outward)
+  3. Commit dist/aef-workflow-designer-0.55.0-be.2.html, dist/aef-authoring-kit-0.55.0-be.2 and dist/MANIFEST.yaml (outward)
+  4. Tag designer-v0.55.0-be.2 (annotated) on the release commit, locally only (outward)
+  5. Browser tier on the pool, split (about 7-12 min): stops here if red or no result, nothing pushed (outward)
+  6. Core tier (about 20 minutes, or cached), so the push finds it green (outward)
+  7. Push bleeding-edge and designer-v0.55.0-be.2 to origin (no GitHub Release for a be cut) (outward)
+  8. Wait for designer-v0.55.0-be.2 on GitHub (OneDev's mirror, up to 10 min): consumers download from there (outward)
+
+ok    on bleeding-edge
+ok    ./VERSION is 0.55.0-be.1 (the release before this one)
+ok    0.55.0-be.2 is newer than 0.55.0-be.1 in semver order
+ok    the work tree holds no change to VERSION or src, and nothing is staged
+ok    tag designer-v0.55.0-be.2 does not exist locally
+ok    tag designer-v0.55.0-be.2 does not exist on origin
+ok    no 0.55.0-be.2 artifact or kit in dist/ yet
+ok    0.55.0-be.2 was dogfooded on our own maps with THIS designer and reviewed green; every corpus map is at Clean layout (T-1565)
+
+Step 1/8: Bump VERSION and APP_VERSION to 0.55.0-be.2 and commit
+  runs: do_bump
+        | do_bump () 
+        | { 
+        |     printf '%s\n' "$V" > VERSION || return 1;
+        |     sed -i "s/^const APP_VERSION = '[^']*';/const APP_VERSION = '$V';/" src/aef-workflow-designer.html || return 1;
+        |     bash tools/_t808-version-parity.sh > /dev/null || { 
+        |         echo "APP_VERSION and VERSION disagree after the bump";
+        |         return 1
+        |     };
+        |     git commit -q -m "$JOB_TASK: bump designer to $V (be)" -- VERSION src/aef-workflow-designer.html || return 1;
+        |     echo "ok  VERSION and APP_VERSION are $V ($(git rev-parse --short HEAD))"
+        | }
+Run step 1/8? [y/N] 
+FABRIC: 1 component(s) modified: aef-workflow-designer
+  High connectivity (135 edges) — consider: .agentic-framework/bin/fw fabric blast-radius HEAD
+ok  VERSION and APP_VERSION are 0.55.0-be.2 (99e941710)
+ok    step 1/8
+
+Step 2/8: Cut bleeding-edge 0.55.0-be.2: scripts/release-designer.sh (kit uncalibrated by rule; MANIFEST channel be)
+  runs: do_cut
+        | do_cut () 
+        | { 
+        |     PATH="$NODEBIN:$PATH" scripts/release-designer.sh || { 
+        |         echo "release-designer.sh failed (see above); dist/ may need a look";
+        |         return 1
+        |     };
+        |     { 
+        |         [ -f "$ART" ] && cmp -s src/aef-workflow-designer.html "$ART"
+        |     } || { 
+        |         echo "$ART missing or differs from src";
+        |         return 1
+        |     };
+        |     ( cd "$KIT" && sha256sum -c SHA256SUMS --quiet ) || { 
+        |         echo "the kit does not verify against its SHA256SUMS";
+        |         return 1
+        |     };
+        |     grep -q '^channel: "be"' dist/MANIFEST.yaml || { 
+        |         echo "MANIFEST does not say channel be";
+        |         return 1
+        |     };
+        |     echo "ok  artifact == src, kit verifies, MANIFEST channel be"
+        | }
+Run step 2/8? [y/N] ok: APP_VERSION and VERSION agree (0.55.0-be.2)
+NOTE: bleeding-edge cut 0.55.0-be.2: the kit ships uncalibrated (calibration is at stable; MANIFEST says so)
+authoring kit 0.55.0-be.2: would be created at /opt/832-Workflow-designer/dist/aef-authoring-kit-0.55.0-be.2
+Render gate: python3 tests/test_designer_render.py
+PASS: designer render-check (0.55.0-be.2) — render, T-177 markers, inspector dropdowns, and console all OK (whitelisted probes: /api/health, /favicon.ico, /api/instances)
+authoring kit 0.55.0-be.2: built at /opt/832-Workflow-designer/dist/aef-authoring-kit-0.55.0-be.2
+Released designer 0.55.0-be.2
+  artifact: dist/aef-workflow-designer-0.55.0-be.2.html
+  sha256:   f7ad52fe8cc1839fed401cf9757b9a56269da08b96491f812a506cb2a5e23661
+  bytes:    1552556
+  kit:      dist/aef-authoring-kit-0.55.0-be.2 (SHA256SUMS cabe675417157e718e611e172bbfa8adb4024995ac06705fbdb3b1ceee2679d5)
+Announced 0.55.0-be.2 to dm:0e7ee6cad65137fc:6a646ce8b1bc6560 (offset 49, cv_key=designer-release)
+
+WARNING: release 0.55.0-be.2 is NOT TAGGED — tag 'designer-v0.55.0-be.2' does not exist.
+WARNING: the release is INCOMPLETE. dist/ and the rail announcement name a
+WARNING: sha, but nothing names a REF it can be fetched at, and a branch tip
+WARNING: is not a release. AEF fetch the artifact by tag (rail 483).
+WARNING:
+WARNING: The tag must be applied AFTER the release commit exists — tagging
+WARNING: now would name the previous commit, which carries neither this
+WARNING: VERSION nor this artifact. So: commit first, then tag HEAD:
+WARNING:   cd /opt/832-Workflow-designer && git tag -a designer-v0.55.0-be.2 -m "designer 0.55.0-be.2 (sha256 f7ad52fe8cc1839fed401cf9757b9a56269da08b96491f812a506cb2a5e23661)" && git push origin designer-v0.55.0-be.2
+WARNING:
+WARNING: Verify with: cd /opt/832-Workflow-designer && python3 tools/_t382-release-lag.py
+Release 0.55.0-be.2: CUT and ANNOUNCED — NOT YET TAGGED
+ok  artifact == src, kit verifies, MANIFEST channel be
+ok    step 2/8
+
+Step 3/8: Commit dist/aef-workflow-designer-0.55.0-be.2.html, dist/aef-authoring-kit-0.55.0-be.2 and dist/MANIFEST.yaml
+  runs: do_commit
+        | do_commit () 
+        | { 
+        |     git add "$ART" "$KIT" dist/MANIFEST.yaml "$@" || return 1;
+        |     git commit -q -m "$JOB_TASK: release designer $V (be)" -- "$ART" "$KIT" dist/MANIFEST.yaml "$@" || return 1;
+        |     echo "ok  release commit $(git rev-parse --short HEAD)"
+        | }
+Run step 3/8? [y/N] 
+FABRIC: 10 new file(s) without component cards: dist/aef-authoring-kit-0.55.0-be.2/SHA256SUMS, dist/aef-authoring-kit-0.55.0-be.2/calibration/clean.bpmn, dist/aef-authoring-kit-0.55.0-be.2/calibration/planted.bpmn, dist/aef-authoring-kit-0.55.0-be.2/designer/_cdp-profile.mjs, dist/aef-authoring-kit-0.55.0-be.2/designer/designer.mjs, dist/aef-authoring-kit-0.55.0-be.2/exemplar.bpmn, dist/aef-authoring-kit-0.55.0-be.2/loop.sh, dist/aef-authoring-kit-0.55.0-be.2/validate-workflow.py, dist/aef-authoring-kit-0.55.0-be.2/verify-findings.py, dist/aef-workflow-designer-0.55.0-be.2.html
+  Register: .agentic-framework/bin/fw fabric register <path>
+ok  release commit bef40310a
+ok    step 3/8
+
+Step 4/8: Tag designer-v0.55.0-be.2 (annotated) on the release commit, locally only
+  runs: do_tag
+        | do_tag () 
+        | { 
+        |     local rel sha;
+        |     rel=$(git log -1 --format=%H -- "$ART");
+        |     [ -n "$rel" ] || { 
+        |         echo "no commit carries $ART";
+        |         return 1
+        |     };
+        |     sha=$(sha256sum "$ART" | awk '{print $1}');
+        |     git tag -a "$TAG" "$rel" -m "designer $V (be; sha256 $sha) + authoring kit" || return 1;
+        |     echo "ok  tagged $TAG on $(git rev-parse --short "$rel") (local; pushed later)"
+        | }
+Run step 4/8? [y/N] ok  tagged designer-v0.55.0-be.2 on bef40310a (local; pushed later)
+ok    step 4/8
+
+Step 5/8: Browser tier on the pool, split (about 7-12 min): stops here if red or no result, nothing pushed
+  runs: do_browser
+        | do_browser () 
+        | { 
+        |     PATH="$NODEBIN:$PATH" T1467_POOL_ONLY=1 bash tools/pool/tier-gate.sh browser || { 
+        |         echo "browser tier RED or no pool result; nothing pushed, the tag is local — the agent brings it to you";
+        |         return 1
+        |     };
+        |     echo "ok  browser tier green on the pool (split)"
+        | }
+Run step 5/8? [y/N] T-1288 browser: T1467_POOL_ONLY=1: browser runs on the pool only (operator's choice for releases, 2026-11-20); high-risk change: src/aef-workflow-designer.html
+T-1288 browser: running the browser tier on ring20's POOL as 4 shards in parallel, the unsplit run as a non-gating shadow (T-1462, T-1467) ...
+T-1288 browser: the pool's result (shard 1/4) is for HEAD, not HEAD bef40310abd9 — not counted
+T-1288 browser: the pool's result (shard 4/4) is for HEAD, not HEAD bef40310abd9 — not counted
+T-1288 browser: the pool's result (shard 2/4) is for HEAD, not HEAD bef40310abd9 — not counted
+T-1288 browser: the pool's result (shard 3/4) is for HEAD, not HEAD bef40310abd9 — not counted
+T-1288 browser: a shard gave no result (rc per shard: 3 3 3 3): waiting for the unsplit run instead ...
+T-1288 browser: REFUSED — the pool gave no result (T1467_POOL_ONLY: no local fallback)
+browser tier RED or no pool result; nothing pushed, the tag is local — the agent brings it to you
+STOPPED: step 5/8 failed (rc=1); later steps not run
