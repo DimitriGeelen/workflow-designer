@@ -92,6 +92,12 @@ if grep -q . <<<"$(git -C "$SCRATCH/no-tag" tag -l)"; then   # T-1331: no pipe i
     exit 3
 fi
 run_release "$SCRATCH/no-tag"
+# T-1583: when the release script stops at its render gate here, print the gate's own findings (the pool keeps only
+# the last 40 lines of this probe, and "re-run with RELEASE_SKIP_RENDER_CHECK=1" alone named no cause, 2026-12-10).
+if echo "$OUT" | grep -q "render gate FAILED"; then
+    echo "  (branch B's release run stopped at the render gate; its findings:)"
+    echo "$OUT" | grep -E '^(FAIL|  - |    |Traceback|[A-Za-z]*Error)' | head -12 | cut -c1-220 | sed 's/^/     | /'
+fi
 if echo "$OUT" | grep -q "^Release $VERSION: CUT but NOT ANNOUNCED — NOT YET TAGGED$"; then
     ok "final line reports NOT YET TAGGED"
 else
