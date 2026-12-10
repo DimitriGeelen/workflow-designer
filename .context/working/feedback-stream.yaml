@@ -25525,3 +25525,21 @@ scan_id: R-bf37fe1b
 task_id: T-1586
 payload:
   task_file: .tasks/active/T-1586-validator-accepts-aefinput-outside-aefio.md
+---
+kind: scan_emitted
+timestamp: '2026-12-10T20:57:43Z'
+scan_id: R-6724d39e
+task_id: T-1585
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-10T20:57:43Z'
+scan_id: R-6724d39e
+task_id: T-1585
+payload:
+  task_file: .tasks/active/T-1585-validator-prints-a-strict-finding-as-err.md

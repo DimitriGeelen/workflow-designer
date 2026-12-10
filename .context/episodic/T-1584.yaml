@@ -71,12 +71,12 @@ metrics:
   #             counters are null (absent measurement), NOT zero (T-3129).
   git_mining: ok
   wall_clock_minutes: 153
-  commits: 2
-  files_changed: 11
-  lines_added: 378
-  lines_removed: 42
-  footprint_refreshed_at: '2026-12-10T20:57:39Z'
-  footprint_refreshed_by_commit: pre-commit
+  commits: 1
+  files_changed: 6
+  lines_added: 99
+  lines_removed: 28
+  footprint_refreshed_at: '2026-12-10T20:57:40Z'
+  footprint_refreshed_by_commit: e0acca6ee
 
 # Metadata
 source_file: /opt/832-Workflow-designer/.tasks/completed/T-1584-validator---strict-says-no-io-at-all-for.md

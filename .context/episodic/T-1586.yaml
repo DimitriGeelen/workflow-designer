@@ -91,12 +91,12 @@ metrics:
   #             counters are null (absent measurement), NOT zero (T-3129).
   git_mining: ok
   wall_clock_minutes: 154
-  commits: 5
-  files_changed: 21
-  lines_added: 483
-  lines_removed: 44
-  footprint_refreshed_at: '2026-12-10T20:57:39Z'
-  footprint_refreshed_by_commit: pre-commit
+  commits: 4
+  files_changed: 16
+  lines_added: 204
+  lines_removed: 30
+  footprint_refreshed_at: '2026-12-10T20:57:40Z'
+  footprint_refreshed_by_commit: e0acca6ee
 
 # Metadata
 source_file: /opt/832-Workflow-designer/.tasks/completed/T-1586-validator-accepts-aefinput-outside-aefio.md
