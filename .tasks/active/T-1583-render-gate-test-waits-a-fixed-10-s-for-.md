@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T11:59:52Z
-last_update: 2026-12-10T15:40:03Z
+last_update: 2026-12-10T16:10:29Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -385,3 +385,11 @@ bvp_scores_proposed:
 
 ### 2026-12-10T11:59:56Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-10 17:10 — cause named by the probe's new diagnostic (job 208, pool shard 4/4)
+- Branch B's render gate: `Traceback ... page.wait_for_selector("svg g.node", timeout=10_000)` — a timeout in the OLD
+  line. `_t396` restores the release commit's tree (bef40310a) before running, so the test it runs is the release's,
+  and this task's fix (CDP_READY_MS) cannot reach it until the next cut. The first hypothesis (fixed wait under pool
+  load) was RIGHT; it was wrongly called disproved at 13:40 because the fix was not in what the probe ran.
+- Hence the quarantine (until 2026-12-17) holds until the next release commit carries the fix; lift it then and
+  check the leg green on the pool. Lesson: a probe that restores an older tree does not test a fix made since.
