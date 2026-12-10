@@ -1,0 +1,1 @@
+Retired before it could be rehearsed: its checks need the 0.55.0-be.2 tag on origin (job 208), and while pending it kept being picked into batches the launcher refused (2026-12-10 14:34, 16:41). A fresh fast-forward job follows once 208 has landed.
