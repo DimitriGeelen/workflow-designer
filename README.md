@@ -8,7 +8,7 @@ It is the designer of the [Agentic Engineering Framework](https://github.com/Dim
 (AEF): AEF serves it to every project it runs, and its own processes (task lifecycle, inception, release, review, …)
 are drawn with it.
 
-![The designer with AEF's task lifecycle open](docs/images/designer-editor.png)
+![The designer with AEF's review-emission process open: lanes, gateways, flow labels, a step selected and its properties](docs/images/designer-editor.png)
 
 ## What it does
 
@@ -29,21 +29,34 @@ are drawn with it.
 
 ## Maps made with it
 
-AEF's task lifecycle, the map in the picture above, whole, as **Export › PNG picture 2x** makes it:
+These are AEF's own processes, from this repository's
+[`examples/aef-processes/rendered/`](examples/aef-processes/rendered/): written as BPMN, laid out by the designer's
+**Clean layout**, and pictured exactly as **Export › PNG picture 2x** makes them (with the 0.55.0-be.2 designer, by
+[`tools/readme-shots.mjs`](tools/readme-shots.mjs)). Every release is first tried on all 24 of these maps and its
+screenshots reviewed before it is cut.
 
-![AEF task lifecycle](docs/images/map-task-lifecycle.png)
+**Inception lifecycle**: an exploration that ends in a person's go, no-go or defer decision, each with its own close.
 
-AEF's cross-host dispatch (an agent sends work to another machine; the framework checks it; the remote host runs it):
+![AEF inception lifecycle: the framework files and starts the inception, an agent explores, the human records go, no-go or defer, and the framework closes each outcome](docs/images/map-inception-lifecycle.png)
 
-![AEF cross-host dispatch](docs/images/map-cross-host-dispatch.png)
+**Upgrade process**: a framework upgrade, as a dry run or applied, verified, and rolled back from its snapshot if the
+check fails.
 
-More maps: [`examples/aef-processes/rendered/`](examples/aef-processes/rendered/).
+![AEF upgrade process: dry-run reports planned changes; apply takes a snapshot, merges settings, installs hooks and verifies; a failed check rolls back](docs/images/map-upgrade-process.png)
+
+**Review emission**: the steps behind `fw review`, with an inception branch and two early exits.
+
+![AEF review emission: resolve the task file, the arc-parent check, an inception check, link validation, then the review card, QR and mark](docs/images/map-review-emission.png)
 
 ## Get it
 
 - **Download** the designer from [Releases](https://github.com/DimitriGeelen/workflow-designer/releases): one HTML
   file, open it in a browser. Each release lists its sha256.
-- **Or from this repository:** `src/aef-workflow-designer.html` (in development), `dist/` (released builds).
+- **Two channels**, as AEF has: **stable** releases (`designer-vX.Y.Z`, a GitHub Release, on `master`) and
+  **bleeding-edge** cuts (`designer-vX.Y.Z-be.N`, a tag on the `bleeding-edge` branch, no GitHub Release), which
+  carry each fix as soon as it is done and become the next stable once the field has verified them.
+- **Or from this repository:** `src/aef-workflow-designer.html` (in development, on `bleeding-edge`), `dist/`
+  (released builds, each with its authoring kit).
 - **Check a map from the command line:** `python3 tools/validate-workflow.py <map.bpmn>` (`--json` for agents).
 
 ## For agents writing maps
@@ -51,8 +64,9 @@ More maps: [`examples/aef-processes/rendered/`](examples/aef-processes/rendered/
 The **authoring kit** (`dist/aef-authoring-kit-<version>/`, released with the designer since 0.15.0) holds what an
 agent needs to write a good map without the editor: `SKILL.md`, the authoring guide, a rubric, an example map and the
 validator. The skill for working *with* the designer is
-[`skills/workflow-designer/SKILL.md`](skills/workflow-designer/SKILL.md); the kit carries it as `designer/SKILL.md`
-from the next release on.
+[`skills/workflow-designer/SKILL.md`](skills/workflow-designer/SKILL.md); the kit carries it as `designer/SKILL.md`,
+with `designer/designer.mjs`, a command that drives the real designer headless: open a map as **File › Open** does,
+round-trip it, or export it as SVG or PNG.
 
 ## How it is developed
 
@@ -63,8 +77,11 @@ from the next release on.
   pool of machines, and high-risk changes run on two machines side by side.
 - **What a person sees is checked too.** A gate measures cut names, overlaps, contrast and reachability at three widths,
   and an independent reviewer judges screenshots of every visible change before it closes.
-- **Releases:** 62 since the first (0.1.0, 2026-07-10). AEF pins each release; another project tests them in the field
-  and its findings become tasks. The release notes are in [`docs/releases/`](docs/releases/).
+- **Dogfooded first:** before a release is cut, it re-lays out and screenshots AEF's 24 process maps in this
+  repository, and an independent review of those screenshots must come back green; the release job refuses otherwise.
+- **Releases:** 62 stable since the first (0.1.0, 2026-07-10), plus bleeding-edge cuts since 0.55.0-be.1. AEF pins each
+  release; another project tests them in the field and its findings become tasks. The release notes are in
+  [`docs/releases/`](docs/releases/).
 
 ## Repository layout
 

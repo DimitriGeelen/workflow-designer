@@ -1,11 +1,11 @@
 // T-1540 — the README's pictures, made the way a person makes them, from AEF's own maps (examples/aef-processes/rendered):
 //
-//   docs/images/designer-editor.png        the designer as a person sees it: AEF's task lifecycle open, palette and
+//   docs/images/designer-editor.png        the designer as a person sees it: an AEF map open (--editor-map), palette and
 //                                          properties panel showing, a step selected (1440x900 at 2x)
 //   docs/images/map-<id>.png               maps exactly as Export > PNG picture 2x makes them (the designer's own
 //                                          renderPng(2), the bytes a download would hold)
 //
-// Usage: node tools/readme-shots.mjs [--designer <html>] [--out <dir>] [--maps a,b]
+// Usage: node tools/readme-shots.mjs [--designer <html>] [--out <dir>] [--maps a,b] [--editor-map m]
 // (A tool, not a guard: named without the _t prefix so the unwired-guard census does not count it.)
 //   default designer: the latest released dist/aef-workflow-designer-<VERSION>.html; default out: docs/images
 // Each run writes the same files again; nothing else is touched. Opened in a fresh profile with empty storage, so no
@@ -26,11 +26,13 @@ const VERSION = readFileSync(join(ROOT, 'VERSION'), 'utf8').trim();
 const DESIGNER = arg('--designer') || join(ROOT, 'dist', `aef-workflow-designer-${VERSION}.html`);
 const OUT = resolve(arg('--out') || join(ROOT, 'docs', 'images'));
 const MAPS = join(ROOT, 'examples', 'aef-processes', 'rendered');
-const EDITOR_MAP = 'task-lifecycle';
-// task-lifecycle (the editor picture's map, whole): chosen after review because every name, label and id is whole in
-// its export; release-pipeline cut a lane name, inception-lifecycle half covered two ids, verification-gate overlaps
-// labels (T-1540 reviews)
-const EXPORT_MAPS = (arg('--maps') || 'task-lifecycle,cross-host-dispatch').split(',');   // --maps a,b to try others
+const EDITOR_MAP = arg('--editor-map') || 'review-emission';   // T-1581: --editor-map to try another
+// T-1581 (0.55.0-be.2): the maps with no filed defect (none of T-1564, T-1569, T-1572, T-1573, T-1574's), read whole at
+// full size. review-emission for the editor (two gateways, flow labels, a step selected); the gallery adds
+// inception-lifecycle (a human decision with three outcomes) and upgrade-process (dry-run or apply, verify, rollback).
+// Left out after a look: audit-process (three flows share one line into its join), fabric-blast-radius (an id beside
+// its step, a jog near a step). T-1540 had task-lifecycle and cross-host-dispatch, since filed under T-1572 and T-1564.
+const EXPORT_MAPS = (arg('--maps') || 'inception-lifecycle,upgrade-process,review-emission').split(',');   // --maps a,b to try others
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 if (!existsSync(DESIGNER)) { console.log(`no designer at ${DESIGNER}`); process.exit(2); }
 for (const m of [EDITOR_MAP, ...EXPORT_MAPS]) if (!existsSync(join(MAPS, m + '.bpmn'))) { console.log(`no map ${m}`); process.exit(2); }
