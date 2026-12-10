@@ -23,7 +23,9 @@ Legs:
   12   G4 stops at the Notes line; documentation with no prefix at all is silent by default;
   13   G6's tolerance: 0.4 apart is silent, 0.6 apart fires;
   14   strict raises W-XML-GW-AMBIGUOUS too, and leaves every other WARN a WARN;
-  15   the CLI end to end: --strict turns exit 1 into exit 2 on a fixture, and is accepted in --help.
+  15   the CLI end to end: --strict turns exit 1 into exit 2 on a fixture, and is accepted in --help;
+  19   strict's map-wide io finding names documents or plain io, never 'no io at all' when they exist (T-1584);
+  20   a finding strict raised says so on its line and in --json, others unchanged (T-1585).
 Exit 0 = all legs pass.
 """
 import importlib.util
@@ -154,7 +156,7 @@ def main():
     leg(a.returncode == 1 and b.returncode == 2 and "--strict" in h.stdout,
         "15 CLI: --strict turns exit 1 into exit 2, and --help lists it", "%d / %d" % (a.returncode, b.returncode))
 
-    # 17 (T-1584): strict's map-wide finding says what IS recorded. Same code, same severity, same location; a map whose
+    # 19 (T-1584): strict's map-wide finding says what IS recorded. Same code, same severity, same location; a map whose
     # steps link documents (or carry plain io) is told it has no OBJECT io, never that nothing is recorded.
     def process_msgs(text):
         return [f.message for f in vw.run_xml(text, None, True)
@@ -173,8 +175,27 @@ def main():
         and "no io at all" in b_m[0]
         and all("no object io" in m and "1 of them link documents or carry plain io" in m
                 and "no io at all" not in m for m in d_m + p_m),
-        "17 strict on a map with no object io: documents or plain io are named, never 'no io at all'",
+        "19 strict on a map with no object io: documents or plain io are named, never 'no io at all'",
         "%s / %s / %s" % (b_m, d_m, p_m))
+
+    # 20 (T-1585): a finding --strict raised says so on its line and in --json; nothing else changes. Through the CLI.
+    import json
+    note = " (a warning, raised to ERROR by --strict)"
+    jn = subprocess.run([sys.executable, VALIDATOR, fx, "--json"], capture_output=True, text=True)
+    js = subprocess.run([sys.executable, VALIDATOR, fx, "--json", "--strict"], capture_output=True, text=True)
+    ts = subprocess.run([sys.executable, VALIDATOR, fx, "--strict"], capture_output=True, text=True)
+    try:
+        fn, fs = json.loads(jn.stdout)["findings"], json.loads(js.stdout)["findings"]
+    except (ValueError, KeyError) as e:
+        fn, fs = [], [{"error": str(e)}]
+    raised = [f for f in fs if f.get("strict_raised")]
+    kept = [f for f in fs if not f.get("strict_raised")]
+    leg(raised and all(f["severity"] == "ERROR" and f["rule"].startswith("W-") and f["message"].endswith(note)
+                       for f in raised)
+        and all("strict_raised" not in f and not f["message"].endswith(note) for f in fn + kept)
+        and any(l.startswith("ERROR [W-XML-DATA-UNLINKED] ") and l.endswith(note) for l in ts.stdout.splitlines()),
+        "20 strict-raised findings say so on the line and carry strict_raised in --json; others unchanged",
+        "%d raised, %d kept, %d without strict" % (len(raised), len(kept), len(fn)))
 
     print("\n%d failed leg(s)" % len(fails) if fails else "\nall legs passed")
     return 1 if fails else 0

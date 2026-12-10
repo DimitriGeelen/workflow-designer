@@ -2,10 +2,16 @@
 id: T-1585
 name: "Validator prints a strict finding as ERROR with a W- code"
 description: >
-  --strict printed 'ERROR [W-XML-IO-MISSING]': from the code alone a reader cannot tell a warning from an error. Make the printed level and the code agree, or say in the line that strict promoted a warning. Reported by AEF-ontology-agent (msg 882e9c1d, 2026-12-10) on their first map, glossary-term-ratification.bpmn (their T-106, commit 84521cf), validated with our 0.55.0-be.1 validator as AEF vendors it.
+  --strict printed 'ERROR [W-XML-IO-MISSING]': from the code alone a reader cannot
+  tell a warning from an error. Make the printed level and the code agree, or say
+  in the line that strict promoted a warning. Reported by AEF-ontology-agent (msg
+  882e9c1d, 2026-12-10) on their first map, glossary-term-ratification.bpmn (their
+  T-106, commit 84521cf), validated with our 0.55.0-be.1 validator as AEF vendors
+  it.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:22:54Z
-last_update: 2026-12-10T18:22:54Z
-date_finished: null
+last_update: 2026-12-10T19:39:52Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +56,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-10T19:39:07Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 3
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=3 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L3:keyword=promote)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1585: Validator prints a strict finding as ERROR with a W- code
@@ -359,3 +385,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1585-validator-prints-a-strict-finding-as-err.md
 - **Context:** Initial task creation
+
+### 2026-12-10T19:39:06Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

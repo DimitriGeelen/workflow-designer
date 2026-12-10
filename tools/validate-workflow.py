@@ -355,21 +355,25 @@ LANE_FIT_MARGIN = 12
 
 
 class Finding:
-    __slots__ = ("severity", "rule", "location", "message")
+    __slots__ = ("severity", "rule", "location", "message", "strict_raised")
 
     def __init__(self, severity, rule, location, message):
         self.severity = severity
         self.rule = rule
         self.location = location
         self.message = message
+        self.strict_raised = False   # T-1585: a WARN that --strict raised to ERROR (the code stays W-)
 
     def as_dict(self):
-        return {
+        d = {
             "severity": self.severity,
             "rule": self.rule,
             "location": self.location,
             "message": self.message,
         }
+        if self.strict_raised:   # only on raised findings: every other finding's JSON is unchanged
+            d["strict_raised"] = True
+        return d
 
 
 class Validator:
@@ -2688,9 +2692,12 @@ def run_xml(text, catalog=None, strict=False):
     validator.validate(root)
     if strict:
         # T-1377: a project that refuses on the general map rules. The code stays the same, so a grep finds both.
+        # T-1585: and the line says so, so a reader can tell a raised warning from an error by the line alone.
         for f in validator.findings:
             if f.rule in XmlValidator.STRICT_RULES and f.severity == WARN:
                 f.severity = ERROR
+                f.strict_raised = True
+                f.message += " (a warning, raised to ERROR by --strict)"
     return validator.findings
 
 
