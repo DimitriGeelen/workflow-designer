@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:22:55Z
-last_update: 2026-12-10T19:43:59Z
+last_update: 2026-12-10T21:00:15Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -390,6 +390,13 @@ grep -q '<link rel="icon" href="data:," />' src/aef-workflow-designer.html
 - **Facts from AEF:** /api/field-catalog answers 404 by design when DESIGNER_FIELD_CATALOG is empty (AEF T-4832). /api/instances answers 400 without its parameters; our designer always sends `template`, and skips the call when the map has no id.
 - **AEF's ask:** keep accepting 404 for hosts that have not upgraded. The designer already does (T-1016). Keep it, with a test leg if none pins it.
 - **Ours remaining:** the favicon. Follow T-5697 to its landing.
+
+### 2026-12-10 — favicon done; AEF items to follow (msg c3d517f9)
+- **Favicon:** fixed in src (commit on bleeding-edge, d7bc9921c pushed); goes out with the next cut.
+- **Still open at AEF:**
+  - T-5697: answer 200 instead of 404 when nothing is offered.
+  - T-5699: adopt the W-XML-IO-UNWRAPPED refusal-mapping entry (832 pin 5bd2ecb0, from T-1586) in the re-pin that vendors our next cut.
+- **Close this task** when T-5697 lands; check T-5699 at the same re-pin.
 
 ### 2026-12-10T18:22:55Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
