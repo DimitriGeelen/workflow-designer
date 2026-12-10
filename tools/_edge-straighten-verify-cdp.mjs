@@ -55,6 +55,21 @@ const clickBtn = label => `(function(){
   b.click(); return { clicked:true };
 })()`;
 
+// T-1599: a reload of the same ?load link RESTORES the designer's autosave (T-234, by design), and the designer autosaves
+// 700 ms after an edit (scheduleAutosave). On a loaded machine an edit made just before a reload was autosaved first, so
+// the "pristine" reload was the edited map (2 of 3 local rounds red, 2026-12-10). Before each reload: cancel the pending
+// autosave and drop the stored one, so the reload is the file. ES_RELOAD_DELAY_MS waits that long first (the repro:
+// 1000 fails without this, passes with it).
+const FORGET = `(function(){ try { clearTimeout(_autosaveTimer); } catch (e) {} try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {} return 1; })()`;
+async function freshReload(cmd, BASE) {
+  const d = +process.env.ES_RELOAD_DELAY_MS || 0;
+  if (d) await sleep(d);
+  await ev(cmd, FORGET);
+  await cmd('Page.navigate', { url: `${BASE}/designer.html?load=rendered/${MAP}.bpmn` });
+  await waitReady(cmd); await sleep(400);
+  return ev(cmd, SNAP);
+}
+
 async function main() {
   const doc = mkdtempSync(join(tmpdir(), 'es-doc-'));
   const repo = mkdtempSync(join(tmpdir(), 'es-repo-'));
@@ -90,9 +105,9 @@ async function main() {
     const rr = await ev(cmd, clickBtn('Reset routing'));
     const afterReset = await ev(cmd, SNAP);
     push('reset-alone-reloops', rr.clicked && afterReset.vtx > 4, { clicked: rr.clicked, vtx: afterReset.vtx });
-    // reload map to restore the pristine detourY for the real test
-    await cmd('Page.navigate', { url: `${BASE}/designer.html?load=rendered/${MAP}.bpmn` });
-    await waitReady(cmd); await sleep(400); await ev(cmd, SNAP);
+    // reload map to restore the pristine detourY for the real test (T-1599: and prove it is pristine)
+    const fresh1 = await freshReload(cmd, BASE);
+    push('reload-is-pristine', typeof fresh1.detourY === 'number' && fresh1.vtx > 4, fresh1);
 
     // Step 3: Straighten collapses the loop, no extra crossings.
     const sc = await ev(cmd, clickBtn('Straighten'));
@@ -125,8 +140,8 @@ async function main() {
     // Step 5: guard — force a node ONTO e_09's straight path, then Straighten must be REFUSED
     // (the edge stays a loop, never a straight line through the obstacle). Reload first for a
     // pristine e_09.
-    await cmd('Page.navigate', { url: `${BASE}/designer.html?load=rendered/${MAP}.bpmn` });
-    await waitReady(cmd); await sleep(400); await ev(cmd, SNAP);
+    const fresh2 = await freshReload(cmd, BASE);
+    push('reload-is-pristine-2', typeof fresh2.detourY === 'number' && fresh2.vtx > 4, fresh2);
     const guard = await ev(cmd, `(function(){
       var e = state.edges.find(function(x){return x.id===window.__eid;});
       var src=findNode(e.source), tgt=findNode(e.target);
@@ -148,8 +163,7 @@ async function main() {
     push('guard-refuses-when-direct-crosses', guard.directCrosses && guard.stayedLooped && guard.noNewCut, guard);
 
     // Screenshot the straightened map for the READ step.
-    await cmd('Page.navigate', { url: `${BASE}/designer.html?load=rendered/${MAP}.bpmn` });
-    await waitReady(cmd); await sleep(400); await ev(cmd, SNAP);
+    await freshReload(cmd, BASE);
     await ev(cmd, clickBtn('Straighten')); await sleep(150);
     const shot = await cmd('Page.captureScreenshot', { format: 'png' });
     writeFileSync(join(tmpdir(), 'edge-straighten-full.png'), Buffer.from(shot.data, 'base64'));
