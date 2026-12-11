@@ -97,8 +97,8 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] Release notes for 0.55.0-be.3 committed (its section, stored maps, Check, the refusal mapping)
-- [ ] The dogfood gate passes for 0.55.0-be.3 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.3`; T-1604)
+- [x] Release notes for 0.55.0-be.3 committed (its section, stored maps, Check, the refusal mapping) (903c037be)
+- [x] The dogfood gate passes for 0.55.0-be.3 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.3`; T-1604) ("OK: dogfooded on our own maps with this designer, reviewed green", V-20261211-32fa00fd; also in job 215's dry-run preflight)
 - [ ] The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub)
 - [ ] AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what changes in stored maps) and Greenfield told; AEF's pin followed (`tools/_t1187-aef-pin-lag.sh`)
 
