@@ -1882,6 +1882,19 @@ fi
 }
 leg browser "_t1594-fitting-ids" _leg_t1594
 
+_leg_t1592() {
+# ── T-1592: a note the file gives no DI shape is drawn beside the step its association names ──
+# AUTHORING section 4's own snippet carries no DI; before T-1592 such a note and its line were never drawn.
+if node "$ROOT/tools/_t1592-loose-note-cdp.mjs" > "$TMP/leg-_t1592.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "a note without a DI shape is no longer drawn beside its step, covers a step, leaves its lane, or a placed note is saved (run 'node tools/_t1592-loose-note-cdp.mjs'; T-1592)"
+  show_output "$TMP/leg-_t1592.out" "_t1592-loose-note-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "_t1592-loose-note" _leg_t1592
+
 _leg_225() {
 
 # ── T-1381: data stores are drawn as cylinders by T-1369's rule, under the task that writes them, and their lane grows ──
