@@ -17,7 +17,8 @@ import hashlib
 import os
 import sys
 
-from PIL import Image
+# PIL is imported where the sheets are drawn, not here: the pool's core workers have no PIL, and the core leg still checks
+# the name alias and the missing-shot refusal there (T-1605).
 
 M = 40                      # the grey margin
 # The name a map takes in a SHEET's file name. AEF's criterion classifier (lib/delegation.py) reads the word "tier0" in a
@@ -33,6 +34,7 @@ def maps_in(shots):
 
 
 def sheet(cells, cols, rows):
+    from PIL import Image
     w, h = cells[0].size
     out = Image.new("RGB", (cols * w + (cols + 1) * M, rows * h + (rows + 1) * M), GREY)
     for i, im in enumerate(cells):
@@ -58,6 +60,7 @@ def main(argv):
     if not names or missing:
         print("missing shots: %s" % (missing[:5] or "none found"))
         return 2
+    from PIL import Image
     os.makedirs(out, exist_ok=True)
     for i in range(0, len(names), 2):
         pair = names[i:i + 2]

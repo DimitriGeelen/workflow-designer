@@ -1662,23 +1662,30 @@ fi
 }
 leg core "_t1602-reload-autosave-census" _leg_t1602
 _leg_t1604() {
-# ── T-1604: the dogfood contact-sheet builder still builds both kinds of sheet ──
-# Two synthetic maps (a fit-1920 and a 1024 shot each, flat colours); the tool must write one fit sheet and one open1024
-# sheet, name the tier0-escalation map escalation-map (AEF's classifier reads "tier0" in a path as a Tier-0 approval),
-# and refuse with exit 2 when a shot is missing.
-d=$(mktemp -d)
-python3 -c "
+# ── T-1604: the dogfood contact-sheet builder ──
+# Everywhere: the tier0-escalation map is named escalation-map in sheet paths (AEF's classifier reads "tier0" in a path as a
+# Tier-0 approval) and a missing shot is refused with exit 2. Where PIL is installed (this machine; the pool's core workers
+# have none, T-1605) it also builds a fit and an open1024 sheet from two synthetic maps; elsewhere the output says so.
+d=$(mktemp -d); ok=0
+python3 -c "import importlib.util as u, sys; s = u.spec_from_file_location('m', sys.argv[1]); m = u.module_from_spec(s); s.loader.exec_module(m); sys.exit(0 if m.SHEET_NAME.get('tier0-escalation') == 'escalation-map' else 1)" "$ROOT/tools/_t1604-dogfood-sheets.py" > "$TMP/leg-_t1604.out" 2>&1 || ok=1
+: > "$d/alpha-fit-1920.png"
+python3 "$ROOT/tools/_t1604-dogfood-sheets.py" "$d" "$d/out0" >> "$TMP/leg-_t1604.out" 2>&1; [ $? = 2 ] || ok=1
+rm -f "$d/alpha-fit-1920.png"
+if python3 -c "import PIL" >> "$TMP/leg-_t1604.out" 2>&1; then
+  python3 -c "
 from PIL import Image; import sys
 for n in ('alpha', 'tier0-escalation'):
     Image.new('RGB', (1920, 900), (20, 30, 40)).save(sys.argv[1] + '/' + n + '-fit-1920.png')
     Image.new('RGB', (1024, 900), (40, 30, 20)).save(sys.argv[1] + '/' + n + '-1024.png')
-" "$d" && python3 "$ROOT/tools/_t1604-dogfood-sheets.py" "$d" "$d/out" > "$TMP/leg-_t1604.out" 2>&1
-ok=$?
-if [ "$ok" = 0 ] && [ -f "$d/out/fit-01-alpha+escalation-map.png" ] && [ -f "$d/out/open1024-1-alpha..escalation-map.png" ] \
-   && rm "$d/alpha-1024.png" && ! python3 "$ROOT/tools/_t1604-dogfood-sheets.py" "$d" "$d/out2" >> "$TMP/leg-_t1604.out" 2>&1; then
+" "$d" >> "$TMP/leg-_t1604.out" 2>&1 && python3 "$ROOT/tools/_t1604-dogfood-sheets.py" "$d" "$d/out" >> "$TMP/leg-_t1604.out" 2>&1 || ok=1
+  [ -f "$d/out/fit-01-alpha+escalation-map.png" ] && [ -f "$d/out/open1024-1-alpha..escalation-map.png" ] || ok=1
+else
+  echo "sheet build NOT measured here: no PIL on this host (alias and missing-shot refusal measured)" >> "$TMP/leg-_t1604.out"
+fi
+if [ "$ok" = 0 ]; then
   pass=$((pass + 1))
 else
-  report FAIL "the dogfood contact-sheet builder no longer builds a fit and an open1024 sheet, names tier0-escalation in a sheet path, or accepts a missing shot (run 'python3 tools/_t1604-dogfood-sheets.py'; T-1604)"
+  report FAIL "the dogfood contact-sheet builder lost its tier0-escalation alias, accepts a missing shot, or (with PIL) no longer builds a fit and an open1024 sheet (run 'python3 tools/_t1604-dogfood-sheets.py'; T-1604)"
   show_output "$TMP/leg-_t1604.out" "_t1604-dogfood-sheets.py"
   fail=$((fail + 1))
 fi
