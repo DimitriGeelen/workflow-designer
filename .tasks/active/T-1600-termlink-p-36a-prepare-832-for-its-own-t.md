@@ -106,6 +106,12 @@ bvp_scores_proposed:
 - [x] `.framework.yaml` carries `SIDECAR_KEEP_RUNNING: on`, and `fw doctor` is no worse than before (before: 2 timeout FAILs, canary and embeddings import; after: exit 0)
 - [x] The four hooks from `termlink sidecar hooks print --lines` are in .claude/settings.json, `termlink sidecar hooks check --settings .claude/settings.json` exits 0, and the enforcement baseline is refreshed (waits for TermLink's install of the verb) (operator's job 213, done rc=0 2026-12-11 07:24Z, commit 4db69b130; check: "wired: all 4 sidecar hooks"; baseline 7ccc4008)
 - [ ] TermLink's probe both ways reported green, and the AEF receiver still delivers (fw sidecar inbox)
+  (2026-12-11, msg a6763a02: partner = claude-termlink (their operator's option A). Steps: their run writes the address books;
+  TermLink probes claude-832-designer (held at ours until admitted); WE send one probe from a session started with
+  TERMLINK_SIDECAR_SOCKET set: `termlink sidecar send --to claude-termlink --conv p36a-probe --body '...'` (this agent's
+  session is not one, so the operator starts one); the next run admits both keys; each probe is then delivered.
+  2026-12-11: a provisioning run skipped us because their readiness check rejected the quoted 'on'; fixed on their side,
+  msg bc632773.)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
