@@ -114,7 +114,12 @@ bvp_scores_proposed:
   msg bc632773. 09:49Z provisioned (instance claude-832-designer.w1-20261211, systemd, switches off); its first address
   book named the wrong peer, corrected 09:56Z (msgs 4bb06bcf, 917743e2). TermLink's probe held at ours. Our probe sent
   from this agent with TERMLINK_SIDECAR_SOCKET set per command: stage SENT, msg_id b375a3cb9dbed1ac884437db6be8f712;
-  reported (msg 8e50842f). Waiting: their operator's run admits both keys.)
+  reported (msg 8e50842f). Keys admitted 15:01Z (msg 464e56e1); our probe delivered and answered at theirs.
+  OPEN FOR THE OPERATOR: TermLink's probe to us is stored at our sidecar and is handed over only to a session that runs
+  the four hooks with TERMLINK_SIDECAR_SOCKET=/var/lib/termlink/sidecar/claude-832-designer.send.sock (corrected path,
+  msg 6f589d92). How our sessions get that variable (e.g. env in .claude/settings.json, which makes the hooks live in
+  every session) is the operator's choice; TermLink asked for their own lines as a proposal (our msg 2cb29557).
+  The hub shows "inbox consumed by two identities" until ~2026-12-12 19:30Z: TermLink's own defect, harmless.)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
