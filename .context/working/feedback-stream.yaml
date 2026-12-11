@@ -25633,3 +25633,21 @@ scan_id: R-97493bdb
 task_id: T-1599
 payload:
   task_file: .tasks/active/T-1599-fix-edge-straighten-verify-reloads-expec.md
+---
+kind: scan_emitted
+timestamp: '2026-12-11T00:30:24Z'
+scan_id: R-c6f99e84
+task_id: T-1587
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-11T00:30:24Z'
+scan_id: R-c6f99e84
+task_id: T-1587
+payload:
+  task_file: .tasks/active/T-1587-no-honest-non-success-end-state-every-co.md
