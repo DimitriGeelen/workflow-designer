@@ -1,11 +1,19 @@
 ---
 id: T-1605
-name: "Release designer 0.55.0-be.3 (T-1584..T-1588, T-1594..T-1596, T-1587; dogfooded, T-1604)"
+name: "Release designer 0.55.0-be.3 (T-1584..T-1588, T-1594..T-1596, T-1587; dogfooded,
+  T-1604)"
 description: >
-  Operator 2026-12-11: 'yes, start the be.3 cut'. Cut 0.55.0-be.3 on bleeding-edge with tools/release-job.py be (bump, cut, commit, tag, pool browser, core, push, wait for the mirror; the T-1565 dogfood gate in its preflight). Then tell AEF (consult-832: version, tag, sha256, bytes, what it brings, what changes in stored maps: hand-written ids that fit now survive a save, T-1594) and Greenfield; AEF adopts the three refusal-mapping entries (their T-5699) in the same re-pin; track AEF's pin with tools/_t1187-aef-pin-lag.sh. After the cut: lift the _t396 quarantine (T-1583).
+  Operator 2026-12-11: 'yes, start the be.3 cut'. Cut 0.55.0-be.3 on bleeding-edge
+  with tools/release-job.py be (bump, cut, commit, tag, pool browser, core, push,
+  wait for the mirror; the T-1565 dogfood gate in its preflight). Then tell AEF (consult-832:
+  version, tag, sha256, bytes, what it brings, what changes in stored maps: hand-written
+  ids that fit now survive a save, T-1594) and Greenfield; AEF adopts the three refusal-mapping
+  entries (their T-5699) in the same re-pin; track AEF's pin with tools/_t1187-aef-pin-lag.sh.
+  After the cut: lift the _t396 quarantine (T-1583).
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-11T09:52:53Z
-last_update: 2026-12-11T09:52:53Z
-date_finished: null
+last_update: '2026-12-11T09:59:39Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +58,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-11T09:59:39Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1605: Release designer 0.55.0-be.3 (T-1584..T-1588, T-1594..T-1596, T-1587; dogfooded, T-1604)
@@ -57,20 +85,22 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** The operator said "yes, start the be.3 cut" (2026-12-11). Since be.2: T-1584..T-1588 (validator messages, a new warning, the favicon), T-1587 (terminalKind), T-1594 (fitting ids kept), T-1595 (the exemplar's rows), T-1596 (documents clear of flows).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** These reach AEF and Greenfield only with a cut. AEF also adopts the three new refusal-mapping entries in that re-pin (their T-5699).
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Cut 0.55.0-be.3 with the release job (dogfood gate in its preflight), tell AEF and Greenfield, and follow AEF's pin.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** The tag designer-v0.55.0-be.3 is on origin and GitHub, AEF serves it, and the _t396 quarantine can be lifted (T-1583).
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] Release notes for 0.55.0-be.3 committed (its section, stored maps, Check, the refusal mapping)
+- [ ] The dogfood gate passes for 0.55.0-be.3 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.3`; T-1604)
+- [ ] The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub)
+- [ ] AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what changes in stored maps) and Greenfield told; AEF's pin followed (`tools/_t1187-aef-pin-lag.sh`)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -354,3 +384,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1605-release-designer-0550-be3-t-1584t-1588-t.md
 - **Context:** Initial task creation
+
+### 2026-12-11T09:59:37Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

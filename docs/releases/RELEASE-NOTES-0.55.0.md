@@ -39,7 +39,7 @@ carries the skill for working with the designer.
   `designer/SKILL.md`, the skill for working with the designer, byte for byte (`skills/workflow-designer/SKILL.md`,
   in `SHA256SUMS`). The kit's `SKILL.md` points to it.
 
-### Waiting for the next cut (after `0.55.0-be.1`; not cut yet)
+### In `0.55.0-be.2` (cut 2026-12-10)
 
 - **An exported picture carries its fonts (T-1554; found by looking at a PNG).** Export > SVG and Export > PNG named
   the designer's fonts (Outfit, JetBrains Mono) and did not carry them. A PNG is drawn from the SVG as an image, which
@@ -127,7 +127,7 @@ carries the skill for working with the designer.
   - **Known:** five captions have no clear place and keep their line (T-1564: they need room in the layout).
   - **Guard:** browser leg `_t1559-ids-off-lane-lines-cdp` (L1-L5). 0.55.0-be.1 fails L1.
 
-### Waiting for the next cut (after `0.55.0-be.2`; not cut yet)
+### In `0.55.0-be.3`
 
 Found by AEF-ontology-agent's first map (their T-106; 832's review T-1589).
 
@@ -186,6 +186,11 @@ Found by AEF-ontology-agent's first map (their T-106; 832's review T-1589).
 - **Three corpus maps have new positions (next cut):** `audit-process` (5 numbers), `error-escalation-ladder` (15,
   one of them a lane height) and `inception-lifecycle` (13, one of them a lane height). Only `aef:position` and `aef:laneMeta height` values
   changed; every other byte is as before. The first two have a new version in `.editor-versions/`.
+- **`0.55.0-be.3`: a hand-written node id that fits the designer's pattern for its lane keeps its slug on save
+  (T-1594).** A map whose ids follow `<lane abbr>_<n|kind>_<slug>` saves them unchanged; any other id is renamed as
+  before. Maps the designer saved itself are unaffected (the 11 byte-identity goldens unchanged). Nothing else in the
+  save path moves: T-1596 moves only where a document is drawn, never saved. No corpus map moves (its dogfood pass,
+  T-1604: 24/24 already at Clean's positions, shots pixel-identical to be.2's but for the version badge).
 - **Four more corpus maps have new positions (`0.55.0-be.2`, the dogfood pass, T-1565):** before each release the
   candidate is now tried on all 24 of our maps (re-cleaned, shot at three widths, read, reviewed). For this one,
   `arc-lifecycle` (12 numbers), `assumption-validation` (10), `harvest-pipeline` (24) and `resume-status` (10) were
@@ -199,10 +204,11 @@ a stable designer (your operator, msg f575bf09). Its `dist/MANIFEST.yaml` says `
 `kit_calibrated: false`; every other key is as in a stable MANIFEST (T-1542). The layout is the same: the artifact,
 `dist/aef-authoring-kit-0.55.0-be.1/` with `SHA256SUMS`, and pull at the tag.
 
-**What changes in Check (`POST /api/validate`):** nothing up to `0.55.0-be.2`. In the next cut: the new warning
-`W-XML-IO-UNWRAPPED`, the terminalKind warnings, and the strict wording and `strict_raised` key above (T-1584..T-1587).
+**What changes in Check (`POST /api/validate`):** nothing up to `0.55.0-be.2`. In `0.55.0-be.3`: the new warning
+`W-XML-IO-UNWRAPPED`, the terminalKind warnings (`W-TERMINAL-KIND`, `W-XML-TERMINAL-KIND`), and the strict wording and
+`strict_raised` key above (T-1584..T-1587). A warning only: no map that validated before is refused now.
 
-**The refusal mapping:** 832's pinned copy was your file byte-for-byte (3e24a33b; 832 T-1536). For the next cut 832
+**The refusal mapping:** 832's pinned copy was your file byte-for-byte (3e24a33b; 832 T-1536). For `0.55.0-be.3` 832
 adds three entries, `W-XML-IO-UNWRAPPED`, `W-TERMINAL-KIND` and `W-XML-TERMINAL-KIND` (design_only, prevent nothing),
 and pins dfa9c592, as T-1528 did. Please adopt them in your copy (T-5189; your T-5699).
 
