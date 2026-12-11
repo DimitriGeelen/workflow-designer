@@ -1,0 +1,12 @@
+# T-1565 dogfood record for designer 0.55.0-be.3, read by tools/_t1565-dogfood-gate.py in the release job's preflight.
+# Pass: T-1604 (2026-12-11). 24/24 maps already at Clean's positions; 96 shots pixel-identical to be.2's reviewed ones but
+# for the version badge (and 9 toolbar-edge pixels in 18 Fit shots); 15 contact sheets by tools/_t1604-dogfood-sheets.py.
+# Review: the independent reviewer (rung 3, claude-code seat), one [REVIEW] criterion of T-1604 with all 15 sheets: green.
+# Details: docs/reports/dogfood/0.55.0-be.3.md.
+version: 0.55.0-be.3
+task: T-1604
+designer_sha256: fe4627b5e8fac534625a1b94691a4e8106b8600ff29f7a6f1f33f972057dbf6e
+maps: 24
+shots: docs/reports/dogfood/0.55.0-be.3/
+review: [V-20261211-d0d722ed]
+known: [T-1564, T-1569, T-1572, T-1573, T-1574]
