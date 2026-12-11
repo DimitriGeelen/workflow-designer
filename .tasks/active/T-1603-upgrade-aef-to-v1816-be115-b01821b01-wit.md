@@ -105,9 +105,9 @@ bvp_scores_proposed:
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] An operator job upgrades to v1.8.16-be.115 with the partial clone (dry-run rehearsed, the operator's run done), clone time and size recorded (job 214 done rc=0 2026-12-11 08:04Z; 8 s; .git 48M, tree 54M, total 102M; 17 include paths)
 - [x] 832's local fixes re-applied (_t517 clean), backups and templates settled, fw doctor no worse (36/36 clean 3-way, commit 93637b701; designer_open.html, deleted by be.115 with its route, kept as ours (T-1172); _t862 11/11; _t517 43/43; CLAUDE.md.bak diffed (one superseded line) and removed; inception.md.upstream superseded; doctor exit 0; Watchtower restarted AFTER the re-apply: /designer/open was 404 until then, _t1172 6/6 now)
-- [ ] Core (pool and local) and the browser tier green after the upgrade, then pushed
-- [ ] One real `fw reviewer judge` run after the upgrade, and whether its verdict rows committed by themselves recorded
-- [ ] Field report to AEF per item (WORKS / FAILS / NOT TESTED), multi-recipient send tried on the group thread
+- [x] Core (pool and local) and the browser tier green after the upgrade, then pushed (round green 2026-12-11; pushed 1d8538fb4)
+- [ ] One real `fw reviewer judge` run after the upgrade, and whether its verdict rows committed by themselves recorded (deferred to the next real review, the dogfood review of 0.55.0-be.3: no review was due, and a staged one would spend seats for nothing; AEF told)
+- [x] Field report to AEF per item (WORKS / FAILS / NOT TESTED), multi-recipient send tried on the group thread (msg 47df7d5e; multi-recipient send WORKS: one command, three RECEIVED)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
