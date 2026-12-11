@@ -1661,6 +1661,30 @@ else
 fi
 }
 leg core "_t1602-reload-autosave-census" _leg_t1602
+_leg_t1604() {
+# ── T-1604: the dogfood contact-sheet builder still builds both kinds of sheet ──
+# Two synthetic maps (a fit-1920 and a 1024 shot each, flat colours); the tool must write one fit sheet and one open1024
+# sheet, name the tier0-escalation map escalation-map (AEF's classifier reads "tier0" in a path as a Tier-0 approval),
+# and refuse with exit 2 when a shot is missing.
+d=$(mktemp -d)
+python3 -c "
+from PIL import Image; import sys
+for n in ('alpha', 'tier0-escalation'):
+    Image.new('RGB', (1920, 900), (20, 30, 40)).save(sys.argv[1] + '/' + n + '-fit-1920.png')
+    Image.new('RGB', (1024, 900), (40, 30, 20)).save(sys.argv[1] + '/' + n + '-1024.png')
+" "$d" && python3 "$ROOT/tools/_t1604-dogfood-sheets.py" "$d" "$d/out" > "$TMP/leg-_t1604.out" 2>&1
+ok=$?
+if [ "$ok" = 0 ] && [ -f "$d/out/fit-01-alpha+escalation-map.png" ] && ls "$d/out"/open1024-1-alpha..escalation-map.png >/dev/null 2>&1 \
+   && rm "$d/alpha-1024.png" && ! python3 "$ROOT/tools/_t1604-dogfood-sheets.py" "$d" "$d/out2" >> "$TMP/leg-_t1604.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "the dogfood contact-sheet builder no longer builds a fit and an open1024 sheet, names tier0-escalation in a sheet path, or accepts a missing shot (run 'python3 tools/_t1604-dogfood-sheets.py'; T-1604)"
+  show_output "$TMP/leg-_t1604.out" "_t1604-dogfood-sheets.py"
+  fail=$((fail + 1))
+fi
+rm -rf "$d"
+}
+leg core "_t1604-dogfood-sheets" _leg_t1604
 _leg_213() {
 
 # ── T-1102: every node's display id is unique within its map (the display id IS the saved element id) ──
