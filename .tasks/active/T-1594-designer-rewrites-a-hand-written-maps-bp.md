@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T19:24:28Z
-last_update: 2026-12-10T23:49:33Z
+last_update: 2026-12-11T02:29:51Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -100,7 +100,7 @@ bvp_scores_proposed:
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] Import takes the slug from a file id that fits `<lane abbr>_<n|kind>_<slug>[_k]` for the node's own lane; ids that do not fit are derived as before (slugOfFittingId; a digits-only slug, the old LEADING_TASK_ID defect, is re-derived: it caught aef-draft-inception-readiness-v2's fw_1_2204)
-- [ ] A round trip of the ontology map 3360e5d keeps every node id it had; the byte-identity goldens and the corpus round trips are unchanged (browser tier green) (15/15 ids kept; 11/11 goldens identical; browser tier pending)
+- [x] A round trip of the ontology map 3360e5d keeps every node id it had; the byte-identity goldens and the corpus round trips are unchanged (browser tier green) (15/15 ids kept; 11/11 goldens identical; round green 2026-12-11: browser and core, pool and local)
 - [x] A test leg pins both (a fitting id kept, a non-fitting id renamed, a mismatched lane abbr renamed), red on the designer before the change (tests/test_t1594_fitting_ids.py, browser leg _t1594-fitting-ids; old designer: leg 1 red)
 - [x] AUTHORING section 2 says ids that follow the pattern survive a save, and any other id is the designer's to rename
 
