@@ -15,8 +15,8 @@ description: >
 
 status: started-work
 workflow_type: build
-current_node: frw_1_start
-owner: agent
+current_node: frw_3_run
+owner: human
 horizon: now
 tags: []
 components: []
@@ -106,7 +106,7 @@ bvp_scores_proposed:
 - [x] Whether the verdict rows committed by themselves under AEF be.115 is recorded (AEF T-5683; our T-1603) (yes: the judge committed 1a17df922 itself, author reviewer-judge-t-1604-r3-8d87cbd3fae5, holding verdicts.jsonl, review-runs.jsonl and the evidence; review-completions.jsonl stayed uncommitted (2 rows), and `verdict apply` left applied.jsonl and the ticked task uncommitted, committed by hand in 3ef815629)
 
 ### Human
-- [x] [REVIEW] All 24 of our maps read well in the 0.55.0-be.3 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+- [ ] [REVIEW] All 24 of our maps read well in the 0.55.0-be.3 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
   **Steps:**
   1. Open each of these 15 sheets (each shows maps inside a 40 px grey margin; the margin is the sheet, not the map):
      - `.context/working/judge-evidence/T-1604/fit-01-arc-lifecycle+assumption-validation.png`
@@ -173,7 +173,6 @@ bvp_scores_proposed:
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
-  **Reviewer verdict:** green V-20261211-d0d722ed — reviewer-judge-t-1604-r3-8d87cbd3fae5:reviewer (rung rung-3-termlink-single-reviewer), digest 900d33956a8c; dispatch judge-t-1604-r3-8d87cbd3fae5; evidence: .context/reviews/evidence/T-1604/AC1-judge-t-1604-r3-8d87cbd3fae5.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
