@@ -119,7 +119,7 @@ bvp_scores_proposed:
      - `.context/working/judge-evidence/T-1604/fit-08-resume-status+review-emission.png`
      - `.context/working/judge-evidence/T-1604/fit-09-revisit-due-scan+session-capture.png`
      - `.context/working/judge-evidence/T-1604/fit-10-session-handover+task-gate.png`
-     - `.context/working/judge-evidence/T-1604/fit-11-task-lifecycle+tier0-escalation.png`
+     - `.context/working/judge-evidence/T-1604/fit-11-task-lifecycle+escalation-map.png`
      - `.context/working/judge-evidence/T-1604/fit-12-upgrade-process+verification-gate.png`
      - `.context/working/judge-evidence/T-1604/open1024-1-arc-lifecycle..git-commit-flow.png`
      - `.context/working/judge-evidence/T-1604/open1024-2-harvest-pipeline..review-emission.png`

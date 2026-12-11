@@ -20,6 +20,10 @@ import sys
 from PIL import Image
 
 M = 40                      # the grey margin
+# The name a map takes in a SHEET's file name. AEF's criterion classifier (lib/delegation.py) reads the word "tier0" in a
+# criterion's text as a Tier-0 approval and keeps the criterion with the operator, so a sheet named after our map
+# tier0-escalation turned a reviewer's criterion into the operator's (T-1604; be.2's hand-made sheet used the same alias).
+SHEET_NAME = {"tier0-escalation": "escalation-map"}
 GREY = (128, 128, 128)
 FIT_CROP = (225, 60, 1595, 890)
 
@@ -58,7 +62,8 @@ def main(argv):
     for i in range(0, len(names), 2):
         pair = names[i:i + 2]
         cells = [Image.open(os.path.join(shots, n + "-fit-1920.png")).convert("RGB").crop(FIT_CROP) for n in pair]
-        save(sheet(cells, 1, len(cells)), os.path.join(out, "fit-%02d-%s.png" % (i // 2 + 1, "+".join(pair))))
+        save(sheet(cells, 1, len(cells)),
+             os.path.join(out, "fit-%02d-%s.png" % (i // 2 + 1, "+".join(SHEET_NAME.get(n, n) for n in pair))))
     for i in range(0, len(names), 8):
         group = names[i:i + 8]
         cells = []
@@ -66,7 +71,8 @@ def main(argv):
             im = Image.open(os.path.join(shots, n + "-1024.png")).convert("RGB")
             cells.append(im.resize((im.size[0] // 2, im.size[1] // 2), Image.LANCZOS))
         save(sheet(cells, 4, (len(cells) + 3) // 4),
-             os.path.join(out, "open1024-%d-%s..%s.png" % (i // 8 + 1, group[0], group[-1])))
+             os.path.join(out, "open1024-%d-%s..%s.png" % (i // 8 + 1, SHEET_NAME.get(group[0], group[0]),
+                                                          SHEET_NAME.get(group[-1], group[-1]))))
     return 0
 
 
