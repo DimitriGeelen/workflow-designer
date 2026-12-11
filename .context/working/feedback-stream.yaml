@@ -25651,3 +25651,21 @@ scan_id: R-c6f99e84
 task_id: T-1587
 payload:
   task_file: .tasks/active/T-1587-no-honest-non-success-end-state-every-co.md
+---
+kind: scan_emitted
+timestamp: '2026-12-11T01:49:51Z'
+scan_id: R-232626af
+task_id: T-1578
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-11T01:49:51Z'
+scan_id: R-232626af
+task_id: T-1578
+payload:
+  task_file: .tasks/active/T-1578-t-1060-slow-load-teeth-t573-lost-one-che.md

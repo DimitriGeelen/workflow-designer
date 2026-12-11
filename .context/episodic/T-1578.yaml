@@ -1,0 +1,82 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1578: T-1060 slow-load teeth: _t573 lost one check under round load, unnamed
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-11T01:50:00Z
+# ============================================================================
+
+task_id: T-1578
+task_name: "T-1060 slow-load teeth: _t573 lost one check under round load, unnamed"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-10T00:07:44Z
+completed: 2026-12-11T01:49:15Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-10T01:08:00+01:00
+last_commit: 2026-12-11T02:49:13+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  the T-1060 slow-load teeth name the probe's failing check, not only its tally (a red under round load at b7894ec18 said only '7 passed, 1 failed'; alone and 6x parallel it passes). _t573 clears the designer's autosave before each later reload (T-234 restored the previous leg's edit under load: the scalar node arrived structured); repro T573_RELOAD_DELAY_MS=1000 red before, 8/8 after; _t1060 3/3; the class across probes is T-1602
+
+# Key outcomes
+outcomes:
+  - '`_t1060` prints the failing lines of `_t573` and `_t570` (FAIL / CANNOT RUN), not only their tally'
+  - 'The failing check is named (from a recurrence, or a reproduction under round-level load) and its cause removed, with `_t1060` green (restated 2026-12-11: the cause is not a fixed wait but the designer''s autosave restore on a reload of the same ?load link, T-234, the class T-1599 found) (named: noop-edit-moves-no-bytes and untouched-channels-stay-disjoint; repro with a 1 s delay fails, fixed passes 8/8 with and without it; _t1060 3/3)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1578-t-1060-slow-load-teeth-t573-lost-one-che.md'
+  - '.tasks/active/T-1602-sweep-browser-probes-that-reload-the-sam.md'
+  - 'tools/_t1060-slow-load-teeth.sh'
+  - 'tools/_t573-emits-panel-shape-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-10T01:08:00'
+    action: 'T-1578: the T-1060 slow-load teeth name the probe''s failing check, not only its tally (a red under round load at b7894ec18 said only ''7 passed, 1 failed''; alone and 6x parallel it passes)'
+  - time: '2026-12-11T02:49:13'
+    action: 'T-1578: _t573 clears the designer''s autosave before each later reload (T-234 restored the previous leg''s edit under load: the scalar node arrived structured); repro T573_RELOAD_DELAY_MS=1000 red before, 8/8 after; _t1060 3/3; the class across probes is T-1602'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 1541 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1541
+  commits: 3
+  files_changed: 7
+  lines_added: 900
+  lines_removed: 11
+  footprint_refreshed_at: '2026-12-11T01:50:07Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1578-t-1060-slow-load-teeth-t573-lost-one-che.md
+generated_by: context-agent-hybrid
