@@ -51,7 +51,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-11T00:22:08Z
-last_update: 2026-12-11T00:59:16Z
+last_update: 2026-12-11T07:24:55Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -104,7 +104,7 @@ bvp_scores_proposed:
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] TermLink told the project id, directory and agent id claude-832-designer (message id here) (msg a46306ec, 2026-12-11)
 - [x] `.framework.yaml` carries `SIDECAR_KEEP_RUNNING: on`, and `fw doctor` is no worse than before (before: 2 timeout FAILs, canary and embeddings import; after: exit 0)
-- [ ] The four hooks from `termlink sidecar hooks print --lines` are in .claude/settings.json, `termlink sidecar hooks check --settings .claude/settings.json` exits 0, and the enforcement baseline is refreshed (waits for TermLink's install of the verb)
+- [x] The four hooks from `termlink sidecar hooks print --lines` are in .claude/settings.json, `termlink sidecar hooks check --settings .claude/settings.json` exits 0, and the enforcement baseline is refreshed (waits for TermLink's install of the verb) (operator's job 213, done rc=0 2026-12-11 07:24Z, commit 4db69b130; check: "wired: all 4 sidecar hooks"; baseline 7ccc4008)
 - [ ] TermLink's probe both ways reported green, and the AEF receiver still delivers (fw sidecar inbox)
 
 ### Human
