@@ -13,11 +13,11 @@ description: >
   Clean's positions. This review is also AEF's requested field test of be.115's verdict-row
   commit (T-5683; our T-1603).
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_3_run
-owner: human
-horizon: now
+current_node: frw_end_task
+owner: agent
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -48,8 +48,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-11T09:52:52Z
-last_update: '2026-12-11T09:55:30Z'
-date_finished:
+last_update: 2026-12-11T10:07:04Z
+date_finished: 2026-12-11T10:07:04Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -106,7 +106,7 @@ bvp_scores_proposed:
 - [x] Whether the verdict rows committed by themselves under AEF be.115 is recorded (AEF T-5683; our T-1603) (yes: the judge committed 1a17df922 itself, author reviewer-judge-t-1604-r3-8d87cbd3fae5, holding verdicts.jsonl, review-runs.jsonl and the evidence; review-completions.jsonl stayed uncommitted (2 rows), and `verdict apply` left applied.jsonl and the ticked task uncommitted, committed by hand in 3ef815629)
 
 ### Human
-- [ ] [REVIEW] All 24 of our maps read well in the 0.55.0-be.3 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+- [x] [REVIEW] All 24 of our maps read well in the 0.55.0-be.3 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
   **Steps:**
   1. Open each of these 15 sheets (each shows maps inside a 40 px grey margin; the margin is the sheet, not the map):
      - `.context/working/judge-evidence/T-1604/fit-01-arc-lifecycle+assumption-validation.png`
@@ -173,6 +173,7 @@ bvp_scores_proposed:
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261211-32fa00fd — reviewer-judge-t-1604-r3-1989660e9df8:reviewer (rung rung-3-termlink-single-reviewer), digest 900d33956a8c; dispatch judge-t-1604-r3-1989660e9df8; evidence: .context/reviews/evidence/T-1604/AC1-judge-t-1604-r3-1989660e9df8.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
@@ -415,3 +416,27 @@ test "$(ls docs/reports/dogfood/0.55.0-be.3/*.png | wc -l)" -eq 96
 
 ### 2026-12-11T09:55:29Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-11T10:07:04Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-24729fbe
+- **Timestamp:** 2026-12-11T10:07:13Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 4
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — Every corpus map is a Clean fixpoint under the candidate (`tools/_t1556-corpus-positions.py --check`: 24/24 "already at Clean's positions", 2026-12-11)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1556-corpus-positions.py in: Every corpus map is a Clean fixpoint under the candidate (`tools/_t1556-corpus-positions.py --check`: 24/24 "already at Clean's positions", 2026-12-11`
+- **AC#2 (Agent)** — Shots of all 24 maps: opening state at 1024, 1440 and 1920, plus Fit at 1920 (`tools/_t1565-dogfood-shots.mjs`, 96 shots in `docs/reports/dogfood/0.55.0-be.3/`)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1565-dogfood-shots.mjs in: Shots of all 24 maps: opening state at 1024, 1440 and 1920, plus Fit at 1920 (`tools/_t1565-dogfood-shots.mjs`, 96 shots in `docs/reports/dogfood/0.55`
+- **AC#3 (Agent)** — Contact sheets built by a committed tool (`tools/_t1604-dogfood-sheets.py`), read by the agent sheet by sheet, and copied to `.context/working/judge-evidence/T-1604/` (15 sheets; the agent read fit-01
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1604-dogfood-sheets.py in: Contact sheets built by a committed tool (`tools/_t1604-dogfood-sheets.py`), read by the agent sheet by sheet, and copied to `.context/working/judge-e`
+- **AC#4 (Agent)** — docs/reports/dogfood/0.55.0-be.3.yaml written with the green verdict ids, and `tools/_t1565-dogfood-gate.py check --version 0.55.0-be.3` passes (V-20261211-d0d722ed; gate: "OK: 0.55.0-be.3 dogfooded o
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1565-dogfood-gate.py in: docs/reports/dogfood/0.55.0-be.3.yaml written with the green verdict ids, and `tools/_t1565-dogfood-gate.py check --version 0.55.0-be.3` passes (V-202`

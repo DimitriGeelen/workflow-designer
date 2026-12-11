@@ -25723,3 +25723,21 @@ scan_id: R-27b813bd
 task_id: T-1602
 payload:
   task_file: .tasks/active/T-1602-sweep-browser-probes-that-reload-the-sam.md
+---
+kind: scan_emitted
+timestamp: '2026-12-11T10:07:13Z'
+scan_id: R-24729fbe
+task_id: T-1604
+payload:
+  overall: CONCERN
+  finding_count: 4
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-11T10:07:13Z'
+scan_id: R-24729fbe
+task_id: T-1604
+payload:
+  task_file: .tasks/active/T-1604-dogfood-designer-0550-be3-on-our-24-maps.md
