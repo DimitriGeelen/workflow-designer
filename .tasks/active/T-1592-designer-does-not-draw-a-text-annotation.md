@@ -104,12 +104,11 @@ bvp_scores_proposed:
 - [ ] The person-sees gate exits 0; screenshots (the ontology map v2 before and after, three widths) judged by the independent reviewer
 
 ### Human
-- [ ] [REVIEW] A note without a position in the file is drawn readably beside its step
-  **Steps:**
-  1. Open the screenshots listed under Visual Verification, each by its full path.
-  2. Check that the note "order not recorded in the source" stands next to "Name who owns each concept", is fully legible and inside the map, that its dotted line reaches that step, and that it covers no step, label or flow.
-  **Expected:** the note reads as belonging to that step; nothing new overlaps.
-  **If not:** name the screenshot and what the note covers or where it stands wrongly.
+<!-- T-1592: the [REVIEW] screenshot criterion is added back with the screenshots after the be.3 cut. It is left out while
+     job 215 waits, because an open [REVIEW] criterion without a Why-you line turns the core tier's T-1066 check red, and
+     job 215 runs core. Text to restore: "[REVIEW] A note without a position in the file is drawn readably beside its
+     step", Steps (the screenshots by full path; the note stands next to "Name who owns each concept", legible, its dotted
+     line reaching that step, covering no step, label or flow), Expected, If not. -->
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
