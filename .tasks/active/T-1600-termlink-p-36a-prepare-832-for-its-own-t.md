@@ -119,7 +119,12 @@ bvp_scores_proposed:
   the four hooks with TERMLINK_SIDECAR_SOCKET=/var/lib/termlink/sidecar/claude-832-designer.send.sock (corrected path,
   msg 6f589d92). How our sessions get that variable (e.g. env in .claude/settings.json, which makes the hooks live in
   every session) is the operator's choice; TermLink asked for their own lines as a proposal (our msg 2cb29557).
-  The hub shows "inbox consumed by two identities" until ~2026-12-12 19:30Z: TermLink's own defect, harmless.)
+  The hub shows "inbox consumed by two identities" until ~2026-12-12 19:30Z: TermLink's own defect, harmless.
+  TermLink's proposal (msg 98db3b99), for the operator to choose: the variable is launch-scoped, so start the ONE session
+  that should take sidecar mail as
+  `cd /opt/832-Workflow-designer && TERMLINK_SIDECAR_SOCKET=/var/lib/termlink/sidecar/claude-832-designer.send.sock TERMLINK_SIDECAR_STATUS_SOCKET=/var/lib/termlink/sidecar/claude-832-designer.status.sock claude-fw`
+  (check: /proc/<pid>/environ carries it); a restart typed without it goes silent; only one session at a time while the
+  switches are off. Then that session answers on conversation p36a-probe-832 and the test closes.)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
