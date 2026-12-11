@@ -102,8 +102,8 @@ bvp_scores_proposed:
 - [x] Every corpus map is a Clean fixpoint under the candidate (`tools/_t1556-corpus-positions.py --check`: 24/24 "already at Clean's positions", 2026-12-11)
 - [x] Shots of all 24 maps: opening state at 1024, 1440 and 1920, plus Fit at 1920 (`tools/_t1565-dogfood-shots.mjs`, 96 shots in `docs/reports/dogfood/0.55.0-be.3/`)
 - [x] Contact sheets built by a committed tool (`tools/_t1604-dogfood-sheets.py`), read by the agent sheet by sheet, and copied to `.context/working/judge-evidence/T-1604/` (15 sheets; the agent read fit-01 and open1024-1 by eye, and compared all 96 shots with be.2's reviewed ones pixel by pixel: only the version badge, and 9 toolbar-edge pixels in 18 Fit shots, differ; no map pixel; docs/reports/dogfood/0.55.0-be.3.md)
-- [ ] docs/reports/dogfood/0.55.0-be.3.yaml written with the green verdict ids, and `tools/_t1565-dogfood-gate.py check --version 0.55.0-be.3` passes
-- [ ] Whether the verdict rows committed by themselves under AEF be.115 is recorded (AEF T-5683; our T-1603)
+- [x] docs/reports/dogfood/0.55.0-be.3.yaml written with the green verdict ids, and `tools/_t1565-dogfood-gate.py check --version 0.55.0-be.3` passes (V-20261211-d0d722ed; gate: "OK: 0.55.0-be.3 dogfooded on our own maps with this designer, reviewed green")
+- [x] Whether the verdict rows committed by themselves under AEF be.115 is recorded (AEF T-5683; our T-1603) (yes: the judge committed 1a17df922 itself, author reviewer-judge-t-1604-r3-8d87cbd3fae5, holding verdicts.jsonl, review-runs.jsonl and the evidence; review-completions.jsonl stayed uncommitted (2 rows), and `verdict apply` left applied.jsonl and the ticked task uncommitted, committed by hand in 3ef815629)
 
 ### Human
 - [x] [REVIEW] All 24 of our maps read well in the 0.55.0-be.3 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
@@ -314,6 +314,8 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+test -f docs/reports/dogfood/0.55.0-be.3.yaml && grep -q "V-20261211-d0d722ed" docs/reports/dogfood/0.55.0-be.3.yaml
+test "$(ls docs/reports/dogfood/0.55.0-be.3/*.png | wc -l)" -eq 96
 
 ## RCA
 
