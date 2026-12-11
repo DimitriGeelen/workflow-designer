@@ -1,13 +1,27 @@
 ---
 id: T-1603
-name: "Upgrade AEF to v1.8.16-be.115 (b01821b01) with the partial clone, and report per item"
+name: "Upgrade AEF to v1.8.16-be.115 (b01821b01) with the partial clone, and report
+  per item"
 description: >
-  AEF msg cfebe837 (2026-12-11): be.115 tagged (commit b01821b01). For consumers since be.114: fw reviewer judge refuses a panel past the 20-image seat cap (T-5686/T-5694), no /proc fd page (T-5688), web-file routes as context (T-5709); fw sidecar send takes several recipients (--to repeated or comma list, T-5703) — use it for the group-thread rule (all three members in one command); .framework.yaml mail_hub {id, address} via fw config set-mail-hub (TermLink P-46, T-5102); Watchtower /mail-waiting (T-5695); glossary Agent / Agent profile / Dispatch config / Workflow rows and CONTEXT.md rename (T-5708); consumer CLAUDE.md template names concerns.yaml (T-5702); evidence-gate-cache.json ignored (T-5712). After T-1579 (be.114) is closed: a job like 212 at be.115, then report WORKS / FAILS / NOT TESTED per item, fw doctor no worse, our tests as before. AEF's priority (msg a241727c): after the upgrade, run one real fw reviewer judge and report whether its verdict rows commit by themselves (their T-5683); on be.111 we committed applied.jsonl and review-completions.jsonl by hand.
+  AEF msg cfebe837 (2026-12-11): be.115 tagged (commit b01821b01). For consumers since
+  be.114: fw reviewer judge refuses a panel past the 20-image seat cap (T-5686/T-5694),
+  no /proc fd page (T-5688), web-file routes as context (T-5709); fw sidecar send
+  takes several recipients (--to repeated or comma list, T-5703) — use it for the
+  group-thread rule (all three members in one command); .framework.yaml mail_hub {id,
+  address} via fw config set-mail-hub (TermLink P-46, T-5102); Watchtower /mail-waiting
+  (T-5695); glossary Agent / Agent profile / Dispatch config / Workflow rows and CONTEXT.md
+  rename (T-5708); consumer CLAUDE.md template names concerns.yaml (T-5702); evidence-gate-cache.json
+  ignored (T-5712). After T-1579 (be.114) is closed: a job like 212 at be.115, then
+  report WORKS / FAILS / NOT TESTED per item, fw doctor no worse, our tests as before.
+  AEF's priority (msg a241727c): after the upgrade, run one real fw reviewer judge
+  and report whether its verdict rows commit by themselves (their T-5683); on be.111
+  we committed applied.jsonl and review-completions.jsonl by hand.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +52,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-11T02:03:49Z
-last_update: 2026-12-11T02:37:24Z
-date_finished: null
+last_update: 2026-12-11T07:41:15Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +64,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-11T07:32:58Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 2
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=pool); F3=2 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L2:keyword=termlink);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1603: Upgrade AEF to v1.8.16-be.115 (b01821b01) with the partial clone, and report per item
@@ -57,20 +91,23 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF msg cfebe837 (2026-12-11): be.115 tagged (b01821b01); AEF asks for field results per item, most of all whether verdict rows commit (their T-5683, msg a241727c).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** 832 is on be.114 (3a3f09d8e) since T-1579; be.115 brings multi-recipient sidecar send, mail_hub config, the judge's image-cap refusal and the verdict-row change.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Upgrade with job 212's route (partial clone), re-apply our local fixes, keep both tiers green, run one real judge, and report per item.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** .framework.yaml at b01821b01; AEF gets WORKS / FAILS / NOT TESTED per item, the verdict-row result included.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] An operator job upgrades to v1.8.16-be.115 with the partial clone (dry-run rehearsed, the operator's run done), clone time and size recorded
+- [ ] 832's local fixes re-applied (_t517 clean), backups and templates settled, fw doctor no worse
+- [ ] Core (pool and local) and the browser tier green after the upgrade, then pushed
+- [ ] One real `fw reviewer judge` run after the upgrade, and whether its verdict rows committed by themselves recorded
+- [ ] Field report to AEF per item (WORKS / FAILS / NOT TESTED), multi-recipient send tried on the group thread
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -354,3 +391,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1603-upgrade-aef-to-v1816-be115-b01821b01-wit.md
 - **Context:** Initial task creation
+
+### 2026-12-11T07:32:57Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
