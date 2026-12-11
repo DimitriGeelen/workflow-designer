@@ -20,3 +20,4 @@ SIDECAR_RAIL_IDENTITY: 1
 RELEASE_ARTIFACT_PATHS: docs/authoring-kit/calibration-records/
 HOST: 0.0.0.0
 version_tag: v1.8.16-be.111
+SIDECAR_KEEP_RUNNING: 'on'
