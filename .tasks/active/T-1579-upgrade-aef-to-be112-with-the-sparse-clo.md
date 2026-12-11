@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T00:47:07Z
-last_update: 2026-12-11T00:54:26Z
+last_update: 2026-12-11T00:56:29Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -127,8 +127,8 @@ cost_estimate_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] An operator job upgrades to v1.8.16-be.114 with the partial + sparse clone (clone --filter=blob:none --no-checkout, sparse-checkout from `fw vendor --print-includes --upgrade`), measuring clone time and size; dry-run rehearsed; the operator's run done
-- [ ] 832's local fixes re-applied (tools/_t1000-revendor-worklist.py clean), the upgrade's backups and templates settled, `fw doctor` no worse than before
+- [x] An operator job upgrades to v1.8.16-be.114 with the partial + sparse clone (clone --filter=blob:none --no-checkout, sparse-checkout from `fw vendor --print-includes --upgrade`), measuring clone time and size; dry-run rehearsed; the operator's run done (job 212, done rc=0 2026-12-11 00:52Z; clone + checkout 7 s; .git 48M, tree 54M, total 101M; 17 include paths; pristine abf5473c4, baseline 3a8083cad; Watchtower answers on the LAN; job 211 retired for a wrong title)
+- [x] 832's local fixes re-applied (tools/_t1000-revendor-worklist.py clean), the upgrade's backups and templates settled, `fw doctor` no worse than before (36/36: 35 clean 3-way, handover.sh merged by hand (be.114 ANCHOR_FIRST inside T-862's _sfa_compose; _t862 11/11); _t517 43/43 declared; no .bak left; inception.md.upstream superseded and removed; doctor: the same two embedder timeouts as before the upgrade)
 - [ ] Core (pool and local) and the browser tier green after the upgrade, then pushed
 - [ ] Field report to AEF: the recipe WORKS/FAILS/NOT TESTED, clone time and size, whether verdict rows commit
 
