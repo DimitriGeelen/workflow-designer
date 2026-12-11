@@ -25705,3 +25705,21 @@ scan_id: R-eed626d8
 task_id: T-1579
 payload:
   task_file: .tasks/active/T-1579-upgrade-aef-to-be112-with-the-sparse-clo.md
+---
+kind: scan_emitted
+timestamp: '2026-12-11T08:05:13Z'
+scan_id: R-27b813bd
+task_id: T-1602
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-11T08:05:13Z'
+scan_id: R-27b813bd
+task_id: T-1602
+payload:
+  task_file: .tasks/active/T-1602-sweep-browser-probes-that-reload-the-sam.md
