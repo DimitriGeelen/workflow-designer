@@ -8,5 +8,5 @@ task: T-1604
 designer_sha256: fe4627b5e8fac534625a1b94691a4e8106b8600ff29f7a6f1f33f972057dbf6e
 maps: 24
 shots: docs/reports/dogfood/0.55.0-be.3/
-review: [V-20261211-d0d722ed]
+review: [V-20261211-32fa00fd]
 known: [T-1564, T-1569, T-1572, T-1573, T-1574]
