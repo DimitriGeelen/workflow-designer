@@ -1647,6 +1647,20 @@ else
 fi
 }
 leg core "_t1331-pipe-grep-q-census" _leg_212
+_leg_t1602() {
+# ── T-1602: no browser probe reloads a ?load link without clearing the designer's autosave, unless reviewed ──
+# A reload of the same link restores the autosave (T-234), so a probe that edits and reloads gets its edit back on a slow
+# machine (T-1599, T-1578: red under round load only). Teeth (--selftest) first, then the census over tools/*.mjs.
+if python3 "$ROOT/tools/_t1602-reload-autosave-census.py" --selftest > "$TMP/leg-_t1602.out" 2>&1 \
+   && python3 "$ROOT/tools/_t1602-reload-autosave-census.py" >> "$TMP/leg-_t1602.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "a browser probe loads a ?load link twice or more without clearing the designer's autosave and is not reviewed, a reviewed listing is stale, or the census lost its teeth (run 'python3 tools/_t1602-reload-autosave-census.py'; T-1602)"
+  show_output "$TMP/leg-_t1602.out" "_t1602-reload-autosave-census.py"
+  fail=$((fail + 1))
+fi
+}
+leg core "_t1602-reload-autosave-census" _leg_t1602
 _leg_213() {
 
 # ── T-1102: every node's display id is unique within its map (the display id IS the saved element id) ──

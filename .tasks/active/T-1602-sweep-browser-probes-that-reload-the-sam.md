@@ -1,13 +1,26 @@
 ---
 id: T-1602
-name: "Sweep: browser probes that reload the same ?load link after an edit get the autosave back (T-234), so they go red under load"
+name: "Sweep: browser probes that reload the same ?load link after an edit get the
+  autosave back (T-234), so they go red under load"
 description: >
-  Found twice on 2026-12-10/11: _edge-straighten-verify (T-1599) and _t573-emits-panel-shape (T-1578) each reloaded the same ?load deep link to 'start from the file' after editing the map; the designer autosaves 700 ms after an edit and restores that autosave on a reload of the same link (T-234, by design), so on a loaded machine the reload gave back the edited map and a later check failed far from its cause. Both were reproduced on demand with a 1 s delay before the reload and fixed by cancelling and removing the autosave (clearTimeout(_autosaveTimer); localStorage.removeItem(AUTOSAVE_KEY)) first. Sweep tools/*.mjs for the same shape (several navigations to one ?load link, directly or through a reload helper, with edits between), fix each the same way or move the helper into a shared module, and add a census guard so a new probe cannot reintroduce it. A grep of literal Page.navigate counts finds 11 candidates and misses helpers (it missed _t573).
+  Found twice on 2026-12-10/11: _edge-straighten-verify (T-1599) and _t573-emits-panel-shape
+  (T-1578) each reloaded the same ?load deep link to 'start from the file' after editing
+  the map; the designer autosaves 700 ms after an edit and restores that autosave
+  on a reload of the same link (T-234, by design), so on a loaded machine the reload
+  gave back the edited map and a later check failed far from its cause. Both were
+  reproduced on demand with a 1 s delay before the reload and fixed by cancelling
+  and removing the autosave (clearTimeout(_autosaveTimer); localStorage.removeItem(AUTOSAVE_KEY))
+  first. Sweep tools/*.mjs for the same shape (several navigations to one ?load link,
+  directly or through a reload helper, with edits between), fix each the same way
+  or move the helper into a shared module, and add a census guard so a new probe cannot
+  reintroduce it. A grep of literal Page.navigate counts finds 11 candidates and misses
+  helpers (it missed _t573).
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +51,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-11T01:49:07Z
-last_update: 2026-12-11T01:49:07Z
-date_finished: null
+last_update: 2026-12-11T07:32:35Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +63,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-11T07:31:17Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1602: Sweep: browser probes that reload the same ?load link after an edit get the autosave back (T-234), so they go red under load
@@ -57,20 +90,20 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** Two browser probes (T-1599 `_edge-straighten-verify`, T-1578 `_t573-emits-panel-shape`) went red under load because a reload of the same ?load link restored the designer's autosave (T-234) instead of the file.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** Other probes may have the same shape (edit, then reload the same link); a literal grep misses reloads inside helpers, which is how `_t573` was missed.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Review every probe that loads a ?load link more than once, fix any with the shape, and add a census so a new probe cannot bring it back unreviewed.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** Each candidate is fixed or listed with the reason it is safe; a core leg fails on an unlisted probe that reloads without clearing the autosave.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Every probe in tools/*.mjs with two or more navigations to a ?load link (literal or through a one-line helper) is reviewed: fixed, or listed with why it is safe (12 found besides the two already fixed (T-1599, T-1578); none edits and reloads the same link; each listed in REVIEWED with its reason)
+- [x] tools/_t1602-reload-autosave-census.py fails on an unlisted such probe that does not clear the autosave (teeth: a planted probe), passes on the tree, and runs as a core leg (selftest 4/4; the pre-fix _t573 from git is flagged; tree OK 12/12; core leg _t1602-reload-autosave-census)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +290,8 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tools/_t1602-reload-autosave-census.py --selftest > /tmp/.t1602s.out 2>&1 && ! grep -q "^FAIL" /tmp/.t1602s.out
+python3 tools/_t1602-reload-autosave-census.py > /tmp/.t1602.out 2>&1 && grep -q "; OK$" /tmp/.t1602.out
 
 ## RCA
 
@@ -354,3 +389,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1602-sweep-browser-probes-that-reload-the-sam.md
 - **Context:** Initial task creation
+
+### 2026-12-11T07:31:15Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
