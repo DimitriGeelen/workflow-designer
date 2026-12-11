@@ -44,7 +44,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T00:07:44Z
-last_update: 2026-12-10T00:08:00Z
+last_update: 2026-12-11T01:49:13Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -76,6 +76,17 @@ bvp_scores_proposed:
       no signal); F1=2 (basis: task body — no hypothesis, so this score has no claim
       to be wrong about,L2:keyword=editor)'
     rubric_sha: e4a00f38e801
+cost_estimate_proposed:
+  - ts: '2026-12-10T11:49:37Z'
+    estimator: bvp-estimator-v1-heuristic
+    cost_estimate:
+      blast_radius:
+      tier: 2
+      effort: 8
+    rationale: blast_radius=? 
+      (no-components-no-fabric-paths-UNMEASURED-not-zero); tier=2 
+      (workflow:build); effort=8 (lines=306,acs=4)
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1578: T-1060 slow-load teeth: _t573 lost one check under round load, unnamed
@@ -96,7 +107,7 @@ bvp_scores_proposed:
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] `_t1060` prints the failing lines of `_t573` and `_t570` (FAIL / CANNOT RUN), not only their tally
-- [ ] The failing check is named (from a recurrence, or a reproduction under round-level load) and its fixed wait replaced by a condition, with `_t1060` green
+- [x] The failing check is named (from a recurrence, or a reproduction under round-level load) and its cause removed, with `_t1060` green (restated 2026-12-11: the cause is not a fixed wait but the designer's autosave restore on a reload of the same ?load link, T-234, the class T-1599 found) (named: noop-edit-moves-no-bytes and untouched-channels-stay-disjoint; repro with a 1 s delay fails, fixed passes 8/8 with and without it; _t1060 3/3)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -283,8 +294,18 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+T573_RELOAD_DELAY_MS=1000 node tools/_t573-emits-panel-shape-cdp.mjs > /tmp/.t1578.out 2>&1 && grep -q "8/8 T-573 legs passed" /tmp/.t1578.out
+bash tools/_t1060-slow-load-teeth.sh > /tmp/.t1578b.out 2>&1 && grep -q "3/3 T-1060 legs passed" /tmp/.t1578b.out
 
 ## RCA
+
+**Symptom:** `_t573-emits-panel-shape` lost checks on this machine under round load only (via `_t1060` on 2026-12-10, and directly at 1141a46cd on 2026-12-11: "noop-edit-moves-no-bytes" and "untouched-channels-stay-disjoint", the scalar node arriving structured); green alone and on the pool.
+
+**Root cause:** the probe reloads the same `?load` link before every leg to start from the file. The designer autosaves 700 ms after an edit and, by design (T-234), restores that autosave on a reload of the same link; under load the previous leg's edit was autosaved before the reload, so a leg started from another leg's map. Reproduced on demand: a 1 s wait before each later reload fails every run; with the autosave cleared it passes 8/8.
+
+**Why structurally allowed:** the probes predate T-234's restore, and nothing told a probe author that "reload the same link" stopped meaning "start from the file". The first instance (T-1599, `_edge-straighten-verify`) was fixed one probe at a time.
+
+**Prevention:** the reload clears the autosave first, and T573_RELOAD_DELAY_MS reproduces a slow machine. The class across the other probes is swept by its own task (T-1602).
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).

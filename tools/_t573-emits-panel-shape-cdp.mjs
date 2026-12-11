@@ -173,7 +173,19 @@ async function main() {
     const { cmd } = cl;
     await cmd('Page.enable'); await cmd('Runtime.enable');
     const URL0 = BASE + '/designer.html?load=' + encodeURIComponent('rendered/t573.bpmn');
-    const reload = async () => { await cmd('Page.navigate', { url: URL0 }); await waitReady(cmd); await sleep(400); };
+    // T-1578 (the T-1599 class): a reload of the same ?load link RESTORES the designer's autosave (T-234), written 700 ms
+    // after an edit. On a loaded machine the previous leg's edit was autosaved before this reload, so a leg started from
+    // that leg's map ("scalar node: structured=true"; 2026-12-11, round at 1141a46cd). Cancel and drop the autosave first.
+    // T573_RELOAD_DELAY_MS waits that long before each later reload: the repro (1000 failed every run before this fix).
+    let reloads = 0;
+    const reload = async () => {
+      if (reloads++) {
+        const d = +process.env.T573_RELOAD_DELAY_MS || 0;
+        if (d) await sleep(d);
+        await ev(cmd, `(function(){ try { clearTimeout(_autosaveTimer); } catch (e) {} try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {} return 1; })()`);
+      }
+      await cmd('Page.navigate', { url: URL0 }); await waitReady(cmd); await sleep(400);
+    };
 
     // ── Leg 1: the ratified shape is REACHABLE from the panel.
     await reload();
