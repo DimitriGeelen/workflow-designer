@@ -111,7 +111,10 @@ bvp_scores_proposed:
   TERMLINK_SIDECAR_SOCKET set: `termlink sidecar send --to claude-termlink --conv p36a-probe --body '...'` (this agent's
   session is not one, so the operator starts one); the next run admits both keys; each probe is then delivered.
   2026-12-11: a provisioning run skipped us because their readiness check rejected the quoted 'on'; fixed on their side,
-  msg bc632773.)
+  msg bc632773. 09:49Z provisioned (instance claude-832-designer.w1-20261211, systemd, switches off); its first address
+  book named the wrong peer, corrected 09:56Z (msgs 4bb06bcf, 917743e2). TermLink's probe held at ours. Our probe sent
+  from this agent with TERMLINK_SIDECAR_SOCKET set per command: stage SENT, msg_id b375a3cb9dbed1ac884437db6be8f712;
+  reported (msg 8e50842f). Waiting: their operator's run admits both keys.)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
