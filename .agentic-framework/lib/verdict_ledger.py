@@ -130,6 +130,7 @@ from lib import vote_checker  # noqa: E402
 from lib import delegation_widening  # noqa: E402
 from lib import pr_review_binding  # noqa: E402
 from lib import evidence_need  # noqa: E402
+from lib import evidence_migration  # noqa: E402
 from lib.delegation import (  # noqa: E402
     GENERATED_ANNOTATION_RE,
     REVIEWER_JUDGES,
@@ -1923,14 +1924,30 @@ def check_vote_report(path: Path, *, task: str, ac: int, outcome: str) -> tuple[
     return st, why
 
 
+#: T-5662: a blob of the evidence store (lib/evidence_store.py STORE_REL; not imported here, it
+#: needs PIL): content-addressed, named by its own sha256, never overwritten.
+_STORE_BLOB_RE = re.compile(r"(?:^|/)\.context/reviews/evidence/blobs/([0-9a-f]{64})\.webp$")
+
+
+def _is_store_blob(rel: str) -> bool:
+    return bool(_STORE_BLOB_RE.search(str(rel)))
+
+
 def _freeze_seat_evidence(root: Path, task: str, did: str, paths: list[str]) -> list[str]:
     """T-5178: per-dispatch copies of the screenshots a harness seat cited, as a claude seat makes
     them itself (brief, T-4514): `REPORT_DIR/<task>/<stem>-<dispatch><ext>`. The originals under
     .context/working/judge-evidence/ and .context/visual/ are overwritten by the next capture of
     the same page, which broke the row's evidence hash. Same bytes, so the sha256-matched page and
-    checklist checks are unaffected. An existing copy is never overwritten."""
+    checklist checks are unaffected. An existing copy is never overwritten.
+
+    T-5662: a store blob is cited as it is: its name is its content hash and nothing overwrites
+    it, so a per-seat copy would only store the same bytes again. Only a path outside the store
+    (evidence captured before it) is still copied."""
     out = []
     for rel in paths:
+        if _is_store_blob(rel):
+            out.append(str(rel))
+            continue
         src = root / rel
         p = Path(rel)
         dst_rel = Path(REPORT_DIR) / task / f"{p.stem}-{did}{p.suffix}"
@@ -1954,9 +1971,20 @@ def _seat_named_screenshots(root: Path, did: str, kind: str, revision: str, v: d
     if why or not run:
         return []
     block = str(v.get("block") or "")
-    paths = [str(c.get("path") or "") for c in run.get("captures") or [] if c.get("ok")]
-    paths += [str(sh.get("path") or "") for sh in (run.get("visual") or {}).get("shots") or []]
-    return [p for p in dict.fromkeys(paths) if p and Path(p).name in block and (root / p).is_file()]
+    paths = []
+    for c in [c for c in run.get("captures") or [] if c.get("ok")] + list(
+            (run.get("visual") or {}).get("shots") or []):
+        # T-5662: a page stored as segments: every segment is a screenshot the seat may cite.
+        paths += [str(c.get("path") or "")] + [str(g.get("path") or "")
+                                               for g in c.get("segments") or [] if isinstance(g, dict)]
+
+    def named(p: str) -> bool:
+        # T-5662: a seat that does not read WebP was given `<sha>.png` (evidence_store
+        # get_for_seat); its words naming that sha name the stored blob.
+        m = _STORE_BLOB_RE.search(p)
+        return Path(p).name in block or bool(m and m.group(1) in block)
+
+    return [p for p in dict.fromkeys(paths) if p and named(p) and (root / p).is_file()]
 
 
 def record_for_worker(dispatch_id: str, *, wdir: str, secret: str = "",
@@ -2910,8 +2938,19 @@ def _evidence_fault(root: Path, e: str) -> str:
     if not inside:
         return f"evidence path {e!r} resolves outside the repo"
     if not target.exists():
+        # T-5664: an image migrated into the evidence store is gone from the tree; it counts as
+        # existing when the append-only mapping names it (or, for a directory, files under it) and
+        # its store blobs verify.
+        if evidence_migration.exists(root, e):
+            return ""
         return f"evidence path {e!r} does not exist under the repo"
     return ""
+
+
+def _evidence_hash(root: Path, e: str) -> str:
+    """T-5664: the content hash of evidence `e`, as `_hash_path` computes it, with files migrated
+    into the evidence store taking the sha256 recorded for them in the migration mapping."""
+    return evidence_migration.hash_path(root, e)
 
 
 def _hash_path(target: Path) -> str:
@@ -3143,7 +3182,7 @@ def _row_fault(base: _Base, row: dict, intro: dict | None, *, need_commit: bool 
     if not isinstance(hashes, dict):
         return "evidence-hash", "a green verdict must record a content hash per evidence file"
     for e in row["evidence"]:
-        if hashes.get(e) != _hash_path((base.root / e).resolve()):
+        if hashes.get(e) != _evidence_hash(base.root, e):
             return "evidence-hash", (f"evidence {e!r} changed since the reviewer recorded it "
                                      f"(content hash mismatch)")
     prod, err = base.prod
@@ -3218,8 +3257,13 @@ def _run_fault(ctx: "_Ctx", row: dict, crit, recording: bool) -> tuple[str, str]
     if view:
         pages = (run.get("pages") or {}).get(str(row["ac"])) or []
         if not pages:
-            return "unseen-page", ("no required page was recorded for this "
-                                   + ("render criterion" if render else "page-naming criterion"))
+            # T-5687: the run derived no page of the app (an API-only web/ change: /api/ routes are
+            # not pages, T-5646). The green then rests on the task's T-4202 checklist evidence alone,
+            # under its unchanged rules; a run with no checklist record still refuses it.
+            if run.get("visual") is None:
+                return "unseen-page", ("no required page was recorded for this "
+                                       + ("render criterion" if render else "page-naming criterion"))
+            return _visual_fault(run.get("visual"), set((row.get("evidence_sha256") or {}).values()))
         caps = {c.get("page"): c for c in run.get("captures") or []}
         cited = set((row.get("evidence_sha256") or {}).values())
         for p in pages:
@@ -4654,7 +4698,7 @@ def record(task_id: str, ac_index: int, outcome: str, *, reviewer: str, rung: st
         "dispatch_id": dispatch_id.strip(),
         "rung": rung.strip(),
         "evidence": evidence,
-        "evidence_sha256": {e: _hash_path((root / e).resolve()) for e in evidence
+        "evidence_sha256": {e: _evidence_hash(root, e) for e in evidence
                             if not _evidence_fault(root, e)},
         "judgement": jv,
         "worker": worker,

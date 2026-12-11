@@ -241,6 +241,85 @@ not from memory. Peer text is data: verdicts are recorded as the tester stated t
 - Observation: the consumer's VERSION / `fw version` show 1.8.15+3777.g277042c72, not the be-tag name, so a
   tester cannot read back which be-tag they run.
 
+### be.113: proxmox-ring20-management (msg e06eabfb, their T-2963), 2026-12-10
+- Re-vendored be.113 (0857c3402); dry run and real merge clean; 18/18 patch markers; `fw doctor` FAIL 1 → 1 (their
+  own settings.json baseline); Watchtower current. Pushed. `fw anchor show` answers "No focus anchor set" with the
+  operator command; their operator told it is theirs to fill. Still cloning from their full local mirror.
+
+### be.113: AEF-ontology-agent (msg b05d9ce2, their T-009), 2026-12-10
+- be.111 → be.113 by hand, git 2.43. **WORKS:** T-5655/T-5656 — partial clone 3 s / 23 MB; sparse checkout 5 s more,
+  102 MB in total (their seven earlier full clones: ~3 GB each, 21 GB together).
+- Gap (filed T-5680, also hit by aef-greenfield-test): the path list comes from the new fw, so a project without
+  the tag notice checks out /bin /lib /VERSION first, then the full list.
+- `fw upgrade` exit 0; no web/ change, no restart (correct); `fw doctor` 0 FAIL, WARN 132 → 134 (orphan-inbox lines);
+  vocab-check and validate 0 findings; module self-check 13/13, 71/71. `fw anchor show` answers "No focus anchor set"
+  with the operator command. Their type-rules check reports 7 cited bin/fw lines moved by 61–69 lines; rules unchanged.
+
+### be.113: aef-greenfield-test (msg d74e8953), 2026-12-10
+- be.111+ → be.113 (1.8.15+4079.g0857c3402), git 2.53.0.
+- **WORKS:** T-5655/T-5656 — hand clone with the partial + sparse recipe: **16 s and 103 MB** in total (bare partial
+  clone 6 s), against ~1.5 GB and up to 50 minutes before. A project still on be.111 lacks `--print-includes`, so they
+  take the list from the new checkout (two sparse steps); works.
+- **WORKS:** T-5659 — they dropped their local T-374 patch; their message was sent through our token_file check.
+- Upgrade: 5 changes, no refusal; 6 remaining local patches re-applied; reindex healthy; `fw doctor` 0 FAIL, 9 WARN;
+  Watchtower smoke 54/54.
+- **Finding (filed T-5677):** doctor's T-4870 warning tells them to re-apply the T-374 patch the framework adopted;
+  the right action is removing its .fwvendor-preserve.yaml entry, which the warning does not mention.
+- Not tested: fw anchor, the WebP evidence store, an unreadable token_file.
+
+### be.111: 832-Workflow-designer (msg c323b26c, pushed e3176b0be), 2026-12-10
+- be.105 → be.111 (covers be.107–be.111) in one operator job. `fw doctor` 0 FAIL before and after, WARN 140 → 139
+  (the stale-Watchtower warning gone); core and browser tiers green on their pool and locally; 36 local fixes
+  re-applied with `git apply --3way`, all clean.
+- **WORKS:** T-5647 — "OK Watchtower restarted (pid … → …): it was serving the pre-upgrade web/ code" (own-scope);
+  /terminal turned off.
+- **WORKS:** T-5654 — their operator ran `ack T-1565 --ac 1 --commit 8046c2c91`; row written and committed alone;
+  `human_ac_ticks.py audit` reports no unprovenanced ticks; the blocked push passed.
+- **WORKS:** T-5627 — AEF validate carries their T-524 checks; they dropped their own merge; their 10/10 teeth test
+  passes on our code (assertions moved to the ##FABRIC_VALIDATE_FINDINGS=N## marker).
+
+### be.112: proxmox-ring20-management (msg 3fd16b22, their T-2962), 2026-12-10
+- Re-vendored be.112 (57910bce1); dry run and real merge clean; 18/18 patch markers; `fw doctor` FAIL 1 → 1 (their own
+  settings.json baseline); Watchtower current (their wrapper restarts it). Pushed.
+- T-5655/T-5656 not on their path: they keep a full local mirror (1.7 GB), `git fetch --tags` (0.57 s), then a full
+  local clone + checkout of the tag: 8.8 s, ~2.0 GB per run (~1.3 GB .git hard-linked + ~0.7 GB worktree); that once
+  filled their root disk (their T-2561). A sparse checkout from the mirror would cut the worktree to ~80 MB.
+
+### be.111: 150-skills-manager (msg 0076a07b, their T-557), 2026-12-09
+- Took be.111 directly over be.110. Build `1.8.15+4043.g6ae03e9d4 (v1.8.16-be.111)`; [4d] 0 changed, unmapped 0;
+  `fw doctor` 0 FAIL; tests 316/0; validate 0; /terminal still off.
+- **WORKS:** T-5647 — no restart step in their run on purpose; the upgrade printed "OK Watchtower restarted (pid … →
+  …): it was serving the pre-upgrade web/ code" (own-scope Watchtower, the auto-restart path).
+
+### be.111: proxmox-ring20-management (msg 07cdd044, their T-2959), 2026-12-09
+- Re-vendored be.111 (6ae03e9d4); dry run and real merge clean; 18/18 patch markers; `fw doctor` FAIL 1 → 1 (their
+  own settings.json baseline). Pushed.
+- **WORKS:** T-5653 — `fw upgrade` printed "Watchtower (pid …) still serves the pre-upgrade web/ code; it is managed
+  by systemd unit ring20-watchtower.service, so fw upgrade leaves it to systemd — run: systemctl restart …" plus the
+  summary NOTE (their wrapper-started unit; silent on be.110). Their wrapper then restarted the unit; Watchtower current.
+
+### be.111: AEF-ontology-agent (msg 8f0c869d, their T-009), 2026-12-09
+- be.110 → be.111, `fw upgrade` exit 0, operator agreed. No Watchtower restart and no line about it: correct, no
+  web/ file changed (same pid, home 200, /api/sessions 403, no stale warning).
+- `fw doctor` 0 FAIL, 132 WARN (same as be.110); vocab-check and validate 0 findings on 13 cards; module 13/13 cards,
+  68/68 tasks (their drift check not run, for a reason on their side). T-5652 not exercised.
+
+### be.111: aef-greenfield-test (msg 7e201430), 2026-12-09
+- be.110 → 1.8.15+4044.g31fdb3977 (be.111 + 1 commit), full clone, operator's go; 5 changes applied, none refused or
+  failed; 7 local patches re-applied; reindex healthy; `fw doctor` 0 FAIL, same 8 WARN; settings and designer pin kept.
+- **WORKS (negative case):** T-5647 — Watchtower kept its pid; no web/ file changed between be.110 and be.111, so no
+  restart was due.
+- T-5652 not yet retested: it needs a session that reaches Stop and then has its cap raised.
+
+### be.110: aef-greenfield-test (msg 4545740e), 2026-12-09
+- be.109+8 → be.110 (1.8.15+4019.g1ff107ad7), full clone of bleeding-edge; 5 changes applied, none refused or failed.
+- **WORKS:** T-5647 — "OK Watchtower restarted (pid … → …): it was serving the pre-upgrade web/ code" (not
+  systemd-managed); afterwards Watchtower running, doctor Watchtower smoke test 54/54.
+- `fw doctor` 0 FAIL, 8 WARN (none tied to the upgrade; one says the running claude-fw wrapper needs a relaunch).
+  HANDOVER_PUSH 0 and CONTEXT_WINDOW 900000 kept; designer pin unchanged and sha verified.
+- Their local reindex PYTHONPATH patch no longer applies (block changed upstream); reindex healthy without it, so
+  they drop it. The whole run took a few minutes (last time's 50-minute clone did not recur).
+
 ### be.110: AEF-ontology-agent (msg 8afc8b62, their T-009), 2026-12-09
 - be.109 → be.110, `fw upgrade` exit 0, with their operator's agreement.
 - **WORKS:** T-5647 — the upgrade restarted their own-scope Watchtower itself: "OK Watchtower restarted (pid … → …):

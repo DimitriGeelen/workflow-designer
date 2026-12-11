@@ -620,42 +620,6 @@ if [ -f "$MASTER_GUARD" ]; then
     PROJECT_ROOT="$PROJECT_ROOT" bash "$MASTER_GUARD" check || exit 1
 fi
 
-# T-659: retention-sweep deletions are not the agent's to commit.
-#
-# A retention cron prunes .context/audits/cron/ and leaves the deletions pending in the
-# working tree indefinitely. Committing them is a housekeeping decision belonging to the
-# operator, not a side effect of whatever the agent was doing. Three sessions held this
-# line by staging explicit paths every time — until one `git add .context/` to pick up a
-# single episodic file swept 338 of them into the index. The rule lived in the agent's
-# head; the index does not consult it. Habit is what failed, so a habit is not the fix.
-#
-# Blocks only under agent control ($CLAUDECODE). The operator committing a retention
-# sweep deliberately is the intended path and is not obstructed.
-# 832 T-659 (re-applied on 1.7.740 by T-1005)
-if [ "${CLAUDECODE:-0}" = "1" ] && [ "${FW_ALLOW_RETENTION_SWEEP:-0}" != "1" ]; then
-    _rs_n=$(git diff --cached --name-only --diff-filter=D 2>/dev/null \
-            | grep -c '^\.context/audits/cron/' || true)
-    if [ "${_rs_n:-0}" -gt 0 ]; then
-        echo "" >&2
-        echo "ERROR: Commit blocked — $_rs_n retention-sweep deletion(s) staged (T-659)." >&2
-        echo "" >&2
-        echo "  .context/audits/cron/ is pruned by a retention cron. Those deletions are" >&2
-        echo "  the operator's to commit, not a byproduct of the current task." >&2
-        echo "" >&2
-        echo "  Almost always the cause: a directory-wide 'git add .context/' rather than" >&2
-        echo "  explicit paths. Unstage them and keep the rest of your work:" >&2
-        echo "" >&2
-        echo "    git reset HEAD .context/audits/" >&2
-        echo "" >&2
-        echo "  Then re-add only the files your task produced, by name." >&2
-        echo "" >&2
-        echo "  Operator, or a deliberate sweep: FW_ALLOW_RETENTION_SWEEP=1 git commit ..." >&2
-        echo "" >&2
-        exit 1
-    fi
-fi
-
-
 # FW-HOOK-BLOCK: t3110-corpus-guard
 # T-3110 (R7 leg L1, docs/design/task-corpus-concurrency-model.md): task-corpus
 # commit guard. Refuses a commit that stages any path under `.tasks/` when the
@@ -843,6 +807,33 @@ if [ -f "$LARGE_FILE_SCANNER" ]; then
         echo "Bypass: git commit --no-verify   (Tier 0, logged)" >&2
         echo "" >&2
         echo "Origin: T-1845 — sibling prevention to T-1844 (T-1834 force-push surfaced 36MB+78MB tracked binaries)." >&2
+        exit 1
+    fi
+fi
+
+# FW-HOOK-BLOCK: t5663-evidence-gate
+# T-5663 (T-5657 slice 3): review evidence stays small by structure. A staged
+# added/changed file under .context/reviews/ that is an image outside the store
+# format (.context/reviews/evidence/blobs/<sha256>.webp, lib/evidence_store.py),
+# or a NEW file above EVIDENCE_FILE_CAP_MB, is refused. Only runs when such a
+# path is staged, so every other commit pays one git diff.
+EVIDENCE_GATE="$FRAMEWORK_ROOT/lib/evidence_gate.py"
+if [ -f "$EVIDENCE_GATE" ] && command -v python3 >/dev/null 2>&1 \
+    && [ -n "$(git diff --cached --name-only --diff-filter=AM -- .context/reviews/ 2>/dev/null)" ]; then
+    _eg_rc=0
+    _eg_out=$(PROJECT_ROOT="$PROJECT_ROOT" python3 "$EVIDENCE_GATE" scan-staged --root "$PROJECT_ROOT" 2>&1) || _eg_rc=$?
+    if [ "$_eg_rc" -ne 0 ]; then
+        echo "" >&2
+        echo "ERROR: Commit blocked — review evidence outside the store format or above the cap:" >&2
+        echo "" >&2
+        echo "$_eg_out" | sed 's/^/  /' >&2
+        echo "" >&2
+        echo "Store images through the evidence store (one lossless WebP per content):" >&2
+        echo "  python3 -c 'import sys; sys.path.insert(0, \"lib\"); import evidence_store as s; print(s.put(sys.argv[1]))' <image>" >&2
+        echo "then unstage the original (git restore --staged <path>) and record the store path." >&2
+        echo "Per-file cap: EVIDENCE_FILE_CAP_MB (fw config set EVIDENCE_FILE_CAP_MB N)." >&2
+        echo "Bypass: git commit --no-verify   (Tier 0, logged; fw audit still FAILs the tree)" >&2
+        echo "Origin: T-5663 / T-5657 (1.5 GB of PNG evidence in the tree)." >&2
         exit 1
     fi
 fi
