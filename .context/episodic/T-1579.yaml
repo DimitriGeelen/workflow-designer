@@ -1,0 +1,174 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1579: Upgrade AEF to be.112+ with the sparse clone (no 1.5 GB checkout), and report clone time and size
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-11T02:35:28Z
+# ============================================================================
+
+task_id: T-1579
+task_name: "Upgrade AEF to be.112+ with the sparse clone (no 1.5 GB checkout), and report clone time and size"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-10T00:47:07Z
+completed: 2026-12-11T02:35:12Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-10T22:13:24+01:00
+last_commit: 2026-12-11T03:35:10+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  job 211 — upgrade to AEF v1.8.16-be.114 (3a3f09d8e) with AEF's partial + sparse clone (T-5655/T-5656), clone time and size measured; dry-run rehearsed (11 steps). job 212 replaces job 211 (its title named be.114 as the starting version; code unchanged); dry-run rehearsed, 11 steps. pristine vendor commit — AEF v1.8.16-be.114 (3a3f09d8e) as fw upgrade wrote it (re-vendor protocol step 1, T-1000). advance the divergence baseline to the pristine AEF v1.8.16-be.114 commit, and record the upgrade in .framework.yaml (re-vendor protocol step 2, T-1000). re-vendor step 3 — 832's 36 local fixes re-applied on AEF be.114 (git diff be.111-pristine..pre-upgrade | apply --3way: 35 clean, handover.sh merged by hand: be.114's ANCHOR_FIRST choice now inside T-862's _sfa_compose, so the carried Suggested First Action wraps it; _t862 11/11); _t517 43/43 declared. upgrade and re-vendor recorded (job 212 done; 7 s / 101M partial clone; 36 local fixes back). commit the enforcement baseline left uncommitted since 2026-12-07 (310f570a; fw doctor 'Enforcement baseline intact' with it before and after the be.114 upgrade, so the committed e54de4f4 was the stale one). gates green and pushed; be.114 field report sent (msg 14723f8b)
+
+# Key outcomes
+outcomes:
+  - 'An operator job upgrades to v1.8.16-be.114 with the partial + sparse clone (clone --filter=blob:none --no-checkout, sparse-checkout from `fw vendor --print-includes --upgrade`), measuring clone time and size; dry-run rehearsed; the operator''s run done (job 212, done rc=0 2026-12-11 00:52Z; clone + checkout 7 s; .git 48M, tree 54M, total 101M; 17 include paths; pristine abf5473c4, baseline 3a8083cad; Watchtower answers on the LAN; job 211 retired for a wrong title)'
+  - '832''s local fixes re-applied (tools/_t1000-revendor-worklist.py clean), the upgrade''s backups and templates settled, `fw doctor` no worse than before (36/36: 35 clean 3-way, handover.sh merged by hand (be.114 ANCHOR_FIRST inside T-862''s _sfa_compose; _t862 11/11); _t517 43/43 declared; no .bak left; inception.md.upstream superseded and removed; doctor: the same two embedder timeouts as before the upgrade)'
+  - 'Core (pool and local) and the browser tier green after the upgrade, then pushed (round green 2026-12-11 after T-1578''s probe fix; pushed, bleeding-edge = origin)'
+  - 'Field report to AEF: the recipe WORKS/FAILS/NOT TESTED, clone time and size, whether verdict rows commit (msg 14723f8b: recipe WORKS, 7 s / 101M; upgrade WORKS; doctor no worse; tests green; verdict rows NOT TESTED)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'upgrade and re-vendor recorded (job 212 done; 7 s / 101M partial clone; 36 local fixes back)'
+    source: git-mined
+  - description: 're-vendor step 3 — 832''s 36 local fixes re-applied on AEF be.114 (git diff be.111-pristine..pre-upgrade | apply --3way: 35 clean, handover.sh merged by hand: be.114''s ANCHOR_FIRST choice now inside T-862''s _sfa_compose, so the carried Suggested First Action wraps it; _t862 11/11); _t517 43/43 declared'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.agentic-framework/.fw-vendor-stamp.json'
+  - '.agentic-framework/.vendor-divergence.yaml'
+  - '.agentic-framework/VERSION'
+  - '.agentic-framework/agents/audit/active-task-scan.py'
+  - '.agentic-framework/agents/audit/audit.sh'
+  - '.agentic-framework/agents/audit/completed-task-scan.py'
+  - '.agentic-framework/agents/context/check-active-task.sh'
+  - '.agentic-framework/agents/context/check-human-ac-tick.py'
+  - '.agentic-framework/agents/context/checkpoint.sh'
+  - '.agentic-framework/agents/context/lib/extract_decisions.py'
+  - '.agentic-framework/agents/context/lib/safe-commands.sh'
+  - '.agentic-framework/agents/context/post-compact-resume.sh'
+  - '.agentic-framework/agents/fabric/lib/traverse.sh'
+  - '.agentic-framework/agents/git/lib/hooks.sh'
+  - '.agentic-framework/agents/handover/handover.sh'
+  - '.agentic-framework/agents/observe/observe.sh'
+  - '.agentic-framework/agents/task-create/create-task.sh'
+  - '.agentic-framework/agents/task-create/update-task.sh'
+  - '.agentic-framework/agents/termlink/bvp-estimator/estimator.py'
+  - '.agentic-framework/agents/ux-review/ux_shots.py'
+  - '.agentic-framework/bin/claude-fw'
+  - '.agentic-framework/bin/fw'
+  - '.agentic-framework/docs/generated/components/lib-anchor.md'
+  - '.agentic-framework/docs/generated/components/lib-evidence_store.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t4500_be_notice_non_shallow.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_command_palette.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_sidecar_urgent_rules_t5504.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5659_token_file_credential.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5665_anchor.md'
+  - '.agentic-framework/docs/generated/components/web-terminal_gate.md'
+  - '.agentic-framework/docs/reports/T-5648-upgrade-clone-size.md'
+  - '.agentic-framework/docs/reports/T-5657-review-evidence-size.md'
+  - '.agentic-framework/docs/reports/T-5682-idle-session-delivery.md'
+  - '.agentic-framework/docs/reports/field-test-v1.8.16-results.md'
+  - '.agentic-framework/lib/anchor.py'
+  - '.agentic-framework/lib/arc.sh'
+  - '.agentic-framework/lib/bvp.sh'
+  - '.agentic-framework/lib/config.sh'
+  - '.agentic-framework/lib/delegation_cli.py'
+  - '.agentic-framework/lib/evidence_gate.py'
+  - '.agentic-framework/lib/evidence_migration.py'
+  - '.agentic-framework/lib/evidence_store.py'
+  - '.agentic-framework/lib/inception-readiness.sh'
+  - '.agentic-framework/lib/inception.sh'
+  - '.agentic-framework/lib/operator_pending.py'
+  - '.agentic-framework/lib/release-tags.sh'
+  - '.agentic-framework/lib/review_seat_evidence.py'
+  - '.agentic-framework/lib/reviewer/judge_cli.py'
+  - '.agentic-framework/lib/shell_write_scan.py'
+  - '.agentic-framework/lib/sidecar/termlink_transport.py'
+  - '.agentic-framework/lib/task-audit.sh'
+  - '.agentic-framework/lib/ts/dist/loop-detect.js'
+  - '.agentic-framework/lib/upgrade.sh'
+  - '.agentic-framework/lib/verdict_ledger.py'
+  - '.agentic-framework/lib/verification-port.sh'
+  - '.agentic-framework/lib/vote_checker.py'
+  - '.agentic-framework/web/app.py'
+  - '.agentic-framework/web/blueprints/bvp.py'
+  - '.agentic-framework/web/blueprints/config.py'
+  - '.agentic-framework/web/blueprints/designer.py'
+  - '.agentic-framework/web/blueprints/fabric.py'
+  - '.agentic-framework/web/blueprints/tasks.py'
+  - '.agentic-framework/web/conftest.py'
+  - '.agentic-framework/web/shared.py'
+  - '.agentic-framework/web/templates/approvals.html'
+  - '.agentic-framework/web/templates/designer_landing.html'
+  - '.agentic-framework/web/templates/designer_open.html'
+  - '.agentic-framework/web/templates/fabric_detail.html'
+  - '.agentic-framework/web/terminal_gate.py'
+  - '.agentic-framework/web/test_app.py'
+  - '.agentic-framework/web/test_costs.py'
+  - '.context/project/enforcement-baseline.sha256'
+  - '.context/runme/211-upgrade-aef-v1.8.16-be.114/dryrun.ok'
+  - '.context/runme/211-upgrade-aef-v1.8.16-be.114/job.sh'
+  - '.context/runme/211-upgrade-aef-v1.8.16-be.114/retired'
+  - '.context/runme/212-upgrade-aef-be114/dryrun.ok'
+  - '.context/runme/212-upgrade-aef-be114/job.sh'
+  - '.framework.yaml'
+  - '.tasks/active/T-1579-upgrade-aef-to-be112-with-the-sparse-clo.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-10T22:13:24'
+    action: 'T-1579: job 211 — upgrade to AEF v1.8.16-be.114 (3a3f09d8e) with AEF''s partial + sparse clone (T-5655/T-5656), clone time and size measured; dry-run rehearsed (11 steps)'
+  - time: '2026-12-10T22:54:27'
+    action: 'T-1579: job 212 replaces job 211 (its title named be.114 as the starting version; code unchanged); dry-run rehearsed, 11 steps'
+  - time: '2026-12-11T01:50:19'
+    action: 'T-1579: pristine vendor commit — AEF v1.8.16-be.114 (3a3f09d8e) as fw upgrade wrote it (re-vendor protocol step 1, T-1000)'
+  - time: '2026-12-11T01:50:23'
+    action: 'T-1579: advance the divergence baseline to the pristine AEF v1.8.16-be.114 commit, and record the upgrade in .framework.yaml (re-vendor protocol step 2, T-1000)'
+  - time: '2026-12-11T01:54:26'
+    action: 'T-1579: re-vendor step 3 — 832''s 36 local fixes re-applied on AEF be.114 (git diff be.111-pristine..pre-upgrade | apply --3way: 35 clean, handover.sh merged by hand: be.114''s ANCHOR_FIRST choice now inside T-862''s _sfa_compose, so the carried Suggested First Action wraps it; _t862 11/11); _t517 43/43 declared'
+  - time: '2026-12-11T01:56:29'
+    action: 'T-1579: upgrade and re-vendor recorded (job 212 done; 7 s / 101M partial clone; 36 local fixes back)'
+  - time: '2026-12-11T01:58:51'
+    action: 'T-1579: commit the enforcement baseline left uncommitted since 2026-12-07 (310f570a; fw doctor ''Enforcement baseline intact'' with it before and after the be.114 upgrade, so the committed e54de4f4 was the stale one)'
+  - time: '2026-12-11T03:35:10'
+    action: 'T-1579: gates green and pushed; be.114 field report sent (msg 14723f8b)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 8 commit(s), 1548 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1548
+  commits: 9
+  files_changed: 82
+  lines_added: 7570
+  lines_removed: 3591
+  footprint_refreshed_at: '2026-12-11T02:35:36Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1579-upgrade-aef-to-be112-with-the-sparse-clo.md
+generated_by: context-agent-hybrid

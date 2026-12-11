@@ -11,11 +11,11 @@ description: >
   checkout, bin/fw upgrade; git 2.35+), measure clone time and size, and report them
   in the field result.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -46,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T00:47:07Z
-last_update: 2026-12-11T02:35:10Z
-date_finished:
+last_update: 2026-12-11T02:35:12Z
+date_finished: 2026-12-11T02:35:12Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -420,3 +420,21 @@ python3 tools/_t517-vendor-divergence.py > /tmp/.t1579.out 2>&1 && grep -q "^OK"
 ### 2026-12-10T21:05:43Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-11T02:35:12Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-eed626d8
+- **Timestamp:** 2026-12-11T02:35:15Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#2 (Agent)** — 832's local fixes re-applied (tools/_t1000-revendor-worklist.py clean), the upgrade's backups and templates settled, `fw doctor` no worse than before (36/36: 35 clean 3-way, handover.sh merged by hand
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1000-revendor-worklist.py in: 832's local fixes re-applied (tools/_t1000-revendor-worklist.py clean), the upgrade's backups and templates settled, `fw doctor` no worse than before `
