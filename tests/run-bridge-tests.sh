@@ -1674,7 +1674,7 @@ for n in ('alpha', 'tier0-escalation'):
     Image.new('RGB', (1024, 900), (40, 30, 20)).save(sys.argv[1] + '/' + n + '-1024.png')
 " "$d" && python3 "$ROOT/tools/_t1604-dogfood-sheets.py" "$d" "$d/out" > "$TMP/leg-_t1604.out" 2>&1
 ok=$?
-if [ "$ok" = 0 ] && [ -f "$d/out/fit-01-alpha+escalation-map.png" ] && ls "$d/out"/open1024-1-alpha..escalation-map.png >/dev/null 2>&1 \
+if [ "$ok" = 0 ] && [ -f "$d/out/fit-01-alpha+escalation-map.png" ] && [ -f "$d/out/open1024-1-alpha..escalation-map.png" ] \
    && rm "$d/alpha-1024.png" && ! python3 "$ROOT/tools/_t1604-dogfood-sheets.py" "$d" "$d/out2" >> "$TMP/leg-_t1604.out" 2>&1; then
   pass=$((pass + 1))
 else

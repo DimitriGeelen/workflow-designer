@@ -1,12 +1,12 @@
 {
  "_note": "G-015 carrier baseline (T-408). Grandfathered population awaiting the operator's leg-1 ruling. A carrier NOT listed here fails the ratchet. Never hand-edit to add entries.",
  "_generated_against": {
-  "task_files": 1581,
-  "files_with_verification_block": 1581,
-  "executable_lines": 6947,
+  "task_files": 1604,
+  "files_with_verification_block": 1604,
+  "executable_lines": 7078,
   "serve-root-diff": 74,
   "hardcoded-port": 11,
-  "population-pinned": 18
+  "population-pinned": 19
  },
  "carriers": {
   "T-041-render-inception-review-and-run-operator.md": {
@@ -335,6 +335,11 @@
   "T-160-handoff-nodes-double-click--panel-button.md": {
    "6ec7dc88e86dfbd7": [
     "serve-root-diff"
+   ]
+  },
+  "T-1604-dogfood-designer-0550-be3-on-our-24-maps.md": {
+   "16db4fc20d38b821": [
+    "population-pinned"
    ]
   },
   "T-161-replace-native-save-note-prompt-with-sty.md": {
