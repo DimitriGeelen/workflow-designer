@@ -17261,8 +17261,6 @@ function renderData() {
 // an association is drawn along the file's waypoints while both ends are still where the file had them, and straight
 // between the ends' current outlines once the person moves one (it follows the step, like a document's link).
 const NOTE_PAD = 5, NOTE_LINE = 14, NOTE_CHAR_W = 5.9;
-// T-1592: a shapeless note's width, its gap above its step, and its offset below the step (clear of the id caption).
-const NOTE_LOOSE_W = 180, NOTE_LOOSE_GAP = 12, NOTE_LOOSE_BELOW = 26;
 const _notesParsed = new WeakMap();   // procKept -> parsed annotations/associations (parsing once, drawing every drag)
 function notesParse(pk) {
   if (_notesParsed.has(pk)) return _notesParsed.get(pk);
@@ -17286,22 +17284,19 @@ function notesParse(pk) {
       if (pts.length >= 2 && pts.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) edges.set(d.ref, pts);
     }
   }
-  const notes = [], links = [], loose = [];
+  const notes = [], links = [];
   for (const a of pk.artifacts || []) {
     const e = parse(a.xml); if (!e) continue;
     const id = e.getAttribute('id') || '';
     if (e.localName === 'textAnnotation') {
       const t = Array.from(e.children).find(c => c.localName === 'text');
       const b = shapes.get(id);
-      // T-1592: a note the file gives no shape (AUTHORING section 4's own snippet, any map positioned by aef:position)
-      // is kept aside and placed beside its step in notesLayout; before, it and its association were never drawn.
       if (b) notes.push({ id, text: t ? t.textContent : '', ...b });
-      else loose.push({ id, text: t ? t.textContent : '' });
     } else if (e.localName === 'association') {
       links.push({ id, dir: e.getAttribute('associationDirection') || 'None', ends: a.ends || {}, wps: edges.get(id) || null });
     }
   }
-  const out = { notes, links, loose };
+  const out = { notes, links };
   _notesParsed.set(pk, out);
   return out;
 }
@@ -17328,43 +17323,8 @@ function phaseBand(s) {
 function notesLayout(s) {
   const pk = s && s.procKept;
   if (!pk || !(pk.artifacts || []).length) return null;
-  let { notes, links, loose } = notesParse(pk);
+  let { notes, links } = notesParse(pk);
   if (!notes.length && !links.length) return null;
-  // T-1592: place each shapeless note by the step its association names (drawing only: its DI is never written, as a
-  // document's position is never written, T-1369): centred above the step when that stays inside the step's lane, else
-  // below the step's id caption. A shapeless note that no association ties to a step stays undrawn ("not shown yet").
-  if ((loose || []).length) {
-    const byUid0 = new Map(s.nodes.map(n => [n.uid, n]));
-    // What a placed note must not cover: every step (with its id caption below it), every drawn document with its label,
-    // and the notes already placed. Margins are generous: a note that merely touches a step reads as that step's.
-    const blocks = s.nodes.map(n => { const d = dims(n); return { x: n.x - 8, y: n.y - 8, w: d.w + 16, h: d.h + 30 }; });
-    const DL = typeof dataLayout === 'function' ? dataLayout(s) : null;
-    for (const dd of (DL && DL.docs) || []) blocks.push({ x: dd.x - 30, y: dd.y - 6, w: dd.w + 60, h: dd.h + 40 });
-    for (const n of notes) blocks.push({ x: n.x - 6, y: n.y - 6, w: n.w + 12, h: n.h + 12 });
-    const hits = r => blocks.some(b => r.x < b.x + b.w && r.x + r.w > b.x && r.y < b.y + b.h && r.y + r.h > b.y);
-    const placed = [];
-    for (const q of loose) {
-      const l = links.find(k => (k.ends.sourceRef && k.ends.sourceRef.id === q.id && k.ends.targetRef && k.ends.targetRef.node)
-        || (k.ends.targetRef && k.ends.targetRef.id === q.id && k.ends.sourceRef && k.ends.sourceRef.node));
-      const step = l && byUid0.get(l.ends.sourceRef && l.ends.sourceRef.id === q.id ? l.ends.targetRef.node : l.ends.sourceRef.node);
-      if (!step) continue;
-      const d = dims(step), w = NOTE_LOOSE_W;
-      const h = noteLines({ w, text: q.text }).length * NOTE_LINE + 2 * NOTE_PAD;
-      const lane = findLane(step.lane);
-      const lt = lane ? laneTop(step.lane) : -Infinity, lb = lane ? lt + lane.height : Infinity;
-      const cy = step.y + d.h / 2, cx = step.x + d.w / 2, g = NOTE_LOOSE_GAP;
-      // Right of the step, left of it, below its id caption, above it: the first that covers nothing and stays inside the
-      // step's lane; else the first that covers nothing; else to the right (a note that is shown beats one that is not).
-      const cands = [{ x: step.x + d.w + g, y: cy - h / 2 }, { x: step.x - g - w, y: cy - h / 2 },
-                     { x: cx - w / 2, y: step.y + d.h + NOTE_LOOSE_BELOW }, { x: cx - w / 2, y: step.y - g - h }]
-        .map(c => ({ ...c, w, h }));
-      const inLane = c => c.y >= lt + 4 && c.y + c.h <= lb - 4;
-      const pick = cands.find(c => inLane(c) && !hits(c)) || cands.find(c => !hits(c)) || cands[0];
-      placed.push({ id: q.id, text: q.text, x: pick.x, y: pick.y, w, h, placedBy: 'rule' });
-      blocks.push({ x: pick.x - 6, y: pick.y - 6, w: w + 12, h: h + 12 });
-    }
-    if (placed.length) notes = notes.concat(placed);
-  }
   // T-1499: a note the author placed just above the pool sits where the phase rows are drawn now; drawn (not saved)
   // higher, so its box clears the band by 6 px. Its links are then routed from where it is shown (a file waypoint that
   // no longer touches the shown box is not used). Notes inside the pool, or clear of the band, are drawn as before;

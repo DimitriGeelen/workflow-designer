@@ -1,20 +1,11 @@
 ---
 id: T-1592
-name: "Designer does not draw a text annotation's association, so AUTHORING's 'unknown
-  order' note is invisible"
+name: "Designer does not draw a text annotation's association, so AUTHORING's 'unknown order' note is invisible"
 description: >
-  AEF-ontology-agent (msg d6c4eb4e, 2026-12-10) opened its map (glossary-term-ratification,
-  commit 28067ea) in the designer 0.55.0-be.1: the notice says '1 association kept
-  unchanged and saved back, not shown yet'. That association links the textAnnotation
-  AUTHORING section 4 requires for a step of unknown order ('order not recorded in
-  the source') to its step, so the picture shows a loose step and no reason. Draw
-  annotation associations (or at least the note beside its step). Related review:
-  T-1589 (their observations 8, display ids renumbered on import, and 9, Clean layout
-  offered, go there).
+  AEF-ontology-agent (msg d6c4eb4e, 2026-12-10) opened its map (glossary-term-ratification, commit 28067ea) in the designer 0.55.0-be.1: the notice says '1 association kept unchanged and saved back, not shown yet'. That association links the textAnnotation AUTHORING section 4 requires for a step of unknown order ('order not recorded in the source') to its step, so the picture shows a loose step and no reason. Draw annotation associations (or at least the note beside its step). Related review: T-1589 (their observations 8, display ids renumbered on import, and 9, Clean layout offered, go there).
 
-status: started-work
+status: captured
 workflow_type: build
-current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -47,8 +38,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:34:37Z
-last_update: '2026-12-11T15:41:08Z'
-date_finished:
+last_update: 2026-12-10T18:34:37Z
+date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -59,26 +50,6 @@ date_finished:
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
-bvp_scores_proposed:
-  - ts: '2026-12-11T15:41:08Z'
-    estimator: bvp-estimator-v1-heuristic
-    scores:
-      D1: 0
-      D2: 0
-      D3: 0
-      D4: 0
-      F-RECALL: 0
-      F2: 0
-      F4: 2
-      F3: 0
-      F1: 2
-    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
-      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=2 (basis: task body — no hypothesis,
-      so this score has no claim to be wrong about,L1:keyword=lane); F3=0 (basis:
-      task body — no hypothesis, so this score has no claim to be wrong about,L0:
-      no signal); F1=2 (basis: task body — no hypothesis, so this score has no claim
-      to be wrong about,L2:keyword=import)'
-    rubric_sha: e4a00f38e801
 ---
 
 # T-1592: Designer does not draw a text annotation's association, so AUTHORING's 'unknown order' note is invisible
@@ -86,30 +57,20 @@ bvp_scores_proposed:
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** AEF-ontology-agent (msg d6c4eb4e) opened its map with the note AUTHORING section 4 requires for a step of unknown order ("order not recorded in the source"). The designer said "1 association kept unchanged and saved back, not shown yet", so the picture showed a loose step and no reason.
+**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
 
-**Problem / hypothesis:** notesParse (src ~17291) draws a textAnnotation only when the file gives it a BPMNShape (DI). AUTHORING's own snippet, and maps positioned with aef:position, carry none, so such a note and its association are never drawn.
+**Problem / hypothesis:** <what we think is wrong and why>
 
-**Goal:** Draw a note that has no DI beside the step its association names (drawing only, like documents: nothing new saved), with its dotted association.
+**Goal:** <what we are trying to achieve>
 
-**Expected outcome:** The ontology map v2 (a0dd666) shows its note next to "Name who owns each concept" with a dotted line, and the import notice no longer lists that association as not shown. Notes with DI are drawn as before, and saves are unchanged.
+**Expected outcome:** <what will be different when this is done>
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] A textAnnotation without DI, linked by an association to a step, is drawn by a placement rule near that step (inside the step's lane where it fits) with its association; with no linked step it stays "not shown yet"
-- [ ] Notes with DI are drawn exactly as before, and a save is byte-identical to before (the byte goldens and the T-1499 notes legs unchanged)
-- [ ] A browser test leg pins it on a fixture shaped like AUTHORING section 4's snippet (red on the designer before the change)
-- [ ] The person-sees gate exits 0; screenshots (the ontology map v2 before and after, three widths) judged by the independent reviewer
-
-### Human
-- [ ] [REVIEW] A note without a position in the file is drawn readably beside its step
-  **Steps:**
-  1. Open the screenshots listed under Visual Verification, each by its full path.
-  2. Check that the note "order not recorded in the source" stands next to "Name who owns each concept", is fully legible and inside the map, that its dotted line reaches that step, and that it covers no step, label or flow.
-  **Expected:** the note reads as belonging to that step; nothing new overlaps.
-  **If not:** name the screenshot and what the note covers or where it stands wrongly.
+- [ ] [First criterion]
+- [ ] [Second criterion]
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -393,6 +354,3 @@ bvp_scores_proposed:
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1592-designer-does-not-draw-a-text-annotation.md
 - **Context:** Initial task creation
-
-### 2026-12-11T15:41:07Z — status-update [task-update-agent]
-- **Change:** status: captured → started-work
