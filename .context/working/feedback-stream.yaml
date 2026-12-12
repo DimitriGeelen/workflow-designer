@@ -25777,3 +25777,21 @@ scan_id: R-7d60e7be
 task_id: T-1606
 payload:
   task_file: .tasks/active/T-1606-our-arcs-record-no-objective-add-support.md
+---
+kind: scan_emitted
+timestamp: '2026-12-12T20:54:06Z'
+scan_id: R-8f1b6a49
+task_id: T-1609
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-12T20:54:06Z'
+scan_id: R-8f1b6a49
+task_id: T-1609
+payload:
+  task_file: .tasks/active/T-1609-upgrade-aef-to-be117-carries-t-5744-then.md

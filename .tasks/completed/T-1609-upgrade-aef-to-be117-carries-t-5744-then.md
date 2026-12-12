@@ -10,11 +10,11 @@ description: >
   verdict acknowledge V-20261212-aed02edb --fixed-by <this task> --reason ...; round;
   push the held commits (T-1592, T-1608, T-1583, T-1606, T-1603).
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_3_run
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [arc:arc-003]
 components: []
 related_tasks: []
@@ -46,8 +46,8 @@ arc_id: arc-003
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T15:21:36Z
-last_update: 2026-12-12T20:54:03Z
-date_finished:
+last_update: 2026-12-12T20:54:04Z
+date_finished: 2026-12-12T20:54:04Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -429,3 +429,16 @@ python3 tools/_t517-vendor-divergence.py > /tmp/.t1609.out 2>&1 && grep -q "^OK"
 
 ### 2026-12-12T18:49:24Z — status-update [task-update-agent]
 - **Change:** tags: +arc:arc-003
+
+### 2026-12-12T20:54:04Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-8f1b6a49
+- **Timestamp:** 2026-12-12T20:54:06Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none
