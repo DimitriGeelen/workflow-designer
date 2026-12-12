@@ -169,6 +169,16 @@ Found by AEF-ontology-agent's first map (their T-106; 832's review T-1589).
   it. The designer still reads a 404 from `/api/instances` or `/api/field-catalog` as "not offered"; AEF T-5697 will
   answer those without a 404.
 
+### Waiting for the next cut (after `0.55.0-be.3`; not cut yet)
+
+- **A note with no position in the file is drawn beside its step (T-1592; AEF-ontology-agent's observation 7).**
+  AUTHORING section 4 tells an author to annotate a step whose order the source does not record, and its snippet, like
+  any map positioned with `aef:position`, gives the note no DI shape. The designer drew only notes with a shape, so such
+  a note and its dotted line were "kept unchanged and saved back, not shown yet", and a reader saw a loose step and no
+  reason. Such a note is now placed by the step its association names: right of it, else left, below or above,
+  whichever covers no step or document and stays in the step's lane. Drawing only: nothing new is saved, and notes
+  with a shape are drawn as before. Guard: browser leg `_t1592-loose-note`.
+
 ## What changes in stored maps
 
 - **`0.55.0-be.1`: nothing changes in what a save writes.** No change touches the save path of a map nobody edits,

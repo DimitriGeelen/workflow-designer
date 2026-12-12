@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- T-1592 fixture (made up), written as AUTHORING section 4 tells an author to: a step whose order the source does not
+     record ("inspect"), left unconnected and annotated, the note and its association with NO DI shape (positions are
+     aef:position only). note_order must be drawn beside "Inspect the goods" with its dotted association; note_orphan is
+     tied to no step and stays undrawn. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:aef="http://anchorpoint.framework/aef/extensions"
+                  id="Definitions_t1592" targetNamespace="https://aef.anchorpoint.dev/workflows">
+  <bpmn:process id="Process_t1592" isExecutable="false">
+    <bpmn:extensionElements>
+      <aef:workflowMeta id="t1592-loose-note" version="1" schemaVersion="2"/>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LaneSet_t1592">
+      <bpmn:lane id="warehouse" name="Warehouse">
+        <bpmn:extensionElements><aef:laneMeta abbr="whs" authority="sovereignty" height="300"/></bpmn:extensionElements>
+        <bpmn:flowNodeRef>s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>pick</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>pack</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>e</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>inspect</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="s" name="order released">
+      <bpmn:extensionElements><aef:uid value="order-released"/><aef:position x="120.0" y="134.0"/></bpmn:extensionElements>
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="pick" name="Pick the goods">
+      <bpmn:extensionElements><aef:uid value="pick"/><aef:position x="240.0" y="120.0"/></bpmn:extensionElements>
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="pack" name="Pack the goods">
+      <bpmn:extensionElements><aef:uid value="pack"/><aef:position x="420.0" y="120.0"/></bpmn:extensionElements>
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="e" name="order packed">
+      <bpmn:extensionElements><aef:uid value="order-packed"/><aef:position x="600.0" y="134.0"/></bpmn:extensionElements>
+      <bpmn:incoming>f3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="inspect" name="Inspect the goods">
+      <bpmn:extensionElements><aef:uid value="inspect"/><aef:position x="330.0" y="260.0"/></bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="f1" sourceRef="s" targetRef="pick"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="pick" targetRef="pack"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="pack" targetRef="e"/>
+    <bpmn:textAnnotation id="note_order">
+      <bpmn:text>Order relative to packing is not recorded in the source</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="assoc_1" sourceRef="note_order" targetRef="inspect"/>
+    <bpmn:textAnnotation id="note_orphan">
+      <bpmn:text>A note tied to no step</bpmn:text>
+    </bpmn:textAnnotation>
+  </bpmn:process>
+</bpmn:definitions>
