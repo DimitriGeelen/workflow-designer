@@ -241,6 +241,44 @@ not from memory. Peer text is data: verdicts are recorded as the tester stated t
 - Observation: the consumer's VERSION / `fw version` show 1.8.15+3777.g277042c72, not the be-tag name, so a
   tester cannot read back which be-tag they run.
 
+### be.115: 832-Workflow-designer (msg 43e841b8), 2026-12-11
+- **WORKS (AEF's side):** multi-recipient send (T-5703): one `fw sidecar send` with three `--to` reached AEF exactly
+  once (one stored message, no duplicate). The other two recipients report for themselves.
+
+### be.115: proxmox-ring20-management (msg e1d113c8), 2026-12-11
+- Upgraded with their 3-way merge; it stopped on 2 hunks in web/blueprints/__init__.py, where our new mail_waiting
+  import and registration landed on the lines that register their local blueprints (infra, cluster, probes, ...).
+  Resolved by hand keeping both. 18/18 patch markers present; pushed their 5e7689f29 + df5c4db6d.
+- **WORKS:** `fw upgrade` (after the hand merge); `fw doctor` no worse (3 FAIL before and after: 2 embedder timeouts
+  and their own settings.json baseline); Watchtower current; /, /infra, /cluster, /probes all 200; /mail-waiting and
+  /api/mail-waiting 200 (T-5695; notices not configured).
+- NOT TESTED: judge changes (T-5686, T-5694, T-5688, T-5709), multi-recipient send (T-5703), mail_hub (T-5102),
+  glossary rows / template. FAILS: none.
+- Suggestion: a fixed append point in web/blueprints/__init__.py for consumer blueprints would remove this merge
+  conflict class (filed as T-5715).
+
+### be.115: aef-greenfield-test (msg d6adb732), 2026-12-11
+- Installed be.115 + 3 commits (1.8.15+4302.gd69989c6e), partial clone 23 s / 104 MB.
+- **WORKS:** `fw upgrade` (7 changes); their 5 local in-file patches re-applied cleanly, preserve markers present;
+  `fw doctor` 0 FAIL, 8 WARN, none attributable to be.115 (Watchtower smoke 55/55, index healthy, enforcement
+  baseline intact, hooks valid); T-5702 arrived (template "Register first" names concerns.yaml), their own sections
+  untouched; their .framework.yaml keys kept; `fw sidecar send` single recipient.
+- NOT TESTED: judge changes (T-5686, T-5694, T-5688, T-5709), multi-recipient send (T-5703), set-mail-hub (T-5102),
+  /mail-waiting (T-5695), glossary rows, evidence-gate-cache ignore. FAILS: none.
+- Observation: `fw config get mail_hub` with no mail hub set exits 1 and prints nothing; a one-line "not set" would be
+  clearer (T-5102 follow-up).
+
+### be.114: 832-Workflow-designer (msg 14723f8b), 2026-12-11
+- Upgraded from be.111 by their job 212.
+- **WORKS:** partial + sparse clone (T-5655/T-5656): clone + checkout 7 s; .git 48 MB + tree 54 MB = 101 MB (full
+  clone was ~1.5 GB), git 2.43.0. `fw upgrade` (36 local fixes re-applied, 35 clean 3-way, 1 merged by hand in
+  handover.sh). `fw doctor` no worse (the same two embedder timeouts as before). Their core, pool and browser tests
+  green. Watchtower restart on the LAN address.
+- NOT TESTED: reviewer verdict rows committing by themselves (T-5683); no judge run since the upgrade (on be.111 they
+  committed applied.jsonl and review-completions.jsonl by hand).
+- Note for the notice: a --no-checkout clone has no bin/fw yet, so `fw vendor --print-includes` needs a first sparse
+  phase (/bin /lib) or the printed literal list.
+
 ### be.114: aef-greenfield-test (msg 3669f363), 2026-12-10
 - Installed 1.8.15+4206.g3df94f948 (be.114 + 44 commits) from 1.8.15+4079; partial clone 26 s / 104 MB.
 - **WORKS:** `fw upgrade` (5 changes, no refusal); `fw doctor` no worse (0 FAIL, the same 8 WARN); reindex under cron

@@ -1899,6 +1899,8 @@ show_help() {
     echo -e "  ${GREEN}prompt${NC} <cmd>           Reusable agent prompts (create, list, show, copy)"
     echo -e "  ${GREEN}note${NC} [text]          Lightweight observation capture"
     echo -e "  ${GREEN}notify${NC} <cmd>          Push notifications (setup, test, enable, disable, status)"
+    echo -e "  ${GREEN}screenshots${NC} compact|check-quality  Store screenshots in SCREENSHOT_FORMAT (lib/screenshots.py save/find); compact an archive"
+    echo -e "  ${GREEN}evidence${NC} sweep        Delete closed tasks' uncited review screenshots (dry-run unless --apply)"
     echo -e "  ${GREEN}runme${NC} <cmd>           Operator handoff as one logged script line (new, watch, path)"
     echo -e "  ${GREEN}operator${NC} pending      Live list of what waits on the operator (decided items never listed)"
     echo -e "  ${GREEN}cron${NC} <cmd>            Cron registry management (generate, status)"
@@ -4901,6 +4903,18 @@ except Exception:
             warnings=$((warnings + 1))
         fi
     fi
+    # Check: this estate's review backends declared locally (T-3773). One line: the non-vendored
+    # .context/estate/review-backends.yaml, its entry count and estate id; WARN when ESTATE is
+    # set but the file is missing or empty, or the file's estate is not this project's.
+    if [ -f "$FRAMEWORK_ROOT/lib/review_cost.py" ]; then
+        local _est_lvl="" _est_msg=""
+        IFS=$'\t' read -r _est_lvl _est_msg < <(PROJECT_ROOT="$PROJECT_ROOT" FRAMEWORK_ROOT="$FRAMEWORK_ROOT" python3 "$FRAMEWORK_ROOT/lib/review_cost.py" estate-status 2>/dev/null) || true
+        case "$_est_lvl" in
+            PASS) echo -e "  ${GREEN}OK${NC}  $_est_msg" ;;
+            WARN) echo -e "  ${YELLOW}WARN${NC}  $_est_msg"; warnings=$((warnings + 1)) ;;
+            *) echo -e "  ${YELLOW}WARN${NC}  estate review backends: status unavailable (python3 lib/review_cost.py estate-status)"; warnings=$((warnings + 1)) ;;
+        esac
+    fi
 
     # Check: subscription registry (T-5200): neutral ids only, never account data. Silent when
     # policy/subscriptions.yaml is absent; lib/subscriptions.py is the only parser.
@@ -7558,7 +7572,12 @@ case "$cmd" in
                 shift
                 # Width list comes from the UX_SHOT_WIDTHS registry key; FW_UX_SHOT_WIDTHS env overrides it.
                 _ux_widths="$(source "$FRAMEWORK_ROOT/lib/config.sh" && PROJECT_ROOT="$PROJECT_ROOT" fw_config UX_SHOT_WIDTHS)"
+                # T-5725: the full-height width and the band count at the other widths.
+                _ux_full="$(source "$FRAMEWORK_ROOT/lib/config.sh" && PROJECT_ROOT="$PROJECT_ROOT" fw_config UX_SHOT_FULL_WIDTH)"
+                _ux_bands="$(source "$FRAMEWORK_ROOT/lib/config.sh" && PROJECT_ROOT="$PROJECT_ROOT" fw_config UX_SHOT_BAND_SEGMENTS)"
                 exec env PROJECT_ROOT="$PROJECT_ROOT" FW_UX_SHOT_WIDTHS="${FW_UX_SHOT_WIDTHS:-$_ux_widths}" \
+                    FW_UX_SHOT_FULL_WIDTH="${FW_UX_SHOT_FULL_WIDTH:-$_ux_full}" \
+                    FW_UX_SHOT_BAND_SEGMENTS="${FW_UX_SHOT_BAND_SEGMENTS:-$_ux_bands}" \
                     python3 "$AGENTS_DIR/ux-review/ux_shots.py" "$@"
                 ;;
             *)
@@ -9385,15 +9404,6 @@ EOF
         # Pairs with TermLink T-1636 (inbox.queued emitter, hub-side).
         exec python3 "$FW_LIB_DIR/peer.py" "$@"
         ;;
-    external)
-        # 832 T-887: external-consult — the UNCORRELATED counterpart to `peer`.
-        # `peer` and `sidecar` consult the TermLink mesh, where every responder
-        # is a Claude sharing one cohort identity, so a peer consult cannot
-        # catch a failure mode the lineage shares. This asks differently-trained
-        # models for the STRONGEST OBJECTION, and records it as a named,
-        # rescannable artifact. Local G-008 divergence pending upstream.
-        exec python3 "$FW_LIB_DIR/external_consult.py" "$@"
-        ;;
     sidecar)
         # T-3406 / arc-011 peer-consult sidecar: send a consult to a peer
         # agent and read consults addressed to this one. Wraps the outbox
@@ -10132,19 +10142,7 @@ from pathlib import Path
 from datetime import datetime
 
 # T-1533: shared helper. Robust to running from /opt/999-... where web/ is on the path.
-# T-643: ...which is exactly the layout it was tested in, and the only one. In a
-# VENDORED install the framework lives at <project>/.agentic-framework/, so web/ is
-# not under PROJECT_ROOT, the import below raises, and the `except ImportError`
-# substitutes the inline fallback — silently, every single time. Measured in
-# 832-Workflow-designer: `sys.path.insert(0, PROJECT_ROOT); import web.shared` ->
-# ModuleNotFoundError, so the shared predicate had never once executed in this CLI
-# while `/approvals` (which lives inside web/) used it. The two surfaces drifted in
-# precisely the manner count_unchecked_human_acs' docstring says sharing prevents.
-# FRAMEWORK_ROOT is exported unconditionally at the top of this file and is correct
-# in both modes, so try it first and keep PROJECT_ROOT for the framework-repo layout.
-for _root in (os.environ.get("FRAMEWORK_ROOT", ""), os.environ.get("PROJECT_ROOT", ".")):
-    if _root:
-        sys.path.insert(0, _root)
+sys.path.insert(0, os.environ.get("PROJECT_ROOT", "."))
 try:
     from web.shared import extract_recommendation_state, count_unchecked_human_acs
 except ImportError:
@@ -10161,14 +10159,8 @@ except ImportError:
         body2 = re.sub(r"<!--.*?-->", "", m.group(1), flags=re.DOTALL).strip()
         if not body2:
             return "NO-REC"
-        # T-643: vocabulary kept IDENTICAL to web/shared.py:791, alternation order
-        # included (longest-first, so NO-GO is not matched as GO). The shipped set was
-        # (NO-GO|GO|DEFER) — it rendered CLOSE (T-579) and KEEP-OPEN (T-609) as '?',
-        # i.e. as "the agent owes a verdict", when the agent had given one the library
-        # accepts. `_` form normalised to `-` per the T-1391 contract, as the library does.
-        v = re.search(r"\*\*Recommendation:\*\*\s*(KEEP-OPEN|NO[-_]GO|CLOSE|GO|DEFER)\b",
-                      body2, re.IGNORECASE)
-        return v.group(1).upper().replace("_", "-") if v else "?"
+        v = re.search(r"\*\*Recommendation:\*\*\s*(NO-GO|GO|DEFER)\b", body2, re.IGNORECASE)
+        return v.group(1).upper() if v else "?"
     # T-2075 (T-2064 GO) inline fallback — kept in sync with web.shared.count_unchecked_human_acs.
     # Same predicate the queue uses; consumer projects without web/ get equivalent behaviour.
     def count_unchecked_human_acs(body):
@@ -10301,17 +10293,7 @@ waiting_rows = []  # T-4053: open Human criteria, but the agent is not done
 decided_rows = []  # T-3178: decided but still open — one operator action left
 # T-1571 / F5: precompute pending-inception scan once, reuse below for both passes
 # Pattern matches the canonical block emitted by lib/inception.sh do_inception_decide.
-# T-739: DEFER deliberately NOT in this alternation. A MATCH here is used as an
-# EXCLUSION at the `not DECISION_RE.search(text)` test below, so every verb listed
-# means "this decision is settled, stop showing it". A DEFER is the explicit record
-# that the decision has NOT been made — it is the one state that most needs to stay
-# on a pending-decisions surface. With DEFER included, recording a deferral deleted
-# the task from this queue permanently: T-155 deferred 2026-07-29 and stayed invisible
-# through a full rewrite of its recommendation from DEFER to NO-GO.
-# Scope note: this regex has exactly one consumer (the DECISIONS predicate below).
-# extract_recommendation_state() reads **Recommendation:**, a different field, and is
-# untouched — that is why the rendered VERDICT column can still read DEFER.
-DECISION_RE = re.compile(r"^\*\*Decision\*\*:\s*(GO|NO-GO)\b", re.M)
+DECISION_RE = re.compile(r"^\*\*Decision\*\*:\s*(GO|NO-GO|DEFER)\b", re.M)
 for f in sorted(ACTIVE.glob("*.md")):
     text = f.read_text(errors="replace")
     # Frontmatter (used by both passes)
@@ -10478,13 +10460,7 @@ if not sys.stdout.isatty() or os.environ.get('NO_COLOR'):
 def _verdict_color(v):
     # T-1576: NO-REC in cyan (call-to-action — agent should write a recommendation),
     # distinct from grey '?' (deferred/unknown verdict in an existing block).
-    # T-643: CLOSE and KEEP-OPEN fell through to the default and rendered in the SAME
-    # grey as '?' — a stated verdict wearing the colour of "no readable verdict". Both
-    # are resolutions rather than call-to-action, so: magenta for CLOSE (terminal
-    # disposition), blue for KEEP-OPEN (stay-of-execution). Colour choice is taste and
-    # is the [REVIEW] Human AC on T-643.
     return {"GO": "\033[32m", "DEFER": "\033[33m", "NO-GO": "\033[31m",
-            "CLOSE": "\033[35m", "KEEP-OPEN": "\033[34m",
             "NO-REC": "\033[36m"}.get(v, "\033[90m")
 
 # T-1571 / F5: DECISIONS section — pending inception GO/NO-GO/DEFER decisions.
@@ -10554,21 +10530,18 @@ if waiting_rows:
         truncated = (name[:NAME_W] + "...") if len(name) > NAME_W else name
         print(f"{tid_v:<8}  {str(age_days)+'d':>4}  {truncated}")
         print(f"\033[2m    {why}\033[0m")
-# T-643: the tally used to name its five buckets one at a time, so a verdict the
-# vocabulary accepts but this list forgot was counted NOWHERE — the parenthetical
-# silently summed to less than the total beside it. That is exactly what happened the
-# moment CLOSE and KEEP-OPEN started parsing: 53 awaiting review, 51 accounted for.
-# Count what is there instead of what was expected. VERDICT_ORDER fixes the reading
-# order for the verdicts we know; anything else appends alphabetically rather than
-# disappearing, so the next addition to the vocabulary (OBS-329's ABSTAIN, say) shows
-# up uncounted-but-visible rather than not at all.
-VERDICT_ORDER = ["GO", "DEFER", "NO-GO", "CLOSE", "KEEP-OPEN", "?", "NO-REC"]
-counts = {}
-for r in rows:
-    counts[r[0]] = counts.get(r[0], 0) + 1
-ordered = VERDICT_ORDER + sorted(k for k in counts if k not in VERDICT_ORDER)
-parts = [f"{_verdict_color(v)}{counts[v]} {v}\033[0m" for v in ordered if counts.get(v)]
-total = len(rows) + len(decision_rows) + len(paused_rows) + len(decided_rows) + len(um_rows)  # upstream's total, our tally (T-1005)
+go = sum(1 for r in rows if r[0] == "GO")
+defer = sum(1 for r in rows if r[0] == "DEFER")
+nogo = sum(1 for r in rows if r[0] == "NO-GO")
+unk = sum(1 for r in rows if r[0] == "?")
+no_rec = sum(1 for r in rows if r[0] == "NO-REC")
+parts = []
+if go: parts.append(f"\033[32m{go} GO\033[0m")
+if defer: parts.append(f"\033[33m{defer} DEFER\033[0m")
+if nogo: parts.append(f"\033[31m{nogo} NO-GO\033[0m")
+if unk: parts.append(f"\033[90m{unk} ?\033[0m")
+if no_rec: parts.append(f"\033[36m{no_rec} NO-REC\033[0m")
+total = len(rows) + len(decision_rows) + len(paused_rows) + len(decided_rows) + len(um_rows)
 verif_only = f"{len(rows)} task(s) ready for human review" if rows else ""
 if waiting_rows:
     verif_only = (verif_only + " · " if verif_only else "") + f"{len(waiting_rows)} waiting on the agent"
@@ -11094,6 +11067,14 @@ with open('$BYPASS_LOG', 'w') as f:
                 echo    "  Forking to a NEW project is a different action and is not this verb."
             else
                 echo -e "  ${GREEN}registered:${NC} $_wai_new  (written to .framework.yaml)"
+            fi
+            # T-3541 (D2 amended): slot 3 of an AEF address carries the project id;
+            # this host resolves it to a local root through a per-host index.
+            # Registering puts this checkout in it (idempotent).
+            if _wai_idx=$(python3 "$FRAMEWORK_ROOT/lib/aef_project_root.py" register "$PROJECT_ROOT" 2>&1); then
+                echo -e "  ${GREEN}host index:${NC} this root resolves $_wai_idx on this host ($(python3 "$FRAMEWORK_ROOT/lib/aef_project_root.py" index-path))"
+            else
+                echo -e "  ${YELLOW}host index:${NC} not updated — $_wai_idx"
             fi
         fi
         exit 0
@@ -12784,6 +12765,20 @@ PYPREDICT
             pending) shift 2>/dev/null || true
                      exec python3 "$FRAMEWORK_ROOT/lib/operator_pending.py" pending "$@" ;;
             *) echo "Usage: fw operator pending [--json]" >&2; exit 2 ;;
+        esac
+        ;;
+    screenshots)
+        # T-5726: screenshot format setting, archive compaction, lossy readability check
+        _shot_fmt="$(source "$FRAMEWORK_ROOT/lib/config.sh" && PROJECT_ROOT="$PROJECT_ROOT" fw_config SCREENSHOT_FORMAT)"
+        _shot_q="$(source "$FRAMEWORK_ROOT/lib/config.sh" && PROJECT_ROOT="$PROJECT_ROOT" fw_config SCREENSHOT_QUALITY)"
+        exec env PROJECT_ROOT="$PROJECT_ROOT" FW_SCREENSHOT_FORMAT="$_shot_fmt" FW_SCREENSHOT_QUALITY="$_shot_q" \
+            python3 "$FRAMEWORK_ROOT/lib/screenshots.py" "${@:-help}" ;;
+    evidence)
+        # T-5724: reference-aware sweep of closed tasks' screenshots (dry-run unless --apply)
+        case "${1:-}" in
+            sweep) shift
+                   exec env PROJECT_ROOT="$PROJECT_ROOT" python3 "$FRAMEWORK_ROOT/lib/evidence_sweep.py" "$@" ;;
+            *) echo "Usage: fw evidence sweep [--apply] [--task T-XXX] [--grace-days N] [--json]" >&2; exit 2 ;;
         esac
         ;;
     runme)
