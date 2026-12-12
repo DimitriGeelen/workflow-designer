@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T22:05:12Z
-last_update: 2026-12-12T22:05:54Z
+last_update: 2026-12-12T23:08:51Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -71,7 +71,7 @@ date_finished: null
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] Both env blocks in tests/test_session_start_alerts.py set `ALERTS_SKIP_LIVE_CHECKS=1`, and the test passes with every leg unchanged (18/18 PASS before and after)
 - [x] The test's run time drops well below its former 64 s, so no single call is near its 60 s timeout (64.0 s -> 0.9 s)
-- [ ] Core and browser tiers green on the pool and here, then pushed
+- [x] Core and browser tiers green on the pool and here, then pushed (round at 1d7fa2397: core 1874 s, browser 3699 s; pushed 22b91afc5..1d7fa2397)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
