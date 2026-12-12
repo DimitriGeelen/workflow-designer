@@ -66,7 +66,7 @@ run_release() { # <clone-dir>
 
 # --- branch A: tag PRESENT ---------------------------------------------------
 echo "-- branch A: tag exists -> must report TAGGED --"
-git clone --quiet "$REPO" "$SCRATCH/with-tag" 2>/dev/null || { echo "  CANNOT MEASURE: clone failed"; exit 3; }
+git clone --quiet "$REPO" "$SCRATCH/with-tag" 2>"$SCRATCH/clone-a.err" || { echo "  CANNOT MEASURE: clone failed (rc=$?); git said:"; head -8 "$SCRATCH/clone-a.err" | cut -c1-220 | sed 's/^/     | /'; exit 3; }
 run_release "$SCRATCH/with-tag"
 # T-1542: dist/ as THIS script wrote it, for the idempotence leg below (a second run must reproduce it)
 cp -a "$SCRATCH/with-tag/dist" "$SCRATCH/dist-run1" 2>/dev/null
@@ -86,7 +86,8 @@ fi
 # real shape of a fresh cut: the artifact is built, the tag does not exist yet.
 echo
 echo "-- branch B: tag absent -> must report NOT YET TAGGED and name the command --"
-git clone --quiet --no-tags "$REPO" "$SCRATCH/no-tag" 2>/dev/null || { echo "  CANNOT MEASURE: clone failed"; exit 3; }
+# T-1583: git's own message is kept (the pool showed only "clone failed" for branch B at a551cb68d, 2026-12-12).
+git clone --quiet --no-tags "$REPO" "$SCRATCH/no-tag" 2>"$SCRATCH/clone-b.err" || { echo "  CANNOT MEASURE: --no-tags clone failed (rc=$?); git said:"; head -8 "$SCRATCH/clone-b.err" | cut -c1-220 | sed 's/^/     | /'; echo "     | REPO=$REPO; $(git -C "$REPO" rev-parse --is-shallow-repository 2>&1) shallow; df: $(df -Pk "$SCRATCH" | awk 'NR==2{print $4" KiB free"}'); ulimit -f: $(ulimit -f)"; exit 3; }
 if grep -q . <<<"$(git -C "$SCRATCH/no-tag" tag -l)"; then   # T-1331: no pipe into grep -q
     echo "  CANNOT MEASURE: --no-tags clone still carries tags; branch B has no fixture"
     exit 3
