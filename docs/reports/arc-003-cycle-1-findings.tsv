@@ -1,0 +1,282 @@
+id	task	source	severity	rule	root	output
+RA-055	T-1610	audit	WARN	check-not-evaluated	rc-not-evaluated	All onboarding-seed corpus references resolve to existing maps — NOT EVALUATED: candidate set empty (0 onboarding-seed corpus reference(s))
+RA-056	T-1611	audit	WARN	arc-stale	rc-arc-stale	Arc 'structured-io' has no task commits in the last 30 days (15 task(s) in arc)
+RA-057	T-1612	audit	WARN	check-not-evaluated	rc-not-evaluated	No PROJECT_ROOT resolution of framework-owned assets (T-2648, OBS-097) — NOT EVALUATED: candidate set empty (0 Python file(s) under web/ + lib/)
+RA-058	T-1613	audit	WARN	check-not-evaluated	rc-not-evaluated	No stale-slice-references (L-417) — NOT EVALUATED: candidate set empty (0 file(s) under web/templates web/blueprints lib)
+RA-059	T-1614	audit	WARN	go-scope-unpropagated	rc-go-build-link	14 GO'd inception(s) have NO declared build link — whether they were built is UNKNOWN (0 not even mentioned by a later task; 6 mentioned by an open task; 8 mentioned only by closed tasks; of 68 GO-recorded completed inception(s) examined). A mention is not a build (T-3562).
+RA-060	T-745	audit	WARN	owned		Fabric: 229/567 cards have no edges
+RA-061	T-1615	audit	WARN	fabric-coverage	rc-fabric	Fabric: 567 registered, 241 unregistered (of 785 watched — 72% covered, cards flat since earlier today (567))
+RA-062	T-1616	audit	WARN	fabric-unwatched-cards	rc-fabric	Fabric: 23 card(s) point at files no watch pattern covers
+RA-063	T-1609	audit	FAIL	owned		Reviewer-verdict ledger: 1 row(s) do not verify
+RA-064	T-1617	audit	WARN	evidence-gate-baseline	rc-review-ledger	Review evidence: no gate baseline recorded
+RA-065	T-1618	audit	WARN	green-degraded-closes	rc-review-ledger	Reviewer green-degraded closes: 3 criterion close(s) on a panel with unavailable seats (per ISO week: 2026-W44 1;2026-W46 1;2026-W48 1;)
+RA-066	T-1619	audit	WARN	act-in-world-widening	rc-review-ledger	Reviewer-closed act-in-the-world criterion under an operator widening: T-676 AC#1 V-20261119-a0071b67: widened by RL-87476ffe (ruling a): "[REVIEW] **Should P-002 exempt read-only Bash when focus is absent, captured, or"
+RA-067	T-1620	audit	WARN	check-not-evaluated	rc-not-evaluated	Cron exec-bit: every script cron execs directly is executable — NOT EVALUATED: candidate set empty (0 directly-invoked script(s) in the deployed crontab)
+RA-068	T-1621	audit	WARN	hook-threshold	rc-hooks	Hook threshold: 3 hook(s) failing over threshold (T-1626)
+RA-069	T-1622	audit	WARN	stray-root-files	rc-single	Stray root files: 1 zero-byte untracked file(s) in repo root (T-651)
+RA-070	T-1623	audit	WARN	silent-zero-greps	rc-single	Silent-zero store greps: 16 grep(s) can read a reshaped store as empty
+RA-071	T-1624	audit	WARN	sidecar-unknown	rc-sidecar	Sidecar: 3 consult(s) recorded UNKNOWN — sent, never confirmed delivered
+RA-072	T-1625	audit	WARN	orphan-inbox-count	rc-orphan-inbox	132 orphan inbox(es) on this hub: unread posts no known agent reads
+RA-073	T-1626	audit	WARN	bvp-no-cost	rc-bvp-cost	BVP ranking: 52 of 91 ranked tasks have no cost (37 never-scored, 5 blast-radius-unmeasured, 10 other), so they have no quadrant position
+RA-074	T-1627	audit	WARN	fabric-under-populated	rc-fabric	Fabric: 236 under-populated card(s)
+RA-075	T-1628	audit	WARN	task-missing-owner	rc-single	Task T-932-ownership-follows-the-need-for-human-jud.md missing field: owner
+RA-076	T-1629	audit	WARN	completable-not-closed	rc-ctl029	2 active task(s) have every Agent AC ticked and no Human AC outstanding, but are still started-work/issues
+RA-077	T-1630	audit	WARN	uncommitted-changes	rc-worktree	Uncommitted changes present
+RA-078	T-1631	audit	WARN	gate-bypasses	rc-single	Gate-bypass log: 8 safety bypasses in last 7 days (+ 0 drift overrides)
+RA-079	T-1632	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: agents/context/check-bare-import.sh has no operator decision in .framework-extensions.yaml
+RA-080	T-1633	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/agents-context-check-paid-backend.md has no operator decision in .framework-extensions.yaml
+RA-081	T-1634	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-ac_placeholder.md has no operator decision in .framework-extensions.yaml
+RA-082	T-1635	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-arc_close_readiness.md has no operator decision in .framework-extensions.yaml
+RA-083	T-1636	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-bvp_judge.md has no operator decision in .framework-extensions.yaml
+RA-084	T-1637	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-bvp_judge_cli.md has no operator decision in .framework-extensions.yaml
+RA-085	T-1638	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-bvp_judge_dispatch_cli.md has no operator decision in .framework-extensions.yaml
+RA-086	T-1639	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-bvp_py.md has no operator decision in .framework-extensions.yaml
+RA-087	T-1640	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-bvp_sticky.md has no operator decision in .framework-extensions.yaml
+RA-088	T-1641	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-dispatch_tokens.md has no operator decision in .framework-extensions.yaml
+RA-089	T-1642	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-judge_verdict.md has no operator decision in .framework-extensions.yaml
+RA-090	T-1643	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-project_identity.md has no operator decision in .framework-extensions.yaml
+RA-091	T-1644	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-push-resolve.md has no operator decision in .framework-extensions.yaml
+RA-092	T-1645	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-research_preserved.md has no operator decision in .framework-extensions.yaml
+RA-093	T-1646	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-review_cost.md has no operator decision in .framework-extensions.yaml
+RA-094	T-1647	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-review_policy.md has no operator decision in .framework-extensions.yaml
+RA-095	T-1648	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-tier0_action.md has no operator decision in .framework-extensions.yaml
+RA-096	T-1649	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-verdict_ledger.md has no operator decision in .framework-extensions.yaml
+RA-097	T-1650	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/lib-wm_tasks.md has no operator decision in .framework-extensions.yaml
+RA-098	T-1651	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-git_fence.md has no operator decision in .framework-extensions.yaml
+RA-099	T-1652	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-lint-bats-git-discovery-fence.md has no operator decision in .framework-extensions.yaml
+RA-100	T-1653	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-playwright-test_tasks_board_lazy_selects.md has no operator decision in .framework-extensions.yaml
+RA-101	T-1654	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-audit_ctl_arc_membership_python_import.md has no operator decision in .framework-extensions.yaml
+RA-102	T-1655	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-t3526_bvp_judge_entrypoint.md has no operator decision in .framework-extensions.yaml
+RA-103	T-1656	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-t3544_inbox_backlog_rail.md has no operator decision in .framework-extensions.yaml
+RA-104	T-1657	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-t3545_branch_hygiene_header_parity.md has no operator decision in .framework-extensions.yaml
+RA-105	T-1658	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-t3546_p011_reports_the_zero.md has no operator decision in .framework-extensions.yaml
+RA-106	T-1659	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-t3549_inception_handoff_refusal.md has no operator decision in .framework-extensions.yaml
+RA-107	T-1660	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-t3579_verdict_close_path.md has no operator decision in .framework-extensions.yaml
+RA-108	T-1661	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-t3586_review_cost.md has no operator decision in .framework-extensions.yaml
+RA-109	T-1662	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-t3586_skip_flag_policy.md has no operator decision in .framework-extensions.yaml
+RA-110	T-1663	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-test_bvp_judge.md has no operator decision in .framework-extensions.yaml
+RA-111	T-1664	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-test_bvp_judge_dispatch.md has no operator decision in .framework-extensions.yaml
+RA-112	T-1665	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-test_research_preserved.md has no operator decision in .framework-extensions.yaml
+RA-113	T-1666	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-test_sidecar_unread_summary.md has no operator decision in .framework-extensions.yaml
+RA-114	T-1667	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-test_t3512_write_set_blast_radius.md has no operator decision in .framework-extensions.yaml
+RA-115	T-1668	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-test_t3519_dispatch_tokens.md has no operator decision in .framework-extensions.yaml
+RA-116	T-1669	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-test_t3523_bvp_sticky.md has no operator decision in .framework-extensions.yaml
+RA-117	T-1670	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-test_t3525_judge_verdict.md has no operator decision in .framework-extensions.yaml
+RA-118	T-1671	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-test_t3579_verdict_ledger.md has no operator decision in .framework-extensions.yaml
+RA-119	T-1672	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-unit-test_t3587_file_refs.md has no operator decision in .framework-extensions.yaml
+RA-120	T-1673	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-web-test_t3574_arc_page_perf.md has no operator decision in .framework-extensions.yaml
+RA-121	T-1674	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tests-web-test_t3575_tasks_page_perf.md has no operator decision in .framework-extensions.yaml
+RA-122	T-1675	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/tools-wait-dispatch.md has no operator decision in .framework-extensions.yaml
+RA-123	T-1676	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: docs/generated/components/web-static-css-file-refs.md has no operator decision in .framework-extensions.yaml
+RA-124	T-1677	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: lib/external_consult.py has no operator decision in .framework-extensions.yaml
+RA-125	T-1678	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: lib/instance-position.sh has no operator decision in .framework-extensions.yaml
+RA-126	T-1679	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: lib/task-ownership.sh has no operator decision in .framework-extensions.yaml
+RA-127	T-1680	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: lib/verification-absence.sh has no operator decision in .framework-extensions.yaml
+RA-128	T-1681	audit	WARN	preserve-entry-decision	rc-preserve-decision	Preserve entry files: web/test_safe_commands.py has no operator decision in .framework-extensions.yaml
+RA-129	T-1682	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/audit/active-task-scan.py is locally modified with no operator decision
+RA-130	T-1683	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/audit/audit.sh is locally modified with no operator decision
+RA-131	T-1684	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/audit/completed-task-scan.py is locally modified with no operator decision
+RA-132	T-1685	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/context/check-active-task.sh is locally modified with no operator decision
+RA-133	T-1686	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/context/checkpoint.sh is locally modified with no operator decision
+RA-134	T-1687	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/context/lib/extract_decisions.py is locally modified with no operator decision
+RA-135	T-1688	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/context/lib/safe-commands.sh is locally modified with no operator decision
+RA-136	T-1689	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/fabric/lib/traverse.sh is locally modified with no operator decision
+RA-137	T-1690	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/git/lib/hooks.sh is locally modified with no operator decision
+RA-138	T-1691	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/handover/handover.sh is locally modified with no operator decision
+RA-139	T-1692	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/observe/observe.sh is locally modified with no operator decision
+RA-140	T-1693	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/task-create/create-task.sh is locally modified with no operator decision
+RA-141	T-1694	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/task-create/update-task.sh is locally modified with no operator decision
+RA-142	T-1695	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/agents/termlink/bvp-estimator/estimator.py is locally modified with no operator decision
+RA-143	T-1696	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/bin/fw is locally modified with no operator decision
+RA-144	T-1697	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/docs/generated/components/agents-context-check-paid-backend.md is locally modified with no operator decision (kept by a hand-written preserve entry)
+RA-145	T-1698	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/docs/generated/components/tests-unit-test_bvp_judge_dispatch.md is locally modified with no operator decision (kept by a hand-written preserve entry)
+RA-146	T-1699	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/docs/generated/components/tests-unit-test_t3579_verdict_ledger.md is locally modified with no operator decision (kept by a hand-written preserve entry)
+RA-147	T-1700	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/lib/arc.sh is locally modified with no operator decision
+RA-148	T-1701	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/lib/bvp.sh is locally modified with no operator decision
+RA-149	T-1702	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/lib/delegation_cli.py is locally modified with no operator decision
+RA-150	T-1703	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/lib/inception-readiness.sh is locally modified with no operator decision
+RA-151	T-1704	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/lib/inception.sh is locally modified with no operator decision
+RA-152	T-1705	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/lib/task-audit.sh is locally modified with no operator decision
+RA-153	T-1706	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/lib/ts/dist/loop-detect.js is locally modified with no operator decision
+RA-154	T-1707	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/lib/verification-port.sh is locally modified with no operator decision
+RA-155	T-1708	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/web/app.py is locally modified with no operator decision
+RA-156	T-1709	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/web/blueprints/bvp.py is locally modified with no operator decision
+RA-157	T-1710	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/web/blueprints/designer.py is locally modified with no operator decision
+RA-158	T-1711	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/web/blueprints/fabric.py is locally modified with no operator decision
+RA-159	T-1712	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/web/blueprints/tasks.py is locally modified with no operator decision
+RA-160	T-1713	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/web/conftest.py is locally modified with no operator decision
+RA-161	T-1714	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/web/shared.py is locally modified with no operator decision
+RA-162	T-1715	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/web/templates/approvals.html is locally modified with no operator decision
+RA-163	T-1716	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/web/templates/designer_landing.html is locally modified with no operator decision
+RA-164	T-1717	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/web/templates/fabric_detail.html is locally modified with no operator decision
+RA-165	T-1718	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/web/test_app.py is locally modified with no operator decision
+RA-166	T-1719	audit	WARN	vendored-local-modification	rc-vendor-decision	Vendored file .agentic-framework/web/test_costs.py is locally modified with no operator decision
+RA-167	T-703	audit	WARN	owned		5 observation(s) pending for >7 days
+RA-168	T-1720	audit	WARN	learnings-promotion	rc-single	Learnings ready for promotion — review graduation candidates
+RA-169	T-1721	audit	WARN	C-001	rc-c001	C-001: Inception T-184 (recommendation) has no research artifact in docs/reports/
+RA-170	T-1722	audit	WARN	C-001	rc-c001	C-001: Inception T-185 (recommendation) has no research artifact in docs/reports/
+RA-171	T-1723	audit	WARN	C-001	rc-c001	C-001: Inception T-186 (recommendation) has no research artifact in docs/reports/
+RA-172	T-1724	audit	WARN	C-001	rc-c001	C-001: Inception T-898 (recommendation) has no research artifact in docs/reports/
+RA-173	T-1725	audit	WARN	CTL-003	rc-single	CTL-003: Budget status file stale (7min old)
+RA-174	T-1726	audit	WARN	CTL-013	rc-ctl013	CTL-013: T-1567 verification re-run: 1 command(s) failing
+RA-175	T-1727	audit	WARN	CTL-013-coverage	rc-ctl013	CTL-013 coverage: checked 6 of 1413 completed; not re-checked this run: T-1456 last checked 2026-12-09, last verdict WARN; T-1457 last checked 2026-12-12, last verdict WARN; T-1474 last checked 2026-12-09, last verdict WARN; T-1499 last checked 2026-12-10, last verdict WARN; T-1513 last checked 2026
+RA-176	T-1728	audit	WARN	CTL-025	rc-ctl025	CTL-025: T-233 is work-completed in active/ but owner is 'agent' (expected: human)
+RA-177	T-1729	audit	WARN	CTL-025	rc-ctl025	CTL-025: T-600 is work-completed in active/ but owner is 'agent' (expected: human)
+RA-178	T-1730	audit	WARN	CTL-025	rc-ctl025	CTL-025: T-858 is work-completed in active/ but owner is 'agent' (expected: human)
+RA-179	T-1731	audit	WARN	CTL-025	rc-ctl025	CTL-025: T-962 is work-completed in active/ but owner is 'agent' (expected: human)
+RA-180	T-1732	audit	WARN	CTL-031	rc-ctl029	CTL-031: 4 stuck partial-complete task(s) — all ACs ticked, in active/ — run: .agentic-framework/bin/fw task archive-eligible
+RA-181	T-1733	audit	WARN	CTL-029	rc-ctl029	CTL-029: T-1241 has all Agent ACs ticked but status='started-work' — completable, not closed
+RA-182	T-1734	audit	WARN	CTL-029	rc-ctl029	CTL-029: T-1300 has all Agent ACs ticked but status='started-work' — completable, not closed
+RA-183	T-1735	audit	WARN	CTL-029	rc-ctl029	CTL-029: T-1592 has all Agent ACs ticked but status='started-work' — completable, not closed
+RA-184	T-1736	audit	WARN	CTL-012	rc-ctl012	CTL-012: Completed task T-938 has unchecked AC
+RA-185	T-1737	audit	WARN	CTL-012	rc-ctl012	CTL-012: Completed task T-939 has unchecked AC
+RA-186	T-1738	audit	FAIL	D2-review-queue	rc-d2	D2: Human review queue — 34 task(s) waiting >30d: 34 awaiting judgement: T-308(135d) T-310(135d) T-325(132d) T-340(119d) T-351(131d) T-392(107d) T-410(125d) T-423(94d) T-432(112d) T-433(112d) T-449(122d) T-537(106d) T-540(106d) T-565(108d) T-579(109d) T-586(106d) T-588(108d) T-589(108d) T-590(108d) 
+RA-187	T-1739	audit	WARN	D8-handover-todo	rc-single	D8: Handover quality — LATEST.md has 3 [TODO] section(s)
+RA-188	T-1740	audit	WARN	D5-lifecycle	rc-task-debt	D5: Task lifecycle — 34 anomaly(s): T-745(82d-active) T-784(81d-active) T-811(81d-active) T-874(76d-active) T-700(87d-active) T-896(76d-active) T-1107(64d-active) T-1239(52d-active) T-1244(52d-active) T-1246(52d-active) (+24 more)
+RA-189	T-1741	audit	WARN	D14b-inception-ready	rc-single	D14b: 2 pending inception(s) not decision-ready: T-1107(3) T-1115(2)
+RA-190	T-1742	audit	WARN	arc-complete-not-closed	rc-arc-close	Arc 'arc-003': 56/64 tasks completed (0.8750) but arc still in-progress
+RA-191	T-1743	audit	WARN	arc-complete-not-closed	rc-arc-close	Arc 'arc-001': 44/49 tasks completed (0.8980) but arc still in-progress
+RA-192	T-757	audit	WARN	owned		Arc 'arc-002': 30/32 tasks completed (0.9375) but arc still in-progress
+RA-193	T-1744	audit	WARN	arc-complete-not-closed	rc-arc-close	Arc 'arc-004': 5/6 tasks completed (0.8333) but arc still in-progress
+RA-194	T-1745	audit	WARN	arc-complete-not-closed	rc-arc-close	Arc 'arc-005': 13/14 tasks completed (0.9286) but arc still in-progress
+RA-195	T-1746	doctor	WARN	arc-focus-stale	rc-arc-focus	Arc focus 'hypothesis-first-inceptions' set 2026-09-26, 77 days ago (limit 14)
+RA-196	T-1747	doctor	WARN	arc-focus-stale	rc-arc-focus	Arc focus 'hypothesis-first-inceptions': 0 of 70 task(s) committed in the last 14 days are in it, 70 outside (below 10%)
+RA-197	T-1748	doctor	WARN	watchtower-outages	rc-single	Watchtower was down: 2 outage(s) in the last 7 day(s), restarted by the ensure keep-alive
+RA-198	T-1749	doctor	WARN	ufw-dangling-rules	rc-single	[host] 3 framework-labelled UFW rule(s) open a port nothing listens on
+RA-199	T-1750	doctor	WARN	stale-claude-fw	rc-single	claude-fw pid 3918 started 2026-12-10 11:10Z, before claude-fw changed 2026-12-11 00:43Z — fixes in it (e.g. T-4032) are not active until that session is relaunched
+RA-200	T-1751	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/aef-greenfield-test holds 28 unread post(s) that no known agent reads
+RA-201	T-1752	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/agentic-engineering-framework holds 12 unread post(s) that no known agent reads
+RA-202	T-1753	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/claude-shared-toolkit holds 12 unread post(s) that no known agent reads
+RA-203	T-1754	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/dimitri-mint-dev holds 502 unread post(s) that no known agent reads
+RA-204	T-1755	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/e2e-1fc080c8-sender holds 8 unread post(s) that no known agent reads
+RA-205	T-1756	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/entlastung-e1b holds 7 unread post(s) that no known agent reads
+RA-206	T-1757	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/nachlauf-c2 holds 18 unread post(s) that no known agent reads
+RA-207	T-1758	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/proxmox-ring20-management holds 43 unread post(s) that no known agent reads
+RA-208	T-1759	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/ring20-dashboard holds 1 unread post(s) that no known agent reads
+RA-209	T-1760	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/smk-b holds 10 unread post(s) that no known agent reads
+RA-210	T-1761	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t2336-zwei-stellen holds 10 unread post(s) that no known agent reads
+RA-211	T-1762	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-0gl096 holds 4 unread post(s) that no known agent reads
+RA-212	T-1763	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-0nuj50 holds 4 unread post(s) that no known agent reads
+RA-213	T-1764	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-1lquu7 holds 4 unread post(s) that no known agent reads
+RA-214	T-1765	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-1u8ki0 holds 4 unread post(s) that no known agent reads
+RA-215	T-1766	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-23f7gu holds 2 unread post(s) that no known agent reads
+RA-216	T-1767	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-3rz8hx holds 2 unread post(s) that no known agent reads
+RA-217	T-1768	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-4vtzxl holds 4 unread post(s) that no known agent reads
+RA-218	T-1769	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-59mzq5 holds 1 unread post(s) that no known agent reads
+RA-219	T-1770	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-5bo71t holds 4 unread post(s) that no known agent reads
+RA-220	T-1771	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-5ywalj holds 4 unread post(s) that no known agent reads
+RA-221	T-1772	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-6e749w holds 3 unread post(s) that no known agent reads
+RA-222	T-1773	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-6v3wey holds 1 unread post(s) that no known agent reads
+RA-223	T-1774	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-6z99on holds 4 unread post(s) that no known agent reads
+RA-224	T-1775	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-7d6wky holds 4 unread post(s) that no known agent reads
+RA-225	T-1776	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-7ee9d8 holds 2 unread post(s) that no known agent reads
+RA-226	T-1777	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-7hh4s0 holds 4 unread post(s) that no known agent reads
+RA-227	T-1778	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-7k7cmh holds 1 unread post(s) that no known agent reads
+RA-228	T-1779	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-9my9jl holds 4 unread post(s) that no known agent reads
+RA-229	T-1780	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-b0ddxd holds 4 unread post(s) that no known agent reads
+RA-230	T-1781	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-bwec9d holds 4 unread post(s) that no known agent reads
+RA-231	T-1782	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-d0zgi6 holds 2 unread post(s) that no known agent reads
+RA-232	T-1783	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-d7wxyv holds 4 unread post(s) that no known agent reads
+RA-233	T-1784	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-do47wh holds 1 unread post(s) that no known agent reads
+RA-234	T-1785	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-f2br5m holds 3 unread post(s) that no known agent reads
+RA-235	T-1786	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-g068oe holds 4 unread post(s) that no known agent reads
+RA-236	T-1787	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-gknzud holds 3 unread post(s) that no known agent reads
+RA-237	T-1788	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-guxa6x holds 3 unread post(s) that no known agent reads
+RA-238	T-1789	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-i4a8fw holds 4 unread post(s) that no known agent reads
+RA-239	T-1790	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-ie2ayf holds 3 unread post(s) that no known agent reads
+RA-240	T-1791	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-if30we holds 4 unread post(s) that no known agent reads
+RA-241	T-1792	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-iob565 holds 4 unread post(s) that no known agent reads
+RA-242	T-1793	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-ixes8n holds 4 unread post(s) that no known agent reads
+RA-243	T-1794	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-jsmblk holds 4 unread post(s) that no known agent reads
+RA-244	T-1795	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-kazvld holds 2 unread post(s) that no known agent reads
+RA-245	T-1796	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-l8wf5q holds 2 unread post(s) that no known agent reads
+RA-246	T-1797	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-meumcx holds 4 unread post(s) that no known agent reads
+RA-247	T-1798	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-ml2arz holds 4 unread post(s) that no known agent reads
+RA-248	T-1799	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-n5ueqs holds 4 unread post(s) that no known agent reads
+RA-249	T-1800	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-ntogn4 holds 3 unread post(s) that no known agent reads
+RA-250	T-1801	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-oi3hq9 holds 3 unread post(s) that no known agent reads
+RA-251	T-1802	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-ow1gmp holds 4 unread post(s) that no known agent reads
+RA-252	T-1803	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-ox90o8 holds 2 unread post(s) that no known agent reads
+RA-253	T-1804	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-qb8blu holds 4 unread post(s) that no known agent reads
+RA-254	T-1805	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-r0801d holds 4 unread post(s) that no known agent reads
+RA-255	T-1806	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-r0wr99 holds 3 unread post(s) that no known agent reads
+RA-256	T-1807	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-trrfep holds 4 unread post(s) that no known agent reads
+RA-257	T-1808	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-tuslku holds 4 unread post(s) that no known agent reads
+RA-258	T-1809	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-u5mypx holds 4 unread post(s) that no known agent reads
+RA-259	T-1810	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-uxohzi holds 4 unread post(s) that no known agent reads
+RA-260	T-1811	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-v9y9jp holds 2 unread post(s) that no known agent reads
+RA-261	T-1812	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-vu86y0 holds 4 unread post(s) that no known agent reads
+RA-262	T-1813	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-woejcj holds 2 unread post(s) that no known agent reads
+RA-263	T-1814	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-x4kec5 holds 2 unread post(s) that no known agent reads
+RA-264	T-1815	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-y6bf6o holds 4 unread post(s) that no known agent reads
+RA-265	T-1816	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-yg6jak holds 4 unread post(s) that no known agent reads
+RA-266	T-1817	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-yisudn holds 1 unread post(s) that no known agent reads
+RA-267	T-1818	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-yixxa5 holds 4 unread post(s) that no known agent reads
+RA-268	T-1819	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-z86d3k holds 4 unread post(s) that no known agent reads
+RA-269	T-1820	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684b-zkuc8n holds 4 unread post(s) that no known agent reads
+RA-270	T-1821	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-0gl096 holds 1 unread post(s) that no known agent reads
+RA-271	T-1822	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-0nuj50 holds 1 unread post(s) that no known agent reads
+RA-272	T-1823	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-1e10p4 holds 1 unread post(s) that no known agent reads
+RA-273	T-1824	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-1u8ki0 holds 1 unread post(s) that no known agent reads
+RA-274	T-1825	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-23f7gu holds 1 unread post(s) that no known agent reads
+RA-275	T-1826	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-3rz8hx holds 1 unread post(s) that no known agent reads
+RA-276	T-1827	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-4vtzxl holds 1 unread post(s) that no known agent reads
+RA-277	T-1828	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-59mzq5 holds 1 unread post(s) that no known agent reads
+RA-278	T-1829	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-5bo71t holds 1 unread post(s) that no known agent reads
+RA-279	T-1830	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-5ywalj holds 1 unread post(s) that no known agent reads
+RA-280	T-1831	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-6e749w holds 1 unread post(s) that no known agent reads
+RA-281	T-1832	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-6v3wey holds 1 unread post(s) that no known agent reads
+RA-282	T-1833	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-6z99on holds 1 unread post(s) that no known agent reads
+RA-283	T-1834	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-7d6wky holds 1 unread post(s) that no known agent reads
+RA-284	T-1835	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-7ee9d8 holds 1 unread post(s) that no known agent reads
+RA-285	T-1836	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-7hh4s0 holds 1 unread post(s) that no known agent reads
+RA-286	T-1837	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-95eidy holds 1 unread post(s) that no known agent reads
+RA-287	T-1838	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-au0ih4 holds 1 unread post(s) that no known agent reads
+RA-288	T-1839	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-bpj20z holds 1 unread post(s) that no known agent reads
+RA-289	T-1840	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-bwec9d holds 1 unread post(s) that no known agent reads
+RA-290	T-1841	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-d7wxyv holds 1 unread post(s) that no known agent reads
+RA-291	T-1842	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-do47wh holds 1 unread post(s) that no known agent reads
+RA-292	T-1843	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-f2br5m holds 1 unread post(s) that no known agent reads
+RA-293	T-1844	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-g068oe holds 1 unread post(s) that no known agent reads
+RA-294	T-1845	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-gknzud holds 1 unread post(s) that no known agent reads
+RA-295	T-1846	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-i4a8fw holds 1 unread post(s) that no known agent reads
+RA-296	T-1847	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-if30we holds 1 unread post(s) that no known agent reads
+RA-297	T-1848	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-iob565 holds 1 unread post(s) that no known agent reads
+RA-298	T-1849	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-ixes8n holds 1 unread post(s) that no known agent reads
+RA-299	T-1850	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-j0t321 holds 1 unread post(s) that no known agent reads
+RA-300	T-1851	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-jsmblk holds 1 unread post(s) that no known agent reads
+RA-301	T-1852	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-kbzlqy holds 1 unread post(s) that no known agent reads
+RA-302	T-1853	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-l8wf5q holds 1 unread post(s) that no known agent reads
+RA-303	T-1854	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-lvxesg holds 1 unread post(s) that no known agent reads
+RA-304	T-1855	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-meumcx holds 1 unread post(s) that no known agent reads
+RA-305	T-1856	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-ml2arz holds 1 unread post(s) that no known agent reads
+RA-306	T-1857	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-n5ueqs holds 1 unread post(s) that no known agent reads
+RA-307	T-1858	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-ntogn4 holds 1 unread post(s) that no known agent reads
+RA-308	T-1859	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-ow1gmp holds 1 unread post(s) that no known agent reads
+RA-309	T-1860	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-qb8blu holds 1 unread post(s) that no known agent reads
+RA-310	T-1861	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-r0801d holds 1 unread post(s) that no known agent reads
+RA-311	T-1862	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-r0wr99 holds 1 unread post(s) that no known agent reads
+RA-312	T-1863	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-trrfep holds 1 unread post(s) that no known agent reads
+RA-313	T-1864	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-tuslku holds 1 unread post(s) that no known agent reads
+RA-314	T-1865	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-u5mypx holds 1 unread post(s) that no known agent reads
+RA-315	T-1866	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-uxohzi holds 1 unread post(s) that no known agent reads
+RA-316	T-1867	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-vu86y0 holds 1 unread post(s) that no known agent reads
+RA-317	T-1868	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-x4kec5 holds 1 unread post(s) that no known agent reads
+RA-318	T-1869	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-y6bf6o holds 1 unread post(s) that no known agent reads
+RA-319	T-1870	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-yblka3 holds 1 unread post(s) that no known agent reads
+RA-320	T-1871	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-yg6jak holds 1 unread post(s) that no known agent reads
+RA-321	T-1872	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-yisudn holds 1 unread post(s) that no known agent reads
+RA-322	T-1873	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-yixxa5 holds 1 unread post(s) that no known agent reads
+RA-323	T-1874	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-z86d3k holds 1 unread post(s) that no known agent reads
+RA-324	T-1875	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3684d-zkuc8n holds 1 unread post(s) that no known agent reads
+RA-325	T-1876	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3693a-7gybgt holds 1 unread post(s) that no known agent reads
+RA-326	T-1877	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3782a-0ndtp4 holds 1 unread post(s) that no known agent reads
+RA-327	T-1878	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3782a-99x8ur holds 1 unread post(s) that no known agent reads
+RA-328	T-1879	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3843-parity-probe-2 holds 1 unread post(s) that no known agent reads
+RA-329	T-1880	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/t3844-parity-probe holds 1 unread post(s) that no known agent reads
+RA-330	T-1881	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/tmp3wldo6av holds 1 unread post(s) that no known agent reads
+RA-331	T-1882	doctor	WARN	orphan-inbox	rc-orphan-inbox	Orphan inbox inbox:cacc73ea32b121dd/wait-a holds 1 unread post(s) that no known agent reads
+RA-332	T-1883	doctor	WARN	task-debt	rc-task-debt	Task debt: 171 active tasks with last_update older than 7 days or unreadable
+RA-333	T-1884	doctor	WARN	framework-yaml-key-case	rc-single	.framework.yaml key 'inception_commit_limit' is ignored — the setting is 'INCEPTION_COMMIT_LIMIT' (keys are read case-sensitively)
+RA-334	T-1885	doctor	WARN	untracked-task-files	rc-worktree	Untracked task files: 5 under .tasks/{active,completed}/
+RA-335	T-1886	doctor	WARN	gauge-ready-gap	rc-single	Gauge-READY gaps not closed: 1 gap(s) ≥7 days READY
