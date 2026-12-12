@@ -126,7 +126,7 @@ echo
 echo "--- anti-vacuity: prove we reach G-020 specifically, not an earlier exit-2 gate"
 
 run_hook "$HOOK" 'echo probe > /tmp/t628.marker'
-if printf '%s' "$OUT" | grep -q 'G-020'; then
+if grep -q 'G-020' <<<"$OUT"; then
     ok "reached G-020 (banner names it)"
 else
     bad "did not reach G-020"
@@ -137,7 +137,7 @@ fi
 
 set_focus "$SCOPED"
 run_hook "$HOOK" 'echo probe > /tmp/t628.marker'
-if printf '%s' "$OUT" | grep -q 'G-020'; then
+if grep -q 'G-020' <<<"$OUT"; then
     bad "a SCOPED task also shows G-020 — the banner does not discriminate"
 else
     ok "scoped task takes a different branch — the banner discriminates"
@@ -154,7 +154,7 @@ for spelling in \
     ".agentic-framework/bin/fw task update $FOCUSED --type inception"
 do
     run_hook "$HOOK" "$spelling"
-    if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'T-3299'; then
+    if [ "$RC" -eq 0 ] && grep -q 'T-3299' <<<"$OUT"; then
         ok "reachable: $spelling"
     else
         bad "REFUSED by the gate that prints it (rc=$RC): $spelling"
@@ -173,7 +173,7 @@ echo "--- bounding: the exemption must not become a general retype route"
 # is the same defect as a false green. The T-628 NOTE is the discriminating string:
 # nothing but the exemption can emit it.
 run_hook "$HOOK" "fw task update $OTHER --type inception"
-if printf '%s' "$OUT" | grep -q 'T-3299'; then
+if grep -q 'T-3299' <<<"$OUT"; then
     bad "exemption admits retyping an arbitrary task from inside a block (rc=$RC)"
 elif [ "$RC" -eq 0 ]; then
     bad "a DIFFERENT task id was allowed through (rc=0, no exemption NOTE) — which gate passed it?"
@@ -184,7 +184,7 @@ fi
 # INVENTED FIXTURE 2 — occurs nowhere in our corpus. The remedy plus a write payload:
 # the remedy is the pretext, the redirect is the act.
 run_hook "$HOOK" "fw task update $FOCUSED --type inception > /etc/t628-should-never-exist"
-if printf '%s' "$OUT" | grep -q 'G-020'; then
+if grep -q 'G-020' <<<"$OUT"; then
     ok "remedy carrying a write payload is still refused"
 else
     bad "exemption passes a redirect riding on the remedy (rc=$RC)"
@@ -194,17 +194,17 @@ echo
 echo "--- the message itself"
 
 run_hook "$HOOK" 'echo probe > /tmp/t628.marker'
-if printf '%s' "$OUT" | grep -q 'Write/Edit TOOL'; then
+if grep -q 'Write/Edit TOOL' <<<"$OUT"; then
     ok "remedy 1 is surface-accurate (names the tool path)"
 else
     bad "remedy 1 still implies a shell edit is available"
 fi
-if printf '%s' "$OUT" | grep -q 'Blocked command:'; then
+if grep -q 'Blocked command:' <<<"$OUT"; then
     ok "prints the blocked command header"
 else
     bad "does not name why the command was blocked"
 fi
-if printf '%s' "$OUT" | grep -q 'Blocked command: echo probe'; then
+if grep -q 'Blocked command: echo probe' <<<"$OUT"; then
     ok "names the actual restricted Bash command"
 else
     bad "does not name the restricted command"
@@ -257,10 +257,10 @@ else
     # and is refused — and a future refactor that moves the failure point would turn this
     # leg vacuous with nothing to announce it.
     run_hook "$MUT" 'echo probe > /tmp/t628.marker'
-    if printf '%s' "$OUT" | grep -q 'G-020'; then
+    if grep -q 'G-020' <<<"$OUT"; then
         ok "teeth: mutant still reaches G-020 (the leg below is about the right gate)"
         run_hook "$MUT" "fw task update $FOCUSED --type inception"
-        if printf '%s' "$OUT" | grep -q 'G-020'; then
+        if grep -q 'G-020' <<<"$OUT"; then
             ok "teeth: without the fix the gate REFUSES its own remedy — the leg has bite"
         else
             bad "teeth: mutant did not refuse it; this probe would pass on a broken tree"
