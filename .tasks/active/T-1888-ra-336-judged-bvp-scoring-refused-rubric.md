@@ -49,7 +49,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T20:34:45Z
-last_update: 2026-12-12T21:14:00Z
+last_update: 2026-12-12T21:17:00Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -391,3 +391,8 @@ bvp_scores_proposed:
 
 ### 2026-12-12T20:37:40Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-12T21:45Z — approved, in place, not read: waits for AEF T-5764
+- The operator approved the draft. It is committed at policy/prompts/bvp-references/task-scoring-drivers.md, and the judged dry-run still refuses on F4: `lib/bvp_judged.py` `rubric_paths()` reads only under the framework root.
+- AEF confirmed and filed it as T-5764 (msg 60a668bc): read the project rubric first, and refuse when a heading names a different driver than the project's for that id. Not scheduled yet.
+- AC2 stays open until a build with T-5764 is vendored. arc-003's tasks stay unscored until then; no local framework change was made.
