@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T14:11:48Z
-last_update: 2026-12-12T19:27:41Z
+last_update: 2026-12-12T20:55:58Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -71,7 +71,7 @@ date_finished: null
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] Every `printf ... | grep -q` in `tools/_t628-g020-remedy-reachable.sh` reads a here-string instead; the census lists no `_t628` line (10 lines changed; census: 0 `_t628` rows)
 - [x] The probe passes 13/13 alone, and its teeth still bite (mutant refused)
-- [ ] `tools/_t1331-pipe-grep-q-baseline.txt` is lowered to the new count, and core is green before push
+- [x] `tools/_t1331-pipe-grep-q-baseline.txt` is lowered to the new count, and core is green before push (270 -> 260; core green at a551cb68d and at 19a8b6149, pool and local; pushed d3ca35673)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
