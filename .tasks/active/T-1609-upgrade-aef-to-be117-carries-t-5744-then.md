@@ -46,7 +46,7 @@ arc_id: arc-003
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T15:21:36Z
-last_update: 2026-12-12T20:35:13Z
+last_update: 2026-12-12T20:53:34Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -127,10 +127,11 @@ cost_estimate_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] A runme job (job 220's route, with the estate seats check) upgrades to be.118 at 7c53590ab, and the operator runs it to `done`
-- [ ] Local fixes re-applied (`_t517` clean, `_t862` teeth, Watchtower restarted after, `_t1172` 6/6), `fw doctor` no new FAIL
-- [ ] Core and browser tiers green after the upgrade
-- [ ] After this task closes: `fw reviewer verdict acknowledge V-20261212-aed02edb --fixed-by T-1609` is accepted, the audit grades the row WARN, and the held commits push
+- [x] A runme job (job 220's route, with the estate seats check) upgrades to be.118 at 7c53590ab, and the operator runs it to `done` (job 223: done rc=0, 2026-12-12 19:25Z; clone 9 s, 101M; estate seats OK)
+- [x] Local fixes re-applied (`_t517` clean, `_t862` teeth, Watchtower restarted after, `_t1172` 6/6), `fw doctor` no new FAIL (753757ea8: 36 fixes; `_t517` OK, `_t862` 11/11, `_t1172` 6/6; doctor's one FAIL, the vector index lag, was there before the upgrade too)
+- [x] Core and browser tiers green after the upgrade (round at 19a8b6149: core 995 s, browser 3128 s; the earlier reds were the read-and-removed split/shadow marker and the generator moved out of tools/)
+
+**Follow-up once this task is closed** (it cannot be a criterion: `verdict acknowledge --fixed-by` needs this task COMPLETED, per AEF msg 071364e5): `fw reviewer verdict acknowledge V-20261212-aed02edb --fixed-by T-1609`. The fix taken in is AEF T-5744 (be.117, in be.118). Then the row grades WARN, and the held commits push.
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -317,6 +318,9 @@ cost_estimate_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+test -f .context/runme/223-upgrade-aef-be118/done
+git merge-base --is-ancestor 1b1286213 HEAD
+python3 tools/_t517-vendor-divergence.py > /tmp/.t1609.out 2>&1 && grep -q "^OK" /tmp/.t1609.out
 
 ## RCA
 
