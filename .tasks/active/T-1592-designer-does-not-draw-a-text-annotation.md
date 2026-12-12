@@ -47,7 +47,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:34:37Z
-last_update: 2026-12-12T13:51:51Z
+last_update: 2026-12-12T13:53:02Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -107,17 +107,17 @@ bvp_scores_proposed:
 - [ ] [REVIEW] A note without a position in the file is drawn readably beside its step
   **Steps:**
   1. Open the AFTER screenshots (the designer at HEAD, AEF-ontology-agent's map v2, opening state):
-     /opt/832-Workflow-designer/build/T-1592/shots-after/ontology-v2-1024.png
-     /opt/832-Workflow-designer/build/T-1592/shots-after/ontology-v2-1440.png
-     /opt/832-Workflow-designer/build/T-1592/shots-after/ontology-v2-1920.png
-     /opt/832-Workflow-designer/build/T-1592/shots-after/ontology-v2-fit-1920.png
-     /opt/832-Workflow-designer/build/T-1592/crop-after-1920.png (the note area of the 1920 shot, enlarged 2x)
+     - `.context/working/judge-evidence/T-1592/after-ontology-v2-1024.png`
+     - `.context/working/judge-evidence/T-1592/after-ontology-v2-1440.png`
+     - `.context/working/judge-evidence/T-1592/after-ontology-v2-1920.png`
+     - `.context/working/judge-evidence/T-1592/after-ontology-v2-fit-1920.png`
+     - `.context/working/judge-evidence/T-1592/crop-after-1920.png` (the note area of the 1920 shot, enlarged 2x)
   2. Compare them with the BEFORE screenshots (the designer at the 0.55.0-be.3 tag, same map):
-     /opt/832-Workflow-designer/build/T-1592/shots-before/ontology-v2-1024.png
-     /opt/832-Workflow-designer/build/T-1592/shots-before/ontology-v2-1440.png
-     /opt/832-Workflow-designer/build/T-1592/shots-before/ontology-v2-1920.png
-     /opt/832-Workflow-designer/build/T-1592/shots-before/ontology-v2-fit-1920.png
-     /opt/832-Workflow-designer/build/T-1592/crop-before-1920.png
+     - `.context/working/judge-evidence/T-1592/before-ontology-v2-1024.png`
+     - `.context/working/judge-evidence/T-1592/before-ontology-v2-1440.png`
+     - `.context/working/judge-evidence/T-1592/before-ontology-v2-1920.png`
+     - `.context/working/judge-evidence/T-1592/before-ontology-v2-fit-1920.png`
+     - `.context/working/judge-evidence/T-1592/crop-before-1920.png`
   3. Check that the note "Where this step stands in the order is not recorded in the source…" stands next to the step "Name who owns the concept; ask an owning project for its own wording" (agt_4_owner), that it is fully legible, that its bracket and dotted line reach that step, and that it covers no step, label or flow. At 1024 and 1440 the opening view (100%, scrolled to the top-left) ends before that step, so the note is judged at 1920 and in the Fit view. Also check that the notice no longer says "1 association kept unchanged and saved back, not shown yet".
   **Expected:** the note reads as belonging to that step and nothing new overlaps. The "candidates file" label touching the top edge of agt_4_owner is the same in the before shots (the map's own positions), so it is not part of this change.
   **If not:** name the screenshot and what the note covers, or where it stands wrongly.
