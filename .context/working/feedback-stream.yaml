@@ -25795,3 +25795,21 @@ scan_id: R-8f1b6a49
 task_id: T-1609
 payload:
   task_file: .tasks/active/T-1609-upgrade-aef-to-be117-carries-t-5744-then.md
+---
+kind: scan_emitted
+timestamp: '2026-12-12T20:56:06Z'
+scan_id: R-be58b2e4
+task_id: T-1608
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-12T20:56:06Z'
+scan_id: R-be58b2e4
+task_id: T-1608
+payload:
+  task_file: .tasks/active/T-1608-t628-probe-printfgrep--q-under-pipefail-.md

@@ -1,0 +1,90 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1608: _t628 probe: printf|grep -q under pipefail turned core red under load (round at 13e905808)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-12T20:56:13Z
+# ============================================================================
+
+task_id: T-1608
+task_name: "_t628 probe: printf|grep -q under pipefail turned core red under load (round at 13e905808)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-12T14:11:48Z
+completed: 2026-12-12T20:55:59Z
+duration_days: 0
+updates_count: 4
+first_commit: 2026-12-12T15:12:44+01:00
+last_commit: 2026-12-12T21:55:58+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  _t628 reads hook output from here-strings, not printf|grep -q under pipefail (the T-1331 race turned the T-1592 round's local core red under load; 13/13 alone); T-1331 baseline 270 -> 260. record the 13e905808 round's browser disagreement (pool shard 3/4 cut off after 126 s, 6/6 legs passed, no verdict); re-run at a551cb68d. the 13e905808 split/shadow marker read (coverage gap from the cut-off shard 3; full run green 199/0); removal is the operator's step. job 224 — the operator reads and removes the split/shadow DIFFER marker of the 13e905808 round (cut-off shard; full run green). last criterion met (baseline 260, core green, pushed)
+
+# Key outcomes
+outcomes:
+  - 'Every `printf ... | grep -q` in `tools/_t628-g020-remedy-reachable.sh` reads a here-string instead; the census lists no `_t628` line (10 lines changed; census: 0 `_t628` rows)'
+  - 'The probe passes 13/13 alone, and its teeth still bite (mutant refused)'
+  - '`tools/_t1331-pipe-grep-q-baseline.txt` is lowered to the new count, and core is green before push (270 -> 260; core green at a551cb68d and at 19a8b6149, pool and local; pushed d3ca35673)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/224-remove-split-shadow-marker/dryrun.ok'
+  - '.context/runme/224-remove-split-shadow-marker/job.sh'
+  - '.tasks/active/T-1608-t628-probe-printfgrep--q-under-pipefail-.md'
+  - 'tools/_t1331-pipe-grep-q-baseline.txt'
+  - 'tools/_t628-g020-remedy-reachable.sh'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-12T15:12:44'
+    action: 'T-1608: _t628 reads hook output from here-strings, not printf|grep -q under pipefail (the T-1331 race turned the T-1592 round''s local core red under load; 13/13 alone); T-1331 baseline 270 -> 260'
+  - time: '2026-12-12T15:17:05'
+    action: 'T-1608: record the 13e905808 round''s browser disagreement (pool shard 3/4 cut off after 126 s, 6/6 legs passed, no verdict); re-run at a551cb68d'
+  - time: '2026-12-12T20:27:10'
+    action: 'T-1608: the 13e905808 split/shadow marker read (coverage gap from the cut-off shard 3; full run green 199/0); removal is the operator''s step'
+  - time: '2026-12-12T20:27:41'
+    action: 'T-1608: job 224 — the operator reads and removes the split/shadow DIFFER marker of the 13e905808 round (cut-off shard; full run green)'
+  - time: '2026-12-12T21:55:58'
+    action: 'T-1608: last criterion met (baseline 260, core green, pushed)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 5 commit(s), 404 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 404
+  commits: 6
+  files_changed: 8
+  lines_added: 539
+  lines_removed: 21
+  footprint_refreshed_at: '2026-12-12T20:56:18Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1608-t628-probe-printfgrep--q-under-pipefail-.md
+generated_by: context-agent-hybrid
