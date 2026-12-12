@@ -1,0 +1,168 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1603: Upgrade AEF to v1.8.16-be.115 (b01821b01) with the partial clone, and report per item
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-12T13:58:13Z
+# ============================================================================
+
+task_id: T-1603
+task_name: "Upgrade AEF to v1.8.16-be.115 (b01821b01) with the partial clone, and report per item"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-11T02:03:49Z
+completed: 2026-12-12T13:57:49Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-11T03:37:24+01:00
+last_commit: 2026-12-12T14:57:48+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  AEF's priority for be.115 — a real judge run to test that verdict rows commit (their T-5683). job 214 — upgrade to AEF v1.8.16-be.115 (b01821b01), job 212's route; dry-run rehearsed, 11 steps. pristine vendor commit — AEF v1.8.16-be.115 (b01821b01) as fw upgrade wrote it (re-vendor protocol step 1, T-1000). advance the divergence baseline to the pristine AEF v1.8.16-be.115 commit, and record the upgrade in .framework.yaml (re-vendor protocol step 2, T-1000). CLAUDE.md as be.115's template writes it ('Register first' names concerns.yaml, AEF T-5702); CLAUDE.md.bak checked and removed: its one backup-only line was the old gaps.yaml wording, superseded. re-vendor step 3 — 832's 36 local fixes re-applied on AEF be.115 (be.114-pristine..pre-upgrade | apply --3way, all clean incl. last night's handover.sh merge; designer_open.html is ours again: be.115 no longer ships it); _t862 11/11, _t517 43/43 declared, fw doctor exit 0. upgrade and re-vendor recorded (job 214 done; 8 s / 102M; 36 local fixes back; Watchtower restarted after the re-apply). gates green and pushed; be.115 report sent (msg 47df7d5e); the judge/verdict-row test waits for the be.3 dogfood review. the post-upgrade judge criterion met by T-1604's self-committed verdict rows on be.115. verification lines (job 214 done, the be.115 pristine commit in history, the reviewer-authored verdict commit)
+
+# Key outcomes
+outcomes:
+  - 'An operator job upgrades to v1.8.16-be.115 with the partial clone (dry-run rehearsed, the operator''s run done), clone time and size recorded (job 214 done rc=0 2026-12-11 08:04Z; 8 s; .git 48M, tree 54M, total 102M; 17 include paths)'
+  - '832''s local fixes re-applied (_t517 clean), backups and templates settled, fw doctor no worse (36/36 clean 3-way, commit 93637b701; designer_open.html, deleted by be.115 with its route, kept as ours (T-1172); _t862 11/11; _t517 43/43; CLAUDE.md.bak diffed (one superseded line) and removed; inception.md.upstream superseded; doctor exit 0; Watchtower restarted AFTER the re-apply: /designer/open was 404 until then, _t1172 6/6 now)'
+  - 'Core (pool and local) and the browser tier green after the upgrade, then pushed (round green 2026-12-11; pushed 1d8538fb4)'
+  - 'One real `fw reviewer judge` run after the upgrade, and whether its verdict rows committed by themselves recorded (deferred to the next real review, the dogfood review of 0.55.0-be.3: no review was due, and a staged one would spend seats for nothing; AEF told). Done on be.115 by T-1604''s two judge runs on 2026-12-11: 1a17df922 and f07a0d4ed ("T-1604: reviewer verdict") were committed by the reviewer workers themselves (authors reviewer-judge-t-1604-r3-…), not by the agent. Verdict V-20261211-32fa00fd was green and applied. The same held on be.116 for T-1592 (9b45c143d).'
+  - 'Field report to AEF per item (WORKS / FAILS / NOT TESTED), multi-recipient send tried on the group thread (msg 47df7d5e; multi-recipient send WORKS: one command, three RECEIVED)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'upgrade and re-vendor recorded (job 214 done; 8 s / 102M; 36 local fixes back; Watchtower restarted after the re-apply)'
+    source: git-mined
+  - description: 're-vendor step 3 — 832''s 36 local fixes re-applied on AEF be.115 (be.114-pristine..pre-upgrade | apply --3way, all clean incl. last night''s handover.sh merge; designer_open.html is ours again: be.115 no longer ships it); _t862 11/11, _t517 43/43 declared, fw doctor exit 0'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.agentic-framework/.fw-vendor-stamp.json'
+  - '.agentic-framework/.vendor-divergence.yaml'
+  - '.agentic-framework/FRAMEWORK.md'
+  - '.agentic-framework/VERSION'
+  - '.agentic-framework/agents/audit/active-task-scan.py'
+  - '.agentic-framework/agents/audit/audit.sh'
+  - '.agentic-framework/agents/audit/completed-task-scan.py'
+  - '.agentic-framework/agents/context/check-active-task.sh'
+  - '.agentic-framework/agents/context/checkpoint.sh'
+  - '.agentic-framework/agents/context/lib/extract_decisions.py'
+  - '.agentic-framework/agents/context/lib/safe-commands.sh'
+  - '.agentic-framework/agents/fabric/lib/traverse.sh'
+  - '.agentic-framework/agents/git/lib/hooks.sh'
+  - '.agentic-framework/agents/handover/handover.sh'
+  - '.agentic-framework/agents/observe/observe.sh'
+  - '.agentic-framework/agents/task-create/create-task.sh'
+  - '.agentic-framework/agents/task-create/update-task.sh'
+  - '.agentic-framework/agents/termlink/bvp-estimator/estimator.py'
+  - '.agentic-framework/agents/ux-review/ux_shots.py'
+  - '.agentic-framework/bin/fw'
+  - '.agentic-framework/docs/consumer-project-setup.md'
+  - '.agentic-framework/docs/reports/T-5682-idle-session-delivery.md'
+  - '.agentic-framework/docs/reports/T-5695-mail-waiting.md'
+  - '.agentic-framework/docs/reports/field-test-v1.8.16-results.md'
+  - '.agentic-framework/docs/research/executable-workflow/contracts/v2/validator-refusal-mapping.md'
+  - '.agentic-framework/docs/research/executable-workflow/contracts/v2/validator-refusal-mapping.yaml'
+  - '.agentic-framework/lib/arc.sh'
+  - '.agentic-framework/lib/bvp.sh'
+  - '.agentic-framework/lib/config-file.sh'
+  - '.agentic-framework/lib/delegation_cli.py'
+  - '.agentic-framework/lib/evidence_need.py'
+  - '.agentic-framework/lib/inception-readiness.sh'
+  - '.agentic-framework/lib/inception.sh'
+  - '.agentic-framework/lib/mail_hub.py'
+  - '.agentic-framework/lib/reviewer/judge_cli.py'
+  - '.agentic-framework/lib/sidecar/mail_waiting.py'
+  - '.agentic-framework/lib/sidecar/watcher.py'
+  - '.agentic-framework/lib/sidecar_cli.py'
+  - '.agentic-framework/lib/task-audit.sh'
+  - '.agentic-framework/lib/templates/claude-project.md'
+  - '.agentic-framework/lib/ts/dist/loop-detect.js'
+  - '.agentic-framework/lib/verdict_ledger.py'
+  - '.agentic-framework/lib/verification-port.sh'
+  - '.agentic-framework/lib/working-gitignore.sh'
+  - '.agentic-framework/policy/designer-pin.yaml'
+  - '.agentic-framework/policy/designer-published-shas.tsv'
+  - '.agentic-framework/web/app.py'
+  - '.agentic-framework/web/blueprints/__init__.py'
+  - '.agentic-framework/web/blueprints/bvp.py'
+  - '.agentic-framework/web/blueprints/designer.py'
+  - '.agentic-framework/web/blueprints/fabric.py'
+  - '.agentic-framework/web/blueprints/mail_waiting.py'
+  - '.agentic-framework/web/blueprints/tasks.py'
+  - '.agentic-framework/web/conftest.py'
+  - '.agentic-framework/web/shared.py'
+  - '.agentic-framework/web/templates/approvals.html'
+  - '.agentic-framework/web/templates/cockpit.html'
+  - '.agentic-framework/web/templates/designer_landing.html'
+  - '.agentic-framework/web/templates/designer_open.html'
+  - '.agentic-framework/web/templates/fabric_detail.html'
+  - '.agentic-framework/web/templates/mail_waiting.html'
+  - '.agentic-framework/web/test_app.py'
+  - '.agentic-framework/web/test_costs.py'
+  - '.context/runme/214-upgrade-aef-be115/dryrun.ok'
+  - '.context/runme/214-upgrade-aef-be115/job.sh'
+  - '.framework.yaml'
+  - '.tasks/active/T-1603-upgrade-aef-to-v1816-be115-b01821b01-wit.md'
+  - 'CLAUDE.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-11T03:37:24'
+    action: 'T-1603: AEF''s priority for be.115 — a real judge run to test that verdict rows commit (their T-5683)'
+  - time: '2026-12-11T08:41:15'
+    action: 'T-1603: job 214 — upgrade to AEF v1.8.16-be.115 (b01821b01), job 212''s route; dry-run rehearsed, 11 steps'
+  - time: '2026-12-11T09:00:41'
+    action: 'T-1603: pristine vendor commit — AEF v1.8.16-be.115 (b01821b01) as fw upgrade wrote it (re-vendor protocol step 1, T-1000)'
+  - time: '2026-12-11T09:01:03'
+    action: 'T-1603: advance the divergence baseline to the pristine AEF v1.8.16-be.115 commit, and record the upgrade in .framework.yaml (re-vendor protocol step 2, T-1000)'
+  - time: '2026-12-11T09:07:29'
+    action: 'T-1603: CLAUDE.md as be.115''s template writes it (''Register first'' names concerns.yaml, AEF T-5702); CLAUDE.md.bak checked and removed: its one backup-only line was the old gaps.yaml wording, superseded'
+  - time: '2026-12-11T09:07:39'
+    action: 'T-1603: re-vendor step 3 — 832''s 36 local fixes re-applied on AEF be.115 (be.114-pristine..pre-upgrade | apply --3way, all clean incl. last night''s handover.sh merge; designer_open.html is ours again: be.115 no longer ships it); _t862 11/11, _t517 43/43 declared, fw doctor exit 0'
+  - time: '2026-12-11T09:09:40'
+    action: 'T-1603: upgrade and re-vendor recorded (job 214 done; 8 s / 102M; 36 local fixes back; Watchtower restarted after the re-apply)'
+  - time: '2026-12-11T09:50:31'
+    action: 'T-1603: gates green and pushed; be.115 report sent (msg 47df7d5e); the judge/verdict-row test waits for the be.3 dogfood review'
+  - time: '2026-12-12T14:57:29'
+    action: 'T-1603: the post-upgrade judge criterion met by T-1604''s self-committed verdict rows on be.115'
+  - time: '2026-12-12T14:57:48'
+    action: 'T-1603: verification lines (job 214 done, the be.115 pristine commit in history, the reviewer-authored verdict commit)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 10 commit(s), 2154 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 2154
+  commits: 11
+  files_changed: 71
+  lines_added: 5656
+  lines_removed: 3487
+  footprint_refreshed_at: '2026-12-12T13:58:22Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1603-upgrade-aef-to-v1816-be115-b01821b01-wit.md
+generated_by: context-agent-hybrid

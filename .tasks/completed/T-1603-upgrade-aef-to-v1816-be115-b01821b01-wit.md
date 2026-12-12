@@ -17,11 +17,11 @@ description: >
   and report whether its verdict rows commit by themselves (their T-5683); on be.111
   we committed applied.jsonl and review-completions.jsonl by hand.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_3_run
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -52,8 +52,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-11T02:03:49Z
-last_update: 2026-12-12T13:57:48Z
-date_finished:
+last_update: 2026-12-12T13:57:49Z
+date_finished: 2026-12-12T13:57:49Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -398,3 +398,16 @@ git log -1 --format=%an f07a0d4ed > /tmp/.t1603-author && grep -q '^reviewer-jud
 ### 2026-12-11T07:32:57Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-12T13:57:49Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-c0ffb511
+- **Timestamp:** 2026-12-12T13:57:53Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none

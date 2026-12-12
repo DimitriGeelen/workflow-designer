@@ -25741,3 +25741,21 @@ scan_id: R-24729fbe
 task_id: T-1604
 payload:
   task_file: .tasks/active/T-1604-dogfood-designer-0550-be3-on-our-24-maps.md
+---
+kind: scan_emitted
+timestamp: '2026-12-12T13:57:53Z'
+scan_id: R-c0ffb511
+task_id: T-1603
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-12T13:57:53Z'
+scan_id: R-c0ffb511
+task_id: T-1603
+payload:
+  task_file: .tasks/active/T-1603-upgrade-aef-to-v1816-be115-b01821b01-wit.md
