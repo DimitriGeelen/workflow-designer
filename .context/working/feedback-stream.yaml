@@ -25813,3 +25813,21 @@ scan_id: R-be58b2e4
 task_id: T-1608
 payload:
   task_file: .tasks/active/T-1608-t628-probe-printfgrep--q-under-pipefail-.md
+---
+kind: scan_emitted
+timestamp: '2026-12-12T20:56:27Z'
+scan_id: R-cd73b394
+task_id: T-1592
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-12T20:56:27Z'
+scan_id: R-cd73b394
+task_id: T-1592
+payload:
+  task_file: .tasks/active/T-1592-designer-does-not-draw-a-text-annotation.md

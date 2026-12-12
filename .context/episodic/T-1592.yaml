@@ -1,0 +1,125 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1592: Designer does not draw a text annotation's association, so AUTHORING's 'unknown order' note is invisible
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-12T20:56:34Z
+# ============================================================================
+
+task_id: T-1592
+task_name: "Designer does not draw a text annotation's association, so AUTHORING's 'unknown order' note is invisible"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-10T18:34:37Z
+completed: 2026-12-12T20:56:21Z
+duration_days: 2
+updates_count: 4
+first_commit: 2026-12-11T16:44:10+01:00
+last_commit: 2026-12-12T21:54:48+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  a note the file gives no DI shape is drawn beside the step its association names (right, left, below or above: the first that covers no step or document and stays in the lane; drawing only); browser leg _t1592-loose-note (red before); goldens 11/11, notes legs green. parked until the be.3 cut (built and tested in 069683276, reverted in cad00f45c so job 215's dogfood gate still matches src); criteria restored after the revert. the [REVIEW] criterion comes back with the screenshots after the cut (an open one would turn job 215's core tier red, T-1066). resume for be.4 (work-on timestamp). re-apply after the be.3 cut (cherry-pick of 069683276, reverted in cad00f45c so job 215 could cut): a note with no DI shape is drawn beside the step its association names, drawing only; leg _t1592-loose-note 4/4, byte goldens unchanged. person-sees gate exit 0; before/after shots of the ontology map v2 (be.3 vs HEAD, 3 widths + fit + note crop); [REVIEW] criterion restored with full paths for the independent reviewer. cite the review images from .context/working/judge-evidence/T-1592/ (build/ does not reach a seat). reviewer verdict. independent review green (V-20261212-a9d20406) applied; all agent criteria met. acknowledge the dead verdict row V-20261212-aed02edb (--fixed-by T-1609, AEF T-5744); its audit grade is now WARN and it never counts; the applied verdict is V-20261212-a9d20406. Also the apply and completion records of that review.
+
+# Key outcomes
+outcomes:
+  - 'A textAnnotation without DI, linked by an association to a step, is drawn by a placement rule near that step (inside the step''s lane where it fits) with its association; with no linked step it stays "not shown yet"'
+  - 'Notes with DI are drawn exactly as before, and a save is byte-identical to before (the byte goldens and the T-1499 notes legs unchanged)'
+  - 'A browser test leg pins it on a fixture shaped like AUTHORING section 4''s snippet (red on the designer before the change)'
+  - 'The person-sees gate exits 0; screenshots (the ontology map v2 before and after, three widths) judged by the independent reviewer (gate exit 0, 510 s; V-20261212-a9d20406 green)'
+  - '[REVIEW] A note without a position in the file is drawn readably beside its step'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'acknowledge the dead verdict row V-20261212-aed02edb (--fixed-by T-1609, AEF T-5744); its audit grade is now WARN and it never counts; the applied verdict is V-20261212-a9d20406. Also the apply and completion records of that review.'
+    source: git-mined
+  - description: 're-apply after the be.3 cut (cherry-pick of 069683276, reverted in cad00f45c so job 215 could cut): a note with no DI shape is drawn beside the step its association names, drawing only; leg _t1592-loose-note 4/4, byte goldens unchanged'
+    source: git-mined
+  - description: 'parked until the be.3 cut (built and tested in 069683276, reverted in cad00f45c so job 215''s dogfood gate still matches src); criteria restored after the revert'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/acknowledged-refusals.jsonl'
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1592/AC1-judge-t-1592-r3-afec0ae2a901.md'
+  - '.context/reviews/evidence/blobs/0e04677d249b21e885cb841bda0ab92048a99f1b2775a1e0b07cf43ea06bc2b9.webp'
+  - '.context/reviews/evidence/blobs/284482951fde211e12a30b83531ef455c02bd4fea6d0c6c2628ddc7efaa8a968.webp'
+  - '.context/reviews/evidence/blobs/3344d257e92ab38e05a4fba03d68d0880898a5f551ff60f2f14c68ba6a0f6786.webp'
+  - '.context/reviews/evidence/blobs/5b8c5bdcff5cce7ddda989d835f748f1c35884b1beb60d715715dcd273d22b2d.webp'
+  - '.context/reviews/evidence/blobs/74770ac9145ce2c5b8a34ef932b4df27c3fda2ed0399948debe89685edcfd19b.webp'
+  - '.context/reviews/evidence/blobs/a3245dba4ed34c15c1b8f49afbebb16261b54fa406525836b4b5f34726494826.webp'
+  - '.context/reviews/evidence/blobs/a52c0f214a93d418d333f623f31ee55eef2587de723111591f358e691a039ce9.webp'
+  - '.context/reviews/evidence/blobs/acd8e6e2c8bc3d665e9b9c7b416c5cff7cdfd271bfa81fc9273042da5231559a.webp'
+  - '.context/reviews/evidence/blobs/bea8700f509b0603b0b60ac45632d200a21089b4c01260727dfa485b4b2b81a0.webp'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1592-designer-does-not-draw-a-text-annotation.md'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/fixtures/t1592/loose-note.bpmn'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1592-loose-note-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-11T16:44:10'
+    action: 'T-1592: a note the file gives no DI shape is drawn beside the step its association names (right, left, below or above: the first that covers no step or document and stays in the lane; drawing only); browser leg _t1592-loose-note (red before); goldens 11/11, notes legs green'
+  - time: '2026-12-11T16:45:51'
+    action: 'T-1592: parked until the be.3 cut (built and tested in 069683276, reverted in cad00f45c so job 215''s dogfood gate still matches src); criteria restored after the revert'
+  - time: '2026-12-11T16:46:07'
+    action: 'T-1592: the [REVIEW] criterion comes back with the screenshots after the cut (an open one would turn job 215''s core tier red, T-1066)'
+  - time: '2026-12-12T14:40:53'
+    action: 'T-1592: resume for be.4 (work-on timestamp)'
+  - time: '2026-12-12T14:41:49'
+    action: 'T-1592: re-apply after the be.3 cut (cherry-pick of 069683276, reverted in cad00f45c so job 215 could cut): a note with no DI shape is drawn beside the step its association names, drawing only; leg _t1592-loose-note 4/4, byte goldens unchanged'
+  - time: '2026-12-12T14:51:51'
+    action: 'T-1592: person-sees gate exit 0; before/after shots of the ontology map v2 (be.3 vs HEAD, 3 widths + fit + note crop); [REVIEW] criterion restored with full paths for the independent reviewer'
+  - time: '2026-12-12T14:53:02'
+    action: 'T-1592: cite the review images from .context/working/judge-evidence/T-1592/ (build/ does not reach a seat)'
+  - time: '2026-12-12T14:55:23'
+    action: 'T-1592: reviewer verdict'
+  - time: '2026-12-12T14:56:23'
+    action: 'T-1592: independent review green (V-20261212-a9d20406) applied; all agent criteria met'
+  - time: '2026-12-12T21:54:48'
+    action: 'T-1592: acknowledge the dead verdict row V-20261212-aed02edb (--fixed-by T-1609, AEF T-5744); its audit grade is now WARN and it never counts; the applied verdict is V-20261212-a9d20406. Also the apply and completion records of that review.'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 11 commit(s), 3021 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 3021
+  commits: 12
+  files_changed: 26
+  lines_added: 760
+  lines_removed: 306
+  footprint_refreshed_at: '2026-12-12T20:56:40Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1592-designer-does-not-draw-a-text-annotation.md
+generated_by: context-agent-hybrid
