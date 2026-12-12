@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T14:11:48Z
-last_update: 2026-12-12T14:17:05Z
+last_update: 2026-12-12T19:27:10Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -363,3 +363,8 @@ python3 tools/_t1331-pipe-grep-q-census.py > /tmp/.t1608c.out 2>&1 && ! grep -q 
 - What it shows: on pool-w2 it ran 126 s and passed 6 of its 48 legs (legs.tsv: all 6 pass). Then it stopped: no `tier browser` result line, `fail_lines` empty, exit 1, and tier.log ends at the next leg's heading ("Editor seam is a semantic fixed point"). pids peaked at 116 of 2048 (no cap hit).
 - On the same worker, shard 3/4 ran 48/48 green at 0b17a04f5 (12:54Z, 545 s) and at 330e0ea7f (2026-12-11). All 4 shards of this round ran on pool-w2 at once; shards 1 and 2 were green.
 - Reading: the pool run was cut off, and no test verdict was reached. The cause is not visible from the result files (no orchestrator log here). The next round, at a551cb68d (this fix), runs both tiers again; a repeat on pool-w2 goes to the pool's owner, not into a retry.
+
+### 2026-12-12T20:35Z — the split/shadow marker from that round, read and removed
+- The same round left `build/tiergate/split-shadow/DIFFER-13e905808df0-20261212T135629Z`, which made the be.118 round (753757ea8) refuse at once. Its content: C1 FAIL (195 legs in the full run, 153 in shards; missing `_t1068-corpus-labels`, `_t1092-authority-summary-cdp`, `_t1119-collaboration-roundtrip-cdp`, `_t1127-element-details-cdp`, `_t1129-optional-select-empty-cdp` and the rest of shard 3); C2, C3 and C4 PASS. Shard 3/4: 126 s, 6 legs.
+- Cause: the cut-off shard 3 recorded above, not a disagreement in outcome. Every leg that ran had the same outcome as the full run (C3). The full unsplit run on pool-w2 was GREEN: 199 passed, 0 failed, 1 quarantined (`_t396`). The next round at a551cb68d ran all 4 shards green.
+- Marker removed after reading, as T-1462 prescribes. A repeat of a cut-off shard goes to the pool's owner.
