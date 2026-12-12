@@ -31,7 +31,7 @@ def run(tmp, args=(), out="", rc=0, err="", fw=None):
     env = dict(os.environ, ALERTS_FW=fw or os.path.join(tmp, "fw"), STUB_ARGS=os.path.join(tmp, "args"),
                STUB_OUT=out, STUB_RC=str(rc), STUB_ERR=err, ALERTS_NO_PROCS="1",
                ALERTS_RUNME_EVENTS=os.path.join(tmp, "none"), ALERTS_RUNME_WATCH=os.path.join(tmp, "none"),
-               ALERTS_WATCHED="[]")
+               ALERTS_WATCHED="[]", ALERTS_SKIP_LIVE_CHECKS="1")  # T-1889: the live probes are not this test's (pool timeout)
     r = subprocess.run(["bash", SCRIPT] + list(args), capture_output=True, text=True, env=env, timeout=60)
     passed = open(os.path.join(tmp, "args")).read().strip() if os.path.exists(os.path.join(tmp, "args")) else ""
     if os.path.exists(os.path.join(tmp, "args")):
@@ -79,7 +79,7 @@ def topics_legs(tmp, fw, leg):
     def go(args=(), tl_rc=0):
         env = dict(os.environ, ALERTS_FW=fw, STUB_ARGS=os.path.join(tmp, "args"), STUB_OUT="peer mail: nothing unseen",
                    STUB_RC="0", STUB_ERR="", ALERTS_NO_PROCS="1", ALERTS_RUNME_EVENTS=os.path.join(tmp, "none"),
-                   ALERTS_RUNME_WATCH=os.path.join(tmp, "none"))
+                   ALERTS_RUNME_WATCH=os.path.join(tmp, "none"), ALERTS_SKIP_LIVE_CHECKS="1")  # T-1889
         env.update(_env_topics(tmp, tl_rc))
         r = subprocess.run(["bash", SCRIPT] + list(args), capture_output=True, text=True, env=env, timeout=60)
         return r.returncode, r.stdout
