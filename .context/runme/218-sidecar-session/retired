@@ -1,0 +1,1 @@
+Superseded by job 221 (2026-12-12): 218's step piped claude's output through the log, so claude saw no terminal and refused (--print with no prompt); 221 attaches the session to the terminal.
