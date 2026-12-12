@@ -12,7 +12,7 @@ description: >
 
 status: started-work
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_3_run
 owner: agent
 horizon: now
 tags: [arc:arc-003]
@@ -46,7 +46,7 @@ arc_id: arc-003
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T15:21:36Z
-last_update: 2026-12-12T20:53:34Z
+last_update: 2026-12-12T20:54:03Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -361,6 +361,11 @@ python3 tools/_t517-vendor-divergence.py > /tmp/.t1609.out 2>&1 && grep -q "^OK"
      section exists but is empty/template-only. Use --skip-evolution to bypass
      (logged Tier-2). Non-arc tasks may leave this empty.
 -->
+
+### 2026-12-12 — from "upgrade to be.117" to be.118, and two reds that were not the upgrade
+- **What changed:** be.118 replaced be.117 before we started, and carries T-5744 too. The first round on be.118 refused at once on a split/shadow marker left by the cut-off 13e905808 round; removing it is a person's step (the agent's attempt was refused, so job 224 was written). The second round's core went red on our own arc-003 generator, which sat in tools/ with no caller.
+- **Plan impact:** the acknowledge could not be an acceptance criterion (it needs this task completed), so it became the follow-up line under the criteria.
+- **Triggered:** job 224 (operator removes the marker); the generator moved to docs/reports/arc-003/; T-1887 (be.119, the focus-drift fail-open fix) filed for after the push.
 
 ## Recommendation
 
