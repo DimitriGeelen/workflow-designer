@@ -1,11 +1,22 @@
 ---
 id: T-1888
-name: "RA-336: judged BVP scoring refused, rubric lacks 832's driver F4 and describes AEF's F1/F3"
+name: "RA-336: judged BVP scoring refused, rubric lacks 832's driver F4 and describes
+  AEF's F1/F3"
 description: >
-  Finding RA-336 (cycle-1), source: the BVP scorer (fw bvp estimate T-1620 --judged --dry-run, 2026-12-12), refused. Verbatim: ERROR: rubric has no section for driver(s) ['F4'] — add them to policy/prompts/bvp-references/task-scoring-drivers.md before scoring. Defect: the judged scorer's rubric must describe each driver in 832's set with that driver's meaning; 832 has no project rubric, and the vendored one covers D1-D4, F-RECALL, F-AUTONOMY, F1 V_CONTEXT_FABRIC, F2, F3 V_PROMPT_QUALITY (AEF's), while 832 defines F1 V_SDLC_ENABLEMENT, F3 V_AEF_INTEGRATION, F4 V_WORKFLOW_ROUTING. Sovereign question (rubric text is scoring calibration; the agent does not write it). Acceptance: (1) the judged dry-run on T-1620 returns a score; (2) every rubric section's id and name match policy/value-drivers.yaml.
+  Finding RA-336 (cycle-1), source: the BVP scorer (fw bvp estimate T-1620 --judged
+  --dry-run, 2026-12-12), refused. Verbatim: ERROR: rubric has no section for driver(s)
+  ['F4'] — add them to policy/prompts/bvp-references/task-scoring-drivers.md before
+  scoring. Defect: the judged scorer's rubric must describe each driver in 832's set
+  with that driver's meaning; 832 has no project rubric, and the vendored one covers
+  D1-D4, F-RECALL, F-AUTONOMY, F1 V_CONTEXT_FABRIC, F2, F3 V_PROMPT_QUALITY (AEF's),
+  while 832 defines F1 V_SDLC_ENABLEMENT, F3 V_AEF_INTEGRATION, F4 V_WORKFLOW_ROUTING.
+  Sovereign question (rubric text is scoring calibration; the agent does not write
+  it). Acceptance: (1) the judged dry-run on T-1620 returns a score; (2) every rubric
+  section's id and name match policy/value-drivers.yaml.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: human
 horizon: now
 tags: [arc:arc-003, remediation, cycle-1, rc-bvp-rubric]
@@ -38,8 +49,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T20:34:45Z
-last_update: 2026-12-12T20:34:45Z
-date_finished: null
+last_update: 2026-12-12T20:38:52Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +61,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-12T20:37:42Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 2
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=2 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L2:keyword=routing); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1888: RA-336: judged BVP scoring refused, rubric lacks 832's driver F4 and describes AEF's F1/F3
@@ -57,20 +88,20 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** The operator chose model-judged scoring for arc-003 (option 1, 2026-12-12). `fw bvp estimate T-1620 --judged --dry-run` refused: "rubric has no section for driver(s) ['F4']".
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** 832 has no project rubric, so the scorer reads the vendored one. That rubric lacks F4, and its F1 and F3 describe AEF's drivers (V_CONTEXT_FABRIC, V_PROMPT_QUALITY), not 832's (V_SDLC_ENABLEMENT, V_AEF_INTEGRATION).
 
-**Goal:** <what we are trying to achieve>
+**Goal:** A project rubric that describes each of 832's drivers with that driver's own meaning, put in force only on the operator's approval (operator's option 1, 2026-12-12: "draft it for my approval").
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** Judged scoring runs on arc-003's tasks, against 832's driver meanings.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] A draft `docs/reports/T-1888-rubric-draft.md` has one `## <id> — <name>` section per active driver in policy/value-drivers.yaml (D1-D4, F-RECALL, F1-F4), and F1/F3/F4's levels are value-drivers.yaml's own text
+- [ ] After approval, the draft is in place at policy/prompts/bvp-references/task-scoring-drivers.md, and `fw bvp estimate T-1620 --judged --dry-run` returns a score
 
 ### Human
 
@@ -357,3 +388,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1888-ra-336-judged-bvp-scoring-refused-rubric.md
 - **Context:** Initial task creation
+
+### 2026-12-12T20:37:40Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
