@@ -42,7 +42,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T20:01:08Z
-last_update: 2026-12-12T21:11:41Z
+last_update: 2026-12-12T23:09:34Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -93,10 +93,10 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] A runme job (job 223's route, estate seats checked) upgrades be.118 -> be.119, and the operator runs it to `done`
-- [ ] Local fixes re-applied (`_t517` OK, `_t862` 11/11, Watchtower restarted after, `_t1172` 6/6), `fw doctor` no new FAIL
-- [ ] Core and browser tiers green, then pushed
-- [ ] AEF told per item (WORKS / FAILS / NOT TESTED), including whether a text-only command is refused by focus-drift
+- [x] A runme job (job 223's route, estate seats checked) upgrades be.118 -> be.119, and the operator runs it to `done` (job 225 done rc=0, 2026-12-12 21:11Z; estate seats OK)
+- [x] Local fixes re-applied (`_t517` OK, `_t862` 11/11, Watchtower restarted after, `_t1172` 6/6), `fw doctor` no new FAIL (doctor 0 failures before and after)
+- [x] Core and browser tiers green, then pushed (round at 1d7fa2397; pushed 22b91afc5..1d7fa2397; the two reds on the way were ours: T-1888's Why-you line, T-1889)
+- [x] AEF told per item (WORKS / FAILS / NOT TESTED), including whether a text-only command is refused by focus-drift (msg a4805024: a timeout-wrapped cross-task update refused, an echo with the same text allowed)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -283,6 +283,9 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+test -f .context/runme/225-upgrade-aef-be119/done
+grep -q "^version_sha: b671653396521f826cd90f95c517dca96d354ab6" .framework.yaml
+python3 tools/_t517-vendor-divergence.py > /tmp/.t1887.out 2>&1 && grep -q "^OK" /tmp/.t1887.out
 
 ## RCA
 
