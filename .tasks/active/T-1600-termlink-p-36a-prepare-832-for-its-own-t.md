@@ -51,7 +51,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-11T00:22:08Z
-last_update: 2026-12-12T13:18:34Z
+last_update: 2026-12-12T13:39:27Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -411,3 +411,9 @@ bvp_scores_proposed:
 
 ### 2026-12-11T00:22:25Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-12T13:29Z — probe answered; push delivery not proven
+- Jobs 218 and 221 stopped right away when they started claude-fw inside the launcher. In 218 the step's output went through the log's tee, so claude refused in --print mode. 221 exited rc=1 in the same second, and its message reached only the operator's screen. Job 222 started the session in tmux session 832-sidecar on the default server, with both sidecar variables set, and it runs.
+- At the operator's ok, the agent typed the request into that session. The session read TermLink's probe with `termlink sidecar peek` and answered it with `termlink sidecar reply` over the sidecar socket on p36a-probe-832, so both directions go through the sidecar.
+- **Not proven:** delivery INTO the session. `termlink sidecar status` showed the probe STORED with HANDED_OVER "not yet", both before and after the reply. No hook put it into the conversation; the session found it only because it was told to look. The reply tells TermLink this. AC4 stays open until TermLink answers on the handover.
+- Job 222's pane log did not record: `pipe-pane`/`capture-pane` reject the `=name` target ("can't find pane").
