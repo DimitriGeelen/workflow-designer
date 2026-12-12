@@ -49,7 +49,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T20:34:45Z
-last_update: 2026-12-12T21:17:00Z
+last_update: 2026-12-12T21:32:44Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -106,6 +106,12 @@ bvp_scores_proposed:
 ### Human
 
 - [ ] [REVIEW] Decide how arc-003's tasks are scored: approve a project rubric policy/prompts/bvp-references/task-scoring-drivers.md written from policy/value-drivers.yaml's own rationales for 832's drivers (F1 V_SDLC_ENABLEMENT, F3 V_AEF_INTEGRATION, F4 V_WORKFLOW_ROUTING), or name another way
+  **Why you:** direction — the rubric is BVP scoring calibration, which the remediation mandate keeps with the operator (the agent does not adjust calibration)
+  **Steps:**
+  1. Read docs/reports/T-1888-rubric-draft.md (its header comment says which parts are new)
+  2. Answer yes, or name another way to score arc-003
+  **Expected:** a yes or a named alternative (answered "1 yes" in chat on 2026-12-12)
+  **If not:** say what to change in the draft
 
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
