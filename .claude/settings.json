@@ -338,7 +338,12 @@
           {
             "type": "command",
             "command": "${CLAUDE_PROJECT_DIR}/.agentic-framework/bin/fw hook sidecar-receiver-ready"
-          },
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
           {
             "type": "command",
             "command": "[ -z \"${TERMLINK_SIDECAR_SOCKET:-}\" ] || exec termlink sidecar hook stop"
