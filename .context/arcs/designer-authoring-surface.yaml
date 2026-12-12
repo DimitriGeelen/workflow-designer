@@ -19,3 +19,7 @@ decision: null
 bvp_scores: {}
 scoped_drivers: []           # max 3, weight ≤6 each (M2). Approved by fw arc approve-driver (T-1926).
 proposed_scoped_drivers: []  # uncapped persistence (D7-reframe). Estimator may write here freely.
+
+# T-1606: which objectives (.context/project/objectives.yaml) this arc serves, read from its headline against each
+# objective's text. Nothing in the framework reads this field yet; it is for following task -> arc -> objective.
+supports: [O-6, O-2]   # picture <-> governed work both ways (O-6); a map says picture or plan before AEF promotes it (O-2)

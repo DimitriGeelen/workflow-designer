@@ -1,13 +1,21 @@
 ---
 id: T-1606
-name: "Our arcs record no objective: add supports: to each of the 6 arcs so task -> arc -> objective can be followed"
+name: "Our arcs record no objective: add supports: to each of the 6 arcs so task ->
+  arc -> objective can be followed"
 description: >
-  Found answering AEF-ontology-agent's consult (msg f9c26f44, our answer fe0ce10b, 2026-12-11): 832 has 9 objectives (O-1..O-9) and 6 in-progress arcs, but no arc file in .context/arcs/ carries a supports: field, so no record links an arc to an objective. 138 of 1604 tasks name an arc (9%). Add supports: [O-n] to each arc from the objectives file's own wording (the arc's headline vs each objective), and check whether fw audit / BVP reads supports: (the arc template names it). No rule that every task needs an arc is proposed.
+  Found answering AEF-ontology-agent's consult (msg f9c26f44, our answer fe0ce10b,
+  2026-12-11): 832 has 9 objectives (O-1..O-9) and 6 in-progress arcs, but no arc
+  file in .context/arcs/ carries a supports: field, so no record links an arc to an
+  objective. 138 of 1604 tasks name an arc (9%). Add supports: [O-n] to each arc from
+  the objectives file's own wording (the arc's headline vs each objective), and check
+  whether fw audit / BVP reads supports: (the arc template names it). No rule that
+  every task needs an arc is proposed.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-11T20:16:00Z
-last_update: 2026-12-11T20:16:00Z
-date_finished: null
+last_update: 2026-12-12T14:05:17Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +58,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-12T13:59:25Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1606: Our arcs record no objective: add supports: to each of the 6 arcs so task -> arc -> objective can be followed
@@ -57,20 +85,21 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF-ontology-agent's consult (msg f9c26f44; our answer fe0ce10b, 2026-12-11) asked how a task traces to an objective. 832 has 9 objectives (O-1..O-9, `.context/project/objectives.yaml`) and 6 in-progress arcs.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** No arc file carries `supports:`, which the objectives file names as the link ("Arcs reference these ids via `supports: [O-n, ...]`"), so nothing records which objective an arc serves.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Every arc says which objectives it supports, from the arc's headline set against each objective's text, or says that it supports none and why.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** task -> arc_id -> arc -> supports -> objective can be followed from files alone.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Each of the 6 arc files has a `supports:` list whose ids all exist in objectives.yaml, or an empty list with a comment naming why (method or hygiene arc, not a product objective). The six lists: arc-001 [O-6, O-2], arc-002 [O-6, O-4], arc-005 [O-3, O-2, O-4], arc-006 [O-1, O-5], arc-003 [] (hygiene), arc-004 [] (the method, G0).
+- [x] Every arc file still parses, and `fw audit` structure checks pass (arc references resolve). YAML parse PASS (16 files), anchor_task references PASS, `fw arc list` shows all 6. The one structure FAIL is the T-1592 verdict ledger row (a be.116 judge defect, unrelated).
+- [x] Whether any framework code reads `supports:` is recorded (so nobody assumes a report uses it). It doesn't: a grep of the vendored lib/, agents/, web/ and bin/ finds `supports:` only in the objectives seed texts. Each arc file's comment says so.
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +286,7 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 -c "import yaml,glob; ids={o['id'] for o in yaml.safe_load(open('.context/project/objectives.yaml'))['objectives']}; bad=[f for f in glob.glob('.context/arcs/*.yaml') if not isinstance(yaml.safe_load(open(f)).get('supports'), list) or not set(yaml.safe_load(open(f))['supports']) <= ids]; assert not bad, bad"
 
 ## RCA
 
@@ -354,3 +384,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1606-our-arcs-record-no-objective-add-support.md
 - **Context:** Initial task creation
+
+### 2026-12-12T13:59:24Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
