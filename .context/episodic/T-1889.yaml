@@ -1,0 +1,81 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1889: test_session_start_alerts runs the live probes on every call and timed out on the pool (be.119 round 66f83beb8)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-12T23:09:01Z
+# ============================================================================
+
+task_id: T-1889
+task_name: "test_session_start_alerts runs the live probes on every call and timed out on the pool (be.119 round 66f83beb8)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-12T22:05:12Z
+completed: 2026-12-12T23:08:52Z
+duration_days: 0
+updates_count: 2
+first_commit: 2026-12-12T23:05:54+01:00
+last_commit: 2026-12-13T00:08:51+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  test_session_start_alerts skips the live probes (ALERTS_SKIP_LIVE_CHECKS=1, as T-1244 did for the runme test): each of its ~10 calls ran six 5-10 s network/corpus probes it never asserts, and one call passed the 60 s timeout on pool-w2 (be.119 round 66f83beb8); 64 s -> 0.9 s, 18/18 unchanged. tiers green, pushed
+
+# Key outcomes
+outcomes:
+  - 'Both env blocks in tests/test_session_start_alerts.py set `ALERTS_SKIP_LIVE_CHECKS=1`, and the test passes with every leg unchanged (18/18 PASS before and after)'
+  - 'The test''s run time drops well below its former 64 s, so no single call is near its 60 s timeout (64.0 s -> 0.9 s)'
+  - 'Core and browser tiers green on the pool and here, then pushed (round at 1d7fa2397: core 1874 s, browser 3699 s; pushed 22b91afc5..1d7fa2397)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1889-testsessionstartalerts-runs-the-live-pro.md'
+  - 'tests/test_session_start_alerts.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-12T23:05:54'
+    action: 'T-1889: test_session_start_alerts skips the live probes (ALERTS_SKIP_LIVE_CHECKS=1, as T-1244 did for the runme test): each of its ~10 calls ran six 5-10 s network/corpus probes it never asserts, and one call passed the 60 s timeout on pool-w2 (be.119 round 66f83beb8); 64 s -> 0.9 s, 18/18 unchanged'
+  - time: '2026-12-13T00:08:51'
+    action: 'T-1889: tiers green, pushed'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 63 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 63
+  commits: 3
+  files_changed: 5
+  lines_added: 480
+  lines_removed: 8
+  footprint_refreshed_at: '2026-12-12T23:09:07Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1889-testsessionstartalerts-runs-the-live-pro.md
+generated_by: context-agent-hybrid

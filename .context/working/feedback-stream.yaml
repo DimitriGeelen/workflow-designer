@@ -25831,3 +25831,21 @@ scan_id: R-cd73b394
 task_id: T-1592
 payload:
   task_file: .tasks/active/T-1592-designer-does-not-draw-a-text-annotation.md
+---
+kind: scan_emitted
+timestamp: '2026-12-12T23:08:54Z'
+scan_id: R-720df3b8
+task_id: T-1889
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-12T23:08:54Z'
+scan_id: R-720df3b8
+task_id: T-1889
+payload:
+  task_file: .tasks/active/T-1889-testsessionstartalerts-runs-the-live-pro.md
