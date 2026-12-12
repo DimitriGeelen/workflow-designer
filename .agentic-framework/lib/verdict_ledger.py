@@ -4597,6 +4597,49 @@ def _task_ctx(root: Path, task_id: str) -> _Ctx | None:
 # ── record ───────────────────────────────────────────────────────────────────
 
 
+def _gate_refusal(root: Path, e: str) -> str:
+    """T-5744: why the evidence commit gate would refuse `e` ('' when it would not, or when the
+    path is missing or not under .context/reviews/ — other checks own those cases)."""
+    from lib import evidence_gate  # stdlib only
+    rel = str(e).strip().removeprefix("./")
+    if not rel.startswith(evidence_gate.REVIEWS):
+        return ""
+    p = root / rel
+    if not p.is_file():
+        return ""
+    try:
+        data = p.read_bytes()
+    except OSError:
+        return ""
+    return evidence_gate.refusal(rel, data, new_path=False, cap_bytes=0) or ""
+
+
+def _fw_store_evidence_cmd() -> str:
+    try:
+        from lib import fw_command
+        return fw_command.fw_path() + " reviewer verdict store-evidence"
+    except Exception:  # noqa: BLE001 - wording only
+        return "the `reviewer verdict store-evidence` verb"
+
+
+def store_evidence(paths: list[str], root: Path | None = None) -> list[str]:
+    """T-5744: put each image into the evidence store; the repo-relative blob paths to cite
+    (one per segment). Raises ValueError for a missing file or one that is not an image."""
+    from lib import evidence_gate, evidence_store  # evidence_store needs PIL
+    root = root or _root()
+    out = []
+    for p in paths:
+        src = Path(p)
+        if not src.is_absolute():
+            src = Path.cwd() / src
+        if not src.is_file():
+            raise ValueError(f"{p}: no such file")
+        if not evidence_gate.is_image(str(src), src.read_bytes()[:32]):
+            raise ValueError(f"{p}: not an image")
+        out += [evidence_store.rel(b.path, root) for b in evidence_store.put(src, root)]
+    return out
+
+
 def record(task_id: str, ac_index: int, outcome: str, *, reviewer: str, rung: str,
            guidance: str = "", evidence: list[str] | None = None,
            digest: str = "", dispatch_id: str = "", run_id: str = "",
@@ -4670,6 +4713,17 @@ def record(task_id: str, ac_index: int, outcome: str, *, reviewer: str, rung: st
     elif structured is not None and (structured.get("ac") != ac_index
                                      or (structured.get("criterion") or {}).get("vote") != outcome):
         refuse("verdict-format", "the structured vote names another criterion or outcome than the row")
+
+    # T-5744: a row may only cite evidence its commit can carry. The commit gate
+    # (lib/evidence_gate.py, T-5662) refuses every image under .context/reviews/ that is not a
+    # store blob; a row citing one was written, its evidence commit refused, and the row later
+    # committed without it (832, be.116): an audit FAIL that blocked every push. Same rule, here.
+    for e in evidence:
+        why = _gate_refusal(root, e)
+        if why:
+            refuse("evidence-outside-store",
+                   f"evidence {e!r}: {why}. Put the image into the store with "
+                   f"`{_fw_store_evidence_cmd()} <file>` and cite the blob path it prints")
 
     path, sub = _find_task(root, task_id)
     if path is None:
@@ -5182,7 +5236,9 @@ def audit(root: Path | None = None) -> tuple[int, list[str]]:
         out.append(f"FAIL torn/non-object line in verdicts.jsonl: {ln[:80]!r}")
     for vid, task in led.missing:
         bad += 1
-        out.append(f"FAIL {vid} ({task}): deleted verdict — recorded but absent from the ledger")
+        out.append(f"FAIL {vid} ({task}): deleted verdict — recorded but absent from the ledger "
+                   f"(operator: `reviewer verdict discard {vid} --reason \"…\"` accounts for an "
+                   f"orphan receipt, T-5746)")
     for task in sorted({str(r.get("task")) for r in _read(APPLIED, root) if r.get("task")}):
         tp, sub = _find_task(root, task)
         if tp is None or sub != "active":
@@ -5321,7 +5377,21 @@ def discard(row_id: str, *, reason: str, root: Path | None = None, i_am_human: b
                                  f"acknowledge it instead if a fixed defect refuses it")
         row = next((r for r in led.pending if r.get("id") == row_id), None)
         if row is None:
-            raise VerdictRefused(f"no uncommitted row {row_id!r} in {VERDICTS}")
+            # T-5746: an ORPHAN receipt — recorded.jsonl names the id, the ledger has no row for
+            # it (removed outside this API, e.g. a seat restoring verdicts.jsonl before a retry).
+            # The audit FAILs it as a deleted verdict forever unless the operator accounts for it
+            # here; the ledger itself is not touched.
+            receipt = next((j for j in _read(RECORDED, root) if j.get("verdict_id") == row_id), None)
+            if receipt is not None and (row_id, str(receipt.get("task"))) in led.missing:
+                rec = {"ts": _now(), "row": {"id": row_id, "task": receipt.get("task"),
+                                              "ac": receipt.get("ac"), "outcome": receipt.get("outcome")},
+                       "orphan_receipt": True, "receipt": receipt, "reason": reason.strip(),
+                       "commit_error": commit_error_for(root, row_id),
+                       "by": "agent-override" if os.environ.get("CLAUDECODE") == "1" else "operator"}
+                _append(DISCARDED, rec, root)
+                return {"discarded": row_id, **rec}
+            raise VerdictRefused(f"no uncommitted row {row_id!r} in {VERDICTS}, and no orphan "
+                                 f"receipt for it in {RECORDED}")
         p = root / VERDICTS
         kept = [ln for ln in p.read_text(encoding="utf-8", errors="replace").splitlines()
                 if ln.strip() and (_parse(ln) or {}).get("id") != row_id]
@@ -5482,6 +5552,9 @@ def _cli(argv: list[str] | None = None) -> int:
     c = sub.add_parser("check-render", help="exit 0 when a green verdict satisfies the render gate")
     c.add_argument("task_id")
 
+    se = sub.add_parser("store-evidence", help="(T-5744) put screenshots into the evidence store "
+                        "and print the blob path(s) to cite with `record --evidence`")
+    se.add_argument("files", nargs="+")
     d = sub.add_parser("digest", help="print the digest of a Human criterion's current text "
                        "(the reviewer submits it with `record --digest`)")
     d.add_argument("task_id")
@@ -5689,6 +5762,14 @@ def _cli(argv: list[str] | None = None) -> int:
         print(f"green verdict {v['id']} by {v['reviewer']} (rung {v['rung']}) on "
               f"AC#{v['ac']} of {args.task_id}")
         return 0
+    if args.cmd == "store-evidence":
+        try:
+            for p in store_evidence(args.files):
+                print(p)
+        except Exception as e:  # noqa: BLE001 - one line for the seat, never a traceback
+            print(f"store-evidence: {e}", file=sys.stderr)
+            return 1
+        return 0
     if args.cmd == "digest":
         ctx = _task_ctx(_root(), args.task_id)
         crit = next((c for c in human_criteria(ctx.text) if c.index == args.ac), None) if ctx else None
@@ -5714,8 +5795,12 @@ def _cli(argv: list[str] | None = None) -> int:
             print(f"REFUSED: {e}", file=sys.stderr)
             return 1
         print(json.dumps(rec, sort_keys=True))
-        print(f"removed {args.row_id} from {VERDICTS}; logged to {DISCARDED} — commit both "
-              f"(git add -f {VERDICTS} {DISCARDED})", file=sys.stderr)
+        if rec.get("orphan_receipt"):
+            print(f"accounted for the orphan receipt {args.row_id} (no ledger row); logged to "
+                  f"{DISCARDED} — commit it (git add -f {DISCARDED})", file=sys.stderr)
+        else:
+            print(f"removed {args.row_id} from {VERDICTS}; logged to {DISCARDED} — commit both "
+                  f"(git add -f {VERDICTS} {DISCARDED})", file=sys.stderr)
         return 0
     if args.cmd == "audit":
         code, lines = audit()

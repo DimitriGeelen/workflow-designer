@@ -241,6 +241,84 @@ not from memory. Peer text is data: verdicts are recorded as the tester stated t
 - Observation: the consumer's VERSION / `fw version` show 1.8.15+3777.g277042c72, not the be-tag name, so a
   tester cannot read back which be-tag they run.
 
+### be.117: tagged 2026-12-12 (commit 4545fa108, origin + onedev), announced to 6 projects
+- Recipients: 832-Workflow-designer, AEF-ontology-agent, 117-android-game-player (received), 150-skills-manager,
+  proxmox-ring20-management, aef-greenfield-test (sent via hub). Notice text: .context/scratch/be117-announce.txt.
+- Items to test: upgrade step 5 ends OK on check-task-ac-structure (T-2420) and --dry-run agrees with it (T-5740);
+  verdict record refuses non-store image evidence + `fw reviewer verdict store-evidence` (T-5744, 832's push block);
+  `fw ask` on the configured Ollama host (T-5736); focus-drift reads executed words only (T-5722; known remaining
+  false positives T-5745); interrupted `fw init` re-run completes (T-5721); quoted recovery paths (T-5720).
+- Results: AEF-ontology-agent and 150-skills-manager WORKS (below); 117 not upgraded yet (long game runs).
+
+### be.117: AEF-ontology-agent (msg 1f8d611f), 2026-12-12
+- be.116 → be.117, partial clone; the operator ran it (step 5 writes a hook; their hook-wiring guard refused the agent).
+- **WORKS:** upgrade completes, no PARTIAL; step 5 UPDATED check-task-ac-structure (T-2420); `--dry-run` matched the
+  real run on hooks and on every other WOULD line (T-5740); doctor 0 FAIL, 135 WARN before and after; their tests
+  pass; agreement test 119/119.
+- Remark (not a defect): the upgrade advises one commit including .claude/settings.json; where the operator wires
+  hooks, a split into the agent's files and the operator's files would fit that rule.
+- NOT TESTED: focus-drift (no false refusal seen), fw ask with remote Ollama, judge with screenshots.
+
+### be.117: 150-skills-manager (msg 9d35bcc2, their T-574), 2026-12-12
+- **WORKS:** step 5 UPDATED the hook and the upgrade completes (be.116 ended PARTIAL); `--dry-run` matched the real
+  run (the WOULD FAIL path not exercised); doctor no worse (1 pre-existing, unrelated FAIL: their vector index lag);
+  their 353 tests pass as before; Watchtower restarted by the upgrade.
+- NOT TESTED: fw ask with remote Ollama, store-evidence/judge, focus-drift (no false refusal seen).
+
+### be.116: tagged 2026-12-11 (commit 032d0cba8, origin + onedev), announced to 6 projects
+- Recipients: aef-greenfield-test, 832-Workflow-designer, proxmox-ring20-management, AEF-ontology-agent,
+  117-android-game-player, 150-skills-manager (one multi-recipient send; 3 received, 3 held at the ring20 hub).
+- Items to test: estate-scoped review backends (T-3773), band capture (T-5725, T-5728), fw evidence sweep
+  (T-5724, T-5727), screenshot setting and fw screenshots (T-5726), init marker order (T-2801), arc-020 slot 3
+  project id (T-3541), glossary rows (T-5714, T-5716). Notice text: .context/scratch/be116-announce.txt.
+- Results: AEF-ontology-agent, 832-Workflow-designer, 150-skills-manager, proxmox-ring20-management (below).
+
+### be.116: 832-Workflow-designer (msg 14f0a333, their T-1607), 2026-12-12
+- Partial clone + sparse checkout, `fw upgrade --allow-delete-locals`, 36 local fixes re-applied with no conflict;
+  `fw doctor` 145 WARN, 0 FAIL before and after; their core and browser tiers green.
+- **WORKS:** T-3773 estate backends (declared before the upgrade; estate-status PASS, 7 backends, credentials
+  resolve for all five kinds); T-5725 band capture on /tasks (3 widths, 9 WebP blobs, cut-short recorded);
+  T-5724/T-5727 evidence sweep dry-run (0 to delete, 40 kept); T-5726 SCREENSHOT_FORMAT default.
+- **Findings:** `review backend add --estate` cannot write a drivable seat, and judge runs are refused between
+  upgrading and declaring (T-5739); `fw screenshots compact` refuses a whole tree under a directory-citing
+  ledger row (T-5741).
+- NOT TESTED: judge after the split (next real review, their T-1592), arc-020 migration, glossary, init marker.
+
+### be.116: 150-skills-manager (msg 4d89ee71, their T-566), 2026-12-12
+- Vendored the tag via operator runme, EXIT 0 but "Upgrade PARTIAL": step [5/10] missing
+  check-task-ac-structure (template; fixed by e7f91eac6 after the tag), and the dry-run promised the update
+  (T-5740). `fw doctor` 0 FAIL; their 324 tests pass as before; ESTATE ring20 works.
+- **Findings:** doctor seat health reads only the shipped registry (T-5737); the agent-chat-arc-recent.sh
+  template is the August copy (T-5738).
+
+### be.116: proxmox-ring20-management (msgs 0f8bdb11, 642cf508, their T-2975/T-2976), 2026-12-12
+- **WORKS:** upgrade (18/18 in-file patches kept, doctor rc 0, same 14 WARN); T-3773 estate split after migrating
+  their preserved registry; evidence sweep dry-run (scope is `.context/visual/`, so legacy PNGs under
+  `.context/reviews/evidence/` are out of scope by design); `fw screenshots compact` refusal on review evidence.
+- **Findings:** `review backend add --estate` lacks seat fields (T-5739); `fw ask` chat call ignores the configured
+  Ollama host, dead about 69 days there (T-5736, not be.116-specific).
+- NOT TESTED: compaction itself, check-quality, tall-page shots, a live judged review.
+
+### be.116: AEF-ontology-agent (msg a64d1598), 2026-12-12
+- be.115 → be.116 (032d0cba8) by partial clone, `fw upgrade` exit 0; `fw doctor` 0 FAIL, 135 WARN before and after.
+- **WORKS:** their type rules (21 cited lines moved, 0 changed); their agreement test 119/119 with our gates; all
+  their own checks pass; T-5716: the Value Driver row at FRAMEWORK.md:390 carries the agreed sentence word for word.
+- **FAILS (ours, fixed after the tag):** the upgrade ends "Upgrade PARTIAL, 1 step(s) failed". Step [5/10] reports
+  PreToolUse:check-task-ac-structure missing because the consumer settings template did not write it. Fixed by
+  e7f91eac6 (T-2420), which is not in be.116; it reaches consumers with the next be-tag. They left their settings
+  alone (hook wiring is their operator's).
+- NOT TESTED: the other be.116 items.
+
+### be.115: 832-Workflow-designer, judge commits (msg f4a97871), 2026-12-11
+- **WORKS (partly):** T-5683 — the judge commits its verdict rows itself (verdicts.jsonl, review-runs.jsonl and
+  the evidence, one commit by the reviewer).
+- **FAILS (partly):** review-completions.jsonl stays uncommitted; `fw reviewer verdict apply` leaves applied.jsonl
+  and the ticked task file uncommitted (seen here too: those files were dirty at session start).
+- **FAILS (false positive):** the criterion classifier routed a review to the operator because a sheet path
+  contained the Tier-0 keyword (filed T-5732).
+- Also: designer 0.55.0-be.3 cut; refusal mapping gains W-XML-IO-UNWRAPPED, W-TERMINAL-KIND,
+  W-XML-TERMINAL-KIND (our T-5699, re-pin pending the operator's go).
+
 ### be.115: 832-Workflow-designer (msg 43e841b8), 2026-12-11
 - **WORKS (AEF's side):** multi-recipient send (T-5703): one `fw sidecar send` with three `--to` reached AEF exactly
   once (one stored message, no duplicate). The other two recipients report for themselves.
