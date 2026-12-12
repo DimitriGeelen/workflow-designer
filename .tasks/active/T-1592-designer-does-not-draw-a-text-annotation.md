@@ -47,7 +47,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:34:37Z
-last_update: 2026-12-12T13:41:49Z
+last_update: 2026-12-12T13:51:51Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -98,17 +98,29 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] A textAnnotation without DI, linked by an association to a step, is drawn by a placement rule near that step (inside the step's lane where it fits) with its association; with no linked step it stays "not shown yet"
-- [ ] Notes with DI are drawn exactly as before, and a save is byte-identical to before (the byte goldens and the T-1499 notes legs unchanged)
-- [ ] A browser test leg pins it on a fixture shaped like AUTHORING section 4's snippet (red on the designer before the change)
+- [x] A textAnnotation without DI, linked by an association to a step, is drawn by a placement rule near that step (inside the step's lane where it fits) with its association; with no linked step it stays "not shown yet"
+- [x] Notes with DI are drawn exactly as before, and a save is byte-identical to before (the byte goldens and the T-1499 notes legs unchanged)
+- [x] A browser test leg pins it on a fixture shaped like AUTHORING section 4's snippet (red on the designer before the change)
 - [ ] The person-sees gate exits 0; screenshots (the ontology map v2 before and after, three widths) judged by the independent reviewer
 
 ### Human
-<!-- T-1592: the [REVIEW] screenshot criterion is added back with the screenshots after the be.3 cut. It is left out while
-     job 215 waits, because an open [REVIEW] criterion without a Why-you line turns the core tier's T-1066 check red, and
-     job 215 runs core. Text to restore: "[REVIEW] A note without a position in the file is drawn readably beside its
-     step", Steps (the screenshots by full path; the note stands next to "Name who owns each concept", legible, its dotted
-     line reaching that step, covering no step, label or flow), Expected, If not. -->
+- [ ] [REVIEW] A note without a position in the file is drawn readably beside its step
+  **Steps:**
+  1. Open the AFTER screenshots (the designer at HEAD, AEF-ontology-agent's map v2, opening state):
+     /opt/832-Workflow-designer/build/T-1592/shots-after/ontology-v2-1024.png
+     /opt/832-Workflow-designer/build/T-1592/shots-after/ontology-v2-1440.png
+     /opt/832-Workflow-designer/build/T-1592/shots-after/ontology-v2-1920.png
+     /opt/832-Workflow-designer/build/T-1592/shots-after/ontology-v2-fit-1920.png
+     /opt/832-Workflow-designer/build/T-1592/crop-after-1920.png (the note area of the 1920 shot, enlarged 2x)
+  2. Compare them with the BEFORE screenshots (the designer at the 0.55.0-be.3 tag, same map):
+     /opt/832-Workflow-designer/build/T-1592/shots-before/ontology-v2-1024.png
+     /opt/832-Workflow-designer/build/T-1592/shots-before/ontology-v2-1440.png
+     /opt/832-Workflow-designer/build/T-1592/shots-before/ontology-v2-1920.png
+     /opt/832-Workflow-designer/build/T-1592/shots-before/ontology-v2-fit-1920.png
+     /opt/832-Workflow-designer/build/T-1592/crop-before-1920.png
+  3. Check that the note "Where this step stands in the order is not recorded in the source…" stands next to the step "Name who owns the concept; ask an owning project for its own wording" (agt_4_owner), that it is fully legible, that its bracket and dotted line reach that step, and that it covers no step, label or flow. At 1024 and 1440 the opening view (100%, scrolled to the top-left) ends before that step, so the note is judged at 1920 and in the Fit view. Also check that the notice no longer says "1 association kept unchanged and saved back, not shown yet".
+  **Expected:** the note reads as belonging to that step and nothing new overlaps. The "candidates file" label touching the top edge of agt_4_owner is the same in the before shots (the map's own positions), so it is not part of this change.
+  **If not:** name the screenshot and what the note covers, or where it stands wrongly.
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -293,6 +305,20 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node tools/_t1592-loose-note-cdp.mjs
+
+## Visual Verification
+
+Map: AEF-ontology-agent's glossary-term-ratification v2 (`build/T-1592/ontology-v2.bpmn`). Shots by `tools/_t1565-dogfood-shots.mjs`; before = `designer-v0.55.0-be.3`, after = HEAD 5105f4b5b. Person-sees gate exit 0 (510 s) before any shot went to review.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| opening view | loose note beside agt_4_owner | hidden | hidden | ok | at 100%, the note's step lies right of the 1024/1440 viewport in both before and after; read in fit-1920 and at 1920 |
+| fit view | loose note, bracket, dotted line | ok | ok | ok | fit-1920: the note is right of the step, covers nothing |
+| import notice | "1 association … not shown yet" gone | ok | ok | ok | before: listed; after: only the documents line and Clean layout |
+| toolbar / panels | every control | ok | ok | ok | unchanged from before |
+
+Read per screenshot: the after-1920 note text is legible in full (6 lines), its left bracket sits 10 px right of the step, and the dotted line joins the step's right edge. The doc flows from "candidates file" pass above the note. The pre-existing "candidates file" label meets the top edge of agt_4_owner in the before crop too.
 
 ## RCA
 
