@@ -1,0 +1,1 @@
+Superseded by job 222 (2026-12-12): 221 stopped rc=1 in the same second (claude-fw's message went to the screen, not the log); 222 hosts the session in tmux.
