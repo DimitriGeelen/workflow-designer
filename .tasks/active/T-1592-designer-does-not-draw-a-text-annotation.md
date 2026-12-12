@@ -47,7 +47,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T18:34:37Z
-last_update: 2026-12-12T13:53:02Z
+last_update: 2026-12-12T13:56:23Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -101,10 +101,10 @@ bvp_scores_proposed:
 - [x] A textAnnotation without DI, linked by an association to a step, is drawn by a placement rule near that step (inside the step's lane where it fits) with its association; with no linked step it stays "not shown yet"
 - [x] Notes with DI are drawn exactly as before, and a save is byte-identical to before (the byte goldens and the T-1499 notes legs unchanged)
 - [x] A browser test leg pins it on a fixture shaped like AUTHORING section 4's snippet (red on the designer before the change)
-- [ ] The person-sees gate exits 0; screenshots (the ontology map v2 before and after, three widths) judged by the independent reviewer
+- [x] The person-sees gate exits 0; screenshots (the ontology map v2 before and after, three widths) judged by the independent reviewer (gate exit 0, 510 s; V-20261212-a9d20406 green)
 
 ### Human
-- [ ] [REVIEW] A note without a position in the file is drawn readably beside its step
+- [x] [REVIEW] A note without a position in the file is drawn readably beside its step
   **Steps:**
   1. Open the AFTER screenshots (the designer at HEAD, AEF-ontology-agent's map v2, opening state):
      - `.context/working/judge-evidence/T-1592/after-ontology-v2-1024.png`
@@ -165,6 +165,7 @@ bvp_scores_proposed:
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261212-a9d20406 — reviewer-judge-t-1592-r3-afec0ae2a901:reviewer (rung rung-3-termlink-single-reviewer), digest a40113552c4a; dispatch judge-t-1592-r3-afec0ae2a901; evidence: .context/reviews/evidence/T-1592/AC1-judge-t-1592-r3-afec0ae2a901.md, .context/reviews/evidence/blobs/acd8e6e2c8bc3d665e9b9c7b416c5cff7cdfd271bfa81fc9273042da5231559a.webp, .context/reviews/evidence/blobs/a52c0f214a93d418d333f623f31ee55eef2587de723111591f358e691a039ce9.webp, .context/reviews/evidence/blobs/284482951fde211e12a30b83531ef455c02bd4fea6d0c6c2628ddc7efaa8a968.webp, .context/reviews/evidence/blobs/a3245dba4ed34c15c1b8f49afbebb16261b54fa406525836b4b5f34726494826.webp; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
