@@ -280,3 +280,4 @@ RA-332	T-1883	doctor	WARN	task-debt	rc-task-debt	Task debt: 171 active tasks wit
 RA-333	T-1884	doctor	WARN	framework-yaml-key-case	rc-single	.framework.yaml key 'inception_commit_limit' is ignored — the setting is 'INCEPTION_COMMIT_LIMIT' (keys are read case-sensitively)
 RA-334	T-1885	doctor	WARN	untracked-task-files	rc-worktree	Untracked task files: 5 under .tasks/{active,completed}/
 RA-335	T-1886	doctor	WARN	gauge-ready-gap	rc-single	Gauge-READY gaps not closed: 1 gap(s) ≥7 days READY
+RA-336	T-1888	bvp-scorer	refused	judged-rubric	rc-bvp-rubric	ERROR: rubric has no section for driver(s) [F4]
