@@ -1,0 +1,86 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1606: Our arcs record no objective: add supports: to each of the 6 arcs so task -> arc -> objective can be followed
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-12T14:05:37Z
+# ============================================================================
+
+task_id: T-1606
+task_name: "Our arcs record no objective: add supports: to each of the 6 arcs so task -> arc -> objective can be followed"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-11T20:16:00Z
+completed: 2026-12-12T14:05:19Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-11T21:16:30+01:00
+last_commit: 2026-12-12T15:05:17+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  filed (arcs record no objective). each arc names the objectives it supports (arc-001 O-6/O-2, arc-002 O-6/O-4, arc-005 O-3/O-2/O-4, arc-006 O-1/O-5; arc-003 and arc-004 none: hygiene and method); no framework code reads supports: yet
+
+# Key outcomes
+outcomes:
+  - 'Each of the 6 arc files has a `supports:` list whose ids all exist in objectives.yaml, or an empty list with a comment naming why (method or hygiene arc, not a product objective). The six lists: arc-001 [O-6, O-2], arc-002 [O-6, O-4], arc-005 [O-3, O-2, O-4], arc-006 [O-1, O-5], arc-003 [] (hygiene), arc-004 [] (the method, G0).'
+  - 'Every arc file still parses, and `fw audit` structure checks pass (arc references resolve). YAML parse PASS (16 files), anchor_task references PASS, `fw arc list` shows all 6. The one structure FAIL is the T-1592 verdict ledger row (a be.116 judge defect, unrelated).'
+  - 'Whether any framework code reads `supports:` is recorded (so nobody assumes a report uses it). It doesn''t: a grep of the vendored lib/, agents/, web/ and bin/ finds `supports:` only in the objectives seed texts. Each arc file''s comment says so.'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/arcs/arc-003.yaml'
+  - '.context/arcs/designer-authoring-surface.yaml'
+  - '.context/arcs/ewcr-governed-delivery.yaml'
+  - '.context/arcs/hypothesis-first-inceptions.yaml'
+  - '.context/arcs/process-instances.yaml'
+  - '.context/arcs/structured-io.yaml'
+  - '.tasks/active/T-1606-our-arcs-record-no-objective-add-support.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-11T21:16:30'
+    action: 'T-1606: filed (arcs record no objective)'
+  - time: '2026-12-12T15:05:17'
+    action: 'T-1606: each arc names the objectives it supports (arc-001 O-6/O-2, arc-002 O-6/O-4, arc-005 O-3/O-2/O-4, arc-006 O-1/O-5; arc-003 and arc-004 none: hygiene and method); no framework code reads supports: yet'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 1069 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1069
+  commits: 3
+  files_changed: 10
+  lines_added: 549
+  lines_removed: 18
+  footprint_refreshed_at: '2026-12-12T14:05:44Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1606-our-arcs-record-no-objective-add-support.md
+generated_by: context-agent-hybrid

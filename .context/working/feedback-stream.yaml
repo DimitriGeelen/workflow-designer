@@ -25759,3 +25759,21 @@ scan_id: R-c0ffb511
 task_id: T-1603
 payload:
   task_file: .tasks/active/T-1603-upgrade-aef-to-v1816-be115-b01821b01-wit.md
+---
+kind: scan_emitted
+timestamp: '2026-12-12T14:05:22Z'
+scan_id: R-7d60e7be
+task_id: T-1606
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-12T14:05:22Z'
+scan_id: R-7d60e7be
+task_id: T-1606
+payload:
+  task_file: .tasks/active/T-1606-our-arcs-record-no-objective-add-support.md
