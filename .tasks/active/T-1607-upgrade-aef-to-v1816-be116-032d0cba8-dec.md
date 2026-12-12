@@ -47,7 +47,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-11T21:16:39Z
-last_update: 2026-12-12T12:53:44Z
+last_update: 2026-12-12T13:25:53Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -100,11 +100,11 @@ bvp_scores_proposed:
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] The seats our panel uses today are recorded before the upgrade (the backend list as be.115 resolves it).
 - [x] `.context/estate/review-backends.yaml` declares every non-vendored backend we use, written with `fw review backend add --estate` where the verb exists, and committed.
-- [ ] A runme job (job 214's route: partial + sparse clone at the tag, sha checked) upgrades to be.116; the operator has run it to `done`.
-- [ ] 832's local fixes are re-applied (`_t1000` worklist, `_t517` divergence clean, `_t862` teeth), Watchtower restarted after the re-apply, and `fw doctor` has no new FAIL.
-- [ ] Core and browser tiers green (`tools/pool/round.sh`), then pushed.
+- [x] A runme job (job 214's route: partial + sparse clone at the tag, sha checked) upgrades to be.116; the operator has run it to `done`. (Job 220: done rc=0, 2026-12-12 12:51Z.)
+- [x] 832's local fixes are re-applied (`_t1000` worklist, `_t517` divergence clean, `_t862` teeth), Watchtower restarted after the re-apply, and `fw doctor` has no new FAIL. (af7cd47b0: 36 fixes; `_t517` 43/43; `_t862` 11/11; doctor 145 warnings, 0 failures; `_t1172` 6/6.)
+- [x] Core and browser tiers green (`tools/pool/round.sh`), then pushed. (Round at 0b17a04f5: browser 1737 s, core 766 s; pushed 2a3c12356.)
 - [ ] One real `fw reviewer judge` after the upgrade seats the estate backends (not refused).
-- [ ] AEF has a per-item report: estate backends, fw ux shots bands, fw evidence sweep, SCREENSHOT_FORMAT webp, arc-020 address migration, glossary renames — each WORKS / FAILS / NOT TESTED.
+- [x] AEF has a per-item report: estate backends, fw ux shots bands, fw evidence sweep, SCREENSHOT_FORMAT webp, arc-020 address migration, glossary renames — each WORKS / FAILS / NOT TESTED. (msg 14f0a333, 2026-12-12; the judge item is NOT TESTED there and is followed up under the next criterion.)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
