@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T11:59:52Z
-last_update: 2026-12-12T15:20:32Z
+last_update: 2026-12-13T14:24:31Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -398,3 +398,8 @@ bvp_scores_proposed:
 - The be.3 cut (job 219) carries the canvas-wait fix. In the round at a551cb68d, pool-w2 shard 4/4 still ran `_t396` red (quarantined), but differently. Branch A passed (TAGGED, no false warning). Branch B printed "CANNOT MEASURE: clone failed": the `git clone --no-tags` of the pool's repo now fails before any render gate. The probe had sent git's message to /dev/null.
 - Changed (4c0497096): both clones keep git's stderr and print it on failure, with REPO, shallow state, free space and `ulimit -f` for branch B. Locally 10/10 as expected. The next pool run names the cause.
 - The quarantine stays (fix-by 2026-12-17) until that cause is known and fixed.
+
+### 2026-12-13T11:05Z — cause named: pool-w2's scratch is full when branch B clones
+- Job 226's browser run (pool-w2, shard 4/4, 0346fb18285d) printed: "CANNOT MEASURE: --no-tags clone failed (rc=128); ... false shallow; df: 0 KiB free; ulimit -f: 262144".
+- So branch B's clone fails for lack of space. Branch A's clone and its release build (dist/, the kit) fill the worker's scratch first. That explains why only pool-w2 and only since its rebuild: smaller scratch. Earlier it reached the render gate and failed there, which fits a disk filling during the build.
+- Fix (next, after job 226 has pushed, so its tested tree does not change): run the idempotence check, which reuses the with-tag clone, straight after branch A, then delete the with-tag clone before branch B clones. Peak use becomes one clone, not two. Locally 10/10 must still hold, and the next pool run must be green; then the quarantine entry is removed in the same commit.
