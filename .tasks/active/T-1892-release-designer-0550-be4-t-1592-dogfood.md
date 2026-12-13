@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-13T01:05:05Z
-last_update: 2026-12-13T12:55:41Z
+last_update: 2026-12-13T14:43:30Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -70,8 +70,8 @@ date_finished: null
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] Release notes for 0.55.0-be.4 committed (its section, stored maps, Check)
-- [ ] The dogfood gate passes for 0.55.0-be.4 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.4`; T-1891), with the record committed under this task
-- [ ] The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub)
+- [x] The dogfood gate passes for 0.55.0-be.4 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.4`; T-1891), with the record committed under this task ("OK: dogfooded on our own maps with this designer, reviewed green"; also in jobs 226 and 227's preflight)
+- [x] The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub) (job 226 steps 1-5, stopped at core on T-1891's G-015 line, adopted; job 227 core, push, mirror: done rc=0 2026-12-13 ~13:55Z; tag at 0346fb182 on origin and GitHub)
 - [ ] AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what changes in stored maps), Greenfield and AEF-ontology-agent told; AEF's pin followed (`tools/_t1187-aef-pin-lag.sh`)
 
 ### Human
@@ -356,3 +356,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1892-release-designer-0550-be4-t-1592-dogfood.md
 - **Context:** Initial task creation
+
+### 2026-12-13T14:10Z — announced; AEF's pin followed
+- AEF told on consult-832 (msg c1a6056c): version, tag, sha256 2fa6d91e…, 1559144 bytes, what it brings, nothing changes in stored maps or Check. Asked whether be.4 changes their hold on re-pinning (T-5699). AEF-ontology-agent told (b7cc80cb). Greenfield told on 832-greenfield-2026-11 (07744677, on their hub, not yet read).
+- `tools/_t1187-aef-pin-lag.sh`: "BEHIND: AEF serves designer 0.55.0-be.2; 832 has released 2 since: 0.55.0-be.3 0.55.0-be.4". AC4 stays open until AEF serves be.4 or names its task, the same as T-1605 for be.3.
