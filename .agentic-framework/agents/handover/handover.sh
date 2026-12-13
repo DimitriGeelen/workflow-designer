@@ -1938,42 +1938,10 @@ if [ -f "$FRAMEWORK_ROOT/lib/arc_close_recommendation.py" ] && [ "${FW_HANDOVER_
     fi
 fi
 
-cat >> "$HANDOVER_FILE" << EOF
-## Decisions Made This Session
-
-[TODO] — record decisions, or write "None" if there were none
-
-## Things Tried That Failed
-
-[TODO] — record failed approaches, or write "None"
-
-## Open Questions / Blockers
-
-[TODO] — record open questions and blockers, or write "None"
-
-## Token Usage
-
-$(if [ -n "$TOKEN_TOTAL" ]; then
-    echo "- **Total:** $TOKEN_TOTAL tokens"
-    echo "- **Turns:** ${TOKEN_TURNS:-?}"
-    [ -n "$TOKEN_CACHE_HIT" ] && echo "- **Cache read:** $TOKEN_CACHE_HIT"
-    echo ""
-    echo "Run \`fw costs current\` for detailed breakdown."
-else
-    echo "No token data available (requires JSONL transcript)."
-fi)
-
-## Gotchas / Warnings for Next Session
-
-Not recorded — the gaps register above is a starting point, not an answer.
-
-## Suggested First Action
-
-${VECIDX_LINE}
-
-${MERGEBACK_NUDGE}
-
-$(_sfa_compose "$(if [ -n "$ANCHOR_FIRST" ]; then printf '%s\n' "$ANCHOR_FIRST"; else python3 -c "
+# T-1894: the generated one-liner is computed here, in exactly the shape AEF writes it (their T-3210/T-3211 tests
+# cut this block out of handover.sh by its first and last line), and T-862's _sfa_compose wraps it in the document.
+SFA_GENERATED=\
+$(if [ -n "$ANCHOR_FIRST" ]; then printf '%s\n' "$ANCHOR_FIRST"; else python3 -c "
 import glob, re, os
 import yaml
 tasks_dir = '$TASKS_DIR/active'
@@ -2073,7 +2041,44 @@ if _why:
           ' filled. Confirm against the task before acting on it._')
 else:
     print('See active tasks')
-" 2>/dev/null || echo "See active tasks"; fi)")
+" 2>/dev/null || echo "See active tasks"; fi)
+
+cat >> "$HANDOVER_FILE" << EOF
+## Decisions Made This Session
+
+[TODO] — record decisions, or write "None" if there were none
+
+## Things Tried That Failed
+
+[TODO] — record failed approaches, or write "None"
+
+## Open Questions / Blockers
+
+[TODO] — record open questions and blockers, or write "None"
+
+## Token Usage
+
+$(if [ -n "$TOKEN_TOTAL" ]; then
+    echo "- **Total:** $TOKEN_TOTAL tokens"
+    echo "- **Turns:** ${TOKEN_TURNS:-?}"
+    [ -n "$TOKEN_CACHE_HIT" ] && echo "- **Cache read:** $TOKEN_CACHE_HIT"
+    echo ""
+    echo "Run \`fw costs current\` for detailed breakdown."
+else
+    echo "No token data available (requires JSONL transcript)."
+fi)
+
+## Gotchas / Warnings for Next Session
+
+Not recorded — the gaps register above is a starting point, not an answer.
+
+## Suggested First Action
+
+${VECIDX_LINE}
+
+${MERGEBACK_NUDGE}
+
+$(_sfa_compose "$SFA_GENERATED")
 
 ## Files Changed This Session
 

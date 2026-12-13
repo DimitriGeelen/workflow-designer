@@ -539,6 +539,10 @@ entries:
     task: T-862
     upstream: fix
     reason: >
+      T-1894 (2026-12-13, be.120): the generated one-liner is now computed BEFORE the document into
+      SFA_GENERATED, in exactly AEF's shape, and _sfa_compose wraps the variable; before, our wrapper
+      sat around AEF's block inside the here-document and AEF's t3210/t3211 tests (which cut that block
+      out by its first and last line) failed 15/18 on our copy. Now 18/18, and our teeth still 11/11.
       T-1005 re-apply on 1.7.740, two local changes remain. T-862: the Suggested First Action is
       the one authored section, and it is carried forward when the focus is unchanged (labelled,
       with age), never under a different task (teeth 11/11; --mutation and --mutation-overfire
