@@ -1,13 +1,25 @@
 ---
 id: T-932
-name: "Ownership follows the need for human judgement, not the filing: owner stays human only while an open criterion has an INTRINSIC operator-only reason"
+name: "Ownership follows the need for human judgement, not the filing: owner stays
+  human only while an open criterion has an INTRINSIC operator-only reason"
 description: >
-  Operator ruling 2026-09-29, extending T-931. T-931 reverted owner: agenthuman when no Human criterion was open. That is too narrow. Ownership must also revert when every open Human criterion could be settled by an external reviewer at acceptable risk - PD-302's delegation applied to the ownership field, not just to criteria. A criterion is only the operator's for an INTRINSIC reason (taste, inception-decision, sovereignty-field, tier0-or-bypass, release-surface, render-surface, act-in-the-world). 'Filed under ### Human' is a filing fact, not a judgement requirement, and neither is 'unclassified' - the delegation surface reports 37 unclassified open Human criteria against only 8 taste, so the largest operator-only bucket is the one the predicate could not bucket. Absence of classification defaulting to the operator is the same defect as absence of an open criterion defaulting to the operator, one level down.
+  Operator ruling 2026-09-29, extending T-931. T-931 reverted owner: agenthuman when
+  no Human criterion was open. That is too narrow. Ownership must also revert when
+  every open Human criterion could be settled by an external reviewer at acceptable
+  risk - PD-302's delegation applied to the ownership field, not just to criteria.
+  A criterion is only the operator's for an INTRINSIC reason (taste, inception-decision,
+  sovereignty-field, tier0-or-bypass, release-surface, render-surface, act-in-the-world).
+  'Filed under ### Human' is a filing fact, not a judgement requirement, and neither
+  is 'unclassified' - the delegation surface reports 37 unclassified open Human criteria
+  against only 8 taste, so the largest operator-only bucket is the one the predicate
+  could not bucket. Absence of classification defaulting to the operator is the same
+  defect as absence of an open criterion defaulting to the operator, one level down.
 
 status: captured
 workflow_type: build
-owner:
-horizon: later
+current_node: frw_1_start
+owner: agent
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -22,8 +34,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-09-29T17:51:40Z
-last_update: 2026-09-29T18:54:29Z
-date_finished: null
+last_update: 2026-12-13T01:09:09Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -34,6 +46,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-13T01:08:25Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 2
+      D2: 0
+      D3: 3
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=2 (body:learning-ref,body:concern-ref); D2=0 (no-signal); D3=3
+      (body:component-discoverability); D4=0 (no-signal); F-RECALL=0 (no-signal);
+      F2=0 (no-signal); F4=0 (basis: task body — no hypothesis, so this score has
+      no claim to be wrong about,L0: no signal); F3=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F1=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-932: Ownership follows the need for human judgement, not the filing: owner stays human only while an open criterion has an INTRINSIC operator-only reason
@@ -41,6 +73,13 @@ date_finished: null
 ## Context
 
 <!-- One sentence for small tasks. Link to design docs for substantial ones. -->
+**Background / trigger:** Operator ruling 2026-09-29, extending T-931 (restated from this task's description, 2026-12-13, so the T-4907 context gate can read it; nothing changed in meaning).
+
+**Problem / hypothesis:** T-931 reverts `owner: human` to agent only when no Human criterion is open. That is too narrow. A criterion is the operator's only for an intrinsic reason; being filed under `### Human`, or being unclassified, is a filing fact, not a reason.
+
+**Goal:** Ownership follows the need for human judgement: `owner: human` stays only while an open criterion has an intrinsic operator-only reason.
+
+**Expected outcome:** Tasks whose open Human criteria could all be settled by an external reviewer return to agent ownership, per the predicate in the criteria below.
 
 ## Acceptance Criteria
 
@@ -451,3 +490,13 @@ that, and I am not going to assume it in the direction that makes my numbers loo
 - **Change:** horizon: now → later
 - **Change:** status: started-work → captured (auto-sync)
 - **Reason:** Premise refuted by measurement before implementation: [REVIEW] is the correct prefix for 79 of 81 open Human criteria, and the widening this task proposed would convert exactly one (T-596). The finding is the deliverable; the mechanism is not worth building. Parked rather than closed because the ACs describe a defect that does not exist — rewriting them to fit the data would be re-scoping, not completion.
+
+### 2026-12-13T01:08:23Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: later → now (auto-sync)
+
+### 2026-12-13T01:09:09Z — status-update [task-update-agent]
+- **Change:** owner:  → agent
+
+### 2026-12-13T01:09:09Z — status-update [task-update-agent]
+- **Change:** status: started-work → captured
