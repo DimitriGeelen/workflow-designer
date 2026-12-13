@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T11:59:52Z
-last_update: 2026-12-13T14:24:31Z
+last_update: 2026-12-13T15:05:05Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -98,7 +98,7 @@ bvp_scores_proposed:
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
 - [x] `tests/test_designer_render.py` waits `CDP_READY_MS` (default 10 000 ms) for the canvas; the test passes here alone (2026-12-10: PASS alone and with CDP_READY_MS=90000; `_t396-release-tag-state.sh` rc=0)
-- [ ] `_t396-release-tag-state.sh` passes here; core and browser tiers green before push (the release job's own steps)
+- [x] `_t396-release-tag-state.sh` passes here; core and browser tiers green before push (the release job's own steps) (10/10 here; round at 21afac9e2 green on both tiers with the quarantine lifted, `_t396` passed on pool-w2 shard 4/4, 0 quarantined; pushed 05e8cbdb1)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -285,6 +285,8 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+bash tools/_t396-release-tag-state.sh > /tmp/.t1583.out 2>&1 && grep -q "0 disagreeing" /tmp/.t1583.out
+python3 -c "import yaml; assert yaml.safe_load(open('tests/quarantine.yaml'))['quarantine'] == []"
 
 ## RCA
 
