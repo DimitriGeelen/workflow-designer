@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-13T14:45:03Z
-last_update: 2026-12-13T16:59:08Z
+last_update: 2026-12-13T17:46:43Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -72,7 +72,7 @@ date_finished: null
 - [x] A runme job (job 225's route, estate seats checked) upgrades be.119 -> be.120, and the operator runs it to `done`; local fixes re-applied (`_t517` OK, `_t862` 11/11, Watchtower restarted after, `_t1172` 6/6), `fw doctor` no new FAIL (job 228 done rc=0 16:12Z; doctor 0 failures before and after)
 - [x] AEF's `tests/` at the be.120 tag fetched outside the vendored copy (build/, gitignored), and `agents/audit/unit-suite.sh` run against our `.agentic-framework/` with FW_UNIT_SUITE_DIR; the result kept in docs/reports/T-1893-aef-unit-suite-on-832.md (fast tier, ours and pristine in identical scratch trees)
 - [x] Every failure in that first run sorted as: ours (a local change breaks it), not-applicable-in-a-consumer, or AEF defect, each with its evidence; ours filed as tasks (sorted by a pristine control run instead of one by one: 228 fail in both = environment / not this question; 42 fail only on ours = our changes, in 7 local changes, filed as T-1894..T-1900; 0 only on pristine)
-- [ ] Core and browser tiers green, pushed; AEF told per item for be.120 and sent the proposal (a standard "run the tag's own tests against the installed copy" upgrade step)
+- [x] Core and browser tiers green, pushed; AEF told per item for be.120 and sent the proposal (a standard "run the tag's own tests against the installed copy" upgrade step) (round at 011d492de green, both tiers; pushed 4d15dea54..011d492de; AEF msg with per-item results and the `fw upgrade --verify` proposal sent 2026-12-13)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -259,6 +259,9 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+test -f .context/runme/228-upgrade-aef-be120/done
+grep -q "^version_sha: 55dae58c7be489e02c14449f8a072357cecc4116" .framework.yaml
+test -f docs/reports/T-1893-aef-unit-suite-on-832.md
 
 ## RCA
 
