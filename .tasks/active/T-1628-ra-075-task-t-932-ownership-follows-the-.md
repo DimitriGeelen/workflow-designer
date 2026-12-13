@@ -1,16 +1,22 @@
 ---
 id: T-1628
-name: "RA-075: Task T-932-ownership-follows-the-need-for-human-jud.md missing field: owner"
+name: "RA-075: Task T-932-ownership-follows-the-need-for-human-jud.md missing field:
+  owner"
 description: >
   Finding RA-075 (cycle-1), source audit via fw audit, severity WARN as reported.
-  Verbatim output: Task T-932-ownership-follows-the-need-for-human-jud.md missing field: owner
+  Verbatim output: Task T-932-ownership-follows-the-need-for-human-jud.md missing
+  field: owner
   Tool mitigation (verbatim): Fix missing field: owner in T-932-ownership-follows-the-need-for-human-jud.md
   Defect (invariant not held): Every task file has an owner field; T-932 lacks one.
-  Acceptance (falsifiable): (1) on the next cycle's re-run of audit, the line above (for this artifact) is gone or reports PASS; (2) the field is set through fw task update.
-  Root cause: siblings share tag rc-single (arc-003 cycle findings); fixing the shared cause may close them together, each still verified by its own re-run.
+  Acceptance (falsifiable): (1) on the next cycle's re-run of audit, the line above
+  (for this artifact) is gone or reports PASS; (2) the field is set through fw task
+  update.
+  Root cause: siblings share tag rc-single (arc-003 cycle findings); fixing the shared
+  cause may close them together, each still verified by its own re-run.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [arc:arc-003, remediation, cycle-1, rc-single]
@@ -44,8 +50,8 @@ arc_id: arc-003
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T18:48:39Z
-last_update: 2026-12-12T18:48:39Z
-date_finished: null
+last_update: 2026-12-13T00:58:51Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -56,6 +62,37 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-12T18:50:24Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
+cost_estimate_proposed:
+  - ts: '2026-12-12T18:53:10Z'
+    estimator: bvp-estimator-v1-heuristic
+    cost_estimate:
+      blast_radius:
+      tier: 2
+      effort: 8
+    rationale: blast_radius=? 
+      (no-components-no-fabric-paths-UNMEASURED-not-zero); tier=2 
+      (workflow:build); effort=8 (lines=303,acs=4)
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1628: RA-075: Task T-932-ownership-follows-the-need-for-human-jud.md missing field: owner
@@ -63,20 +100,20 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** arc-003 cycle 1, finding RA-075 (fw audit, WARN): "Task T-932-ownership-follows-the-need-for-human-jud.md missing field: owner".
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** every task file has an owner. T-932's `owner:` is empty, so routing and audits cannot say who it waits on.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** T-932 carries the owner its own rule gives it (no open `### Human` criterion, so `agent`), set through the framework verb.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** the next cycle's audit no longer lists T-932 as missing an owner.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] T-932's owner is set through `fw task update` (not a hand edit)
+- [ ] The next cycle's `fw audit` reports no "missing field: owner" for T-932
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -360,3 +397,12 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1628-ra-075-task-t-932-ownership-follows-the-.md
 - **Context:** Initial task creation
+
+### 2026-12-13T00:58:07Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+
+### 2026-12-13T01:05Z — the verb refuses; recorded, not routed around
+- T-932's `owner:` is empty. It has no open `### Human` criterion, so by its own rule the owner is `agent`.
+- `fw task update T-932 --owner agent` was refused by P-002: "Task T-932 has status 'captured' (work not started)". The gate's remedy is `fw work-on T-932`, which would move T-932 to started-work, a state change it does not need. An Edit of the field would go round the verb, which the remediation mandate forbids.
+- Question for the operator: start T-932 so its owner can be set, set the owner yourself, or let the verb set an owner on a captured task (a framework question). Until then this finding stays open.
+- Sibling, same class, from the ontology run: 11 CLOSED tasks carry `owner: claude` (T-697..T-707, T-726, T-727, T-730: the first arc-003 run's tasks) and closed T-931 has an empty owner. Closed records change only with the operator (FW_ALLOW_CLOSED_RECORD_EDIT), so they are not touched here.
