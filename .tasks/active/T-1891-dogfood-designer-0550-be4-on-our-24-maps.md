@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-13T01:01:01Z
-last_update: 2026-12-13T01:04:34Z
+last_update: 2026-12-13T01:14:50Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -72,10 +72,10 @@ date_finished: null
 - [x] `tools/_t1556-corpus-positions.py --check` reports every one of the 24 maps "already at Clean's positions" under the candidate designer (24/24, rc 0)
 - [x] 96 shots of the candidate in docs/reports/dogfood/0.55.0-be.4/ (24 maps x 1024/1440/1920/Fit), compared pixel by pixel with be.3's; any difference beyond the version badge is named (all 96 differ in the version badge, box x311-318 y9-27; 4 Fit shots, git-commit-flow, inception-lifecycle, review-emission and session-handover, also differ by 85 toolbar-edge pixels in rows 9-13, the class be.3 recorded; no map pixel differs)
 - [x] Contact sheets built by tools/_t1604-dogfood-sheets.py and copied to .context/working/judge-evidence/T-1891/ for the reviewer (15 sheets; the agent read fit-06 and open1024-1 by eye)
-- [ ] The [REVIEW] criterion below is judged green by the independent reviewer, and the verdict applied
+- [x] The [REVIEW] criterion below is judged green by the independent reviewer, and the verdict applied (V-20261213-030f9be3, rung 3, claude-code seat; committed by the worker, 86ec1377e)
 
 ### Human
-- [ ] [REVIEW] All 24 of our maps read well in the 0.55.0-be.4 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+- [x] [REVIEW] All 24 of our maps read well in the 0.55.0-be.4 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
   **Steps:**
   1. Open each of these 15 sheets (each shows maps inside a 40 px grey margin; the margin is the sheet, not the map):
      - `.context/working/judge-evidence/T-1891/fit-01-arc-lifecycle+assumption-validation.png`
@@ -142,6 +142,7 @@ date_finished: null
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261213-030f9be3 — reviewer-judge-t-1891-r3-8f769486f19c:reviewer (rung rung-3-termlink-single-reviewer), digest 22ad60578d62; dispatch judge-t-1891-r3-8f769486f19c; evidence: .context/reviews/evidence/T-1891/AC1-judge-t-1891-r3-8f769486f19c.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
