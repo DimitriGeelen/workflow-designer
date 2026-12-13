@@ -1,15 +1,23 @@
 ---
 id: T-1884
-name: "RA-333: .framework.yaml key 'inception_commit_limit' is ignored — the setting is 'INCEPTION_COMMIT_LIMIT"
+name: "RA-333: .framework.yaml key 'inception_commit_limit' is ignored — the setting
+  is 'INCEPTION_COMMIT_LIMIT"
 description: >
-  Finding RA-333 (cycle-1), source doctor via fw doctor (this build has no housekeeping verb; doctor is the health sweep), severity WARN as reported.
-  Verbatim output: .framework.yaml key 'inception_commit_limit' is ignored — the setting is 'INCEPTION_COMMIT_LIMIT' (keys are read case-sensitively)
-  Defect (invariant not held): .framework.yaml holds only keys the framework reads; inception_commit_limit (lowercase) is ignored beside INCEPTION_COMMIT_LIMIT.
-  Acceptance (falsifiable): (1) on the next cycle's re-run of doctor, the line above (for this artifact) is gone or reports PASS; (2) the lowercase duplicate is removed with fw config, so the setting has one spelling.
-  Root cause: siblings share tag rc-single (arc-003 cycle findings); fixing the shared cause may close them together, each still verified by its own re-run.
+  Finding RA-333 (cycle-1), source doctor via fw doctor (this build has no housekeeping
+  verb; doctor is the health sweep), severity WARN as reported.
+  Verbatim output: .framework.yaml key 'inception_commit_limit' is ignored — the setting
+  is 'INCEPTION_COMMIT_LIMIT' (keys are read case-sensitively)
+  Defect (invariant not held): .framework.yaml holds only keys the framework reads;
+  inception_commit_limit (lowercase) is ignored beside INCEPTION_COMMIT_LIMIT.
+  Acceptance (falsifiable): (1) on the next cycle's re-run of doctor, the line above
+  (for this artifact) is gone or reports PASS; (2) the lowercase duplicate is removed
+  with fw config, so the setting has one spelling.
+  Root cause: siblings share tag rc-single (arc-003 cycle findings); fixing the shared
+  cause may close them together, each still verified by its own re-run.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [arc:arc-003, remediation, cycle-1, rc-single]
@@ -43,8 +51,8 @@ arc_id: arc-003
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T18:49:01Z
-last_update: 2026-12-12T18:49:01Z
-date_finished: null
+last_update: 2026-12-13T00:59:31Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -55,6 +63,37 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-12T18:52:30Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
+cost_estimate_proposed:
+  - ts: '2026-12-12T18:58:25Z'
+    estimator: bvp-estimator-v1-heuristic
+    cost_estimate:
+      blast_radius:
+      tier: 2
+      effort: 8
+    rationale: blast_radius=? 
+      (no-components-no-fabric-paths-UNMEASURED-not-zero); tier=2 
+      (workflow:build); effort=8 (lines=303,acs=4)
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1884: RA-333: .framework.yaml key 'inception_commit_limit' is ignored — the setting is 'INCEPTION_COMMIT_LIMIT
@@ -62,20 +101,20 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** arc-003 cycle 1, finding RA-333 (fw doctor, WARN): ".framework.yaml key 'inception_commit_limit' is ignored — the setting is 'INCEPTION_COMMIT_LIMIT' (keys are read case-sensitively)".
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** `.framework.yaml` holds the setting twice. `inception_commit_limit: 15` (line 7) is the old lowercase form written at init, last touched by T-276's re-vendor. `INCEPTION_COMMIT_LIMIT: 15` is on line 10. The values agree, so behaviour is unaffected, but doctor warns on the dead key every run. **Blocked on a verb:** `fw config` has set/get/list/overrides and no verb that removes a key (checked 2026-12-13, be.119). The remediation mandate allows state changes only through fw verbs, so the hand edit is the operator's to allow, or AEF adds `fw config unset`.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** One spelling of the setting, removed through a framework verb or with the operator's leave.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** doctor stops warning; INCEPTION_COMMIT_LIMIT stays 15.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] The lowercase `inception_commit_limit` key is gone from .framework.yaml and `fw config get INCEPTION_COMMIT_LIMIT` still prints 15
+- [ ] The next cycle's `fw doctor` has no "key 'inception_commit_limit' is ignored" line
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -359,3 +398,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1884-ra-333-frameworkyaml-key-inceptioncommit.md
 - **Context:** Initial task creation
+
+### 2026-12-13T00:59:04Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
