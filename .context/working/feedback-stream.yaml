@@ -25903,3 +25903,39 @@ scan_id: R-2604ecd8
 task_id: T-1891
 payload:
   task_file: .tasks/active/T-1891-dogfood-designer-0550-be4-on-our-24-maps.md
+---
+kind: scan_emitted
+timestamp: '2026-12-13T07:07:01Z'
+scan_id: R-ede7329e
+task_id: T-593
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-13T07:07:01Z'
+scan_id: R-ede7329e
+task_id: T-593
+payload:
+  task_file: .tasks/active/T-593-ewcr-handoff-envelope-records-an-operato.md
+---
+kind: scan_emitted
+timestamp: '2026-12-13T15:05:51Z'
+scan_id: R-49d4e002
+task_id: T-1583
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-13T15:05:51Z'
+scan_id: R-49d4e002
+task_id: T-1583
+payload:
+  task_file: .tasks/active/T-1583-render-gate-test-waits-a-fixed-10-s-for-.md

@@ -1,0 +1,103 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1583: Render gate test waits a fixed 10 s for the canvas instead of CDP_READY_MS; release job 208's pool browser step lost to it
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-13T15:06:03Z
+# ============================================================================
+
+task_id: T-1583
+task_name: "Render gate test waits a fixed 10 s for the canvas instead of CDP_READY_MS; release job 208's pool browser step lost to it"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-10T11:59:52Z
+completed: 2026-12-13T15:05:07Z
+duration_days: 3
+updates_count: 6
+first_commit: 2026-12-10T13:02:08+01:00
+last_commit: 2026-12-13T16:05:05+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  the release render gate waits CDP_READY_MS for the canvas, not a fixed 10 s — job 208's pool browser step lost one leg to it (_t396 branch B, same artifact green in branch A minutes earlier). the T-396 probe prints the render gate's own findings when branch B's release run stops there (job 208 failed twice on the pool with only 're-run with RELEASE_SKIP_RENDER_CHECK=1'; the 10 s wait fix did not change it, so that hypothesis is disproved). quarantine _t396-release-tag-state until 2026-12-17 (operator's option 1): red only on pool-w2 since the .107 reboot, branch B's render gate, not reproducible here (10/10 from the repo and a fresh clone with pool env); the probe now prints the gate's findings so the next pool run names the cause. cause named — the pool's branch-B render gate timed out on the release commit's own 10 s wait (_t396 runs bef40310a's test, so the fix cannot reach it until the next cut); first hypothesis was right; quarantine holds until then. the new diagnostic in _t396 greps the capture (here-string) instead of piping into grep -q under pipefail — the T-1331 census ratchet went 282 -> 283 and turned core red in job 208. _t396 prints git's own error when a clone fails (pool-w2 at a551cb68d: branch B's --no-tags clone failed, message discarded); locally 10/10. note the moved cause (branch B's --no-tags clone fails on pool-w2) and the diagnostics added. _t396 frees branch A's clone before branch B clones (pool-w2's scratch was full: 0 KiB, --no-tags clone rc 128); the idempotence check, the clone's last reader, runs first; quarantine lifted in the same commit; 10/10 locally. proven on pool-w2 (round 21afac9e2 green, _t396 passed, quarantine empty)
+
+# Key outcomes
+outcomes:
+  - '`tests/test_designer_render.py` waits `CDP_READY_MS` (default 10 000 ms) for the canvas; the test passes here alone (2026-12-10: PASS alone and with CDP_READY_MS=90000; `_t396-release-tag-state.sh` rc=0)'
+  - '`_t396-release-tag-state.sh` passes here; core and browser tiers green before push (the release job''s own steps) (10/10 here; round at 21afac9e2 green on both tiers with the quarantine lifted, `_t396` passed on pool-w2 shard 4/4, 0 quarantined; pushed 05e8cbdb1)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: '_t396 prints git''s own error when a clone fails (pool-w2 at a551cb68d: branch B''s --no-tags clone failed, message discarded); locally 10/10'
+    source: git-mined
+  - description: 'cause named — the pool''s branch-B render gate timed out on the release commit''s own 10 s wait (_t396 runs bef40310a''s test, so the fix cannot reach it until the next cut); first hypothesis was right; quarantine holds until then'
+    source: git-mined
+  - description: 'the T-396 probe prints the render gate''s own findings when branch B''s release run stops there (job 208 failed twice on the pool with only ''re-run with RELEASE_SKIP_RENDER_CHECK=1''; the 10 s wait fix did not change it, so that hypothesis is disproved)'
+    source: git-mined
+  - description: 'the release render gate waits CDP_READY_MS for the canvas, not a fixed 10 s — job 208''s pool browser step lost one leg to it (_t396 branch B, same artifact green in branch A minutes earlier)'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1583-render-gate-test-waits-a-fixed-10-s-for-.md'
+  - 'tests/quarantine.yaml'
+  - 'tests/test_designer_render.py'
+  - 'tools/_t396-release-tag-state.sh'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-10T13:02:08'
+    action: 'T-1583: the release render gate waits CDP_READY_MS for the canvas, not a fixed 10 s — job 208''s pool browser step lost one leg to it (_t396 branch B, same artifact green in branch A minutes earlier)'
+  - time: '2026-12-10T13:42:07'
+    action: 'T-1583: the T-396 probe prints the render gate''s own findings when branch B''s release run stops there (job 208 failed twice on the pool with only ''re-run with RELEASE_SKIP_RENDER_CHECK=1''; the 10 s wait fix did not change it, so that hypothesis is disproved)'
+  - time: '2026-12-10T16:40:03'
+    action: 'T-1583: quarantine _t396-release-tag-state until 2026-12-17 (operator''s option 1): red only on pool-w2 since the .107 reboot, branch B''s render gate, not reproducible here (10/10 from the repo and a fresh clone with pool env); the probe now prints the gate''s findings so the next pool run names the cause'
+  - time: '2026-12-10T17:10:29'
+    action: 'T-1583: cause named — the pool''s branch-B render gate timed out on the release commit''s own 10 s wait (_t396 runs bef40310a''s test, so the fix cannot reach it until the next cut); first hypothesis was right; quarantine holds until then'
+  - time: '2026-12-10T17:40:02'
+    action: 'T-1583: the new diagnostic in _t396 greps the capture (here-string) instead of piping into grep -q under pipefail — the T-1331 census ratchet went 282 -> 283 and turned core red in job 208'
+  - time: '2026-12-12T16:20:16'
+    action: 'T-1583: _t396 prints git''s own error when a clone fails (pool-w2 at a551cb68d: branch B''s --no-tags clone failed, message discarded); locally 10/10'
+  - time: '2026-12-12T16:20:32'
+    action: 'T-1583: note the moved cause (branch B''s --no-tags clone fails on pool-w2) and the diagnostics added'
+  - time: '2026-12-13T15:24:32'
+    action: 'T-1583: _t396 frees branch A''s clone before branch B clones (pool-w2''s scratch was full: 0 KiB, --no-tags clone rc 128); the idempotence check, the clone''s last reader, runs first; quarantine lifted in the same commit; 10/10 locally'
+  - time: '2026-12-13T16:05:05'
+    action: 'T-1583: proven on pool-w2 (round 21afac9e2 green, _t396 passed, quarantine empty)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 9 commit(s), 4505 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 4505
+  commits: 10
+  files_changed: 7
+  lines_added: 635
+  lines_removed: 52
+  footprint_refreshed_at: '2026-12-13T15:06:12Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1583-render-gate-test-waits-a-fixed-10-s-for-.md
+generated_by: context-agent-hybrid

@@ -11,13 +11,13 @@ description: >
   class). Fix: read CDP_READY_MS (default 10 s alone); extend the T-1211 guard to
   Python harnesses' fixed Playwright waits if cheap.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [tests/test_designer_render.py, tools/_t396-release-tag-state.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -46,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-10T11:59:52Z
-last_update: 2026-12-13T15:05:05Z
-date_finished:
+last_update: 2026-12-13T15:05:07Z
+date_finished: 2026-12-13T15:05:07Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -405,3 +405,21 @@ python3 -c "import yaml; assert yaml.safe_load(open('tests/quarantine.yaml'))['q
 - Job 226's browser run (pool-w2, shard 4/4, 0346fb18285d) printed: "CANNOT MEASURE: --no-tags clone failed (rc=128); ... false shallow; df: 0 KiB free; ulimit -f: 262144".
 - So branch B's clone fails for lack of space. Branch A's clone and its release build (dist/, the kit) fill the worker's scratch first. That explains why only pool-w2 and only since its rebuild: smaller scratch. Earlier it reached the render gate and failed there, which fits a disk filling during the build.
 - Fix (next, after job 226 has pushed, so its tested tree does not change): run the idempotence check, which reuses the with-tag clone, straight after branch A, then delete the with-tag clone before branch B clones. Peak use becomes one clone, not two. Locally 10/10 must still hold, and the next pool run must be green; then the quarantine entry is removed in the same commit.
+
+### 2026-12-13T15:05:07Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-49d4e002
+- **Timestamp:** 2026-12-13T15:05:51Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — `tests/test_designer_render.py` waits `CDP_READY_MS` (default 10 000 ms) for the canvas; the test passes here alone (2026-12-10: PASS alone and with CDP_READY_MS=90000; `_t396-release-tag-state.sh` rc
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tests/test_designer_render.py in: `tests/test_designer_render.py` waits `CDP_READY_MS` (default 10 000 ms) for the canvas; the test passes here alone (2026-12-10: PASS alone and with C`
