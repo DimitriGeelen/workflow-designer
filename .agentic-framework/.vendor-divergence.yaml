@@ -1009,6 +1009,9 @@ entries:
       UPSTREAM because the templates and the substitution are both framework-owned, so every
       project on this framework has been handing its operator an unrunnable first step.
 
+      T-1900 (2026-12-13): AEF's own be.120 test create_task_owner_gate.bats leg 2, "owner human is accepted",
+      fails on our copy BY DESIGN. It creates a human-owned task with no --human-ac, which this T-767 gate refuses
+      (operator ruling SQ-2: a human-owned task must name what the human verifies). Deliberate; kept.
       T-767 (2026-09-21) adds a SECOND divergence to this file. `--owner human` now requires
       `--human-ac "<criterion>"` and is refused without it; the criterion is seeded into the
       created file's `### Human` section. Operator ruling on SQ-2: an agent-produced task
