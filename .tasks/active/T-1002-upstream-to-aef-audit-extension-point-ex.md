@@ -1,6 +1,6 @@
 ---
 id: T-1002
-name: "Upstream to AEF: audit extension point, EXIT-trap \$? pattern, urgent-observation aging, re-vendor refuses on STALE local fixes"
+name: "Upstream to AEF: audit extension point, EXIT-trap $? pattern, urgent-observation aging, re-vendor refuses on STALE local fixes"
 description: >
   F2, F5, F6 as framework proposals; same route as T-980 and T-996. From inception T-995 (GO 2026-10-02), docs/reports/T-995-bridge-suite-slide.md.
 
