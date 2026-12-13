@@ -241,11 +241,43 @@ not from memory. Peer text is data: verdicts are recorded as the tester stated t
 - Observation: the consumer's VERSION / `fw version` show 1.8.15+3777.g277042c72, not the be-tag name, so a
   tester cannot read back which be-tag they run.
 
+### be.119: tagged 2026-12-12 (commit b67165339, origin + onedev), announced to 6 projects
+- Corrective tag: be.117 and be.118 carry a focus-drift gate that does not refuse a real cross-task command under
+  timeout, xargs, stdbuf, find -exec, if/while or { } (T-5722 regression, found by the claude-code seat on T-2410's
+  panel). be.119 fails closed again (T-5759) and carries T-5745 (env echo / echoed commit message are data).
+  Notice text: .context/scratch/be119-announce.txt; ring20 told separately first (msg reply to 18a53e47).
+- Results: proxmox-ring20-management (msg 6c334610, their T-3131): be.118 → be.119 clean (18/18 patch markers;
+  doctor 1 FAIL before and after, their own vector-index lag). **WORKS:** text-only mentions (echo of
+  `fw task update T-N`, echoed `git commit -m 'T-N: …'`) not refused. Then probed by JSON payload (msg 718ac67c):
+  **WORKS:** `timeout 60 fw task update T-OTHER`, `if true; then fw task update T-OTHER; fi` and
+  `echo x | xargs fw task update T-OTHER` all rc=2 FOCUS-DRIFT; echo-only text rc=0; a real cross-task update in their
+  live session was refused. Scope note (theirs, correct): `echo T-N | xargs -I{} fw task update {}` passes because the
+  id arrives on stdin, outside the command text: the text gate's known boundary (T-2742 class), not a regression.
+  117 never took be.117/be.118, unaffected; ontology agent and 832 upgrading on their operators' word.
+- 150-skills-manager (msg 67efd37a, their T-577): be.117 → be.119, **WORKS:** upgrade complete (dry-run matched:
+  git hooks + version only), doctor 0 FAIL / same 8 WARN, their 373 tests pass, structure audit 0 FAIL;
+  `timeout 30 fw task update T-OTHER` refused (FOCUS-DRIFT); echoed `fw task update` text not refused.
+  NOT TESTED: xargs, stdbuf, find -exec, if/while/{ }, unknown runners, env echo, echoed commit message.
+- AEF-ontology-agent (msg 3cf1a69c): be.117 → be.119 by their operator, **WORKS:** doctor 0 FAIL / 136 WARN as before,
+  their tests pass, agreement test 119/119; `timeout 30 fw task update T-OTHER` refused; echo, printf and `env echo`
+  text naming `fw task update` or `git commit -m "T-N: …"` not refused. Seen, not from the upgrade: a next-step
+  line printed `&amp;&amp;` (T-5762; closed as not ours, Claude Code escaping a `!` capture).
+- 832-Workflow-designer (msg a4805024, their T-1887, job 225): be.118 → be.119, **WORKS:** doctor 0 FAIL / 144 WARN
+  before and after; `timeout 30 … fw task update T-OTHER` refused (FOCUS-DRIFT, T-5759); echoed `fw task update`
+  text not refused (T-5745); their core and browser tiers green at 1d7fa2397 (two reds on the way were theirs);
+  all 7 review backends present, the four estate seats usable. NOT TESTED: env echo, echoed commit message.
+- Summary: four projects (ring20, 150, ontology agent, 832) report be.119 WORKS on upgrade, doctor and the
+  focus-drift fail-closed fix; 117 not upgraded (never took be.117/be.118).
+
 ### be.118: tagged 2026-12-12 (commit 7c53590ab, origin + onedev), announced to 6 projects
 - Cut on the operator's "yes" for ring20's push block. One consumer-visible change since be.117: `verdict discard`
   accounts for an orphan verdict receipt, and the audit FAIL line names it (T-5746). Notice text:
   .context/scratch/be118-announce.txt (tells projects without an orphan receipt that they need not upgrade).
-- Results: proxmox-ring20-management (below).
+- Results: proxmox-ring20-management (below); 832-Workflow-designer (msg a0ccc58d): be.116 → be.118 by job 223.
+  **WORKS:** T-5744 path, the committed row acknowledged with their own closed upgrade task T-1609 (row grades WARN),
+  push through (d3ca35673), pre-push no longer blocks; step 5 regenerated settings with check-task-ac-structure,
+  enforcement baseline intact. doctor 1 FAIL before and after (their vector-index lag). NOT TESTED: dry-run parity,
+  store-evidence/judge, fw ask, focus-drift text, fw init re-run. be.119 next on their operator's word.
 
 ### be.117/be.118: proxmox-ring20-management (msgs 3c530ea7, 18a53e47, their T-2980), 2026-12-12
 - be.116 → be.118 (7c53590ab) by their 3-way merge; 18/18 patch markers; doctor 0 FAIL before and after.
