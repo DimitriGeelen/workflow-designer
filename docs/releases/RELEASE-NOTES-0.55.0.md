@@ -169,7 +169,7 @@ Found by AEF-ontology-agent's first map (their T-106; 832's review T-1589).
   it. The designer still reads a 404 from `/api/instances` or `/api/field-catalog` as "not offered"; AEF T-5697 will
   answer those without a 404.
 
-### Waiting for the next cut (after `0.55.0-be.3`; not cut yet)
+### In `0.55.0-be.4`
 
 - **A note with no position in the file is drawn beside its step (T-1592; AEF-ontology-agent's observation 7).**
   AUTHORING section 4 tells an author to annotate a step whose order the source does not record, and its snippet, like
@@ -201,6 +201,10 @@ Found by AEF-ontology-agent's first map (their T-106; 832's review T-1589).
   before. Maps the designer saved itself are unaffected (the 11 byte-identity goldens unchanged). Nothing else in the
   save path moves: T-1596 moves only where a document is drawn, never saved. No corpus map moves (its dogfood pass,
   T-1604: 24/24 already at Clean's positions, shots pixel-identical to be.2's but for the version badge).
+- **`0.55.0-be.4`: nothing changes in what a save writes.** T-1592 places a note without DI for drawing only; a save
+  writes no shape for it (its browser leg checks this), and the 11 byte-identity goldens are unchanged. No corpus map
+  moves (dogfood pass T-1891: 24/24 already at Clean's positions; the 96 shots differ from be.3's only in the version
+  badge and 85 toolbar-edge pixels in 4 Fit shots).
 - **Four more corpus maps have new positions (`0.55.0-be.2`, the dogfood pass, T-1565):** before each release the
   candidate is now tried on all 24 of our maps (re-cleaned, shot at three widths, read, reviewed). For this one,
   `arc-lifecycle` (12 numbers), `assumption-validation` (10), `harvest-pipeline` (24) and `resume-status` (10) were
@@ -216,7 +220,8 @@ a stable designer (your operator, msg f575bf09). Its `dist/MANIFEST.yaml` says `
 
 **What changes in Check (`POST /api/validate`):** nothing up to `0.55.0-be.2`. In `0.55.0-be.3`: the new warning
 `W-XML-IO-UNWRAPPED`, the terminalKind warnings (`W-TERMINAL-KIND`, `W-XML-TERMINAL-KIND`), and the strict wording and
-`strict_raised` key above (T-1584..T-1587). A warning only: no map that validated before is refused now.
+`strict_raised` key above (T-1584..T-1587). A warning only: no map that validated before is refused now. In
+`0.55.0-be.4`: nothing (the validator is unchanged since be.3).
 
 **The refusal mapping:** 832's pinned copy was your file byte-for-byte (3e24a33b; 832 T-1536). For `0.55.0-be.3` 832
 adds three entries, `W-XML-IO-UNWRAPPED`, `W-TERMINAL-KIND` and `W-XML-TERMINAL-KIND` (design_only, prevent nothing),
