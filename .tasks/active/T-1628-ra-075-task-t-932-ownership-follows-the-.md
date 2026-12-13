@@ -50,7 +50,7 @@ arc_id: arc-003
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T18:48:39Z
-last_update: 2026-12-13T01:09:27Z
+last_update: 2026-12-13T01:09:35Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -112,7 +112,7 @@ cost_estimate_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] T-932's owner is set through `fw task update` (not a hand edit)
+- [x] T-932's owner is set through `fw task update` (not a hand edit) (2026-12-13, operator's yes: fw work-on T-932, fw task update T-932 --owner agent, fw task update T-932 --status captured; T-932's empty Context restated in the T-4907 form, which the update needed)
 - [ ] The next cycle's `fw audit` reports no "missing field: owner" for T-932
 
 ### Human
