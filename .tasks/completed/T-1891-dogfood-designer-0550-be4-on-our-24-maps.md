@@ -4,10 +4,11 @@ name: "Dogfood designer 0.55.0-be.4 on our 24 maps (T-1565)"
 description: >
   Dogfood designer 0.55.0-be.4 on our 24 maps (T-1565)
 
-status: started-work
+status: work-completed
 workflow_type: build
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-13T01:01:01Z
-last_update: 2026-12-13T01:16:28Z
-date_finished: null
+last_update: 2026-12-13T01:16:29Z
+date_finished: 2026-12-13T01:16:29Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -383,3 +384,23 @@ grep -q '"verdict_id": "V-20261213-030f9be3"\|V-20261213-030f9be3' .context/revi
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1891-dogfood-designer-0550-be4-on-our-24-maps.md
 - **Context:** Initial task creation
+
+### 2026-12-13T01:16:29Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-2604ecd8
+- **Timestamp:** 2026-12-13T01:16:36Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — `tools/_t1556-corpus-positions.py --check` reports every one of the 24 maps "already at Clean's positions" under the candidate designer (24/24, rc 0)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1556-corpus-positions.py in: `tools/_t1556-corpus-positions.py --check` reports every one of the 24 maps "already at Clean's positions" under the candidate designer (24/24, rc 0)`
+- **AC#3 (Agent)** — Contact sheets built by tools/_t1604-dogfood-sheets.py and copied to .context/working/judge-evidence/T-1891/ for the reviewer (15 sheets; the agent read fit-06 and open1024-1 by eye)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1604-dogfood-sheets.py in: Contact sheets built by tools/_t1604-dogfood-sheets.py and copied to .context/working/judge-evidence/T-1891/ for the reviewer (15 sheets; the agent re`
