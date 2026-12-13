@@ -51,7 +51,7 @@ arc_id: arc-003
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-12T18:49:01Z
-last_update: 2026-12-13T00:59:31Z
+last_update: 2026-12-13T01:10:21Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -113,7 +113,7 @@ cost_estimate_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] The lowercase `inception_commit_limit` key is gone from .framework.yaml and `fw config get INCEPTION_COMMIT_LIMIT` still prints 15
+- [x] The lowercase `inception_commit_limit` key is gone from .framework.yaml and `fw config get INCEPTION_COMMIT_LIMIT` still prints 15 (removed by hand with the operator's yes, 2026-12-13, as no fw verb removes a key; `fw doctor --quick` no longer warns)
 - [ ] The next cycle's `fw doctor` has no "key 'inception_commit_limit' is ignored" line
 
 ### Human

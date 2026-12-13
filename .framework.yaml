@@ -4,8 +4,7 @@ project_name: 832-Workflow-designer
 version: 1.8.15+4583.gb67165339
 provider: claude
 initialized_at: 2026-06-04T07:53:19Z
-inception_commit_limit: 15
-upstream_repo: 
+upstream_repo:
   https://github.com/DimitriGeelen/agentic-engineering-framework.git
 INCEPTION_COMMIT_LIMIT: 15
 CONTEXT_WINDOW: 1000000
