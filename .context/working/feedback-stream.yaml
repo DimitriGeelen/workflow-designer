@@ -25939,3 +25939,21 @@ scan_id: R-49d4e002
 task_id: T-1583
 payload:
   task_file: .tasks/active/T-1583-render-gate-test-waits-a-fixed-10-s-for-.md
+---
+kind: scan_emitted
+timestamp: '2026-12-13T17:46:46Z'
+scan_id: R-49b16a8f
+task_id: T-1893
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-13T17:46:46Z'
+scan_id: R-49b16a8f
+task_id: T-1893
+payload:
+  task_file: .tasks/active/T-1893-upgrade-aef-to-be120-55dae58c7-and-run-a.md

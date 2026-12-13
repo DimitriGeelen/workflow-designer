@@ -4,10 +4,11 @@ name: "Upgrade AEF to be.120 (55dae58c7) and run AEF's own unit suite against ou
 description: >
   Upgrade AEF to be.120 (55dae58c7) and run AEF's own unit suite against our vendored copy with its 43 local changes
 
-status: started-work
+status: work-completed
 workflow_type: build
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-13T14:45:03Z
-last_update: 2026-12-13T17:46:43Z
-date_finished: null
+last_update: 2026-12-13T17:46:44Z
+date_finished: 2026-12-13T17:46:44Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -364,3 +365,21 @@ test -f docs/reports/T-1893-aef-unit-suite-on-832.md
 - Round at 849224985: core green (1473 s, pool and here). Browser: pool shard 2/4 (pool-w2) RED on one leg, here green, so the gate refused (disagree).
 - The leg, `_t1069-authority-marker-clearance-cdp`, printed "DRIVER ERROR: Error: editor load timeout": the designer page did not load within the probe's wait, so no measurement was made and there is no verdict on be.120. The same leg passed on pool-w2 in every earlier round of shard 2/4 here. No split/shadow DIFFER marker was written.
 - A fresh round is due anyway (T-1894 changed .agentic-framework/ after 849224985). If `_t1069` times out on pool-w2 again, it goes to the pool's owner, not into a retry.
+
+### 2026-12-13T17:46:44Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-49b16a8f
+- **Timestamp:** 2026-12-13T17:46:46Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#2 (Agent)** — AEF's `tests/` at the be.120 tag fetched outside the vendored copy (build/, gitignored), and `agents/audit/unit-suite.sh` run against our `.agentic-framework/` with FW_UNIT_SUITE_DIR; the result kept 
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=agents/audit/unit-suite.sh in: AEF's `tests/` at the be.120 tag fetched outside the vendored copy (build/, gitignored), and `agents/audit/unit-suite.sh` run against our `.agentic-fr`

@@ -1,0 +1,154 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1893: Upgrade AEF to be.120 (55dae58c7) and run AEF's own unit suite against our vendored copy with its 43 local changes
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-13T17:46:56Z
+# ============================================================================
+
+task_id: T-1893
+task_name: "Upgrade AEF to be.120 (55dae58c7) and run AEF's own unit suite against our vendored copy with its 43 local changes"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-13T14:45:03Z
+completed: 2026-12-13T17:46:44Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-13T15:54:32+01:00
+last_commit: 2026-12-13T18:46:43+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  job 228 — upgrade AEF be.119 -> be.120 (55dae58c7), then run AEF's own unit suite against our vendored copy; dry-run rehearsed. pristine vendor commit — AEF v1.8.16-be.120 (55dae58c7) as fw upgrade wrote it (re-vendor protocol step 1, T-1000). advance the divergence baseline to the pristine AEF v1.8.16-be.120 commit, and record the upgrade in .framework.yaml (re-vendor protocol step 2, T-1000). re-apply 832's 36 local framework fixes onto AEF be.120 (T-1000 step 3); _t517 OK, _t862 11/11, Watchtower restarted after, _t1172 6/6. AEF's own be.120 fast unit tier run against our vendored copy and against pristine be.120 in identical scratch trees — 228 fail in both (environment), 42 fail only on ours (7 local changes; T-1894..T-1900 filed), 0 only on pristine; report docs/reports/T-1893-aef-unit-suite-on-832.md. first be.120 round — core green; browser refused on a pool-w2 editor load timeout in _t1069 (no measurement, no verdict); fresh round next (covers T-1894). all criteria met (be.120 in, AEF's suite run and sorted, tiers green, pushed, AEF report and proposal sent)
+
+# Key outcomes
+outcomes:
+  - 'A runme job (job 225''s route, estate seats checked) upgrades be.119 -> be.120, and the operator runs it to `done`; local fixes re-applied (`_t517` OK, `_t862` 11/11, Watchtower restarted after, `_t1172` 6/6), `fw doctor` no new FAIL (job 228 done rc=0 16:12Z; doctor 0 failures before and after)'
+  - 'AEF''s `tests/` at the be.120 tag fetched outside the vendored copy (build/, gitignored), and `agents/audit/unit-suite.sh` run against our `.agentic-framework/` with FW_UNIT_SUITE_DIR; the result kept in docs/reports/T-1893-aef-unit-suite-on-832.md (fast tier, ours and pristine in identical scratch trees)'
+  - 'Every failure in that first run sorted as: ours (a local change breaks it), not-applicable-in-a-consumer, or AEF defect, each with its evidence; ours filed as tasks (sorted by a pristine control run instead of one by one: 228 fail in both = environment / not this question; 42 fail only on ours = our changes, in 7 local changes, filed as T-1894..T-1900; 0 only on pristine)'
+  - 'Core and browser tiers green, pushed; AEF told per item for be.120 and sent the proposal (a standard "run the tag''s own tests against the installed copy" upgrade step) (round at 011d492de green, both tiers; pushed 4d15dea54..011d492de; AEF msg with per-item results and the `fw upgrade --verify` proposal sent 2026-12-13)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 're-apply 832''s 36 local framework fixes onto AEF be.120 (T-1000 step 3); _t517 OK, _t862 11/11, Watchtower restarted after, _t1172 6/6'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.agentic-framework/.fw-vendor-stamp.json'
+  - '.agentic-framework/.vendor-divergence.yaml'
+  - '.agentic-framework/VERSION'
+  - '.agentic-framework/agents/audit/active-task-scan.py'
+  - '.agentic-framework/agents/audit/audit.sh'
+  - '.agentic-framework/agents/audit/completed-task-scan.py'
+  - '.agentic-framework/agents/audit/unit-suite.sh'
+  - '.agentic-framework/agents/context/check-active-task.sh'
+  - '.agentic-framework/agents/context/checkpoint.sh'
+  - '.agentic-framework/agents/context/lib/extract_decisions.py'
+  - '.agentic-framework/agents/context/lib/safe-commands.sh'
+  - '.agentic-framework/agents/fabric/lib/traverse.sh'
+  - '.agentic-framework/agents/git/lib/hooks.sh'
+  - '.agentic-framework/agents/handover/handover.sh'
+  - '.agentic-framework/agents/observe/observe.sh'
+  - '.agentic-framework/agents/task-create/create-task.sh'
+  - '.agentic-framework/agents/task-create/update-task.sh'
+  - '.agentic-framework/agents/termlink/bvp-estimator/estimator.py'
+  - '.agentic-framework/bin/fw'
+  - '.agentic-framework/docs/generated/components/lib-drift_target.md'
+  - '.agentic-framework/docs/generated/components/lib-stale-vendored-tests.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5722_focus_drift_executed_words.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5775_stale_vendored_tests.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5736_ask_ollama_host.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5744_record_evidence_store.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5746_orphan_receipt.md'
+  - '.agentic-framework/docs/reports/field-test-v1.8.16-results.md'
+  - '.agentic-framework/lib/arc.sh'
+  - '.agentic-framework/lib/bvp.sh'
+  - '.agentic-framework/lib/delegation_cli.py'
+  - '.agentic-framework/lib/inception-readiness.sh'
+  - '.agentic-framework/lib/inception.sh'
+  - '.agentic-framework/lib/stale-vendored-tests.sh'
+  - '.agentic-framework/lib/task-audit.sh'
+  - '.agentic-framework/lib/ts/dist/loop-detect.js'
+  - '.agentic-framework/lib/upgrade.sh'
+  - '.agentic-framework/lib/verdict_ledger.py'
+  - '.agentic-framework/lib/verification-port.sh'
+  - '.agentic-framework/web/app.py'
+  - '.agentic-framework/web/blueprints/bvp.py'
+  - '.agentic-framework/web/blueprints/designer.py'
+  - '.agentic-framework/web/blueprints/fabric.py'
+  - '.agentic-framework/web/blueprints/tasks.py'
+  - '.agentic-framework/web/conftest.py'
+  - '.agentic-framework/web/shared.py'
+  - '.agentic-framework/web/templates/approvals.html'
+  - '.agentic-framework/web/templates/designer_landing.html'
+  - '.agentic-framework/web/templates/designer_open.html'
+  - '.agentic-framework/web/templates/fabric_detail.html'
+  - '.agentic-framework/web/test_app.py'
+  - '.agentic-framework/web/test_costs.py'
+  - '.context/runme/228-upgrade-aef-be120/dryrun.ok'
+  - '.context/runme/228-upgrade-aef-be120/job.sh'
+  - '.framework.yaml'
+  - '.tasks/active/T-1893-upgrade-aef-to-be120-55dae58c7-and-run-a.md'
+  - '.tasks/active/T-1894-local-framework-change-vs-aefs-suite-han.md'
+  - '.tasks/active/T-1895-local-framework-change-vs-aefs-suite-lib.md'
+  - '.tasks/active/T-1896-local-framework-change-vs-aefs-suite-bvp.md'
+  - '.tasks/active/T-1897-local-framework-change-vs-aefs-suite-bin.md'
+  - '.tasks/active/T-1898-local-framework-change-vs-aefs-suite-com.md'
+  - '.tasks/active/T-1899-local-framework-change-vs-aefs-suite-saf.md'
+  - '.tasks/active/T-1900-local-framework-change-vs-aefs-suite-cre.md'
+  - 'docs/reports/T-1893-aef-unit-suite-on-832.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-13T15:54:32'
+    action: 'T-1893: job 228 — upgrade AEF be.119 -> be.120 (55dae58c7), then run AEF''s own unit suite against our vendored copy; dry-run rehearsed'
+  - time: '2026-12-13T17:10:01'
+    action: 'T-1893: pristine vendor commit — AEF v1.8.16-be.120 (55dae58c7) as fw upgrade wrote it (re-vendor protocol step 1, T-1000)'
+  - time: '2026-12-13T17:10:16'
+    action: 'T-1893: advance the divergence baseline to the pristine AEF v1.8.16-be.120 commit, and record the upgrade in .framework.yaml (re-vendor protocol step 2, T-1000)'
+  - time: '2026-12-13T17:12:56'
+    action: 'T-1893: re-apply 832''s 36 local framework fixes onto AEF be.120 (T-1000 step 3); _t517 OK, _t862 11/11, Watchtower restarted after, _t1172 6/6'
+  - time: '2026-12-13T17:27:18'
+    action: 'T-1893: AEF''s own be.120 fast unit tier run against our vendored copy and against pristine be.120 in identical scratch trees — 228 fail in both (environment), 42 fail only on ours (7 local changes; T-1894..T-1900 filed), 0 only on pristine; report docs/reports/T-1893-aef-unit-suite-on-832.md'
+  - time: '2026-12-13T17:59:08'
+    action: 'T-1893: first be.120 round — core green; browser refused on a pool-w2 editor load timeout in _t1069 (no measurement, no verdict); fresh round next (covers T-1894)'
+  - time: '2026-12-13T18:46:43'
+    action: 'T-1893: all criteria met (be.120 in, AEF''s suite run and sorted, tiers green, pushed, AEF report and proposal sent)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 7 commit(s), 181 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 181
+  commits: 8
+  files_changed: 66
+  lines_added: 6960
+  lines_removed: 3428
+  footprint_refreshed_at: '2026-12-13T17:47:05Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1893-upgrade-aef-to-be120-55dae58c7-and-run-a.md
+generated_by: context-agent-hybrid
