@@ -14,11 +14,11 @@ description: >
   the test passes on our copy or is listed as deliberately differing in the divergence
   entry.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [vendor-divergence, T-1893]
 components: []
 related_tasks: []
@@ -49,8 +49,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-13T16:26:54Z
-last_update: 2026-12-22T14:13:23Z
-date_finished:
+last_update: 2026-12-22T14:13:25Z
+date_finished: 2026-12-22T14:13:25Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -398,3 +398,21 @@ grep -q '14 |.*T-866 hypothesis gate' docs/reports/T-1893-aef-unit-suite-on-832.
 ### 2026-12-22T14:12:54Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-22T14:13:25Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-0fbc9df8
+- **Timestamp:** 2026-12-22T14:13:28Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — Cause proven: our lib/review.sh is byte-identical to pristine (diff empty); with audit_inception_hypothesis made to
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=lib/review.sh in: Cause proven: our lib/review.sh is byte-identical to pristine (diff empty); with audit_inception_hypothesis made to`
