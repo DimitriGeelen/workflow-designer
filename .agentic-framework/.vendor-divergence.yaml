@@ -188,6 +188,11 @@ entries:
       1.7.740 re-vendor (never declared), found by the T-1020 census, re-applied by T-1026 (both
       commits applied cleanly). Probe tools/_t866-hypothesis-form-teeth.sh 10/10 (TEETH BROKEN on
       the 1.7.740 file), bridge leg.
+      T-1895 (be.120, AEF's own fast tier): this gate is why 14 AEF tests fail on our copy and pass on
+      pristine (inception_decide_atomicity 2, _emit_review_post_move 2, _propagate_exit 3,
+      _recommendation_gate 1; review_batch 2, review_link_blocking_gate 3, review_pipefail 1). Their
+      fixtures recommend or decide GO with no ## Hypothesis. Deliberate: with the function returning 0
+      all 14 pass. Expected until AEF rules on patch 0010 (their T-3817).
   - path: .agentic-framework/lib/inception.sh
     kind: content
     task: T-866, T-1026
@@ -197,7 +202,7 @@ entries:
     reason: >-
       The GO path of fw inception decide calls audit_inception_hypothesis and fails CLOSED if the
       function did not load (a gate whose absence looks like a pass is the defect class). Re-applied
-      by T-1026 with lib/task-audit.sh; see that entry.
+      by T-1026 with lib/task-audit.sh; see that entry (T-1895: the AEF tests it fails, deliberate).
   - path: .agentic-framework/agents/observe/observe.sh
     kind: content
     task: T-912, T-1027
@@ -1293,6 +1298,8 @@ entries:
       012, T-1118). Adds a hypothesis-unready blocker, asked only when the recommendation is GO and
       only when audit_inception_hypothesis is loaded (NO-GO/DEFER stay decidable). tools/_t1123 8/8
       (2 fail on the old code). Sent as an addendum to patch 0010 (docs/upstream-pickups/I-t1123-handoff-hypothesis-gate).
+      T-1895: the 6 AEF review_* tests and 2 emit_review_post_move tests that fail on our copy fail through
+      this blocker (see the lib/task-audit.sh entry); deliberate.
 
   # ── T-1348: superseded at the v1.8.16-be.3 re-vendor and REMOVED from this manifest:
   #    .agentic-framework/agents/context/check-tier0.sh (T-1347, the Tier-0 pre-filter fail-open). AEF took the fix as
