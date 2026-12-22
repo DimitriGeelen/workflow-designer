@@ -1,13 +1,25 @@
 ---
 id: T-1899
-name: "Local framework change vs AEF's suite: safe-commands.sh / check-active-task.sh local changes fail 2 AEF write-pattern tests"
+name: "Local framework change vs AEF's suite: safe-commands.sh / check-active-task.sh
+  local changes fail 2 AEF write-pattern tests"
 description: >
-  Found by T-1893 (docs/reports/T-1893-aef-unit-suite-on-832.md): AEF's be.120 fast unit tier, run against our vendored copy and against pristine be.120 in identical scratch trees, fails these tests ONLY on ours: t2936_bootstrap_quoted_redirect.bats, t3746_write_pattern_fd_redirects.bats. Our local change in agents/context/lib/safe-commands.sh, agents/context/check-active-task.sh (declared by T-404, T-405, T-390, T-650, T-1047, T-386, T-1023, T-662 in .agentic-framework/.vendor-divergence.yaml). Settle which: SUPERSEDED (AEF now covers it: drop ours and its divergence entry), CONFLICT (adapt ours, or upstream it to AEF), or DELIBERATE (keep ours; record why the AEF test does not apply). Acceptance: the decision recorded with the failing test's output as evidence; after any change, the test passes on our copy or is listed as deliberately differing in the divergence entry.
+  Found by T-1893 (docs/reports/T-1893-aef-unit-suite-on-832.md): AEF's be.120 fast
+  unit tier, run against our vendored copy and against pristine be.120 in identical
+  scratch trees, fails these tests ONLY on ours: t2936_bootstrap_quoted_redirect.bats,
+  t3746_write_pattern_fd_redirects.bats. Our local change in agents/context/lib/safe-commands.sh,
+  agents/context/check-active-task.sh (declared by T-404, T-405, T-390, T-650, T-1047,
+  T-386, T-1023, T-662 in .agentic-framework/.vendor-divergence.yaml). Settle which:
+  SUPERSEDED (AEF now covers it: drop ours and its divergence entry), CONFLICT (adapt
+  ours, or upstream it to AEF), or DELIBERATE (keep ours; record why the AEF test
+  does not apply). Acceptance: the decision recorded with the failing test's output
+  as evidence; after any change, the test passes on our copy or is listed as deliberately
+  differing in the divergence entry.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [vendor-divergence, T-1893]
 components: []
 related_tasks: []
@@ -38,8 +50,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-13T16:26:54Z
-last_update: 2026-12-13T16:26:54Z
-date_finished: null
+last_update: 2026-12-22T14:32:38Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +62,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-22T14:20:15Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1899: Local framework change vs AEF's suite: safe-commands.sh / check-active-task.sh local changes fail 2 AEF write-pattern tests
@@ -57,20 +89,30 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1893's run of AEF be.120's fast tier on our copy: 2 tests fail only on ours,
+t2936_bootstrap_quoted_redirect.bats ("the quoted arrow really does trip the whole-command write check") and
+t3746_write_pattern_fd_redirects.bats ("plain sort, sed -n, git log stay reads").
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** Our changes to the write-pattern / read-only allowlist in
+agents/context/lib/safe-commands.sh and check-active-task.sh (T-404, T-405, T-390, T-650, T-1047, T-386, T-1023, T-662)
+classify these commands differently from AEF's later T-2936/T-3746 rules.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Prove or disprove that on the failing tests' output, then settle each as superseded, conflict or deliberate.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** Our change dropped or adapted if AEF now covers it, or recorded as deliberate.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Cause shown on each failing test's own output, against the diff with pristine be.120: t3746 leg 6 `sort f | grep -o x`
+      is called a write by our T-632 sort rule (it runs past `|` to grep's -o); t2936 leg 1 stubs python3 and expects the raw
+      predicate to trip on `--name "count 11->10"`, which our quote-aware view (T-404) never sees
+- [x] Settled per part with evidence, measured case by case on both trees: the T-632/T-640 rules for 2>FILE, &>FILE, sed w,
+      sort -o and uniq SUPERSEDED (removed); the quote-aware view DELIBERATE (be.120 still calls `python3 -c "...>= 50..."` and
+      `echo a \> b` writes); the awk rule KEPT because of that view (without it `awk '{print > "f"}' x` was read + allowlisted;
+      found on the draft and restored). AEF t3746 6/6, t2936 8/9 (leg 1 deliberate). Our teeth green in a clean env (_t632,
+      _t640, _t390, _t650, _t1047, _t921, _t1005 18/18); web/test_safe_commands.py fails the same 34 before and after
+- [x] The divergence register names the 2 tests and the verdict (T-1899)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +299,10 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+bash -c 'source .agentic-framework/agents/context/lib/safe-commands.sh; ! has_bash_write_pattern "sort f | grep -o x" && has_bash_write_pattern "awk '"'"'{print > \"f\"}'"'"' x" && has_bash_write_pattern "sort -o out f" && has_bash_write_pattern "cat f &>out" && ! has_bash_write_pattern "python3 -c \"print(1 >= 0)\""'
+env -i HOME="$HOME" PATH="$PATH" bash tools/_t632-read-only-misclassification.sh
+env -i HOME="$HOME" PATH="$PATH" bash tools/_t640-fetchers-that-write-are-writes.sh
+grep -q 'T-1899 (be.120' .agentic-framework/.vendor-divergence.yaml
 
 ## RCA
 
@@ -354,3 +400,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1899-local-framework-change-vs-aefs-suite-saf.md
 - **Context:** Initial task creation
+
+### 2026-12-22T14:20:13Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

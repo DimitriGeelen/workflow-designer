@@ -2305,6 +2305,9 @@ has_bash_write_pattern() {
     # no-task gate refused them. Uses upstream's _fw_strip_quoted. Conservative fallbacks to
     # the RAW text: unbalanced quotes (strip fails), or any command substitution, since
     # stripping a double-quoted "$(cmd > f)" would hide a real write.
+    # T-1899: still NOT superseded on be.120 (upstream's T-5092 clears `echo "a > b"` but still
+    # calls `python3 -c "...>= 50..."` and `echo a \> b` writes). It is also why AEF's t2936 leg 1
+    # (an anti-vacuity leg: the raw predicate must trip on a quoted arrow) fails here: deliberate.
     local _rview="$cmd"
     if [[ "$cmd" != *'$('* && "$cmd" != *'`'* ]] && declare -F _fw_strip_quoted >/dev/null 2>&1; then
         _rview="$(_fw_strip_quoted "$cmd")" || _rview="$cmd"
@@ -2364,36 +2367,18 @@ sys.stdout.write(r) if r is not None else sys.exit(1)' "$_FW_SAFE_COMMANDS_LIB" 
         return 0
     fi
 
-    # 832 T-632/T-640 (re-applied on 1.7.740 by T-1005). Three writes the checks above miss,
-    # each on a verb the allowlist ADMITS, so a miss here is an unguarded write without a task:
-    #   2> FILE / &> FILE   the redirect test above skips every fd-2 and &> form (to keep 2>&1);
-    #                       /dev/null targets were already stripped from $_scan
-    #   sed ... w FILE      sed's w flag / w command writes without -i
-    #   sort -o / --output  sort writes its output file itself
-    if echo "$_scan" | grep -qE '(^|[^>&0-9])(2|&)>>?[[:space:]]*[^&[:space:]]'; then
+    # 832 T-1899: most of our T-632/T-640 block is removed, as upstream now catches it: 2>FILE and
+    # &>FILE (T-3746/T-5572 redirect rules), sed w and sort -o (T-3746, above), uniq IN OUT (T-4628,
+    # at the allowlist), measured case by case on be.120. Its sort rule ran past `|` and called
+    # `sort f | grep -o x` a write (AEF t3746 leg 6); its `echo | grep -q` form is the T-4479
+    # fail-open shape.
+    # KEPT, because of OUR quote-stripped _scan above: an awk program's `print > "f"` lives inside
+    # quotes, so the redirect rules never see it here (upstream reads raw text and T-5092 keeps
+    # runnable awk unblanked; ours blanks it). Without this, `awk '{print > "f"}' x` is a read AND
+    # allowlisted: a write with no task (measured on the T-1899 draft). Judged on RAW text.
+    if grep -qE '(^|[^[:alnum:]_-])[gm]?awk\b' <<< "$cmd" \
+       && grep -qE '>|system[[:space:]]*\(|print[^|]*\|' <<< "$cmd"; then
         return 0
-    fi
-    if echo "$cmd" | grep -qE "\bsed\b.*[^[:alnum:]]w[[:space:]]+[^[:space:]'\"]"; then
-        return 0
-    fi
-    if echo "$cmd" | grep -qE '\bsort\b.*(^|[[:space:]])(-o([[:space:]]|$)|--output)'; then
-        return 0
-    fi
-    # 832 T-640 (re-applied on 1.7.740 by T-1005). Upstream ALLOWLISTS awk and uniq; ours kept
-    # them gated because each can write without a shell redirect. So the write check must see it:
-    #   awk/gawk/mawk  `print > "f"`, `print | cmd`, `system(...)` live INSIDE the quoted program,
-    #                  which the quote-aware redirect scan above (rightly) ignores — judged on RAW
-    #   uniq IN OUT    the second file operand is an output file
-    if echo "$cmd" | grep -qE '(^|[^[:alnum:]_-])[gm]?awk\b' \
-       && echo "$cmd" | grep -qE '>|system[[:space:]]*\(|print[^|]*\|'; then
-        return 0
-    fi
-    if grep -qE '(^|[;&|[:space:]])uniq\b' <<< "$_rview"; then
-        local _uw _un=0 _after=0
-        for _uw in $(printf '%s' "$cmd" | sed -E 's/.*(^|[;&|[:space:]])uniq\b//; s/[;&|].*//'); do
-            case "$_uw" in -*) ;; *) _un=$((_un + 1)) ;; esac
-        done
-        [ "$_un" -ge 2 ] && return 0
     fi
 
     # Destructive file operations (already caught by Tier 0 but belt-and-suspenders)

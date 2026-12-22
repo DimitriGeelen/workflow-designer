@@ -507,6 +507,18 @@ entries:
       The Bash gate mis-classified read-only commands as writes (quote-aware redirect
       predicate), base-command extraction judged only the first word of a chain, and
       knowledge-capture verbs could not run in the no-task state.
+      T-1899 (be.120, AEF's own fast tier), settled per part:
+      SUPERSEDED and removed: the T-632/T-640 extra write rules for 2>FILE, &>FILE, sed w, sort -o
+      and uniq IN OUT (upstream T-3746/T-5572 redirect rules, T-3746 sed w and sort -o, T-4628
+      uniq at the allowlist; each case measured on be.120). Our sort rule ran past `|` and called
+      `sort f | grep -o x` a write: AEF t3746_write_pattern_fd_redirects leg 6, now 6/6.
+      DELIBERATE and kept: the quote-aware redirect view (be.120 still calls
+      `python3 -c "...>= 50..."` and `echo a \> b` writes). It is why AEF's t2936 leg 1 (an
+      anti-vacuity leg: the raw predicate must trip on a quoted arrow) fails here, 8/9. And,
+      because of that view, the awk rule (an awk `print > "f"` sits inside quotes our scan blanks;
+      without it `awk '{print > "f"}' x` was a read and allowlisted), now in herestring form.
+      Teeth green in a clean env: _t632, _t640, _t390, _t650, _t1047, _t921, _t1005 18/18;
+      web/test_safe_commands.py unchanged (the same 34 fail before and after; filed separately).
 
   - path: .agentic-framework/web/test_safe_commands.py
     kind: added
