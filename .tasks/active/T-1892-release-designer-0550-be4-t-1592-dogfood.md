@@ -360,3 +360,11 @@ date_finished: null
 ### 2026-12-13T14:10Z — announced; AEF's pin followed
 - AEF told on consult-832 (msg c1a6056c): version, tag, sha256 2fa6d91e…, 1559144 bytes, what it brings, nothing changes in stored maps or Check. Asked whether be.4 changes their hold on re-pinning (T-5699). AEF-ontology-agent told (b7cc80cb). Greenfield told on 832-greenfield-2026-11 (07744677, on their hub, not yet read).
 - `tools/_t1187-aef-pin-lag.sh`: "BEHIND: AEF serves designer 0.55.0-be.2; 832 has released 2 since: 0.55.0-be.3 0.55.0-be.4". AC4 stays open until AEF serves be.4 or names its task, the same as T-1605 for be.3.
+
+### 2026-12-22 — AEF's operator ruled "re-pin to be.4" (their T-5828)
+- Followed up (msg 2411bcf0); AEF: still held under T-5699 (5a9ec143), then the same day the operator ruled re-pin to be.4,
+  their T-5828 (f12ca9e9): artifact, kit SHA256SUMS and validator match our announcement and MANIFEST.
+- They asked us to confirm refusal-mapping sha 57ed3935 for be.4. Reproduced it exactly: it is our T-1586 one-entry file
+  (5bd2ecb0) with a be.4 validator header, so it LACKS W-TERMINAL-KIND and W-XML-TERMINAL-KIND (T-1587), which the be.4
+  validator emits. Told them (8a7f780d): our pin since be.3 is dfa9c592 (verified at the tag), and with the same header
+  edit the be.4 value is 5502085dbea6b5f487e6c5e9de8b1f1024445060bf78bd51ca4acdef487f1cdc. Waiting for their commit.
