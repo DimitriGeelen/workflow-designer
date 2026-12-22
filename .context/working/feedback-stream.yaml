@@ -26029,3 +26029,21 @@ scan_id: R-0fbc9df8
 task_id: T-1897
 payload:
   task_file: .tasks/active/T-1897-local-framework-change-vs-aefs-suite-bin.md
+---
+kind: scan_emitted
+timestamp: '2026-12-22T14:16:07Z'
+scan_id: R-ef12531a
+task_id: T-1896
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-22T14:16:07Z'
+scan_id: R-ef12531a
+task_id: T-1896
+payload:
+  task_file: .tasks/active/T-1896-local-framework-change-vs-aefs-suite-bvp.md

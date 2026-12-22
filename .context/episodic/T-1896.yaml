@@ -1,0 +1,79 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1896: Local framework change vs AEF's suite: bvp-estimator/estimator.py (T-541) fails 7 AEF tests (test_estimator_inception.py)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-22T14:16:21Z
+# ============================================================================
+
+task_id: T-1896
+task_name: "Local framework change vs AEF's suite: bvp-estimator/estimator.py (T-541) fails 7 AEF tests (test_estimator_inception.py)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-13T16:26:54Z
+completed: 2026-12-22T14:16:04Z
+duration_days: 9
+updates_count: 3
+first_commit: 2026-12-22T15:16:02+01:00
+last_commit: 2026-12-22T15:16:02+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  AEF's 7 estimator-inception tests fail on our copy through our T-865 rule (voi_score counts only with voi_score_source: human); with the source set ours gives their expected scores; settled deliberate, recorded in the register
+
+# Key outcomes
+outcomes:
+  - 'Cause shown on the failing tests'' own output, against the diff of our estimator.py with pristine be.120: all 7'
+  - 'Settled DELIBERATE: pristine has no source rule (grep voi_score_source: none), so not superseded; T-865 is'
+  - 'The divergence register''s estimator.py entry names the 7 tests and the verdict (T-1896)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.agentic-framework/.vendor-divergence.yaml'
+  - '.tasks/active/T-1896-local-framework-change-vs-aefs-suite-bvp.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-22T15:16:02'
+    action: 'T-1896: AEF''s 7 estimator-inception tests fail on our copy through our T-865 rule (voi_score counts only with voi_score_source: human); with the source set ours gives their expected scores; settled deliberate, recorded in the register'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 12829 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [vendor-divergence, T-1893]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 12829
+  commits: 2
+  files_changed: 5
+  lines_added: 180
+  lines_removed: 19
+  footprint_refreshed_at: '2026-12-22T14:16:23Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1896-local-framework-change-vs-aefs-suite-bvp.md
+generated_by: context-agent-hybrid
