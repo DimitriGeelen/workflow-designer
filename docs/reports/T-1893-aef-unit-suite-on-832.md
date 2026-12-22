@@ -34,9 +34,8 @@ pristine tree; nobody ran it against ours.
 | Failing tests | Test files | Our change (task) |
 |---|---|---|
 | 15 | t3210_handover_suggested_action.bats, t3211_handover_sfa_full_name.bats | agents/handover/handover.sh (T-862: Suggested First Action) |
-| 8 | inception_decide_propagate_exit, _atomicity, _emit_review_post_move, _recommendation_gate (.bats) | lib/inception.sh, lib/task-audit.sh (T-866 hypothesis gate, T-996, T-1026) |
+| 14 | inception_decide_propagate_exit, _atomicity, _emit_review_post_move, _recommendation_gate; review_link_blocking_gate, review_batch, review_pipefail (.bats) | lib/task-audit.sh, lib/inception.sh, lib/inception-readiness.sh (T-866 hypothesis gate, T-1026, T-1123) — **deliberate** (T-1895, T-1897; the review tests were first mapped to bin/fw, wrongly) |
 | 7 | test_estimator_inception.py | agents/termlink/bvp-estimator/estimator.py (T-541 via T-1005) |
-| 6 | review_link_blocking_gate, review_batch, review_pipefail (.bats) | bin/fw (T-643, T-645, T-739, T-887) |
 | 3 | audit_ctl012_missing_decide_grandfather.bats | agents/audit/completed-task-scan.py (T-674) |
 | 2 | t2936_bootstrap_quoted_redirect.bats, t3746_write_pattern_fd_redirects.bats | agents/context/lib/safe-commands.sh, check-active-task.sh (T-404, T-405, T-390, T-650, T-1047, T-386, T-1023, T-662) |
 | 1 | create_task_owner_gate.bats | agents/task-create/create-task.sh (T-660, T-774, T-775, T-776) |

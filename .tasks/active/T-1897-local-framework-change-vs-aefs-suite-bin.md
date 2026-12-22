@@ -1,13 +1,24 @@
 ---
 id: T-1897
-name: "Local framework change vs AEF's suite: bin/fw (T-643/T-645/T-739/T-887) fails 6 AEF review-gate tests"
+name: "Local framework change vs AEF's suite: bin/fw (T-643/T-645/T-739/T-887) fails
+  6 AEF review-gate tests"
 description: >
-  Found by T-1893 (docs/reports/T-1893-aef-unit-suite-on-832.md): AEF's be.120 fast unit tier, run against our vendored copy and against pristine be.120 in identical scratch trees, fails these tests ONLY on ours: review_link_blocking_gate.bats, review_batch.bats, review_pipefail.bats. Our local change in bin/fw (declared by T-643, T-645, T-739, T-887 in .agentic-framework/.vendor-divergence.yaml). Settle which: SUPERSEDED (AEF now covers it: drop ours and its divergence entry), CONFLICT (adapt ours, or upstream it to AEF), or DELIBERATE (keep ours; record why the AEF test does not apply). Acceptance: the decision recorded with the failing test's output as evidence; after any change, the test passes on our copy or is listed as deliberately differing in the divergence entry.
+  Found by T-1893 (docs/reports/T-1893-aef-unit-suite-on-832.md): AEF's be.120 fast
+  unit tier, run against our vendored copy and against pristine be.120 in identical
+  scratch trees, fails these tests ONLY on ours: review_link_blocking_gate.bats, review_batch.bats,
+  review_pipefail.bats. Our local change in bin/fw (declared by T-643, T-645, T-739,
+  T-887 in .agentic-framework/.vendor-divergence.yaml). Settle which: SUPERSEDED (AEF
+  now covers it: drop ours and its divergence entry), CONFLICT (adapt ours, or upstream
+  it to AEF), or DELIBERATE (keep ours; record why the AEF test does not apply). Acceptance:
+  the decision recorded with the failing test's output as evidence; after any change,
+  the test passes on our copy or is listed as deliberately differing in the divergence
+  entry.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [vendor-divergence, T-1893]
 components: []
 related_tasks: []
@@ -38,8 +49,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-13T16:26:54Z
-last_update: 2026-12-13T16:26:54Z
-date_finished: null
+last_update: 2026-12-22T14:13:23Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +61,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-22T14:12:56Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 2
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=2 (body:lightly-promoted); F2=0 (no-signal); F4=0 (basis: task body
+      — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1897: Local framework change vs AEF's suite: bin/fw (T-643/T-645/T-739/T-887) fails 6 AEF review-gate tests
@@ -57,20 +88,27 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1893's run of AEF be.120's fast tier on our copy: 6 review tests (review_batch 2,
+review_link_blocking_gate 3, review_pipefail 1) fail only on ours. T-1893 mapped them to our bin/fw changes
+(T-643/T-645/T-739/T-887) by the files the tests drive.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** The mapping was wrong. The tests source lib/review.sh (identical to pristine), whose
+emit_review asks inception_handoff_blockers in lib/inception-readiness.sh, where our T-1123 adds a hypothesis-unready
+blocker for GO-recommended inceptions. Their inception fixtures recommend GO with no `## Hypothesis`.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Confirm the cause on the test output and settle the change.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** The 6 are recorded with T-1895's 8 under the one deliberate change; bin/fw is cleared of them.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Cause proven: our lib/review.sh is byte-identical to pristine (diff empty); with audit_inception_hypothesis made to
+      return 0 in the scratch tree, review_batch 7/7, review_link_blocking_gate 5/5, review_pipefail 6/6 (before: 2, 3, 1
+      not ok; pristine 5/5 on review_link_blocking_gate in the same run); scratch restored byte-identical
+- [x] Settled DELIBERATE, the same change as T-1895 (our T-866 gate plus its T-1123 hand-off mirror); not bin/fw.
+      Recorded in the register's lib/inception-readiness.sh entry (T-1895 note)
+- [x] The T-1893 report's table corrected: the 6 move from the bin/fw row to the hypothesis-gate row
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +295,8 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q 'review_\* tests' .agentic-framework/.vendor-divergence.yaml
+grep -q '14 |.*T-866 hypothesis gate' docs/reports/T-1893-aef-unit-suite-on-832.md
 
 ## RCA
 
@@ -354,3 +394,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1897-local-framework-change-vs-aefs-suite-bin.md
 - **Context:** Initial task creation
+
+### 2026-12-22T14:12:54Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
