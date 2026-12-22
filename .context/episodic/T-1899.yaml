@@ -1,0 +1,80 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1899: Local framework change vs AEF's suite: safe-commands.sh / check-active-task.sh local changes fail 2 AEF write-pattern tests
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-22T14:34:16Z
+# ============================================================================
+
+task_id: T-1899
+task_name: "Local framework change vs AEF's suite: safe-commands.sh / check-active-task.sh local changes fail 2 AEF write-pattern tests"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-13T16:26:54Z
+completed: 2026-12-22T14:32:45Z
+duration_days: 9
+updates_count: 3
+first_commit: 2026-12-22T15:32:38+01:00
+last_commit: 2026-12-22T15:32:38+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  safe-commands vs AEF's suite settled per part — our T-632/T-640 rules for 2>FILE, &>FILE, sed w, sort -o, uniq superseded by upstream and removed (their sort rule called 'sort f | grep -o x' a write: AEF t3746 now 6/6); the quote-aware redirect view kept, deliberate (t2936 leg 1); the awk rule kept because of it, now herestring form; all our gate teeth green
+
+# Key outcomes
+outcomes:
+  - 'Cause shown on each failing test''s own output, against the diff with pristine be.120: t3746 leg 6 `sort f | grep -o x`'
+  - 'Settled per part with evidence, measured case by case on both trees: the T-632/T-640 rules for 2>FILE, &>FILE, sed w,'
+  - 'The divergence register names the 2 tests and the verdict (T-1899)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.agentic-framework/.vendor-divergence.yaml'
+  - '.agentic-framework/agents/context/lib/safe-commands.sh'
+  - '.tasks/active/T-1899-local-framework-change-vs-aefs-suite-saf.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-22T15:32:38'
+    action: 'T-1899: safe-commands vs AEF''s suite settled per part — our T-632/T-640 rules for 2>FILE, &>FILE, sed w, sort -o, uniq superseded by upstream and removed (their sort rule called ''sort f | grep -o x'' a write: AEF t3746 now 6/6); the quote-aware redirect view kept, deliberate (t2936 leg 1); the awk rule kept because of it, now herestring form; all our gate teeth green'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 12845 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [vendor-divergence, T-1893]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 12845
+  commits: 2
+  files_changed: 6
+  lines_added: 206
+  lines_removed: 48
+  footprint_refreshed_at: '2026-12-22T14:34:24Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1899-local-framework-change-vs-aefs-suite-saf.md
+generated_by: context-agent-hybrid
