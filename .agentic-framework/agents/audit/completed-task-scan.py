@@ -289,7 +289,16 @@ def scan_completed_tasks(tasks_dir, episodic_dir, reports_dir):
         # state either — the previous code would have honoured one.
         strip_comments = comment_stripper()
 
+        # T-1898: the one comment that MEANS something here is AEF's directive marker
+        # `<!-- @auto-tick-on-decide -->` (T-1993/T-2385). Stripping first blanked it, so the
+        # missing-decide classifier and its grandfather cut-off never fired on our copy
+        # (AEF's audit_ctl012_missing_decide_grandfather.bats 1-3). It is read from the RAW
+        # line, and only when the whole line is that marker, so a commented-out AC still
+        # counts for nothing (T-674).
+        auto_tick_re = re.compile(r"<!--\s*@auto-tick-on-decide\s*-->")
+
         for line in content.split("\n"):
+            raw_is_auto_tick = bool(auto_tick_re.fullmatch(line.strip()))
             line = strip_comments(line)
             if line.startswith("## Acceptance Criteria"):
                 in_ac = True
@@ -308,7 +317,7 @@ def scan_completed_tasks(tasks_dir, episodic_dir, reports_dir):
                 continue
             if in_ac and not in_human:
                 # Track @auto-tick-on-decide marker for the missing-decide classifier.
-                if "@auto-tick-on-decide" in line:
+                if raw_is_auto_tick or "@auto-tick-on-decide" in line:
                     prev_was_auto_tick = True
                     continue
                 if re.match(r"^- \[ \]", line):

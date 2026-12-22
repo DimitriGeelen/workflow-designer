@@ -1,13 +1,23 @@
 ---
 id: T-1898
-name: "Local framework change vs AEF's suite: completed-task-scan.py (T-674) fails 3 AEF CTL-012 grandfather tests"
+name: "Local framework change vs AEF's suite: completed-task-scan.py (T-674) fails
+  3 AEF CTL-012 grandfather tests"
 description: >
-  Found by T-1893 (docs/reports/T-1893-aef-unit-suite-on-832.md): AEF's be.120 fast unit tier, run against our vendored copy and against pristine be.120 in identical scratch trees, fails these tests ONLY on ours: audit_ctl012_missing_decide_grandfather.bats. Our local change in agents/audit/completed-task-scan.py (declared by T-674 in .agentic-framework/.vendor-divergence.yaml). Settle which: SUPERSEDED (AEF now covers it: drop ours and its divergence entry), CONFLICT (adapt ours, or upstream it to AEF), or DELIBERATE (keep ours; record why the AEF test does not apply). Acceptance: the decision recorded with the failing test's output as evidence; after any change, the test passes on our copy or is listed as deliberately differing in the divergence entry.
+  Found by T-1893 (docs/reports/T-1893-aef-unit-suite-on-832.md): AEF's be.120 fast
+  unit tier, run against our vendored copy and against pristine be.120 in identical
+  scratch trees, fails these tests ONLY on ours: audit_ctl012_missing_decide_grandfather.bats.
+  Our local change in agents/audit/completed-task-scan.py (declared by T-674 in .agentic-framework/.vendor-divergence.yaml).
+  Settle which: SUPERSEDED (AEF now covers it: drop ours and its divergence entry),
+  CONFLICT (adapt ours, or upstream it to AEF), or DELIBERATE (keep ours; record why
+  the AEF test does not apply). Acceptance: the decision recorded with the failing
+  test's output as evidence; after any change, the test passes on our copy or is listed
+  as deliberately differing in the divergence entry.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [vendor-divergence, T-1893]
 components: []
 related_tasks: []
@@ -38,8 +48,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-13T16:26:54Z
-last_update: 2026-12-13T16:26:54Z
-date_finished: null
+last_update: 2026-12-22T14:20:01Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +60,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-22T14:16:34Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1898: Local framework change vs AEF's suite: completed-task-scan.py (T-674) fails 3 AEF CTL-012 grandfather tests
@@ -57,20 +87,27 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1893's run of AEF be.120's fast tier on our copy: 3 tests in
+audit_ctl012_missing_decide_grandfather.bats (AEF T-2385) fail only on ours.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** Our T-674 change to agents/audit/completed-task-scan.py alters the CTL-012 missing-decide
+check (which completed inceptions it flags), so AEF's later T-2385 grandfather cut-off rule reads differently on ours.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Prove or disprove that on the failing tests' output, then settle the change as superseded, conflict or deliberate.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** Our change dropped or adapted if AEF now covers it, or recorded as deliberate.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Cause shown on the failing tests' own output, against the diff of completed-task-scan.py with pristine be.120:
+      our T-674 comment stripper runs before the marker check, so the template's `<!-- @auto-tick-on-decide -->` line
+      is blank by then; AEF's tests 1-3 then get `drift` or a flag instead of missing-decide / grandfathered
+- [x] Settled CONFLICT and ours adapted: the marker is read from the raw line when the whole line is that comment (a
+      commented-out AC still counts for nothing). AEF's audit_ctl012_missing_decide_grandfather.bats 4/4 on the fixed
+      file; our tools/_t674-ctl012-comment-fence.py PASSED, with a new comment-only-marker arm that FAILS on the HEAD file
+      and PASSES on the fixed one; our corpus unchecked_ac 0 before and after
+- [x] The divergence register's completed-task-scan.py entry names the 3 tests and the verdict (T-1898)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +294,9 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+out=$(python3 tools/_t674-ctl012-comment-fence.py 2>&1); grep -q "FENCE PASSED" <<<"$out" && grep -q "comment-only marker (template form)" <<<"$out"
+python3 -c "import yaml; yaml.safe_load(open('.agentic-framework/.vendor-divergence.yaml'))"
+grep -q 'T-1898 (be.120' .agentic-framework/.vendor-divergence.yaml
 
 ## RCA
 
@@ -354,3 +394,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1898-local-framework-change-vs-aefs-suite-com.md
 - **Context:** Initial task creation
+
+### 2026-12-22T14:16:32Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

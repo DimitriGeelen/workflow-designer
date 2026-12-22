@@ -191,6 +191,36 @@ def main():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+    # T-1898: the marker as the inception template really writes it, a comment ALONE. The
+    # arm above also carries a bare-text marker line, which is why it stayed green while the
+    # stripper blanked the comment form and AEF's own CTL-012 tests failed on our copy.
+    tmp = tempfile.mkdtemp(prefix="t1898-md-")
+    try:
+        build(tmp, "T-953", """
+## Acceptance Criteria
+
+### Agent
+- [x] Explored.
+<!-- @auto-tick-on-decide -->
+- [ ] Decision recorded.
+
+## Decision
+""", wtype="inception")
+        data, err = scan(tmp)
+        cls = ""
+        if data:
+            for u in data.get("unchecked_ac", []):
+                if u["id"] == "T-953":
+                    cls = u.get("class", "")
+        ok = cls == "missing-decide"
+        print("%-6s %-56s want=missing-decide got=%s" %
+              ("PASS" if ok else "FAIL", "comment-only marker (template form) is read",
+               cls or "not reported"))
+        if not ok:
+            failures.append("comment-only marker")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
     # --- T-678: the Decision pre-scan shares the same comment stripper ------------
     # Kept in THIS fence rather than a new one because both scans now share
     # comment_stripper(): a change to one can silently alter the other, and two

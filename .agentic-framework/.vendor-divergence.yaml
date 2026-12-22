@@ -490,6 +490,14 @@ entries:
       which also closes a pre-existing FALSE NEGATIVE: `<!-- x --> - [ ] live` was invisible
       to the ^-anchored match before and after the naive fix. Human/DEFERRED/missing-decide
       behaviours fenced unchanged.
+      T-1898 (be.120, AEF's own fast tier): the stripping blanked AEF's directive marker
+      `<!-- @auto-tick-on-decide -->` (the one comment that means something here), so the
+      missing-decide classifier and AEF's T-2385 grandfather cut-off never fired on our copy;
+      3 of 4 tests in AEF's audit_ctl012_missing_decide_grandfather.bats failed. A CONFLICT, so
+      ours was adapted: the marker is read from the raw line when the whole line is that
+      comment. AEF's file 4/4; tools/_t674-ctl012-comment-fence.py gains a comment-only-marker
+      arm (FAIL on the previous file, PASS now; its older arm also carried a bare-text marker,
+      which is why it stayed green). Our corpus: unchecked_ac 0 before and after.
 
   - path: .agentic-framework/agents/context/lib/safe-commands.sh
     kind: content
