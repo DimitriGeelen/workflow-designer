@@ -80,6 +80,23 @@ a viewer:
 - The page never writes their model; it downloads this file. It refuses to load an input whose `format` it does not know.
 - Smallest slice for O-8 (IW-4): `add-value`, `rename-value`, `relink-field`. Adding records or fields is out of the first slice.
 
+### F3. Their answers to the draft (msg d404f525, 2026-12-22, peer data)
+
+Their model as it stands: 11 records, 101 fields, 13 value lists.
+- **Input additions:** `many` on every kind, not only links (7 scalar fields are lists of strings, 1 value field is a
+  list: `TypeRule.types`); an `identifier` flag (5 fields; counts as required); kind `any` with no type (11 fields with
+  range Any); an optional `description` per value (e.g. EdgeKind `invokes`: "A invokes B at run time"). All 4 links are
+  lists of INLINED records (`depends_on` -> Edge, `depended_by` -> InverseEdge, `docs` -> DocRef, `sites` -> RuleSite); no
+  reference-by-id links. Field order is the model's order.
+- **Ops:** `relink-field` covers O-8's "one link"; add-link / remove-link can wait. They ask for `deprecate-value
+  {valueList, value}` (their ledger has a deprecated status).
+- **Provenance:** `made.by` is enough; an optional free-text `made.note` would help their sheet.
+- **Open on their side:** the folder their converter reads, and the converter itself (after our operator agrees).
+
+Draft revised accordingly (input v1: kinds scalar | value | link | any; `many`, `identifier`, `required` on every field;
+`values` entries may be `{value, description}`; change ops: add-value, rename-value, deprecate-value, relink-field;
+`made.note` optional). Still a draft for our operator.
+
 ## Dialogue Log
 
 - 2026-12-22: the operator chose to open this inception and to tell the ontology agent we are looking into it
