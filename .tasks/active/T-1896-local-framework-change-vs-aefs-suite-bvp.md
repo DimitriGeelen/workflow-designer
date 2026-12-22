@@ -1,13 +1,24 @@
 ---
 id: T-1896
-name: "Local framework change vs AEF's suite: bvp-estimator/estimator.py (T-541) fails 7 AEF tests (test_estimator_inception.py)"
+name: "Local framework change vs AEF's suite: bvp-estimator/estimator.py (T-541) fails
+  7 AEF tests (test_estimator_inception.py)"
 description: >
-  Found by T-1893 (docs/reports/T-1893-aef-unit-suite-on-832.md): AEF's be.120 fast unit tier, run against our vendored copy and against pristine be.120 in identical scratch trees, fails these tests ONLY on ours: test_estimator_inception.py. Our local change in agents/termlink/bvp-estimator/estimator.py (declared by T-541 via T-1005 in .agentic-framework/.vendor-divergence.yaml). Settle which: SUPERSEDED (AEF now covers it: drop ours and its divergence entry), CONFLICT (adapt ours, or upstream it to AEF), or DELIBERATE (keep ours; record why the AEF test does not apply). Acceptance: the decision recorded with the failing test's output as evidence; after any change, the test passes on our copy or is listed as deliberately differing in the divergence entry.
+  Found by T-1893 (docs/reports/T-1893-aef-unit-suite-on-832.md): AEF's be.120 fast
+  unit tier, run against our vendored copy and against pristine be.120 in identical
+  scratch trees, fails these tests ONLY on ours: test_estimator_inception.py. Our
+  local change in agents/termlink/bvp-estimator/estimator.py (declared by T-541 via
+  T-1005 in .agentic-framework/.vendor-divergence.yaml). Settle which: SUPERSEDED
+  (AEF now covers it: drop ours and its divergence entry), CONFLICT (adapt ours, or
+  upstream it to AEF), or DELIBERATE (keep ours; record why the AEF test does not
+  apply). Acceptance: the decision recorded with the failing test's output as evidence;
+  after any change, the test passes on our copy or is listed as deliberately differing
+  in the divergence entry.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [vendor-divergence, T-1893]
 components: []
 related_tasks: []
@@ -38,8 +49,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-13T16:26:54Z
-last_update: 2026-12-13T16:26:54Z
-date_finished: null
+last_update: 2026-12-22T14:16:02Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +61,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-22T14:14:04Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 2
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=2 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L2:keyword=termlink);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1896: Local framework change vs AEF's suite: bvp-estimator/estimator.py (T-541) fails 7 AEF tests (test_estimator_inception.py)
@@ -57,20 +88,28 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1893's run of AEF be.120's fast tier on our copy: 7 tests in
+test_estimator_inception.py fail only on ours (docs/reports/T-1893-aef-unit-suite-on-832.md).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** Our change to agents/termlink/bvp-estimator/estimator.py (T-541 via T-1005, T-865's
+"placeholder voi_score without voi_score_source: human is ignored") changes how an inception's voi_score is read, so
+AEF's tests that expect voi_score to drive the inception's drivers get the estimate instead.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Prove or disprove that on the test output, then settle the change as superseded, conflict or deliberate.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** The register says why these 7 fail, or our change is dropped or adapted.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Cause shown on the failing tests' own output, against the diff of our estimator.py with pristine be.120: all 7
+      assert a score from voi_score and get 1 (e.g. `assert 1 == 4`). Pristine _score_inception_voi trusts any
+      voi_score; ours (T-865) uses it only with voi_score_source: human. AEF's fixture {voi_score: 0.9} scores 1 on ours
+      (estimated); with voi_score_source: human it scores 4, and 0.1 scores 0, exactly the tests' expectations
+- [x] Settled DELIBERATE: pristine has no source rule (grep voi_score_source: none), so not superseded; T-865 is
+      operator-directed (the template's 0.5 is a placeholder nobody chose) and was offered upstream via T-1009 /
+      bundle E. No code changed
+- [x] The divergence register's estimator.py entry names the 7 tests and the verdict (T-1896)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +296,9 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 -c "import yaml; yaml.safe_load(open('.agentic-framework/.vendor-divergence.yaml'))"
+grep -q 'T-1896 (be.120' .agentic-framework/.vendor-divergence.yaml
+grep -q 'voi_score_source' .agentic-framework/agents/termlink/bvp-estimator/estimator.py
 
 ## RCA
 
@@ -354,3 +396,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1896-local-framework-change-vs-aefs-suite-bvp.md
 - **Context:** Initial task creation
+
+### 2026-12-22T14:14:02Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

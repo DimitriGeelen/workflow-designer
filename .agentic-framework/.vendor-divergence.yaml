@@ -148,6 +148,11 @@ entries:
       which makes bvp_scores sticky, not inception inputs. Probes _t865 7/7, _t867 10/10,
       _t868 6/6 (all TEETH BROKEN on upstream). Upstream candidates: the body-path source and
       the arc-004 trio, offered via T-1009.
+      T-1896 (be.120, AEF's own fast tier): T-865 is why 7 tests in AEF's test_estimator_inception.py
+      fail on our copy (voi high/low/out-of-range/malformed/missing, routes-all-drivers, rank parity).
+      AEF's _score_inception_voi trusts any voi_score; ours uses it only with voi_score_source: human,
+      else estimates it (their fixtures set voi_score alone and get the estimate, 1). Deliberate: the
+      template's 0.5 is a placeholder nobody chose (T-865, operator-directed). Expected until AEF rules.
   - path: .agentic-framework/lib/delegation_cli.py
     kind: content
     task: T-1009
