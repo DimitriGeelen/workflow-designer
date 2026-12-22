@@ -26,7 +26,59 @@ IW-1..IW-4 are in the task file (`.tasks/active/T-1901-*.md`, Open Questions).
 
 ## Findings
 
-(none yet)
+### F1. Their ground facts (msg 8a81c66b, 2026-12-22, peer data)
+
+- **Inputs they have:** `policy/ontology/generated/schema.json` (JSON Schema, 24 `$defs`, generated from the LinkML
+  model `policy/ontology/aef-core.yaml`), `terms.json` (13 value lists, sorted), `vocabulary.dot` (Graphviz text). Their
+  excerpt: record `FabricCard` (required id, name, type, subsystem, location, purpose), field `type` -> value list
+  `NodeType` (11 values), link `depends_on` -> list of record `Edge` (`target`, `type` -> `EdgeKind`, `note`). They
+  offer to generate one JSON shaped for us.
+- **No stable ids.** Records, fields and values are keyed by name; glossary terms by their text. A rename today is a new
+  term ratified plus the old one deprecated (the ledger keeps both). Ids would be a model change on their side.
+- **Nothing reads a change file yet.** Their ratify step reads a candidates file
+  `{batch, terms: [{term, evidence, options: {a: {status, definition, source}}, advice, avoid}]}`; the converter is theirs
+  to build to our format. A changed LINK is a model change, not a term, so they need a candidate kind for model elements.
+- **Several changes per file: fine. A base version: required.** No version field in the model; they propose the sha256 of
+  `aef-core.yaml` (now `b0de832bee88f418…`), carried by the input and echoed by the change file; a change against another
+  base is refused or rebased, never applied silently.
+
+### F2. Draft formats (832's proposal, for agreement; not yet seen by our operator)
+
+**Input (IW-2): one flat JSON they generate, not the JSON Schema itself.** Reading JSON Schema in the page means
+resolving `$ref`/`$defs`, nullable unions (`"type": ["array","null"]`) and `items`: a schema reader inside a 1.5 MB
+single file, for a shape their generator already knows. A flat file costs them one generator step and keeps the page
+a viewer:
+
+```json
+{ "format": "aef-vocabulary-view/1",
+  "model": { "path": "policy/ontology/aef-core.yaml", "sha256": "b0de832b…" },
+  "records": [ { "name": "FabricCard", "fields": [
+      { "name": "type", "required": true, "kind": "value", "valueList": "NodeType" },
+      { "name": "depends_on", "required": false, "kind": "link", "record": "Edge", "many": true },
+      { "name": "name", "required": true, "kind": "scalar", "type": "string" } ] } ],
+  "valueLists": [ { "name": "NodeType", "values": ["config", "data", "…"] } ] }
+```
+
+**Change file (IW-3): changes only, named by name, guarded by the base sha.**
+
+```json
+{ "format": "aef-vocabulary-changes/1",
+  "base": { "path": "policy/ontology/aef-core.yaml", "sha256": "b0de832b…" },
+  "made": { "by": "AEF Workflow Designer 0.56.0", "at": "2026-12-22T15:00:00Z" },
+  "changes": [
+    { "op": "add-value",    "valueList": "NodeType", "value": "workflow" },
+    { "op": "rename-value", "valueList": "EdgeKind", "from": "calls", "to": "invokes" },
+    { "op": "relink-field", "record": "FabricCard", "field": "type",
+      "from": { "valueList": "NodeType" }, "to": { "valueList": "ComponentType" } },
+    { "op": "relink-field", "record": "Edge", "field": "target",
+      "from": { "kind": "scalar" }, "to": { "record": "FabricCard" } } ] }
+```
+
+- `rename-value` is one change in the file; on their side it becomes the two candidates they already use (ratify the
+  new, deprecate the old). With no ids, `from` must equal a name present in the base, which the sha guard makes checkable.
+- Every op names its target by name in the base; their converter refuses an op whose `from` does not match the base.
+- The page never writes their model; it downloads this file. It refuses to load an input whose `format` it does not know.
+- Smallest slice for O-8 (IW-4): `add-value`, `rename-value`, `relink-field`. Adding records or fields is out of the first slice.
 
 ## Dialogue Log
 
@@ -39,3 +91,5 @@ IW-1..IW-4 are in the task file (`.tasks/active/T-1901-*.md`, Open Questions).
 - 2026-12-22: told them T-177 is in inception (832 T-1901) and asked for: a. their JSON Schema and terms.json or an
   excerpt; b. stable ids vs names; c. what their candidate command reads today; d. one or many changes per file, and
   whether a file names the vocabulary version it was made against (msg f959986f).
+- 2026-12-22: their facts received (msg 8a81c66b, F1). Draft formats (F2) sent to them as a proposal for discussion,
+  marked as not yet agreed by 832's operator.
