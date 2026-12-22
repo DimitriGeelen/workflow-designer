@@ -1,0 +1,80 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1895: Local framework change vs AEF's suite: lib/inception.sh + task-audit.sh (T-866/T-996/T-1026) fail 8 AEF inception-decide tests
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-22T14:12:04Z
+# ============================================================================
+
+task_id: T-1895
+task_name: "Local framework change vs AEF's suite: lib/inception.sh + task-audit.sh (T-866/T-996/T-1026) fail 8 AEF inception-decide tests"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-13T16:26:54Z
+completed: 2026-12-22T14:11:44Z
+duration_days: 9
+updates_count: 3
+first_commit: 2026-12-22T15:11:36+01:00
+last_commit: 2026-12-22T15:11:36+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  AEF's 8 inception-decide tests (and T-1897's 6 review tests) fail on our copy through our T-866 hypothesis gate — proven by neutralising it in scratch (37/37 pass); settled deliberate, recorded in the register, AEF told for their T-3817
+
+# Key outcomes
+outcomes:
+  - 'Cause proven on the test output: with audit_inception_hypothesis made to return 0 in the scratch tree only, all 8'
+  - 'Settled as DELIBERATE: pristine be.120 has no hypothesis gate (grep of fw-pristine/lib), so not superseded; the gate'
+  - 'Divergence register: the task-audit.sh, inception.sh and inception-readiness.sh entries name the AEF tests they fail'
+  - 'AEF told, as data for their T-3817: which of their tests the gate fails and that their fixtures would need a'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.agentic-framework/.vendor-divergence.yaml'
+  - '.tasks/active/T-1895-local-framework-change-vs-aefs-suite-lib.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-22T15:11:36'
+    action: 'T-1895: AEF''s 8 inception-decide tests (and T-1897''s 6 review tests) fail on our copy through our T-866 hypothesis gate — proven by neutralising it in scratch (37/37 pass); settled deliberate, recorded in the register, AEF told for their T-3817'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 12824 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [vendor-divergence, T-1893]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 12824
+  commits: 2
+  files_changed: 5
+  lines_added: 222
+  lines_removed: 20
+  footprint_refreshed_at: '2026-12-22T14:12:15Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1895-local-framework-change-vs-aefs-suite-lib.md
+generated_by: context-agent-hybrid
