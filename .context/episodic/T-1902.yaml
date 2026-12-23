@@ -1,0 +1,89 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1902: Our added .agentic-framework/web/test_safe_commands.py (T-404/T-405) fails 34 of 132 on be.120, before and after T-1899; no tier runs it
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-23T19:54:19Z
+# ============================================================================
+
+task_id: T-1902
+task_name: "Our added .agentic-framework/web/test_safe_commands.py (T-404/T-405) fails 34 of 132 on be.120, before and after T-1899; no tier runs it"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-22T14:34:55Z
+completed: 2026-12-23T19:53:45Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-22T15:35:08+01:00
+last_commit: 2026-12-23T20:06:49+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  capture — our added test_safe_commands.py fails 34/132, untiered. the Bash gate's corpus (web/test_safe_commands.py, upstream's since; 34/132 red, 12 more passing on a missing function) retargeted to the real hook and extractor — no gate defect (ours and pristine agree on all 30 commands); 5 reads upstream refuses pinned as expected refusals; new core leg test_safe_commands-corpus (122 passed, 5 xfailed). verification asserts pytest's exit code, not an absence grep (absence census rose 74 -> 75). correction — web/test_safe_commands.py is OURS (T-404), not upstream's: AEF's be.120 tag has no such file; it sits in our pristine vendor commit only because fw vendor kept it (absent from its vendor stamp). Register kind back to added; _t517 now treats an edited kept file as added too (it read RECLASSIFIED, which led a7a8a22f1's message astray); teeth 11/11
+
+# Key outcomes
+outcomes:
+  - 'Every one of the 34 failures classified, with its cause, in a table in this task (## Classification, before Verification)'
+  - 'Each real gate defect fixed in safe-commands.sh (with our gate teeth still green), or filed as its own task if it is upstream''s:'
+  - 'Each stale test retargeted to current behaviour (or removed, saying why); the file passes in full under env -i:'
+  - 'A core leg runs the file (tests/run-bridge-tests.sh), and the leg goes red when a test fails: `_leg_237`'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.agentic-framework/.vendor-divergence.yaml'
+  - '.agentic-framework/web/test_safe_commands.py'
+  - '.tasks/active/T-1902-our-added-agentic-frameworkwebtestsafeco.md'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t517-vendor-divergence.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-22T15:35:08'
+    action: 'T-1902: capture — our added test_safe_commands.py fails 34/132, untiered'
+  - time: '2026-12-23T19:42:07'
+    action: 'T-1902: the Bash gate''s corpus (web/test_safe_commands.py, upstream''s since; 34/132 red, 12 more passing on a missing function) retargeted to the real hook and extractor — no gate defect (ours and pristine agree on all 30 commands); 5 reads upstream refuses pinned as expected refusals; new core leg test_safe_commands-corpus (122 passed, 5 xfailed)'
+  - time: '2026-12-23T20:05:20'
+    action: 'T-1902: verification asserts pytest''s exit code, not an absence grep (absence census rose 74 -> 75)'
+  - time: '2026-12-23T20:06:49'
+    action: 'T-1902: correction — web/test_safe_commands.py is OURS (T-404), not upstream''s: AEF''s be.120 tag has no such file; it sits in our pristine vendor commit only because fw vendor kept it (absent from its vendor stamp). Register kind back to added; _t517 now treats an edited kept file as added too (it read RECLASSIFIED, which led a7a8a22f1''s message astray); teeth 11/11'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 4 commit(s), 1758 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1758
+  commits: 5
+  files_changed: 8
+  lines_added: 728
+  lines_removed: 92
+  footprint_refreshed_at: '2026-12-23T19:54:33Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1902-our-added-agentic-frameworkwebtestsafeco.md
+generated_by: context-agent-hybrid
