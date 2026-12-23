@@ -1,13 +1,22 @@
 ---
 id: T-1906
-name: "Focus-drift gate: ssh host \"… fw task update T-N\" is no longer a drift target since upstream's drift_target.py helper (T-921 had restored it)"
+name: "Focus-drift gate: ssh host \"… fw task update T-N\" is no longer a drift target
+  since upstream's drift_target.py helper (T-921 had restored it)"
 description: >
-  Found by T-1904 once tools/_t921-drift-extraction-teeth.sh measured the helper path: leg 'still blocks: ssh remote' (ssh host "cd /x && fw task update T-910 --status ...") gets '' from lib/drift_target.py (T-5722), which unwraps sh -c, env, timeout, find -exec and similar but not ssh; on the regex fallback path it still returns T-910. Our T-921 restored the ssh form deliberately (register: check-active-task.sh entry, 37865ec7). Decide whether a remote ssh payload is a drift target (it is when the host is this machine or a pool worker sharing the repo), then fix the helper or record the decision and retarget the leg; tell AEF either way.
+  Found by T-1904 once tools/_t921-drift-extraction-teeth.sh measured the helper path:
+  leg 'still blocks: ssh remote' (ssh host "cd /x && fw task update T-910 --status
+  ...") gets '' from lib/drift_target.py (T-5722), which unwraps sh -c, env, timeout,
+  find -exec and similar but not ssh; on the regex fallback path it still returns
+  T-910. Our T-921 restored the ssh form deliberately (register: check-active-task.sh
+  entry, 37865ec7). Decide whether a remote ssh payload is a drift target (it is when
+  the host is this machine or a pool worker sharing the repo), then fix the helper
+  or record the decision and retarget the leg; tell AEF either way.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +47,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-23T20:05:00Z
-last_update: 2026-12-23T20:05:00Z
-date_finished: null
+last_update: 2026-12-23T21:40:34Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +59,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-23T21:38:54Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1906: Focus-drift gate: ssh host "… fw task update T-N" is no longer a drift target since upstream's drift_target.py helper (T-921 had restored it)
@@ -57,20 +86,31 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1904 made tools/_t921-drift-extraction-teeth.sh measure the helper path; its leg "still blocks:
+ssh remote" (`ssh host "cd /x && fw task update T-910 …"`) then got '' from lib/drift_target.py, while the regex fallback
+still returns T-910. Our T-921 had restored the ssh form on purpose (register: check-active-task.sh, 37865ec7). AEF noted
+it in their T-5839 and waits for our decision.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the helper (T-5722/T-5759) unwraps sh -c, eval, env, timeout and the like, but treats ssh as an
+unknown head whose arguments it scans only for a bare `fw`; the remote command is one quoted word, so it is never read.
+ssh joins the words after the host and runs them in the remote shell, exactly as `sh -c` runs its string.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Read an ssh remote command as an executed command line, keeping T-921's decision (the host may be this machine
+or a pool worker sharing the repo).
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** the real hook refuses `ssh host "… fw task update <other task>"` as drift again; mentions stay data.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] lib/drift_target.py reads the words after an ssh host (options with values skipped) as a command line: ssh forms of
+      task update, context add --task and git commit give their target; `ssh host uptime`, bare `ssh host` and an echoed
+      mention give none (T-910 / T-911 / T-912 / T-913 for 5 ssh forms incl. -p 22 -i k, -p22, -o …; '' for the 3 controls)
+- [x] The real hook (real repo, CLAUDECODE=1) refuses the ssh form as FOCUS-DRIFT and still admits the matching task
+      (focus T-1906: `ssh pool-w2 "cd … && fw task update T-1901 …"` BLOCK FOCUS-DRIFT; the same for T-1906 and
+      `ssh pool-w2 uptime` ALLOW)
+- [x] tools/_t921-drift-extraction-teeth.sh 0 failed, and its ssh leg fails on the previous helper; tools/_t1005 still 18/18
+- [x] Register entry for lib/drift_target.py names T-1906; AEF told the decision and the change
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +297,11 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+test "$(python3 .agentic-framework/lib/drift_target.py 'ssh host "cd /x && fw task update T-910 --status issues"')" = T-910
+test "$(python3 .agentic-framework/lib/drift_target.py 'ssh -p 22 host fw task update T-911 --status x')" = T-911
+bash tools/_t921-drift-extraction-teeth.sh
+python3 tools/_t1005-drift-target-clause-scoped.py
+python3 tools/_t517-vendor-divergence.py
 
 ## RCA
 
@@ -354,3 +399,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1906-focus-drift-gate-ssh-host--fw-task-updat.md
 - **Context:** Initial task creation
+
+### 2026-12-23T21:38:52Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

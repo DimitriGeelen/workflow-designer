@@ -70,6 +70,8 @@ _GIT_GLOBAL_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace",
                           "--config-env"}
 _COMMIT_ID = re.compile(r"^(T-[0-9]+):")
 _SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
+# 832 T-1906: ssh's options that take a value (OpenSSH ssh(1)), so `ssh -p 22 host cmd` finds the host.
+_SSH_OPTS_WITH_VALUE = set("BbcDEeFIiJLlmOoPpQRSWw")
 _TASK_ID = re.compile(r"^(T-[0-9]+)")
 _CTX_ADD = re.compile(r"^add-[a-z-]+$")
 _MAX_DEPTH = 6
@@ -232,6 +234,19 @@ def _command_target(words: list[str], depth: int, scan: bool = True) -> str | No
         return None
     if head == "eval":
         return target(" ".join(words[1:]), depth + 1)
+    if head == "ssh":
+        # 832 T-1906: ssh joins the words after the host with spaces and hands them to the remote
+        # shell, as `sh -c` does with its string, so they are an executed command line (832 T-921
+        # had restored this form; the regexes caught it, this helper did not). The host may be this
+        # machine or a pool worker sharing the repo. Options taking a value are skipped with it.
+        i = 1
+        while i < len(words) and words[i].startswith("-") and words[i] != "--":
+            w = words[i]
+            i += 2 if (len(w) == 2 and w[1] in _SSH_OPTS_WITH_VALUE) else 1
+        if i < len(words) and words[i] == "--":
+            i += 1
+        remote = " ".join(words[i + 1:])
+        return target(remote, depth + 1) if remote else None
     t = _segment_target(words)
     if t or head in _DATA_COMMANDS or head in ("fw", "git") or not scan:
         return t

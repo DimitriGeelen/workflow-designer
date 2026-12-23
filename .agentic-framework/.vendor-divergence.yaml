@@ -1335,7 +1335,7 @@ entries:
       this blocker (see the lib/task-audit.sh entry); deliberate.
   - path: .agentic-framework/lib/drift_target.py
     kind: content
-    task: T-1904
+    task: T-1904, T-1906
     upstream: fix
     reason: >-
       Upstream's helper (T-5722/T-5745) read pattern 3 only as `git commit -m "T-N: …"`, so `fw git commit -m
@@ -1345,7 +1345,13 @@ entries:
       same). _commit_target now drops a leading fw before git. Hidden for weeks because tools/_t1005 inherited
       the caller's FRAMEWORK_ROOT: on the pool it is unset, the helper was never found and the regexes answered
       (green); in an agent's shell it failed 15/18. _t1005 and _t921 now pin FRAMEWORK_ROOT as the hook does:
-      18/18 in session, env -i and pool environments; 15/18 in all three on the old file. Offered to AEF.
+      18/18 in session, env -i and pool environments; 15/18 in all three on the old file. Offered to AEF; AEF fixed
+      it their own way as T-5839 (eddb3e62b, next be-tag): drop this half at that upgrade if _t1005 stays 18/18.
+      T-1906: the helper did not unwrap ssh, so `ssh host "… fw task update T-N"` (one quoted remote word) was no
+      drift target, undoing our T-921 decision (the regexes caught it). _command_target now reads the words after
+      the host (options with values skipped) as a command line, as it does for sh -c. Real hook: the ssh form for
+      another task refused as FOCUS-DRIFT, the matching task and `ssh host uptime` admitted. _t921 0 failed (its
+      ssh leg fails on the previous file).
 
   # ── T-1348: superseded at the v1.8.16-be.3 re-vendor and REMOVED from this manifest:
   #    .agentic-framework/agents/context/check-tier0.sh (T-1347, the Tier-0 pre-filter fail-open). AEF took the fix as
