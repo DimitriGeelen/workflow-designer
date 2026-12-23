@@ -44,7 +44,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-22T14:34:55Z
-last_update: 2026-12-23T18:42:06Z
+last_update: 2026-12-23T19:05:19Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -315,7 +315,7 @@ Found on the way: the pool's tier job unsets CLAUDECODE, CLAUDE_PID, CLAUDE_CODE
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
-out=$(cd .agentic-framework && env -i HOME="$HOME" PATH="$PATH" python3 -m pytest -q -p no:cacheprovider web/test_safe_commands.py 2>&1); grep -q " passed" <<<"$out" && ! grep -q " failed" <<<"$out"
+out=$(cd .agentic-framework && env -i HOME="$HOME" PATH="$PATH" python3 -m pytest -q -p no:cacheprovider web/test_safe_commands.py 2>&1) && grep -q " passed" <<<"$out"
 out=$(bash tests/run-bridge-tests.sh --list-legs 2>/dev/null); grep -q "^core test_safe_commands-corpus$" <<<"$out"
 
 ## RCA
