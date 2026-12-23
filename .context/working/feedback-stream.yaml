@@ -26083,3 +26083,21 @@ scan_id: R-2bf8dd1f
 task_id: T-1899
 payload:
   task_file: .tasks/active/T-1899-local-framework-change-vs-aefs-suite-saf.md
+---
+kind: scan_emitted
+timestamp: '2026-12-23T11:56:26Z'
+scan_id: R-c6edc49c
+task_id: T-1892
+payload:
+  overall: CONCERN
+  finding_count: 3
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-23T11:56:26Z'
+scan_id: R-c6edc49c
+task_id: T-1892
+payload:
+  task_file: .tasks/active/T-1892-release-designer-0550-be4-t-1592-dogfood.md

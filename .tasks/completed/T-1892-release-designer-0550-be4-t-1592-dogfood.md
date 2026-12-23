@@ -4,12 +4,13 @@ name: "Release designer 0.55.0-be.4 (T-1592; dogfooded, T-1891)"
 description: >
   Release designer 0.55.0-be.4 (T-1592; dogfooded, T-1891)
 
-status: started-work
+status: work-completed
 workflow_type: build
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [src/aef-workflow-designer.html]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-13T01:05:05Z
-last_update: 2026-12-13T14:43:30Z
-date_finished: null
+last_update: 2026-12-23T11:56:24Z
+date_finished: 2026-12-23T11:56:24Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -72,7 +73,7 @@ date_finished: null
 - [x] Release notes for 0.55.0-be.4 committed (its section, stored maps, Check)
 - [x] The dogfood gate passes for 0.55.0-be.4 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.4`; T-1891), with the record committed under this task ("OK: dogfooded on our own maps with this designer, reviewed green"; also in jobs 226 and 227's preflight)
 - [x] The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub) (job 226 steps 1-5, stopped at core on T-1891's G-015 line, adopted; job 227 core, push, mirror: done rc=0 2026-12-13 ~13:55Z; tag at 0346fb182 on origin and GitHub)
-- [ ] AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what changes in stored maps), Greenfield and AEF-ontology-agent told; AEF's pin followed (`tools/_t1187-aef-pin-lag.sh`)
+- [x] AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what changes in stored maps), Greenfield and AEF-ontology-agent told; AEF's pin followed (`tools/_t1187-aef-pin-lag.sh`) (told c1a6056c / b7cc80cb / 07744677; AEF re-pinned in their T-5828, pin beac1cdd4, mapping 5502085d in 42c2cbb5c, msg 2e286fde; pin-lag 2026-12-23: "CURRENT: AEF serves designer 0.55.0-be.4, 832's latest release")
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -259,6 +260,8 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+git ls-remote --exit-code --tags origin refs/tags/designer-v0.55.0-be.4
+test "$(git show designer-v0.55.0-be.4:src/aef-workflow-designer.html | sha256sum | cut -c1-64)" = 2fa6d91eafda18ca295ce93bb3ba88d5ef3a1657ba91dff5228d8b58950bac10
 
 ## RCA
 
@@ -368,3 +371,25 @@ date_finished: null
   (5bd2ecb0) with a be.4 validator header, so it LACKS W-TERMINAL-KIND and W-XML-TERMINAL-KIND (T-1587), which the be.4
   validator emits. Told them (8a7f780d): our pin since be.3 is dfa9c592 (verified at the tag), and with the same header
   edit the be.4 value is 5502085dbea6b5f487e6c5e9de8b1f1024445060bf78bd51ca4acdef487f1cdc. Waiting for their commit.
+
+### 2026-12-23T11:56:24Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-c6edc49c
+- **Timestamp:** 2026-12-23T11:56:26Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 3
+
+**Per-AC findings:**
+
+- **AC#2 (Agent)** — The dogfood gate passes for 0.55.0-be.4 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.4`; T-1891), with the record committed under this task ("OK: dogfooded on our own maps with this design
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1565-dogfood-gate.py in: The dogfood gate passes for 0.55.0-be.4 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.4`; T-1891), with the record committed under this tas`
+- **AC#3 (Agent)** — The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub) (job 226 steps 1-5, stopped at core on T-1891's G-015 line, adopted; job 227 core, pu
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/release-job.py in: The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub) (job 226 steps 1-5, stopped at core`
+- **AC#4 (Agent)** — AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what changes in stored maps), Greenfield and AEF-ontology-agent told; AEF's pin followed (`tools/_t1187-aef-pin-lag.sh`) (told c1a
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1187-aef-pin-lag.sh in: AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what changes in stored maps), Greenfield and AEF-ontology-agent told; AEF's pin `

@@ -1,0 +1,128 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1892: Release designer 0.55.0-be.4 (T-1592; dogfooded, T-1891)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-23T11:56:33Z
+# ============================================================================
+
+task_id: T-1892
+task_name: "Release designer 0.55.0-be.4 (T-1592; dogfooded, T-1891)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-13T01:05:05Z
+completed: 2026-12-23T11:56:24Z
+duration_days: 10
+updates_count: 4
+first_commit: 2026-12-13T02:05:50+01:00
+last_commit: 2026-12-22T15:41:48+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  release notes for 0.55.0-be.4 (T-1592's section; stored maps: nothing changes, no corpus map moves; Check unchanged). be.4 dogfood record (T-1891's pass, V-20261213-030f9be3), committed under the release task so the dogfood task's verdict stays valid. job 226 — cut designer 0.55.0-be.4 (T-1592; dogfooded T-1891); dry-run passed. bump designer to 0.55.0-be.4 (be). release designer 0.55.0-be.4 (be). adopt T-1891's dogfood verification lines into the G-015 baseline (operator's choice, as for T-1604: counts of the task's own fixed shot folder); job 226 stopped on it at core. job 227 — resume the be.4 cut at core (job 226 stopped on T-1891's G-015 line, now adopted); job 226 retired. be.4 released (tag on origin and GitHub); AEF, Greenfield and AEF-ontology-agent told; AEF's pin BEHIND at be.2, followed. AEF's operator ruled re-pin to be.4 (their T-5828); their mapping sha 57ed3935 lacks our T-1587 entries — told them the be.4 value 5502085d
+
+# Key outcomes
+outcomes:
+  - 'Release notes for 0.55.0-be.4 committed (its section, stored maps, Check)'
+  - 'The dogfood gate passes for 0.55.0-be.4 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.4`; T-1891), with the record committed under this task ("OK: dogfooded on our own maps with this designer, reviewed green"; also in jobs 226 and 227''s preflight)'
+  - 'The release job (tools/release-job.py be) dry-run passes and the operator''s run is done (tag on origin and GitHub) (job 226 steps 1-5, stopped at core on T-1891''s G-015 line, adopted; job 227 core, push, mirror: done rc=0 2026-12-13 ~13:55Z; tag at 0346fb182 on origin and GitHub)'
+  - 'AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what changes in stored maps), Greenfield and AEF-ontology-agent told; AEF''s pin followed (`tools/_t1187-aef-pin-lag.sh`) (told c1a6056c / b7cc80cb / 07744677; AEF re-pinned in their T-5828, pin beac1cdd4, mapping 5502085d in 42c2cbb5c, msg 2e286fde; pin-lag 2026-12-23: "CURRENT: AEF serves designer 0.55.0-be.4, 832''s latest release")'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'adopt T-1891''s dogfood verification lines into the G-015 baseline (operator''s choice, as for T-1604: counts of the task''s own fixed shot folder); job 226 stopped on it at core'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/226-release-designer-0.55.0-be.4/dryrun.ok'
+  - '.context/runme/226-release-designer-0.55.0-be.4/job.sh'
+  - '.context/runme/226-release-designer-0.55.0-be.4/retired'
+  - '.context/runme/227-resume-release-designer-0.55.0-be.4/dryrun.ok'
+  - '.context/runme/227-resume-release-designer-0.55.0-be.4/job.sh'
+  - '.tasks/active/T-1892-release-designer-0550-be4-t-1592-dogfood.md'
+  - 'VERSION'
+  - 'dist/MANIFEST.yaml'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/AUTHORING.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/CONFORMANCE.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/CORRECT.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/GENERATE.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/REVIEW.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/RUBRIC.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/SHA256SUMS'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/SKILL.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/calibration/SOURCE.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/calibration/clean.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/calibration/expected.json'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/calibration/planted.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/designer/SKILL.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/designer/_cdp-profile.mjs'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/designer/designer.mjs'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/exemplar.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/loop.sh'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/validate-workflow.py'
+  - 'dist/aef-authoring-kit-0.55.0-be.4/verify-findings.py'
+  - 'dist/aef-workflow-designer-0.55.0-be.4.html'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'docs/reports/dogfood/0.55.0-be.4.md'
+  - 'docs/reports/dogfood/0.55.0-be.4.yaml'
+  - 'src/aef-workflow-designer.html'
+  - 'tools/verification-hygiene-baseline.json'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-13T02:05:50'
+    action: 'T-1892: release notes for 0.55.0-be.4 (T-1592''s section; stored maps: nothing changes, no corpus map moves; Check unchanged)'
+  - time: '2026-12-13T02:15:47'
+    action: 'T-1892: be.4 dogfood record (T-1891''s pass, V-20261213-030f9be3), committed under the release task so the dogfood task''s verdict stays valid'
+  - time: '2026-12-13T02:18:50'
+    action: 'T-1892: job 226 — cut designer 0.55.0-be.4 (T-1592; dogfooded T-1891); dry-run passed'
+  - time: '2026-12-13T02:23:10'
+    action: 'T-1892: bump designer to 0.55.0-be.4 (be)'
+  - time: '2026-12-13T02:23:17'
+    action: 'T-1892: release designer 0.55.0-be.4 (be)'
+  - time: '2026-12-13T13:54:16'
+    action: 'T-1892: adopt T-1891''s dogfood verification lines into the G-015 baseline (operator''s choice, as for T-1604: counts of the task''s own fixed shot folder); job 226 stopped on it at core'
+  - time: '2026-12-13T13:55:41'
+    action: 'T-1892: job 227 — resume the be.4 cut at core (job 226 stopped on T-1891''s G-015 line, now adopted); job 226 retired'
+  - time: '2026-12-13T15:43:30'
+    action: 'T-1892: be.4 released (tag on origin and GitHub); AEF, Greenfield and AEF-ontology-agent told; AEF''s pin BEHIND at be.2, followed'
+  - time: '2026-12-22T15:41:48'
+    action: 'T-1892: AEF''s operator ruled re-pin to be.4 (their T-5828); their mapping sha 57ed3935 lacks our T-1587 entries — told them the be.4 value 5502085d'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 9 commit(s), 15051 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 15051
+  commits: 10
+  files_changed: 36
+  lines_added: 25635
+  lines_removed: 31
+  footprint_refreshed_at: '2026-12-23T11:56:41Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1892-release-designer-0550-be4-t-1592-dogfood.md
+generated_by: context-agent-hybrid
