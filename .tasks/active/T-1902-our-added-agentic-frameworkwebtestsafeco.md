@@ -1,13 +1,19 @@
 ---
 id: T-1902
-name: "Our added .agentic-framework/web/test_safe_commands.py (T-404/T-405) fails 34 of 132 on be.120, before and after T-1899; no tier runs it"
+name: "Our added .agentic-framework/web/test_safe_commands.py (T-404/T-405) fails
+  34 of 132 on be.120, before and after T-1899; no tier runs it"
 description: >
-  Found while settling T-1899: env -i python3 -m pytest -q web/test_safe_commands.py in .agentic-framework gives 34 failed, 98 passed at HEAD 092a94750 and the same 34 after T-1899's change. The file is our own addition (register: kind added, T-404/T-405) and no tier runs it, so it rotted unseen. Decide per failure: test stale against upstream's later rules (retarget or delete) or a real regression.
+  Found while settling T-1899: env -i python3 -m pytest -q web/test_safe_commands.py
+  in .agentic-framework gives 34 failed, 98 passed at HEAD 092a94750 and the same
+  34 after T-1899's change. The file is our own addition (register: kind added, T-404/T-405)
+  and no tier runs it, so it rotted unseen. Decide per failure: test stale against
+  upstream's later rules (retarget or delete) or a real regression.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-22T14:34:55Z
-last_update: 2026-12-22T14:34:55Z
-date_finished: null
+last_update: 2026-12-23T18:42:06Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +56,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-23T18:29:47Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1902: Our added .agentic-framework/web/test_safe_commands.py (T-404/T-405) fails 34 of 132 on be.120, before and after T-1899; no tier runs it
@@ -57,20 +83,32 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** While settling T-1899, `env -i … python3 -m pytest -q web/test_safe_commands.py` (run from
+.agentic-framework/) gave 34 failed, 98 passed at HEAD 092a94750, and the same 34 after T-1899's change.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** The file is our own addition (register: kind added, T-404/T-405) and no tier runs it, so it rotted
+as upstream changed safe-commands.sh around it: most failures are likely tests pinned to old behaviour or old function
+names, not regressions in the gate.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Classify every failure (stale test vs real gate defect), fix the gate for any real defect, retarget or delete
+stale tests, and put the file under a tier so it cannot rot unseen again.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** The file passes in full and a core leg runs it.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Every one of the 34 failures classified, with its cause, in a table in this task (## Classification, before Verification)
+- [x] Each real gate defect fixed in safe-commands.sh (with our gate teeth still green), or filed as its own task if it is upstream's:
+      NONE in our copy. Ground truth was the real hook (check-active-task.sh, no active task, a throwaway project), ours
+      and pristine be.120 side by side: identical verdicts on all 30 commands. The 5 reads still refused are upstream's
+      behaviour; pinned as expected refusals and reported to AEF. No library code changed
+- [x] Each stale test retargeted to current behaviour (or removed, saying why); the file passes in full under env -i:
+      122 passed, 5 xfailed, both under env -i and in a Claude session's environment. The retargeted must-NOT tests bite: against
+      an admit-everything hook, the compound-commit, substitution and wget cases all fail
+- [x] A core leg runs the file (tests/run-bridge-tests.sh), and the leg goes red when a test fails: `_leg_237`
+      "test_safe_commands-corpus" (listed by --list-legs under core; its command green in the pool's environment, rc=1 with
+      a failing test added; about 40 s)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -117,6 +155,26 @@ date_finished: null
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+
+## Classification
+
+Ground truth for every row: the real hook, null focus, in a sandbox project; ours and pristine be.120 agree on every one.
+
+| Tests | Cause | Class | Action |
+|---|---|---|---|
+| 2 git cases (segments `git status \| grep -c D`, env-prefix `FOO=bar … git status`) | the harness never passed the shell's cwd; since upstream T-4662/T-4687 every git clause is refused without `_FW_PAYLOAD_CWD` | stale harness | `_call` exports `_FW_PAYLOAD_CWD` and `PROJECT_ROOT` |
+| 6 real_commits_keep_the_exemption + 1 safe-listed-clause | call our `_sc_is_commit_only_command`, replaced by upstream's `_fw_is_git_commit_clause` (T-1167); the hook ADMITS all of them | stale (removed function) | `commit_only` asks the real hook; the `cd` case uses the hook's own project root (upstream admits a cd only into it, T-4108) |
+| (0 red, 12 passing on nothing) mentions_and_compounds_do_not_get_the_exemption | the same missing function returned false, so every "must NOT be admitted" case passed vacuously | stale, worse than red | now asked of the hook: all 10 compounds and mentions BLOCK; `git push` / `git add -A` dropped (admitted on their own by the allowlist) |
+| 7 fetchers_that_write_a_file_are_writes | pinned `has_bash_write_pattern`; upstream refuses curl/wget write options at the allowlist instead; the hook BLOCKS all 7 | stale (moved check) | assert the gate and hook verdicts |
+| 6 drift_target_reads_the_target_not_the_mention | call our `_sc_drift_target`, replaced by `_fw_extract_drift_target` in the hook | stale (removed function) | call the hook's extractor, as `tools/_t1005` does |
+| 3 structural (drift/commit predicate does not fork; hook guards the predicate) | pin the bodies of the two removed functions | stale (removed function) | removed; a new test fails if a test calls, or the library regains, any of the 3 removed helper names |
+| 1 base_extraction_does_not_fork | pinned T-405's fork-free base extraction; upstream's own `_fw_single_command_is_safe` now uses `awk '{print $1}' \| sed` | stale (upstream replaced it) | removed |
+| 1 no_second_copy_of_the_redirect_predicate | counted `_sc_strip_quoted()`, renamed upstream `_fw_strip_quoted()` | stale (rename) | count the new name; assert the old is gone |
+| 2 segments `""`, blank | upstream admits an empty or blank command, and so does the hook; it runs nothing | stale expectation | expected True, with the reason |
+| 5 reads: `python3 -c "…>= 50"`, `git log … \| tac`, `curl -sf "$WURL/"`, `curl --output-dir`, the old resume step-5 line | upstream's gate refuses each with no active task (pristine the same) | upstream behaviour, not our defect | `UPSTREAM_GATED_READS`: each test asserts the current refusal and xfails; it goes red the day upstream admits one |
+
+Found on the way: the pool's tier job unsets CLAUDECODE, CLAUDE_PID, CLAUDE_CODE_SESSION_ID and FW_CLAUDE_FW_SUPERVISED
+(tools/pool/run-tier.sh), which is why T-1904's drift teeth are green there and red in an agent's shell.
 
 ## Verification
 
@@ -257,6 +315,8 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+out=$(cd .agentic-framework && env -i HOME="$HOME" PATH="$PATH" python3 -m pytest -q -p no:cacheprovider web/test_safe_commands.py 2>&1); grep -q " passed" <<<"$out" && ! grep -q " failed" <<<"$out"
+out=$(bash tests/run-bridge-tests.sh --list-legs 2>/dev/null); grep -q "^core test_safe_commands-corpus$" <<<"$out"
 
 ## RCA
 
@@ -354,3 +414,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1902-our-added-agentic-frameworkwebtestsafeco.md
 - **Context:** Initial task creation
+
+### 2026-12-23T18:29:45Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

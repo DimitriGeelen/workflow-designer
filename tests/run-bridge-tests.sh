@@ -2203,6 +2203,21 @@ else
 fi
 }
 leg core "_t1409-tier-gate" _leg_236
+_leg_237() {
+
+# ── T-1902: the Bash gate's true/false-positive corpus (our T-404/T-405/T-632/T-638/T-640 file) passes in full ──
+# It is our own addition to the vendored framework, and no tier ran it: 34 of 132 had gone red unseen as upgrades replaced
+# the helpers it called. Its must-NOT cases now ask the real hook (no active task, a throwaway project); reads upstream
+# still refuses are pinned as expected failures that go red the day upstream admits them.
+if (cd "$ROOT/.agentic-framework" && python3 -m pytest -q -p no:cacheprovider web/test_safe_commands.py) > "$TMP/leg-_t1902.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "the Bash gate classifies a corpus command wrongly, admits a write or a commit compound with no active task, or the corpus calls a helper the library no longer defines (run 'cd .agentic-framework && python3 -m pytest -q web/test_safe_commands.py'; T-1902)"
+  show_output "$TMP/leg-_t1902.out" "web/test_safe_commands.py"
+  fail=$((fail + 1))
+fi
+}
+leg core "test_safe_commands-corpus" _leg_237
 _leg_071() {
 
 # ── T-1241: the audience lens narrows the side panel, details view and canvas, and never changes a saved byte ──

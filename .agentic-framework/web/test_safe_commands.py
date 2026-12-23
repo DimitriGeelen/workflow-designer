@@ -25,10 +25,14 @@ precisely one that reading the regex does not reveal. `[^>]>[^>]|>>` looks
 correct until you feed it `2>/dev/null`.
 """
 
+import os
 import pathlib
 import subprocess
 
 import pytest
+
+# The consumer project this vendored copy lives in (.agentic-framework/web/ -> project root).
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 
 LIB = (
     pathlib.Path(__file__).resolve().parent.parent
@@ -47,7 +51,11 @@ def _call(func, cmd):
     make the harness itself the thing under test.
     """
     script = f'source "{LIB}"; if {func} "$1"; then exit 0; fi; exit 1'
-    return subprocess.run(["bash", "-c", script, "_", cmd]).returncode == 0
+    # 832 T-1902: since upstream T-4662/T-4687 the library refuses every git clause unless the
+    # caller names the shell's cwd. The hook passes it from its payload (_FW_PAYLOAD_CWD); a caller
+    # without one must export it. The project root is the cwd the gate sees in normal use.
+    env = dict(os.environ, _FW_PAYLOAD_CWD=str(PROJECT_ROOT), PROJECT_ROOT=str(PROJECT_ROOT))
+    return subprocess.run(["bash", "-c", script, "_", cmd], env=env).returncode == 0
 
 
 def is_write(cmd):
@@ -56,6 +64,59 @@ def is_write(cmd):
 
 def is_safe(cmd):
     return _call("is_bash_safe_command", cmd)
+
+
+HOOK = LIB.parent.parent / "check-active-task.sh"
+_SANDBOX = []
+
+
+def hook_allows(cmd):
+    """832 T-1902: the REAL Bash gate's verdict, no active task, in a throwaway project.
+
+    Several tests here used to call 832 helpers that later upgrades replaced with upstream's
+    (_sc_is_commit_only_command, _sc_drift_target, _sc_strip_quoted), and kept "passing" or failing
+    on the missing function. The hook's exit code is the behaviour that matters, so the
+    exemption and fetcher tests ask it directly.
+    """
+    import json
+    import tempfile
+
+    if not _SANDBOX:
+        sb = tempfile.mkdtemp(prefix="t1902-gate-")
+        (pathlib.Path(sb) / ".context" / "working").mkdir(parents=True)
+        (pathlib.Path(sb) / ".tasks" / "active").mkdir(parents=True)
+        (pathlib.Path(sb) / ".context" / "working" / "focus.yaml").write_text(
+            "current_task: null\npriorities: []\n"
+        )
+        subprocess.run(["git", "init", "-q", sb], check=True)
+        _SANDBOX.append(sb)
+        import atexit
+        import shutil
+
+        atexit.register(shutil.rmtree, sb, True)
+    sb = _SANDBOX[0]
+    payload = json.dumps({"tool_name": "Bash", "cwd": sb, "tool_input": {"command": cmd}})
+    env = {"HOME": os.environ.get("HOME", "/root"), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
+    r = subprocess.run(["bash", str(HOOK)], input=payload, capture_output=True, text=True, env=env, cwd=sb)
+    assert r.returncode in (0, 2), f"hook gave rc={r.returncode} for {cmd!r}: {r.stderr[-400:]}"
+    return r.returncode == 0
+
+
+# 832 T-1902: reads this file pins as admitted, which upstream's gate (be.120, identical to pristine
+# in a side-by-side run) still refuses with no active task. Not our copy's defect; reported to AEF.
+# Each test asserts the CURRENT refusal, so the day upstream admits one this file goes red and the
+# entry is removed rather than the pin silently going stale again.
+UPSTREAM_GATED_READS = {
+    "python3 -c \"print([t for t in topics if t['count'] >= 50])\"": "python3 -c is not allowlisted upstream",
+    "git log --oneline -5 | tac": "tac is not allowlisted upstream",
+    'curl -sf "$WURL/"': "an unexpanded $VAR URL is refused upstream",
+    "curl --output-dir /tmp http://example.com": "--output-dir is treated as a write option upstream",
+}
+
+
+def expect_upstream_block(cmd):
+    assert not hook_allows(cmd), f"upstream now admits {cmd!r}: remove it from UPSTREAM_GATED_READS"
+    pytest.xfail("upstream gate refuses it: " + UPSTREAM_GATED_READS.get(cmd, "see RESUME_STEP5"))
 
 
 def gate_allows(cmd):
@@ -139,6 +200,8 @@ def test_incident_commands_reach_the_allowlist_and_pass(cmd):
     the write verdict is gone; this one proves the command then actually reaches
     and satisfies the allowlist — i.e. the gate lets it run.
     """
+    if cmd in UPSTREAM_GATED_READS:
+        expect_upstream_block(cmd)
     assert gate_allows(cmd), f"still blocked with null focus: {cmd!r}"
 
 
@@ -188,7 +251,12 @@ def test_resume_step5_is_allowed():
     and base extraction (T-405). Compaction nulls focus, so the framework's own
     recovery command was unrunnable in the exact state compaction creates. This
     asserts the deadlock is closed — the reason both tasks exist.
+
+    832 T-1902: no longer the /resume skill's form (it reads watchtower.url / fw config get PORT and
+    runs at session start), and upstream's gate refuses this one with no active task because of the
+    unexpanded "$WURL" URL (same in pristine be.120).
     """
+    expect_upstream_block(RESUME_STEP5)
     assert is_safe(RESUME_STEP5)
     assert not is_write(RESUME_STEP5)
     assert gate_allows(RESUME_STEP5)
@@ -223,9 +291,11 @@ def test_env_prefix_contract_still_holds():
         ("cd /x && rm -rf y", False),
         # a separator inside quotes is data, not a separator
         ("grep 'a;b' f", True),
-        # nothing runnable is not vacuously safe
-        ("", False),
-        ("   \n  ", False),
+        # 832 T-1902: was False ("nothing runnable is not vacuously safe"). Upstream now admits an
+        # empty or blank command, and so does the hook (pristine be.120 the same): it runs nothing,
+        # so admitting it opens nothing.
+        ("", True),
+        ("   \n  ", True),
     ],
 )
 def test_segments_are_judged_individually(cmd, expected):
@@ -304,6 +374,8 @@ READ_ONLY_TEXT_TOOLS = [
 
 @pytest.mark.parametrize("cmd", READ_ONLY_TEXT_TOOLS)
 def test_read_only_text_tools_reach_the_allowlist(cmd):
+    if cmd in UPSTREAM_GATED_READS:
+        expect_upstream_block(cmd)
     assert gate_allows(cmd), f"pure read still blocked with null focus: {cmd!r}"
 
 
@@ -341,18 +413,9 @@ def test_deliberate_exclusions_stay_excluded(cmd):
     assert not gate_allows(cmd), f"a write-capable verb was admitted: {cmd!r}"
 
 
-def test_base_extraction_does_not_fork():
-    """Perf contract: this predicate runs on EVERY Bash tool call.
-
-    The awk+sed pipeline cost two forks per invocation. Pure parameter expansion
-    costs none. Asserted structurally so it cannot quietly regress.
-    """
-    code = "\n".join(
-        line
-        for line in LIB.read_text().splitlines()
-        if not line.lstrip().startswith("#")
-    )
-    assert "awk '{print $1}'" not in code
+# 832 T-1902: test_base_extraction_does_not_fork removed. It pinned T-405's fork-free base
+# extraction, which upstream later replaced with its own (`awk '{print $1}' | sed` in
+# _fw_single_command_is_safe, be.120). The base extraction is upstream's code; its cost is theirs.
 
 
 def test_no_second_copy_of_the_redirect_predicate():
@@ -371,7 +434,9 @@ def test_no_second_copy_of_the_redirect_predicate():
         if not line.lstrip().startswith("#")
     )
     assert "[^>]>[^>]" not in code, "the drifted redirect regex is back"
-    assert code.count("_sc_strip_quoted()") == 1
+    # 832 T-1902: our _sc_strip_quoted became upstream's _fw_strip_quoted; the rule is the same.
+    assert code.count("_fw_strip_quoted()") == 1
+    assert "_sc_strip_quoted()" not in code
 
 
 # --------------------------------------------------------------------------
@@ -468,7 +533,11 @@ def test_the_prose_verb_helper_does_not_fork():
 
 
 def commit_only(cmd):
-    return _call("_sc_is_commit_only_command", cmd)
+    """832 T-1902: our _sc_is_commit_only_command was dropped for upstream's clause
+    (_fw_is_git_commit_clause, T-1167), so the exemption is asked of the hook itself: is the
+    command admitted with no active task? While the old name was called, every "must NOT get the
+    exemption" case below passed on a missing function and measured nothing."""
+    return hook_allows(cmd)
 
 
 @pytest.mark.parametrize(
@@ -477,7 +546,9 @@ def commit_only(cmd):
         # The bare form the exemption exists for.
         'git commit -m "T-1: y"',
         # The project's documented copy-pasteable shape.
-        'cd /opt/832-Workflow-designer && git commit -m "T-1: y"',
+        # 832 T-1902: {ROOT} is the project the hook runs for (the sandbox). Upstream admits a cd only
+        # into this project (T-4108), so a literal /opt/832-Workflow-designer is rightly refused there.
+        'cd {ROOT} && git commit -m "T-1: y"',
         # The real post-completion form: `git add` is safe-listed precisely so
         # this composes. A hand-rolled second allowlist would have missed it.
         'git add -A && git commit -m "T-1: y"',
@@ -489,6 +560,9 @@ def commit_only(cmd):
     ],
 )
 def test_real_commits_keep_the_exemption(cmd):
+    if "{ROOT}" in cmd:
+        hook_allows("true")  # creates the sandbox
+        cmd = cmd.replace("{ROOT}", _SANDBOX[0])
     assert commit_only(cmd), f"a legitimate post-completion form lost the exemption: {cmd!r}"
 
 
@@ -509,9 +583,9 @@ def test_real_commits_keep_the_exemption(cmd):
         # exemption — same call T-636 made for the prose verbs.
         'git commit -m "$(cat /etc/hostname)"',
         "git commit -m \"`cat /etc/hostname`\"",
-        # Not a commit at all.
-        "git push",
-        "git add -A",
+        # 832 T-1902: "git push" and "git add -A" (not a commit at all) dropped from this list: asked
+        # of the hook, both are admitted on their own through the allowlist, which is the
+        # composition rule the next test documents, not the commit exemption.
     ],
 )
 def test_mentions_and_compounds_do_not_get_the_exemption(cmd):
@@ -562,8 +636,10 @@ FETCHERS_THAT_WRITE = [
 
 @pytest.mark.parametrize("cmd", FETCHERS_THAT_WRITE)
 def test_fetchers_that_write_a_file_are_writes(cmd):
-    assert is_write(cmd), f"writes a file with no redirect, not flagged: {cmd!r}"
+    # 832 T-1902: upstream refuses these at the allowlist (curl/wget write options), not in
+    # has_bash_write_pattern, so the gate's verdict is what is pinned (tools/_t640 the same).
     assert not gate_allows(cmd), f"admitted with no active task: {cmd!r}"
+    assert not hook_allows(cmd), f"the hook admits it with no active task: {cmd!r}"
 
 
 FETCHERS_THAT_READ = [
@@ -581,15 +657,30 @@ FETCHERS_THAT_READ = [
 
 @pytest.mark.parametrize("cmd", FETCHERS_THAT_READ)
 def test_read_only_fetches_stay_admitted(cmd):
+    if cmd in UPSTREAM_GATED_READS:
+        expect_upstream_block(cmd)
     assert not is_write(cmd), f"read-only fetch flagged as a write: {cmd!r}"
     assert gate_allows(cmd), f"read-only fetch refused: {cmd!r}"
 
 
 def drift_target(cmd):
-    """Return the task _sc_drift_target identifies, or '' for none."""
-    script = f'source "{LIB}"; _sc_drift_target "$1"; printf "%s" "$_SC_DRIFT_TARGET"'
+    """Return the task the focus-drift gate targets, or '' for none.
+
+    832 T-1902: our _sc_drift_target is gone; the gate's extractor is _fw_extract_drift_target (with
+    _fw_drift_target_in_clause) in check-active-task.sh, which runs top-level code and so cannot be
+    sourced. Both functions are lifted out of it, as tools/_t1005-drift-target-clause-scoped.py does.
+    """
+    src = HOOK.read_text()
+
+    def fn(name):
+        a = src.index(name + "() {")
+        return src[a : src.index("\n}\n", a) + 3]
+
+    fns = fn("_fw_drift_target_in_clause") + fn("_fw_extract_drift_target")
+    script = f'source "{LIB}"; {fns} _fw_extract_drift_target "$1"'
+    env = {"HOME": os.environ.get("HOME", "/root"), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
     return subprocess.run(
-        ["bash", "-c", script, "_", cmd], capture_output=True, text=True
+        ["bash", "-c", script, "_", cmd], capture_output=True, text=True, env=env
     ).stdout.strip()
 
 
@@ -619,41 +710,19 @@ def test_drift_target_reads_the_target_not_the_mention(cmd, expected):
     assert drift_target(cmd) == expected, f"wrong drift target for {cmd!r}"
 
 
-def test_the_drift_predicate_does_not_fork():
-    """Third helper on the PreToolUse path, same contract as the other two."""
-    code = LIB.read_text()
-    start = code.index("_sc_drift_target() {")
-    body = code[start : code.index("\n}", start)]
-    executable = "\n".join(
-        line for line in body.splitlines() if not line.lstrip().startswith("#")
-    )
-    for forking in ("awk ", "sed ", "$(echo", "| cut", "python3", "grep "):
-        assert forking not in executable, f"{forking!r} forks a process per Bash call"
+# 832 T-1902: test_the_drift_predicate_does_not_fork, test_the_commit_predicate_does_not_fork and
+# test_the_hook_fails_closed_if_the_predicate_is_missing removed. They pinned the structure of our
+# _sc_drift_target and _sc_is_commit_only_command (T-638/T-639), which later upgrades replaced with
+# upstream's _fw_extract_drift_target and _fw_is_git_commit_clause. The behaviour they protected is
+# pinned above against the real hook (commit exemption, mentions and compounds) and the real
+# extractor (drift target), and by tools/_t1005-drift-target-clause-scoped.py in core.
 
 
-def test_the_commit_predicate_does_not_fork():
-    """Same perf contract as the two above — it runs on the PreToolUse path."""
-    code = LIB.read_text()
-    start = code.index("_sc_is_commit_only_command() {")
-    body = code[start : code.index("\n}", start)]
-    executable = "\n".join(
-        line for line in body.splitlines() if not line.lstrip().startswith("#")
-    )
-    for forking in ("awk ", "sed ", "$(echo", "| cut", "python3"):
-        assert forking not in executable, f"{forking!r} forks a process per Bash call"
-
-
-def test_the_hook_fails_closed_if_the_predicate_is_missing():
-    """The exemption runs with no active task, so an absent predicate must block.
-
-    `source … || true` in the hook means a library that fails to load leaves the
-    function undefined; without the `type` guard the `if` would then be a syntax
-    -level truth test on the remaining conjuncts rather than a refusal.
-    """
-    hook = (LIB.parent.parent / "check-active-task.sh").read_text()
-    assert "type _sc_is_commit_only_command &>/dev/null" in hook, (
-        "the hook must guard the predicate call, and the guard must precede it"
-    )
-    guard = hook.index("type _sc_is_commit_only_command")
-    call = hook.index('_sc_is_commit_only_command "$BASH_CMD"')
-    assert guard < call, "the existence guard must run before the call"
+def test_no_832_helper_name_is_called_that_no_longer_exists():
+    """The rot this file suffered, as a check: a test that calls a function the library no longer
+    defines either fails for the wrong reason or, for a must-NOT assertion, passes on nothing."""
+    code = LIB.read_text() + HOOK.read_text()
+    this = pathlib.Path(__file__).read_text()
+    for name in ("_sc_is_commit_only_command", "_sc_drift_target", "_sc_strip_quoted"):
+        assert f"{name}() {{" not in code, f"{name} is back in the library; re-pin its tests"
+        assert f'_call("{name}"' not in this, f"a test still calls the removed {name}"
