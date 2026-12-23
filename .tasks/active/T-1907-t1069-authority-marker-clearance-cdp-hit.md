@@ -50,7 +50,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-23T22:09:01Z
-last_update: 2026-12-23T22:56:57Z
+last_update: 2026-12-23T23:36:25Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -117,7 +117,11 @@ load report as CANNOT MEASURE, distinct from a red verdict.
       text says so: CDP_READY_MS=1 and 150 give "CANNOT MEASURE: editor did not load within N ms twice (<map>/<mode>);
       nothing was measured", exit 3; _leg_048 reports rc 3 as CANNOT MEASURE (still a failed leg: unmeasured is never green)
 - [ ] The self-test still bites (the poisoned copy is still caught) and the live run is green, here and on the pool: here
-      PASS ("M1 proven failable", 43 s); pool: the round
+      PASS ("M1 proven failable", 43 s); pool: the round. First round (5a03c7845) RED, three causes: (1) mine, the
+      _t1211 guard (T-1576: every DevToolsActivePort wait reads CDP_READY_MS), broken by the separate CDP_PORT_MS; fixed
+      as CDP_PORT_MS || CDP_READY_MS || 40000, guard rc 0, starved-load test still rc 3; (2) person-sees sweep leg3 1 error
+      locally under load (141 s), a fresh run 0 errors (87 s); (3) pool browser shard 1/4 died after 27 legs with no tally
+      (exit 1, empty result_line, no failed leg in legs.tsv), the T-1575 class
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.

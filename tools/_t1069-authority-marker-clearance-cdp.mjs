@@ -111,8 +111,9 @@ async function probe(editorPath) {
   let ws;
   try {
     let port;
-    // T-1907: the DevTools-port wait has its own budget, so CDP_READY_MS tunes (and can test) the editor-load wait alone.
-    for (let i = 0; i < (+process.env.CDP_PORT_MS || 40000) / 100 && !port; i++) {
+    // T-1907: CDP_PORT_MS, when set, overrides the DevTools-port wait alone (so a test can starve the editor-load wait
+    // without starving Chrome's start); otherwise it reads CDP_READY_MS like every probe's port wait (T-1576).
+    for (let i = 0; i < (+process.env.CDP_PORT_MS || +process.env.CDP_READY_MS || 40000) / 100 && !port; i++) {
       const f = join(udd, 'DevToolsActivePort');
       if (existsSync(f)) port = +readFileSync(f, 'utf8').split('\n')[0] || undefined;
       await sleep(100);
