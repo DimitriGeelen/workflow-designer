@@ -1074,10 +1074,17 @@ _leg_048() {
 # T-1069 (reviewer AMBER on T-893): the authority marker stays left of the shape's top-centre, so no
 # marker sits under its node's own flows (forced 'missing' and 'differs' on every corpus node), and
 # every marker keeps its full text as a <title>. Self-test: the full-length form always drawn -> M1 fails.
+# T-1907: a load that does not finish is retried once inside the probe; exit 3 means the editor still did not load,
+# so NOTHING was measured. That still fails the leg (unmeasured is never green), but it is reported as such.
 if node "$ROOT/tools/_t1069-authority-marker-clearance-cdp.mjs" --self-test > "$TMP/leg-_t1069.out" 2>&1; then
   pass=$((pass + 1))
 else
-  report FAIL "an authority marker sits under its node's own edges, lost its full-text title, or the guard stopped biting (run 'node tools/_t1069-authority-marker-clearance-cdp.mjs --self-test'; T-1069, T-893)"
+  _t1069_rc=$?
+  if [ "$_t1069_rc" -eq 3 ]; then
+    report FAIL "CANNOT MEASURE: the designer did not load in the authority-marker probe, even after a retry (no verdict on the markers; a slow or stuck browser on this machine; run 'node tools/_t1069-authority-marker-clearance-cdp.mjs --self-test'; T-1907)"
+  else
+    report FAIL "an authority marker sits under its node's own edges, lost its full-text title, or the guard stopped biting (run 'node tools/_t1069-authority-marker-clearance-cdp.mjs --self-test'; T-1069, T-893)"
+  fi
   show_output "$TMP/leg-_t1069.out" "_t1069-authority-marker-clearance-cdp.mjs"
   fail=$((fail + 1))
 fi

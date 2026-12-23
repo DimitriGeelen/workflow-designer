@@ -81,6 +81,27 @@ const FORCE = (mode) => `(function(){
   return out;
 })()`;
 
+// T-1907: one leg run loads the 1.5 MB editor 96 times (24 maps x 2 modes x live + poison). A load normally takes
+// about half a second; twice on pool-w2 (2026-12-13, 2026-12-23) the whole leg ran 172-187 s instead of 37-50 and
+// one load passed the fixed 40 s cap, which read as a FAILED check although nothing was measured, and refused a push
+// on a pool/local disagreement. Now: the wait honours CDP_READY_MS like the sibling probes; a load that does not
+// finish is navigated again, once; a second miss is CANNOT MEASURE (exit 3), never FAIL (1) and never a pass.
+const READY_MS = +process.env.CDP_READY_MS || 40000;
+const READY_JS = `typeof renderAll==='function'&&typeof adoptImportedXml==='function'&&typeof state!=='undefined'&&!!state&&window._deepLinkSettled!==null`;
+let loadRetries = 0;
+class CannotMeasure extends Error {}
+
+async function loadEditor(cmd, ev, editorPath, where) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    await cmd('Page.navigate', { url: 'file://' + editorPath });
+    for (let t0 = Date.now(); Date.now() - t0 <= READY_MS; await sleep(150)) {
+      if (await ev(READY_JS).catch(() => false)) return;
+    }
+    if (attempt === 1) { loadRetries++; console.log(`  NOTE  editor did not load within ${READY_MS} ms (${where}); navigating again`); }
+  }
+  throw new CannotMeasure(`editor did not load within ${READY_MS} ms twice (${where}); nothing was measured`);
+}
+
 async function probe(editorPath) {
   const exe = chrome();
   if (!exe) throw new Error('no Playwright chromium under ~/.cache/ms-playwright');
@@ -90,7 +111,8 @@ async function probe(editorPath) {
   let ws;
   try {
     let port;
-    for (let i = 0; i < (+process.env.CDP_READY_MS || 40000) / 100 && !port; i++) {
+    // T-1907: the DevTools-port wait has its own budget, so CDP_READY_MS tunes (and can test) the editor-load wait alone.
+    for (let i = 0; i < (+process.env.CDP_PORT_MS || 40000) / 100 && !port; i++) {
       const f = join(udd, 'DevToolsActivePort');
       if (existsSync(f)) port = +readFileSync(f, 'utf8').split('\n')[0] || undefined;
       await sleep(100);
@@ -107,11 +129,7 @@ async function probe(editorPath) {
     for (const m of readdirSync(MAPDIR).filter(f => f.endsWith('.bpmn')).sort()) {
       const xml = readFileSync(join(MAPDIR, m), 'utf8');
       for (const mode of ['missing', 'differs']) {
-        await cmd('Page.navigate', { url: 'file://' + editorPath });
-        for (let t0 = Date.now(); ; ) {
-          if (await ev(`typeof renderAll==='function'&&typeof adoptImportedXml==='function'&&typeof state!=='undefined'&&!!state&&window._deepLinkSettled!==null`).catch(() => false)) break;
-          if (Date.now() - t0 > 40000) throw new Error('editor load timeout'); await sleep(150);
-        }
+        await loadEditor(cmd, ev, editorPath, `${m}/${mode}`);
         await ev(`(function(){ try{ localStorage.clear(); }catch(e){} adoptImportedXml(${JSON.stringify(xml)}, {userImport:true}); return 1; })()`);
         const r = await ev(FORCE(mode));
         agg[mode].markers += r.markers; agg[mode].untitled += r.untitled;
@@ -154,6 +172,9 @@ async function main() {
   if (failed.length) { console.log(`\nFAIL — ${failed.length} live leg(s)`); process.exit(1); }
   if (pl.find(l => l.id === 'M1').ok) { console.log('\nSELF-TEST FAIL — M1 passed under poison; it asserts nothing'); process.exit(2); }
   if (!pl.find(l => l.id === 'M3').ok) { console.log('\nSELF-TEST FAIL — the setup control broke under poison'); process.exit(2); }
-  console.log(`\nPASS — ${live.length} live legs; M1 proven failable`);
+  console.log(`\nPASS — ${live.length} live legs; M1 proven failable` + (loadRetries ? ` (${loadRetries} editor load(s) retried)` : ''));
 }
-main().catch(e => { console.error('DRIVER ERROR: ' + (e && e.stack || e)); process.exit(2); });
+main().catch(e => {
+  if (e instanceof CannotMeasure) { console.error('CANNOT MEASURE: ' + e.message); process.exit(3); }
+  console.error('DRIVER ERROR: ' + (e && e.stack || e)); process.exit(2);
+});

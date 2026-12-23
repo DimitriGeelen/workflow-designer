@@ -1,13 +1,25 @@
 ---
 id: T-1907
-name: "_t1069-authority-marker-clearance-cdp hits 'editor load timeout' on pool-w2 browser shards (twice: 2026-12-13, 2026-12-23), no measurement, refusing high-risk pushes"
+name: "_t1069-authority-marker-clearance-cdp hits 'editor load timeout' on pool-w2
+  browser shards (twice: 2026-12-13, 2026-12-23), no measurement, refusing high-risk
+  pushes"
 description: >
-  Pool browser shard on pool-w2 RED on one leg, _t1069-authority-marker-clearance-cdp, output 'DRIVER ERROR: Error: editor load timeout' (the designer page did not load within the probe's wait, so nothing was measured): 849224985 shard 2/4 on 2026-12-13 (T-1893, DIFFER marker removed by job 229) and 9eb602af8 shard 2/4 on 2026-12-23 (T-1906 round; build/pool/results/832-browser-shard2of4-9eb602af8207-20261223T214104/tier.log; local run green, so the high-risk gate refused on a pool/local disagreement). Other legs on the same shard pass. Find why this probe's load wait is too short on pool-w2 (load on the worker, its timeout value vs its siblings', Chrome start), and make a load timeout either wait long enough or report CANNOT MEASURE instead of a red verdict.
+  Pool browser shard on pool-w2 RED on one leg, _t1069-authority-marker-clearance-cdp,
+  output 'DRIVER ERROR: Error: editor load timeout' (the designer page did not load
+  within the probe's wait, so nothing was measured): 849224985 shard 2/4 on 2026-12-13
+  (T-1893, DIFFER marker removed by job 229) and 9eb602af8 shard 2/4 on 2026-12-23
+  (T-1906 round; build/pool/results/832-browser-shard2of4-9eb602af8207-20261223T214104/tier.log;
+  local run green, so the high-risk gate refused on a pool/local disagreement). Other
+  legs on the same shard pass. Find why this probe's load wait is too short on pool-w2
+  (load on the worker, its timeout value vs its siblings', Chrome start), and make
+  a load timeout either wait long enough or report CANNOT MEASURE instead of a red
+  verdict.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +50,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-23T22:09:01Z
-last_update: 2026-12-23T22:09:01Z
-date_finished: null
+last_update: 2026-12-23T22:56:57Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +62,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-23T22:51:59Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 2
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=2 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L2:keyword=editor)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1907: _t1069-authority-marker-clearance-cdp hits 'editor load timeout' on pool-w2 browser shards (twice: 2026-12-13, 2026-12-23), no measurement, refusing high-risk pushes
@@ -57,20 +89,35 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** pool-w2 browser shard 2/4 went RED on `_t1069-authority-marker-clearance-cdp` with
+`DRIVER ERROR: Error: editor load timeout`, twice (849224985 on 2026-12-13, 9eb602af8 on 2026-12-23); every other leg and
+every local run green, and the same leg green on the next round both times. On a high-risk change a pool/local
+disagreement refuses the push, so each one cost a round (~45 min) and once a person's runme job (229).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the probe re-navigates the 1.5 MB designer page once per corpus map and mode, and again for its
+self-test's poisoned copy, each load capped at a fixed 40 s that ignores CDP_READY_MS. Many loads per leg on a busy worker
+means one slow load sinks the whole leg, and a load timeout reads as a failed check instead of "nothing measured".
 
-**Goal:** <what we are trying to achieve>
+**Goal:** make the leg robust to one slow page load without weakening what it measures, and make a genuine inability to
+load report as CANNOT MEASURE, distinct from a red verdict.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** a slow load on the pool no longer turns this leg red; a real marker regression still does.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Measured: how many page loads one leg run makes, and how long a load takes here and on the pool: 96 loads per leg
+      (24 corpus maps x 2 modes x live + poisoned copy); a passing leg takes 37-50 s on pool-w2 (legs.tsv, 8 runs), so a load
+      is about half a second; the two red runs took 187 s and 172 s, a sluggish worker across many loads, not one hang
+- [x] The probe loads the editor fewer times, or retries a load that times out, so a single slow load no longer fails the leg;
+      the load wait honours CDP_READY_MS like its sibling probes: loadEditor() navigates again once on a miss; forced with
+      CDP_READY_MS=250 the first load missed, was retried and the leg PASSED ("1 editor load(s) retried"). The DevTools-port
+      wait now has its own CDP_PORT_MS (it used to share CDP_READY_MS)
+- [x] A load that still cannot complete exits with a CANNOT MEASURE message (not the check's FAIL), and the leg's failure
+      text says so: CDP_READY_MS=1 and 150 give "CANNOT MEASURE: editor did not load within N ms twice (<map>/<mode>);
+      nothing was measured", exit 3; _leg_048 reports rc 3 as CANNOT MEASURE (still a failed leg: unmeasured is never green)
+- [ ] The self-test still bites (the poisoned copy is still caught) and the live run is green, here and on the pool: here
+      PASS ("M1 proven failable", 43 s); pool: the round
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +304,9 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node tools/_t1069-authority-marker-clearance-cdp.mjs --self-test
+CDP_READY_MS=1 node tools/_t1069-authority-marker-clearance-cdp.mjs --self-test; test $? -eq 3
+bash -n tests/run-bridge-tests.sh
 
 ## RCA
 
@@ -354,3 +404,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1907-t1069-authority-marker-clearance-cdp-hit.md
 - **Context:** Initial task creation
+
+### 2026-12-23T22:51:57Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
