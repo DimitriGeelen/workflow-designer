@@ -1,0 +1,150 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1605: Release designer 0.55.0-be.3 (T-1584..T-1588, T-1594..T-1596, T-1587; dogfooded, T-1604)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-23T11:57:05Z
+# ============================================================================
+
+task_id: T-1605
+task_name: "Release designer 0.55.0-be.3 (T-1584..T-1588, T-1594..T-1596, T-1587; dogfooded, T-1604)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-11T09:52:53Z
+completed: 2026-12-23T11:56:55Z
+duration_days: 12
+updates_count: 3
+first_commit: 2026-12-11T10:59:41+01:00
+last_commit: 2026-12-12T13:55:00+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  release notes name the be.3 cut (its section, stored maps: fitting ids kept, Check: three new warnings, the refusal mapping). dogfood record cites the current verdict V-20261211-32fa00fd (the first, d0d722ed, went stale; committed under the release task so the dogfood task's verdict stays valid). job 215 — bleeding-edge cut 0.55.0-be.3 (dogfood gate in preflight); dry-run passed. bump designer to 0.55.0-be.3 (be). release designer 0.55.0-be.3 (be). core leg _t1604-dogfood-sheets (the new sheet tool had no caller: the unwired-guard ratchet went 97 -> 98 and stopped job 215 at its core step; back to 97). job 216 — resume the be.3 cut at the core tier (job 215 stopped there: the unwired-guard ratchet, fixed in a1cb2b8be); dry-run passed, 11 checks. two core reds of job 216 fixed — the _t1604 leg tests the sheet with [ -f ] instead of a discarded ls (T-527); T-1604's shot-count line adopted into the G-015 baseline on the operator's choice (a cut release's fixed folder, not a growing population). job 217 — resume the be.3 cut at core after job 216's two reds (fixed in 3493c6d22); job 216 retired; dry-run passed. _t1604 leg runs on the pool's core workers (no PIL there: job 217's pool/local disagreement); alias and missing-shot refusal measured everywhere, the sheet build where PIL is, said otherwise. job 219 — resume the be.3 cut at core after job 217's pool-only red (no PIL on the pool, fixed in 715f41e2f); job 217 retired. handover S-2026-1211-2235 — hand-written Where We Are. retire job 215 (the be.3 cut was completed by job 219)
+
+# Key outcomes
+outcomes:
+  - 'Release notes for 0.55.0-be.3 committed (its section, stored maps, Check, the refusal mapping) (903c037be)'
+  - 'The dogfood gate passes for 0.55.0-be.3 (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.3`; T-1604) ("OK: dogfooded on our own maps with this designer, reviewed green", V-20261211-32fa00fd; also in job 215''s dry-run preflight)'
+  - 'The release job (tools/release-job.py be) dry-run passes and the operator''s run is done (tag on origin and GitHub) (job 215 stopped at core, resumed by 216/217, completed by job 219 `done`, release commit 330e0ea7f; `designer-v0.55.0-be.3` on origin; GitHub mirror lacks only designer-v0.13.0/0.14.0)'
+  - 'AEF told on consult-832 (version, tag, sha256, bytes, what it brings, what changes in stored maps) and Greenfield told; AEF''s pin followed (`tools/_t1187-aef-pin-lag.sh`) (no separate be.3 notice is on record; be.3 reached AEF and Greenfield inside the be.4 announcement (c1a6056c, 07744677), whose notes RELEASE-NOTES-0.55.0.md carry the be.3 section and its refusal-mapping entries, and AEF checked both against the MANIFEST; AEF now serves be.4, which contains be.3 (T-5828, pin beac1cdd4); pin-lag 2026-12-23 CURRENT. Closed as T-1367/T-1371 were.)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'job 219 — resume the be.3 cut at core after job 217''s pool-only red (no PIL on the pool, fixed in 715f41e2f); job 217 retired'
+    source: git-mined
+  - description: 'job 217 — resume the be.3 cut at core after job 216''s two reds (fixed in 3493c6d22); job 216 retired; dry-run passed'
+    source: git-mined
+  - description: 'two core reds of job 216 fixed — the _t1604 leg tests the sheet with [ -f ] instead of a discarded ls (T-527); T-1604''s shot-count line adopted into the G-015 baseline on the operator''s choice (a cut release''s fixed folder, not a growing population)'
+    source: git-mined
+  - description: 'job 216 — resume the be.3 cut at the core tier (job 215 stopped there: the unwired-guard ratchet, fixed in a1cb2b8be); dry-run passed, 11 checks'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/handovers/S-2026-1211-2235.md'
+  - '.context/runme/215-release-designer-0.55.0-be.3/dryrun.ok'
+  - '.context/runme/215-release-designer-0.55.0-be.3/job.sh'
+  - '.context/runme/215-release-designer-0.55.0-be.3/retired'
+  - '.context/runme/216-resume-release-designer-0.55.0-be.3/dryrun.ok'
+  - '.context/runme/216-resume-release-designer-0.55.0-be.3/job.sh'
+  - '.context/runme/216-resume-release-designer-0.55.0-be.3/retired'
+  - '.context/runme/217-resume2-release-designer-0.55.0-be.3/dryrun.ok'
+  - '.context/runme/217-resume2-release-designer-0.55.0-be.3/job.sh'
+  - '.context/runme/217-resume2-release-designer-0.55.0-be.3/retired'
+  - '.context/runme/219-resume3-release-designer-0.55.0-be.3/dryrun.ok'
+  - '.context/runme/219-resume3-release-designer-0.55.0-be.3/job.sh'
+  - '.tasks/active/T-1605-release-designer-0550-be3-t-1584t-1588-t.md'
+  - 'VERSION'
+  - 'dist/MANIFEST.yaml'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/AUTHORING.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/CONFORMANCE.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/CORRECT.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/GENERATE.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/REVIEW.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/RUBRIC.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/SHA256SUMS'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/SKILL.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/calibration/SOURCE.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/calibration/clean.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/calibration/expected.json'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/calibration/planted.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/designer/SKILL.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/designer/_cdp-profile.mjs'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/designer/designer.mjs'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/exemplar.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/loop.sh'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/validate-workflow.py'
+  - 'dist/aef-authoring-kit-0.55.0-be.3/verify-findings.py'
+  - 'dist/aef-workflow-designer-0.55.0-be.3.html'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'docs/reports/dogfood/0.55.0-be.3.yaml'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1604-dogfood-sheets.py'
+  - 'tools/verification-hygiene-baseline.json'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-11T10:59:41'
+    action: 'T-1605: release notes name the be.3 cut (its section, stored maps: fitting ids kept, Check: three new warnings, the refusal mapping)'
+  - time: '2026-12-11T11:07:44'
+    action: 'T-1605: dogfood record cites the current verdict V-20261211-32fa00fd (the first, d0d722ed, went stale; committed under the release task so the dogfood task''s verdict stays valid)'
+  - time: '2026-12-11T11:10:09'
+    action: 'T-1605: job 215 — bleeding-edge cut 0.55.0-be.3 (dogfood gate in preflight); dry-run passed'
+  - time: '2026-12-11T16:55:57'
+    action: 'T-1605: bump designer to 0.55.0-be.3 (be)'
+  - time: '2026-12-11T16:56:03'
+    action: 'T-1605: release designer 0.55.0-be.3 (be)'
+  - time: '2026-12-11T18:32:47'
+    action: 'T-1605: core leg _t1604-dogfood-sheets (the new sheet tool had no caller: the unwired-guard ratchet went 97 -> 98 and stopped job 215 at its core step; back to 97)'
+  - time: '2026-12-11T18:33:57'
+    action: 'T-1605: job 216 — resume the be.3 cut at the core tier (job 215 stopped there: the unwired-guard ratchet, fixed in a1cb2b8be); dry-run passed, 11 checks'
+  - time: '2026-12-11T20:36:27'
+    action: 'T-1605: two core reds of job 216 fixed — the _t1604 leg tests the sheet with [ -f ] instead of a discarded ls (T-527); T-1604''s shot-count line adopted into the G-015 baseline on the operator''s choice (a cut release''s fixed folder, not a growing population)'
+  - time: '2026-12-11T20:37:41'
+    action: 'T-1605: job 217 — resume the be.3 cut at core after job 216''s two reds (fixed in 3493c6d22); job 216 retired; dry-run passed'
+  - time: '2026-12-11T21:25:20'
+    action: 'T-1605: _t1604 leg runs on the pool''s core workers (no PIL there: job 217''s pool/local disagreement); alias and missing-shot refusal measured everywhere, the sheet build where PIL is, said otherwise'
+  - time: '2026-12-11T21:26:16'
+    action: 'T-1605: job 219 — resume the be.3 cut at core after job 217''s pool-only red (no PIL on the pool, fixed in 715f41e2f); job 217 retired'
+  - time: '2026-12-11T22:37:20'
+    action: 'T-1605: handover S-2026-1211-2235 — hand-written Where We Are'
+  - time: '2026-12-12T13:55:00'
+    action: 'T-1605: retire job 215 (the be.3 cut was completed by job 219)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 13 commit(s), 17404 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 17404
+  commits: 14
+  files_changed: 44
+  lines_added: 25462
+  lines_removed: 58
+  footprint_refreshed_at: '2026-12-23T11:57:15Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1605-release-designer-0550-be3-t-1584t-1588-t.md
+generated_by: context-agent-hybrid
