@@ -4,10 +4,11 @@ name: "Round and push the T-1895..T-1899 settlements (AEF be.120 suite vs our lo
 description: >
   Round and push the T-1895..T-1899 settlements (AEF be.120 suite vs our local framework changes)
 
-status: started-work
+status: work-completed
 workflow_type: test
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-22T14:35:36Z
-last_update: 2026-12-22T14:37:55Z
-date_finished: null
+last_update: 2026-12-23T13:16:31Z
+date_finished: 2026-12-23T13:16:31Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -71,8 +72,12 @@ pool AND local) green before the push (CLAUDE.md, push rules).
 ## Acceptance Criteria
 
 ### Agent
-- [ ] tools/pool/round.sh green on both gates (log build/round-T1903.log), or every red leg reported with what its log says
-- [ ] bleeding-edge pushed through the pre-push gate (no bypass); origin/bleeding-edge equals HEAD
+- [x] tools/pool/round.sh green on both gates (log build/round-T1903.log), or every red leg reported with what its log says
+      (first try refused at 0 s on the 849224985 DIFFER marker, removed by the operator in job 229; second, at dc5c3d96a,
+      core RED on pool and local alike: T-1066, T-1901's [REVIEW] criterion had no Why-you line, fixed in 4a127bb6b; third,
+      at 4a127bb6b, build/round-T1903b.log: core green 1016 s (pool 5 shards + local), browser green 3334 s)
+- [x] bleeding-edge pushed through the pre-push gate (no bypass); origin/bleeding-edge equals HEAD (699973474..4a127bb6b,
+      core cached green)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -357,3 +362,21 @@ test "$(git rev-parse HEAD)" = "$(git rev-parse origin/bleeding-edge)" || git me
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1903-round-and-push-the-t-1895t-1899-settleme.md
 - **Context:** Initial task creation
+
+### 2026-12-23T13:16:31Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-090ef604
+- **Timestamp:** 2026-12-23T13:16:32Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — tools/pool/round.sh green on both gates (log build/round-T1903.log), or every red leg reported with what its log says
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: tools/pool/round.sh green on both gates (log build/round-T1903.log), or every red leg reported with what its log says`
