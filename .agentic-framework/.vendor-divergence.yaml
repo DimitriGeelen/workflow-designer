@@ -521,13 +521,14 @@ entries:
       web/test_safe_commands.py unchanged (the same 34 fail before and after; filed separately).
 
   - path: .agentic-framework/web/test_safe_commands.py
-    kind: content
+    kind: added
     task: T-404, T-405, T-1902
     upstream: fix
     reason: >-
-      Tests for the above, since adopted by upstream: at be.120 our copy was byte-identical to pristine (so the old
-      "added" kind was stale), and the 34 failures below are upstream's file failing too; T-1902's retarget is
-      offered to AEF. T-1902: no tier ran it, and 34 of 132 had gone red unseen (12 more passed on a missing
+      Tests for the above. OURS, not upstream's: AEF's tag v1.8.16-be.120 (55dae58c7) has no such file (AEF msg
+      e867eefd, checked against our partial clone). It sits in our pristine vendor commit 114e23e9c only because
+      fw vendor KEPT it (not in that commit's .fw-vendor-stamp.json). T-1902 first misread that as "adopted
+      upstream" and told AEF so; corrected. T-1902: no tier ran it, and 34 of 132 had gone red unseen (12 more passed on a missing
       function) as upgrades replaced the 832 helpers it called (_sc_is_commit_only_command, _sc_drift_target,
       _sc_strip_quoted). Retargeted to the real hook and extractor; no gate defect found (ours and pristine be.120
       gave identical verdicts on all 30 commands). 5 reads upstream still refuses are pinned as expected refusals

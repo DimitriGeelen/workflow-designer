@@ -186,8 +186,12 @@ def main():
         if not written:
             return refuse("the vendor stamp in baseline %s lists no files" % baseline[:12])
         prefix = VENDOR_PATH + "/"
+        # T-1902: the same holds once such a kept file is EDITED after the upgrade: it then diffs
+        # against the baseline as "content", yet the vendor never wrote it, so it is still ours
+        # (web/test_safe_commands.py, a T-404 file, read RECLASSIFIED and we wrongly told AEF it
+        # was theirs).
         for p, k in declared.items():
-            if (k == "added" and p not in actual and p.startswith(prefix)
+            if (k == "added" and actual.get(p) in (None, "content") and p.startswith(prefix)
                     and p[len(prefix):] not in written and os.path.isfile(os.path.join(ROOT, p))):
                 actual[p] = "added"
 
