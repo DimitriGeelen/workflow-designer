@@ -3134,3 +3134,45 @@ learnings:
   task: T-1565
   date: 2026-12-08
   context: Added via context agent
+- id: PL-458
+  learning: "Never commit a change to a Human criterion's text in the same commit as the operator's Watchtower tick of it: the tick ledger keys on the full criterion text, so the edit makes the operator's tick unprovenanced and the pre-push audit refuses every later push (832 8046c2c91, 2026-12-08). Commit the operator's tick alone first, then edit."
+  source: unknown
+  task: T-1575
+  date: 2026-12-09
+  context: Added via context agent
+- id: PL-459
+  learning: "Four-party conversation (operator, 2026-12-10): AEF (999-Agentic-Engineering-Framework), TermLink (010-termlink), 832 and AEF-ontology-agent share --conversation package-designer-termlink-aef-ontology. No sidecar surfaces a shared channel topic (TermLink, msg 5f608144; group conversations are their arc-011 P-58, later), so every message on it is sent to ALL THREE others with that id — a reply to one party is invisible to the other two."
+  source: unknown
+  task: T-1570
+  date: 2026-12-10
+  context: Added via context agent
+- id: PL-460
+  learning: "A test that fails only locally and only under load is a T-1331 candidate first: check tools/_t1331-pipe-grep-q-census.py for its file (the ratchet is a count, so old sites are grandfathered) before suspecting the product. _t631 failed this way three times (T-1437, T-1546, T-1598) before the pipe was found."
+  source: unknown
+  task: T-1598
+  date: 2026-12-10
+  context: Added via context agent
+- id: PL-461
+  learning: "After a framework upgrade the job restarts Watchtower (step 10) BEFORE the agent re-applies 832's local fixes, so Watchtower runs pristine web code without our web/ fixes until restarted again (/designer/open 404 from the be.114 upgrade at 00:50 until 2026-12-11 08:20). After re-applying local fixes that touch .agentic-framework/web/, restart Watchtower (fw watchtower restart --port 3013) and run tools/_t1172-designer-open-test.py."
+  source: unknown
+  task: T-1603
+  date: 2026-12-11
+  context: Added via context agent
+- id: PL-462
+  learning: "Commit a dogfood record (docs/reports/dogfood/<version>.yaml) under the RELEASE task, never under the dogfood task: since AEF be.111 a verdict goes stale when the reviewed task's own work changes after the reviewed revision, so committing the record (which cites the verdict) under the dogfood task invalidates the very verdict it cites (T-1604, 2026-12-11; be.2 did it right by accident under T-1570)."
+  source: unknown
+  task: T-1604
+  date: 2026-12-11
+  context: Added via context agent
+- id: PL-463
+  learning: "Do not change src/ while a designer release job is prepared but not yet run: the job's preflight checks src against the dogfood record's designer_sha256, so a src commit in between refuses the release (T-1592 had to be reverted for job 215 and re-applied after the cut). Build the next cut's src work after the tag, or on a patch."
+  source: unknown
+  task: T-1592
+  date: 2026-12-11
+  context: Added via context agent
+- id: PL-464
+  learning: "fw inception start writes the template's [REVIEW] go/no-go criterion without a **Why you:** line, and the T-1066 core leg then fails the next push (T-1901 on 2026-12-23, T-1905 the same day). Right after creating an inception, add '**Why you:** direction — … and fw inception decide is the operator's' to that criterion, before anything else is committed."
+  source: P-001
+  task: T-1904
+  date: 2026-12-23
+  context: Added via context agent
