@@ -12,11 +12,11 @@ description: >
   FW_CLAUDE_FW_SUPERVISED) changes the drift target, then make the teeth hermetic
   or the extraction independent of it.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -47,8 +47,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-23T18:29:39Z
-last_update: 2026-12-23T20:26:19Z
-date_finished:
+last_update: 2026-12-23T21:23:26Z
+date_finished: 2026-12-23T21:23:26Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -327,6 +327,23 @@ python3 tools/_t517-vendor-divergence.py
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
 
+**Symptom:** tools/_t1005 (15/18) and tools/_t921 (2 FAIL) red when run from an agent's shell, green under `env -i` and
+on the pool, so they looked flaky. Behind it: the focus-drift gate admitted `fw git commit -m "T-<other>: …"` (both fw
+spellings) while refusing the bare `git commit` form.
+
+**Root cause:** upstream's lib/drift_target.py (T-5745) read pattern 3 only when the first word is `git`, and its empty
+rc-0 answer makes the hook skip the older regexes, which had matched `fw git commit`. The teeth lift the hook's functions
+out and inherited the caller's FRAMEWORK_ROOT, which the hook sets for itself: where it is unset (pool, env -i) the helper
+path was bogus and the regexes answered, so the teeth measured old code and passed.
+
+**Why structurally allowed:** a probe of lifted functions depended on its caller's environment, and the one place it ran
+unattended (the pool) strips exactly that variable, so the gate's real code path was never tested in core. A helper that
+replaced a regex fell back silently on "no answer" rather than on "no match".
+
+**Prevention:** _t1005 and _t921 pin FRAMEWORK_ROOT to the vendored copy as the hook does (15/18 on the old helper in all
+three environments; 18/18 on the fix), and _t1005 is a core leg; the fix is offered to AEF (their T-5839). Learning
+recorded for the related slip found on the way (Why-you line at inception creation).
+
 ## Evolution
 
 <!-- REQUIRED for arc-tagged build tasks (tags include arc:*). Captures how
@@ -411,3 +428,16 @@ python3 tools/_t517-vendor-divergence.py
 ### 2026-12-23T19:57:06Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-23T21:23:26Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-0ec8a97e
+- **Timestamp:** 2026-12-23T21:23:31Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none

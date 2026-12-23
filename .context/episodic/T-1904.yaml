@@ -1,0 +1,89 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1904: _t1005 and _t921 drift-target teeth fail when run inside a Claude session's environment (CLAUDECODE etc.), pass with env -i
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-23T21:23:38Z
+# ============================================================================
+
+task_id: T-1904
+task_name: "_t1005 and _t921 drift-target teeth fail when run inside a Claude session's environment (CLAUDECODE etc.), pass with env -i"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-23T18:29:39Z
+completed: 2026-12-23T21:23:26Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-23T19:29:45+01:00
+last_commit: 2026-12-23T21:26:19+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  capture — drift-target teeth go red inside a Claude session's environment, green under env -i. the drift teeth went red in an agent's shell because there they measured the REAL path: lib/drift_target.py (upstream T-5722/T-5745) missed every fw git commit form, so the focus-drift gate admitted a commit for another task through fw (pristine be.120 the same); fixed (drop a leading fw), teeth pin FRAMEWORK_ROOT as the hook does (18/18 in session, env -i and pool envs; 15/18 on the old helper); _t921 Mutant B on the fallback path; ssh gap filed as T-1906. learning — add the Why-you line to an inception's go/no-go criterion at creation (T-1066 tripped twice)
+
+# Key outcomes
+outcomes:
+  - 'The responsible variable(s) and the code that reads them named, from a one-variable-at-a-time run: FRAMEWORK_ROOT'
+  - 'Decided with evidence whether the real gate''s verdict differs inside a session (a gate defect) or only the teeth do:'
+  - 'Fixed on that side; _t1005 18/18 and _t921 0 failed both in this session''s environment and under env -i:'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'the drift teeth went red in an agent''s shell because there they measured the REAL path: lib/drift_target.py (upstream T-5722/T-5745) missed every fw git commit form, so the focus-drift gate admitted a commit for another task through fw (pristine be.120 the same); fixed (drop a leading fw), teeth pin FRAMEWORK_ROOT as the hook does (18/18 in session, env -i and pool envs; 15/18 on the old helper); _t921 Mutant B on the fallback path; ssh gap filed as T-1906'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.agentic-framework/.vendor-divergence.yaml'
+  - '.agentic-framework/lib/drift_target.py'
+  - '.context/project/learnings.yaml'
+  - '.tasks/active/T-1904-t1005-and-t921-drift-target-teeth-fail-w.md'
+  - '.tasks/active/T-1906-focus-drift-gate-ssh-host--fw-task-updat.md'
+  - 'tools/_t1005-drift-target-clause-scoped.py'
+  - 'tools/_t921-drift-extraction-teeth.sh'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-23T19:29:45'
+    action: 'T-1904: capture — drift-target teeth go red inside a Claude session''s environment, green under env -i'
+  - time: '2026-12-23T21:05:04'
+    action: 'T-1904: the drift teeth went red in an agent''s shell because there they measured the REAL path: lib/drift_target.py (upstream T-5722/T-5745) missed every fw git commit form, so the focus-drift gate admitted a commit for another task through fw (pristine be.120 the same); fixed (drop a leading fw), teeth pin FRAMEWORK_ROOT as the hook does (18/18 in session, env -i and pool envs; 15/18 on the old helper); _t921 Mutant B on the fallback path; ssh gap filed as T-1906'
+  - time: '2026-12-23T21:26:19'
+    action: 'T-1904: learning — add the Why-you line to an inception''s go/no-go criterion at creation (T-1066 tripped twice)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 3 commit(s), 173 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 173
+  commits: 4
+  files_changed: 10
+  lines_added: 1003
+  lines_removed: 24
+  footprint_refreshed_at: '2026-12-23T21:23:45Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1904-t1005-and-t921-drift-target-teeth-fail-w.md
+generated_by: context-agent-hybrid
