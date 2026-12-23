@@ -36,9 +36,14 @@ cases = [
     ('git commit -m "T-9: supersedes the approach in T-1: see notes"', 'T-9'),
 ]
 fails = 0
+# T-1904: the lifted functions read $FRAMEWORK_ROOT (lib/drift_target.py, T-5722/T-5745), which the hook sets
+# from its own location. Inherit the caller's instead and the probe measured a different path per shell: on the
+# pool (FRAMEWORK_ROOT unset) the helper was not found and the old regexes answered, so a helper that missed
+# every `fw git commit` form stayed green there. Pin it to the vendored copy, as the hook does.
+env = dict(os.environ, FRAMEWORK_ROOT=os.path.join(ROOT, ".agentic-framework"))
 for cmd, want in cases:
     script = 'source "%s"; %s _fw_extract_drift_target "$1"' % (LIB, lib_fns)
-    got = subprocess.run(['bash', '-c', script, '_', cmd], capture_output=True, text=True).stdout.strip()
+    got = subprocess.run(['bash', '-c', script, '_', cmd], capture_output=True, text=True, env=env).stdout.strip()
     ok = got == want
     fails += not ok
     print('%-4s %-60s got=%-5s want=%s' % ('PASS' if ok else 'FAIL', cmd.replace('\n', '\\n')[:60], got, want))

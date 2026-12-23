@@ -1333,6 +1333,19 @@ entries:
       (2 fail on the old code). Sent as an addendum to patch 0010 (docs/upstream-pickups/I-t1123-handoff-hypothesis-gate).
       T-1895: the 6 AEF review_* tests and 2 emit_review_post_move tests that fail on our copy fail through
       this blocker (see the lib/task-audit.sh entry); deliberate.
+  - path: .agentic-framework/lib/drift_target.py
+    kind: content
+    task: T-1904
+    upstream: fix
+    reason: >-
+      Upstream's helper (T-5722/T-5745) read pattern 3 only as `git commit -m "T-N: …"`, so `fw git commit -m
+      "T-N: …"` (any path to fw; the spelling the framework's own guidance prints) returned no target, its empty
+      answer switched the hook's old regexes off, and the focus-drift gate ADMITTED a commit for another task
+      through fw while refusing the bare git form (real hook, focus T-1904, CLAUDECODE=1; pristine be.120 the
+      same). _commit_target now drops a leading fw before git. Hidden for weeks because tools/_t1005 inherited
+      the caller's FRAMEWORK_ROOT: on the pool it is unset, the helper was never found and the regexes answered
+      (green); in an agent's shell it failed 15/18. _t1005 and _t921 now pin FRAMEWORK_ROOT as the hook does:
+      18/18 in session, env -i and pool environments; 15/18 in all three on the old file. Offered to AEF.
 
   # ── T-1348: superseded at the v1.8.16-be.3 re-vendor and REMOVED from this manifest:
   #    .agentic-framework/agents/context/check-tier0.sh (T-1347, the Tier-0 pre-filter fail-open). AEF took the fix as

@@ -59,7 +59,13 @@ PY
 }
 
 # ask <fnfile> <command> -> prints the extracted target
-ask() { FNF="$1" CMD="$2" LIBF="$LIB" bash -c 'source "$LIBF"; source "$FNF"; _fw_extract_drift_target "$CMD"'; }
+# T-1904: the lifted functions read $FRAMEWORK_ROOT (lib/drift_target.py); the hook sets it from its own
+# location, so pin it here too, or the verdict depends on the caller's shell (red in an agent's, green on the pool).
+ask() { FNF="$1" CMD="$2" LIBF="$LIB" FRAMEWORK_ROOT="$PWD/.agentic-framework" bash -c 'source "$LIBF"; source "$FNF"; _fw_extract_drift_target "$CMD"'; }
+# T-1904: the regex path the hook falls back to when lib/drift_target.py is unavailable or cannot parse the
+# command (exit 3: heredoc, unbalanced quoting). The quote-stripper only decides anything there now; since
+# T-5722 the helper reads executed words itself, so Mutant B is measured on this path.
+ask_fallback() { FNF="$1" CMD="$2" LIBF="$LIB" FRAMEWORK_ROOT=/nonexistent bash -c 'source "$LIBF"; source "$FNF"; _fw_extract_drift_target "$CMD"'; }
 
 V=fw; W=task; U=update; TT=T-910
 DATA=".agentic-framework/bin/fw note \"OBS-421 said $V $W $U $TT --status work-completed closes it\" --tag bug"
@@ -119,8 +125,10 @@ if mutate "$WORK/live.sh" "$WORK/mutB.sh" \
      'view=$(_fw_strip_quoted "$clause") && clause="$view"' \
      ': # T-921 MUTANT B' 1; then
   ok "mutation applied and bytes moved" 0
-  bd="$(ask "$WORK/mutB.sh" "$DATA")"
-  ok "DATA row REGRESSES to $TT without the stripper" "$([ "$bd" = "$TT" ] && echo 0 || echo 1)" "got '$bd' — the strip never ran"
+  bd="$(ask_fallback "$WORK/mutB.sh" "$DATA")"
+  ok "DATA row REGRESSES to $TT without the stripper (fallback path)" "$([ "$bd" = "$TT" ] && echo 0 || echo 1)" "got '$bd' — the strip never ran"
+  bf="$(ask_fallback "$WORK/live.sh" "$DATA")"
+  ok "DATA row is empty on the fallback path WITH the stripper (control)" "$([ -z "$bf" ] && echo 0 || echo 1)" "got '$bf'"
   b1="$(ask "$WORK/mutB.sh" "$CODE1")"
   ok "CODE row 1 is UNCHANGED by this mutation (isolates the stripper)" "$([ "$b1" = "$TT" ] && echo 0 || echo 1)" "got '$b1'"
 else ok "mutation applied" 1 "MUTATION SETUP BROKEN — not scored"; fi

@@ -1,13 +1,22 @@
 ---
 id: T-1904
-name: "_t1005 and _t921 drift-target teeth fail when run inside a Claude session's environment (CLAUDECODE etc.), pass with env -i"
+name: "_t1005 and _t921 drift-target teeth fail when run inside a Claude session's
+  environment (CLAUDECODE etc.), pass with env -i"
 description: >
-  Found while settling T-1899 (2026-12-22): tools/_t1005-drift-target-clause-scoped.py gives 15/18 (fw git commit -m 'T-12: x' forms: got empty target) and tools/_t921-drift-extraction-teeth.sh FAIL 2 when run from the agent's shell, with HEAD's safe-commands.sh as well as the changed one; both pass (18/18, 0 failed) under env -i HOME PATH. Core on the pool and the local pre-push run were green, so the gate is not affected; an agent running the teeth by hand gets a false red. Find which variable (CLAUDECODE, CLAUDE_CODE_*, FW_CLAUDE_FW_SUPERVISED) changes the drift target, then make the teeth hermetic or the extraction independent of it.
+  Found while settling T-1899 (2026-12-22): tools/_t1005-drift-target-clause-scoped.py
+  gives 15/18 (fw git commit -m 'T-12: x' forms: got empty target) and tools/_t921-drift-extraction-teeth.sh
+  FAIL 2 when run from the agent's shell, with HEAD's safe-commands.sh as well as
+  the changed one; both pass (18/18, 0 failed) under env -i HOME PATH. Core on the
+  pool and the local pre-push run were green, so the gate is not affected; an agent
+  running the teeth by hand gets a false red. Find which variable (CLAUDECODE, CLAUDE_CODE_*,
+  FW_CLAUDE_FW_SUPERVISED) changes the drift target, then make the teeth hermetic
+  or the extraction independent of it.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +47,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-23T18:29:39Z
-last_update: 2026-12-23T18:29:39Z
-date_finished: null
+last_update: 2026-12-23T20:05:04Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +59,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-23T19:57:07Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1904: _t1005 and _t921 drift-target teeth fail when run inside a Claude session's environment (CLAUDECODE etc.), pass with env -i
@@ -57,20 +86,39 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** Found while settling T-1899 (2026-12-22): tools/_t1005-drift-target-clause-scoped.py 15/18 and
+tools/_t921-drift-extraction-teeth.sh FAIL 2 from the agent's shell, both green under `env -i HOME PATH`. The pool's tier
+job unsets CLAUDECODE, CLAUDE_PID, CLAUDE_CODE_SESSION_ID, FW_CLAUDE_FW_SUPERVISED (tools/pool/run-tier.sh), so core is green.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** One session variable changes what the hook's drift extractor returns for `fw git commit -m "T-N: …"`
+forms (got empty, want T-N). Either the teeth leak the caller's environment into a check that should be hermetic, or the
+extractor itself depends on that variable, in which case the real gate behaves differently inside a session than the
+teeth assume.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** Name the variable and the code path, then fix the right side: make the teeth hermetic, or fix the extractor.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** Both teeth give the same verdict from an agent's shell as under env -i and on the pool.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] The responsible variable(s) and the code that reads them named, from a one-variable-at-a-time run: FRAMEWORK_ROOT
+      alone (removing it from the session env turns _t1005 green; adding any one CLAUDE*/FW_* variable to env -i changes
+      nothing). The hook's `_fw_drift_target_in_clause` calls `python3 "$FRAMEWORK_ROOT/lib/drift_target.py"`; the hook
+      sets FRAMEWORK_ROOT from its own location, but the teeth lift the functions out and inherited the caller's
+- [x] Decided with evidence whether the real gate's verdict differs inside a session (a gate defect) or only the teeth do:
+      a GATE DEFECT, and the agent's shell was the one measuring it. The real hook (real repo, focus T-1904,
+      CLAUDECODE=1) refused `git commit -m "T-1901: x"` as drift but ADMITTED `fw git commit -m "T-1901: x"` and
+      `.agentic-framework/bin/fw git commit -m "T-1901: x"`; pristine be.120's hook the same. drift_target.py read only
+      `git commit`, and its empty answer switches the old regexes off. The pool was green because it unsets FRAMEWORK_ROOT,
+      so the helper was never found there and the regexes answered
+- [x] Fixed on that side; _t1005 18/18 and _t921 0 failed both in this session's environment and under env -i:
+      lib/drift_target.py drops a leading fw before git (register entry, offered to AEF); the real hook now refuses both fw
+      forms as drift, still admits the matching commit and FW_SWITCH_FOCUS=1, and a mention stays data. _t1005 and _t921
+      pin FRAMEWORK_ROOT as the hook does: _t1005 18/18 in session, env -i and pool environments, 15/18 in all three on the
+      old helper. _t921's Mutant B now runs on the fallback path the stripper still governs (with a control). _t921 has
+      ONE remaining red, `ssh host "… fw task update T-N"` no longer a drift target since the helper: a separate defect,
+      filed as its own task (T-1906); _t921 is not a core leg
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +305,11 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tools/_t1005-drift-target-clause-scoped.py
+env -i HOME="$HOME" PATH="$PATH" python3 tools/_t1005-drift-target-clause-scoped.py
+env -u FRAMEWORK_ROOT -u PROJECT_ROOT -u CLAUDECODE -u CLAUDE_PID python3 tools/_t1005-drift-target-clause-scoped.py
+test "$(python3 .agentic-framework/lib/drift_target.py '.agentic-framework/bin/fw git commit -m "T-12: x"')" = T-12
+python3 tools/_t517-vendor-divergence.py
 
 ## RCA
 
@@ -354,3 +407,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1904-t1005-and-t921-drift-target-teeth-fail-w.md
 - **Context:** Initial task creation
+
+### 2026-12-23T19:57:06Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

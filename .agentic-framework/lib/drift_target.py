@@ -115,6 +115,11 @@ def _segment_target(words: list[str]) -> str | None:
 def _commit_target(words: list[str]) -> str | None:
     """T-5745, pattern 3 on ONE executed simple command: `git [global opts] commit … -m "T-N: …"`.
     The id comes from the commit's own message value, never from other text."""
+    # 832 T-1904: `fw git commit -m "T-N: …"` (any path to fw) is the framework's own spelling of the
+    # same commit, and the one its guidance prints. Read only `git …` here and the drift gate admitted a
+    # commit for another task through fw, while refusing the bare `git commit` form.
+    if len(words) >= 2 and _is_fw(words[0]) and words[1] == "git":
+        words = words[1:]
     if not words or os.path.basename(words[0]) != "git":
         return None
     i = 1
