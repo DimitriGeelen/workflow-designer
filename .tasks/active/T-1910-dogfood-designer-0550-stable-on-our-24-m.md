@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T11:43:01Z
-last_update: 2026-12-24T11:47:35Z
+last_update: 2026-12-24T13:57:07Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -100,7 +100,7 @@ release task, which follows).
      - `.context/working/judge-evidence/T-1910/open1024-3-revisit-due-scan..verification-gate.png`
      The fit sheets show two maps each, Fit whole diagram at 1920, canvas only. The open1024 sheets show eight maps each in the opening state at 1024 (the whole window, half size).
   2. For each map check: every step, event and gateway is inside its lane; no label sits on a line or under a box; no flow runs through a step or a label; nothing is cut off at the edge; the window's toolbar and panels at 1024 show every control.
-  Context: the candidate is byte-identical to the released be.4 artifact; a pixel compare of all 96 shots with be.4's reviewed ones (green on 2026-12-13) finds only the version badge changed (48 pixels, x 311-318, y 9-27, in every shot); no map pixel differs. The sheets are still judged on their own.
+  Context: the candidate is be.4 plus one designer change, T-1911 (a labelled flow's arrowheads are painted above its own label's background; reviewer green, V-20261224-1762ded4). A pixel compare of all 96 shots with be.4's reviewed ones (green on 2026-12-13): 68 differ only in the version badge; the other 28 also differ exactly at the arrowheads T-1911 repaired, on 9 maps (context-memory, fabric-blast-radius, harvest-pipeline, promotion-pipeline, release-pipeline, review-emission, session-capture, the escalation map, verification-gate). The sheets are still judged on their own. (A first pass on be.4's bytes was judged amber for the covered arrowheads, V-20261224-80c6e3d2; the operator chose to fix them before the cut.)
   **Expected:** all 24 maps read well; any defect named is one of the known items listed above.
   **If not:** name the map, the sheet, the element and its region; the release waits for it.
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
