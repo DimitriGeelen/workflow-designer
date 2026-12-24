@@ -1,0 +1,89 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1907: _t1069-authority-marker-clearance-cdp hits 'editor load timeout' on pool-w2 browser shards (twice: 2026-12-13, 2026-12-23), no measurement, refusing high-risk pushes
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-24T01:09:01Z
+# ============================================================================
+
+task_id: T-1907
+task_name: "_t1069-authority-marker-clearance-cdp hits 'editor load timeout' on pool-w2 browser shards (twice: 2026-12-13, 2026-12-23), no measurement, refusing high-risk pushes"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-23T22:09:01Z
+completed: 2026-12-24T01:08:25Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-23T23:09:08+01:00
+last_commit: 2026-12-24T00:37:26+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  capture — _t1069 editor load timeout on pool-w2 browser shards, twice, no measurement. _t1069 retries an editor load that does not finish (once) and reports a second miss as CANNOT MEASURE (exit 3), not FAIL; the load wait honours CDP_READY_MS, the port wait gets CDP_PORT_MS; 96 loads per leg, ~0.5 s each, the two pool-w2 reds ran 172-187 s; forced: 250 ms -> retried and PASS, 1 ms -> CANNOT MEASURE rc 3; self-test still bites. the port wait reads CDP_PORT_MS || CDP_READY_MS (the T-1576 rule: every DevToolsActivePort wait reads CDP_READY_MS; _t1211 guard red on the first round, now rc 0). runme job 230 — read and remove the 5a03c7845 split/shadow DIFFER marker (pool shard 1/4 died after 27 legs; every leg that ran agreed)
+
+# Key outcomes
+outcomes:
+  - 'Measured: how many page loads one leg run makes, and how long a load takes here and on the pool: 96 loads per leg'
+  - 'The probe loads the editor fewer times, or retries a load that times out, so a single slow load no longer fails the leg;'
+  - 'A load that still cannot complete exits with a CANNOT MEASURE message (not the check''s FAIL), and the leg''s failure'
+  - 'The self-test still bites (the poisoned copy is still caught) and the live run is green, here and on the pool: here'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/230-remove-differ-marker-5a03c7845/dryrun.ok'
+  - '.context/runme/230-remove-differ-marker-5a03c7845/job.sh'
+  - '.tasks/active/T-1907-t1069-authority-marker-clearance-cdp-hit.md'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1069-authority-marker-clearance-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-23T23:09:08'
+    action: 'T-1907: capture — _t1069 editor load timeout on pool-w2 browser shards, twice, no measurement'
+  - time: '2026-12-23T23:56:57'
+    action: 'T-1907: _t1069 retries an editor load that does not finish (once) and reports a second miss as CANNOT MEASURE (exit 3), not FAIL; the load wait honours CDP_READY_MS, the port wait gets CDP_PORT_MS; 96 loads per leg, ~0.5 s each, the two pool-w2 reds ran 172-187 s; forced: 250 ms -> retried and PASS, 1 ms -> CANNOT MEASURE rc 3; self-test still bites'
+  - time: '2026-12-24T00:36:25'
+    action: 'T-1907: the port wait reads CDP_PORT_MS || CDP_READY_MS (the T-1576 rule: every DevToolsActivePort wait reads CDP_READY_MS; _t1211 guard red on the first round, now rc 0)'
+  - time: '2026-12-24T00:37:26'
+    action: 'T-1907: runme job 230 — read and remove the 5a03c7845 split/shadow DIFFER marker (pool shard 1/4 died after 27 legs; every leg that ran agreed)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 4 commit(s), 179 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 179
+  commits: 5
+  files_changed: 8
+  lines_added: 625
+  lines_removed: 37
+  footprint_refreshed_at: '2026-12-24T01:09:08Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1907-t1069-authority-marker-clearance-cdp-hit.md
+generated_by: context-agent-hybrid
