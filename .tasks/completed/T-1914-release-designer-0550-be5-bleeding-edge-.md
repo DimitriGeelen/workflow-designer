@@ -4,12 +4,13 @@ name: "Release designer 0.55.0-be.5 (bleeding-edge): be.4 + T-1911, so T-1911 ca
 description: >
   Release designer 0.55.0-be.5 (bleeding-edge): be.4 + T-1911, so T-1911 can be field-tested before stable 0.55.0
 
-status: started-work
+status: work-completed
 workflow_type: build
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [src/aef-workflow-designer.html]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T14:29:50Z
-last_update: 2026-12-24T20:21:18Z
-date_finished: null
+last_update: 2026-12-24T20:30:40Z
+date_finished: 2026-12-24T20:30:40Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -70,11 +71,15 @@ V-20261224-6ebbf155), so it serves as be.5's dogfood record; the be job then cut
 ## Acceptance Criteria
 
 ### Agent
-- [ ] Release notes section "In 0.55.0-be.5" committed
-- [ ] Dogfood record docs/reports/dogfood/0.55.0-be.5.yaml and T-1910's shots committed under this task; the dogfood gate
-      passes (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.5`)
-- [ ] The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub)
-- [ ] AEF, Greenfield and AEF-ontology-agent told (version, tag, sha256, bytes); T-1911's field test requested
+- [x] Release notes section "In 0.55.0-be.5" committed
+- [x] Dogfood record docs/reports/dogfood/0.55.0-be.5.yaml and T-1910's shots committed under this task; the dogfood gate
+      passes (`tools/_t1565-dogfood-gate.py check --version 0.55.0-be.5`) ("OK: ... reviewed green")
+- [x] The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub)
+      (job 232 steps 1-5, browser green on pool-w2; stopped at core on a G-015 line, adopted into the baseline as for be.4;
+      job 233: core green, pushed, designer-v0.55.0-be.5 on GitHub at 4eb614286)
+- [x] AEF, Greenfield and AEF-ontology-agent told (version, tag, sha256, bytes); T-1911's field test requested
+      (sha256 f466b69be7bff1f1203803aa1b8a0370a4eb7ccc922dc62e1b8beefbcff8558b, 1560670 bytes; msgs 8fc1f2b7,
+      896ba0d4, 4ca2e57c)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -261,6 +266,9 @@ V-20261224-6ebbf155), so it serves as be.5's dogfood record; the be job then cut
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+git ls-remote --exit-code --tags origin refs/tags/designer-v0.55.0-be.5
+test "$(sha256sum dist/aef-workflow-designer-0.55.0-be.5.html | cut -c1-64)" = f466b69be7bff1f1203803aa1b8a0370a4eb7ccc922dc62e1b8beefbcff8558b
+test -f .context/runme/233-resume-release-designer-0.55.0-be.5/done
 
 ## RCA
 
@@ -358,3 +366,21 @@ V-20261224-6ebbf155), so it serves as be.5's dogfood record; the be job then cut
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1914-release-designer-0550-be5-bleeding-edge-.md
 - **Context:** Initial task creation
+
+### 2026-12-24T20:30:40Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-246b7833
+- **Timestamp:** 2026-12-24T20:30:44Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#3 (Agent)** — The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/release-job.py in: The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub)`

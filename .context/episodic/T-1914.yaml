@@ -1,0 +1,234 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1914: Release designer 0.55.0-be.5 (bleeding-edge): be.4 + T-1911, so T-1911 can be field-tested before stable 0.55.0
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-24T20:31:00Z
+# ============================================================================
+
+task_id: T-1914
+task_name: "Release designer 0.55.0-be.5 (bleeding-edge): be.4 + T-1911, so T-1911 can be field-tested before stable 0.55.0"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-24T14:29:50Z
+completed: 2026-12-24T20:30:40Z
+duration_days: 0
+updates_count: 2
+first_commit: 2026-12-24T15:31:00+01:00
+last_commit: 2026-12-24T21:21:18+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  0.55.0-be.5 release notes section (T-1911), dogfood record (T-1910's pass on this exact designer, review V-20261224-6ebbf155) and its 96 shots + 15 sheets. runme job 232 — cut designer 0.55.0-be.5 (be.4 + T-1911); dry-run and rehearsal passed. bump designer to 0.55.0-be.5 (be). release designer 0.55.0-be.5 (be). adopt T-1910's pinned review-sheet count into the G-015 baseline (as the operator chose for T-1891's identical line; job 232 stopped at core on it). retire job 232 (stopped at core on a G-015 line, now adopted); job 233 resumes the be.5 cut at core: core, push, GitHub mirror; dry-run passed, 11 checks. learning — AEF upgrade jobs' first sparse phase needs policy/designer-pin.yaml (AEF T-5856, msg c206df1b)
+
+# Key outcomes
+outcomes:
+  - 'Release notes section "In 0.55.0-be.5" committed'
+  - 'Dogfood record docs/reports/dogfood/0.55.0-be.5.yaml and T-1910''s shots committed under this task; the dogfood gate'
+  - 'The release job (tools/release-job.py be) dry-run passes and the operator''s run is done (tag on origin and GitHub)'
+  - 'AEF, Greenfield and AEF-ontology-agent told (version, tag, sha256, bytes); T-1911''s field test requested'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/project/learnings.yaml'
+  - '.context/runme/232-release-designer-0.55.0-be.5/dryrun.ok'
+  - '.context/runme/232-release-designer-0.55.0-be.5/job.sh'
+  - '.context/runme/232-release-designer-0.55.0-be.5/retired'
+  - '.context/runme/233-resume-release-designer-0.55.0-be.5/dryrun.ok'
+  - '.context/runme/233-resume-release-designer-0.55.0-be.5/job.sh'
+  - '.tasks/active/T-1914-release-designer-0550-be5-bleeding-edge-.md'
+  - 'VERSION'
+  - 'dist/MANIFEST.yaml'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/AUTHORING.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/CONFORMANCE.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/CORRECT.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/GENERATE.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/REVIEW.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/RUBRIC.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/SHA256SUMS'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/SKILL.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/calibration/SOURCE.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/calibration/clean.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/calibration/expected.json'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/calibration/planted.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/designer/SKILL.md'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/designer/_cdp-profile.mjs'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/designer/designer.mjs'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/exemplar.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/loop.sh'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/validate-workflow.py'
+  - 'dist/aef-authoring-kit-0.55.0-be.5/verify-findings.py'
+  - 'dist/aef-workflow-designer-0.55.0-be.5.html'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'docs/reports/dogfood/0.55.0-be.5.yaml'
+  - 'docs/reports/dogfood/0.55.0/arc-lifecycle-1024.png'
+  - 'docs/reports/dogfood/0.55.0/arc-lifecycle-1440.png'
+  - 'docs/reports/dogfood/0.55.0/arc-lifecycle-1920.png'
+  - 'docs/reports/dogfood/0.55.0/arc-lifecycle-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/assumption-validation-1024.png'
+  - 'docs/reports/dogfood/0.55.0/assumption-validation-1440.png'
+  - 'docs/reports/dogfood/0.55.0/assumption-validation-1920.png'
+  - 'docs/reports/dogfood/0.55.0/assumption-validation-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/audit-process-1024.png'
+  - 'docs/reports/dogfood/0.55.0/audit-process-1440.png'
+  - 'docs/reports/dogfood/0.55.0/audit-process-1920.png'
+  - 'docs/reports/dogfood/0.55.0/audit-process-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/context-memory-1024.png'
+  - 'docs/reports/dogfood/0.55.0/context-memory-1440.png'
+  - 'docs/reports/dogfood/0.55.0/context-memory-1920.png'
+  - 'docs/reports/dogfood/0.55.0/context-memory-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/cross-host-dispatch-1024.png'
+  - 'docs/reports/dogfood/0.55.0/cross-host-dispatch-1440.png'
+  - 'docs/reports/dogfood/0.55.0/cross-host-dispatch-1920.png'
+  - 'docs/reports/dogfood/0.55.0/cross-host-dispatch-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/error-escalation-ladder-1024.png'
+  - 'docs/reports/dogfood/0.55.0/error-escalation-ladder-1440.png'
+  - 'docs/reports/dogfood/0.55.0/error-escalation-ladder-1920.png'
+  - 'docs/reports/dogfood/0.55.0/error-escalation-ladder-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/fabric-blast-radius-1024.png'
+  - 'docs/reports/dogfood/0.55.0/fabric-blast-radius-1440.png'
+  - 'docs/reports/dogfood/0.55.0/fabric-blast-radius-1920.png'
+  - 'docs/reports/dogfood/0.55.0/fabric-blast-radius-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/git-commit-flow-1024.png'
+  - 'docs/reports/dogfood/0.55.0/git-commit-flow-1440.png'
+  - 'docs/reports/dogfood/0.55.0/git-commit-flow-1920.png'
+  - 'docs/reports/dogfood/0.55.0/git-commit-flow-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/harvest-pipeline-1024.png'
+  - 'docs/reports/dogfood/0.55.0/harvest-pipeline-1440.png'
+  - 'docs/reports/dogfood/0.55.0/harvest-pipeline-1920.png'
+  - 'docs/reports/dogfood/0.55.0/harvest-pipeline-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/healing-loop-1024.png'
+  - 'docs/reports/dogfood/0.55.0/healing-loop-1440.png'
+  - 'docs/reports/dogfood/0.55.0/healing-loop-1920.png'
+  - 'docs/reports/dogfood/0.55.0/healing-loop-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/inception-lifecycle-1024.png'
+  - 'docs/reports/dogfood/0.55.0/inception-lifecycle-1440.png'
+  - 'docs/reports/dogfood/0.55.0/inception-lifecycle-1920.png'
+  - 'docs/reports/dogfood/0.55.0/inception-lifecycle-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/inception-review-1024.png'
+  - 'docs/reports/dogfood/0.55.0/inception-review-1440.png'
+  - 'docs/reports/dogfood/0.55.0/inception-review-1920.png'
+  - 'docs/reports/dogfood/0.55.0/inception-review-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/promotion-pipeline-1024.png'
+  - 'docs/reports/dogfood/0.55.0/promotion-pipeline-1440.png'
+  - 'docs/reports/dogfood/0.55.0/promotion-pipeline-1920.png'
+  - 'docs/reports/dogfood/0.55.0/promotion-pipeline-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/release-pipeline-1024.png'
+  - 'docs/reports/dogfood/0.55.0/release-pipeline-1440.png'
+  - 'docs/reports/dogfood/0.55.0/release-pipeline-1920.png'
+  - 'docs/reports/dogfood/0.55.0/release-pipeline-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/resume-status-1024.png'
+  - 'docs/reports/dogfood/0.55.0/resume-status-1440.png'
+  - 'docs/reports/dogfood/0.55.0/resume-status-1920.png'
+  - 'docs/reports/dogfood/0.55.0/resume-status-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/review-emission-1024.png'
+  - 'docs/reports/dogfood/0.55.0/review-emission-1440.png'
+  - 'docs/reports/dogfood/0.55.0/review-emission-1920.png'
+  - 'docs/reports/dogfood/0.55.0/review-emission-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/review/fit-01-arc-lifecycle+assumption-validation.png'
+  - 'docs/reports/dogfood/0.55.0/review/fit-02-audit-process+context-memory.png'
+  - 'docs/reports/dogfood/0.55.0/review/fit-03-cross-host-dispatch+error-escalation-ladder.png'
+  - 'docs/reports/dogfood/0.55.0/review/fit-04-fabric-blast-radius+git-commit-flow.png'
+  - 'docs/reports/dogfood/0.55.0/review/fit-05-harvest-pipeline+healing-loop.png'
+  - 'docs/reports/dogfood/0.55.0/review/fit-06-inception-lifecycle+inception-review.png'
+  - 'docs/reports/dogfood/0.55.0/review/fit-07-promotion-pipeline+release-pipeline.png'
+  - 'docs/reports/dogfood/0.55.0/review/fit-08-resume-status+review-emission.png'
+  - 'docs/reports/dogfood/0.55.0/review/fit-09-revisit-due-scan+session-capture.png'
+  - 'docs/reports/dogfood/0.55.0/review/fit-10-session-handover+task-gate.png'
+  - 'docs/reports/dogfood/0.55.0/review/fit-11-task-lifecycle+escalation-map.png'
+  - 'docs/reports/dogfood/0.55.0/review/fit-12-upgrade-process+verification-gate.png'
+  - 'docs/reports/dogfood/0.55.0/review/open1024-1-arc-lifecycle..git-commit-flow.png'
+  - 'docs/reports/dogfood/0.55.0/review/open1024-2-harvest-pipeline..review-emission.png'
+  - 'docs/reports/dogfood/0.55.0/review/open1024-3-revisit-due-scan..verification-gate.png'
+  - 'docs/reports/dogfood/0.55.0/revisit-due-scan-1024.png'
+  - 'docs/reports/dogfood/0.55.0/revisit-due-scan-1440.png'
+  - 'docs/reports/dogfood/0.55.0/revisit-due-scan-1920.png'
+  - 'docs/reports/dogfood/0.55.0/revisit-due-scan-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/session-capture-1024.png'
+  - 'docs/reports/dogfood/0.55.0/session-capture-1440.png'
+  - 'docs/reports/dogfood/0.55.0/session-capture-1920.png'
+  - 'docs/reports/dogfood/0.55.0/session-capture-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/session-handover-1024.png'
+  - 'docs/reports/dogfood/0.55.0/session-handover-1440.png'
+  - 'docs/reports/dogfood/0.55.0/session-handover-1920.png'
+  - 'docs/reports/dogfood/0.55.0/session-handover-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/task-gate-1024.png'
+  - 'docs/reports/dogfood/0.55.0/task-gate-1440.png'
+  - 'docs/reports/dogfood/0.55.0/task-gate-1920.png'
+  - 'docs/reports/dogfood/0.55.0/task-gate-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/task-lifecycle-1024.png'
+  - 'docs/reports/dogfood/0.55.0/task-lifecycle-1440.png'
+  - 'docs/reports/dogfood/0.55.0/task-lifecycle-1920.png'
+  - 'docs/reports/dogfood/0.55.0/task-lifecycle-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/tier0-escalation-1024.png'
+  - 'docs/reports/dogfood/0.55.0/tier0-escalation-1440.png'
+  - 'docs/reports/dogfood/0.55.0/tier0-escalation-1920.png'
+  - 'docs/reports/dogfood/0.55.0/tier0-escalation-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/upgrade-process-1024.png'
+  - 'docs/reports/dogfood/0.55.0/upgrade-process-1440.png'
+  - 'docs/reports/dogfood/0.55.0/upgrade-process-1920.png'
+  - 'docs/reports/dogfood/0.55.0/upgrade-process-fit-1920.png'
+  - 'docs/reports/dogfood/0.55.0/verification-gate-1024.png'
+  - 'docs/reports/dogfood/0.55.0/verification-gate-1440.png'
+  - 'docs/reports/dogfood/0.55.0/verification-gate-1920.png'
+  - 'docs/reports/dogfood/0.55.0/verification-gate-fit-1920.png'
+  - 'src/aef-workflow-designer.html'
+  - 'tools/verification-hygiene-baseline.json'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-24T15:31:00'
+    action: 'T-1914: 0.55.0-be.5 release notes section (T-1911), dogfood record (T-1910''s pass on this exact designer, review V-20261224-6ebbf155) and its 96 shots + 15 sheets'
+  - time: '2026-12-24T15:33:08'
+    action: 'T-1914: runme job 232 — cut designer 0.55.0-be.5 (be.4 + T-1911); dry-run and rehearsal passed'
+  - time: '2026-12-24T15:37:53'
+    action: 'T-1914: bump designer to 0.55.0-be.5 (be)'
+  - time: '2026-12-24T15:38:04'
+    action: 'T-1914: release designer 0.55.0-be.5 (be)'
+  - time: '2026-12-24T19:50:28'
+    action: 'T-1914: adopt T-1910''s pinned review-sheet count into the G-015 baseline (as the operator chose for T-1891''s identical line; job 232 stopped at core on it)'
+  - time: '2026-12-24T19:52:19'
+    action: 'T-1914: retire job 232 (stopped at core on a G-015 line, now adopted); job 233 resumes the be.5 cut at core: core, push, GitHub mirror; dry-run passed, 11 checks'
+  - time: '2026-12-24T21:21:18'
+    action: 'T-1914: learning — AEF upgrade jobs'' first sparse phase needs policy/designer-pin.yaml (AEF T-5856, msg c206df1b)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 7 commit(s), 360 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 360
+  commits: 8
+  files_changed: 147
+  lines_added: 25737
+  lines_removed: 30
+  footprint_refreshed_at: '2026-12-24T20:31:14Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1914-release-designer-0550-be5-bleeding-edge-.md
+generated_by: context-agent-hybrid

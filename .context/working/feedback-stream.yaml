@@ -26281,3 +26281,21 @@ scan_id: R-dd67b0f4
 task_id: T-1910
 payload:
   task_file: .tasks/active/T-1910-dogfood-designer-0550-stable-on-our-24-m.md
+---
+kind: scan_emitted
+timestamp: '2026-12-24T20:30:44Z'
+scan_id: R-246b7833
+task_id: T-1914
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-24T20:30:44Z'
+scan_id: R-246b7833
+task_id: T-1914
+payload:
+  task_file: .tasks/active/T-1914-release-designer-0550-be5-bleeding-edge-.md
