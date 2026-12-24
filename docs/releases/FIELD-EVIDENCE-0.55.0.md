@@ -27,9 +27,9 @@ artifact, kit SHA256SUMS, validator and mapping verified), which is field use bu
 | T-1534: clean layout then undo gives the save from before | be.1 | requested, Greenfield 63a28b32 (2) | open |
 | T-1535: phases up to 10 px apart move as one edge; a row that cannot follow says so | be.1 | requested, Greenfield (3) | open |
 | T-1537: the notice dock no longer covers a scrolled map | be.1 | requested, Greenfield (4) | open |
-| T-1520: the authoring kit carries `designer/SKILL.md` | be.1 | AEF: not checkable (they receive no kit); kit path sent, msg 7cbc0aa7 | open |
+| T-1520: the authoring kit carries `designer/SKILL.md` | be.1 | AEF, msg eb096831, 2026-12-24, kit at designer-v0.55.0-be.4 (their operator authorised; their T-5865) | **holds** (SKILL.md and designer/SKILL.md present; SHA256SUMS 18/18) |
 | T-1554: an exported picture carries its fonts | be.2 | requested, Greenfield (11) | open |
-| T-1549, T-1550, T-1551: the designer command (roundtrip, export) in the kit | be.2 | requested, AEF (1) | open |
+| T-1549, T-1550, T-1551: the designer command (roundtrip, export) in the kit | be.2 | AEF, msg eb096831, on be.4 | **holds** (roundtrip on the exemplar and their map: first save differs with the documented no-uuid note, second identical; export --svg and --png: exit 0, fonts carried) |
 | T-1556: Clean layout leaves the id under a stacked step its room | be.2 | requested, Greenfield (9) | open |
 | T-1459: a flow no longer runs through its own step | be.2 | none yet (seen in our dogfood) | open |
 | T-1557, T-1460: a map from another tool opens as the file drew it | be.2 | requested, Greenfield (5) | open |
@@ -40,7 +40,7 @@ artifact, kit SHA256SUMS, validator and mapping verified), which is field use bu
 | T-1587: terminalKind is success or error | be.3 | AEF, msg f625e5c6, on be.4 | **holds** (terminalKind='archived' gives W-XML-TERMINAL-KIND; 'success' none) |
 | T-1588: no /favicon.ico request | be.3 | AEF, msg f625e5c6, on be.4 | **holds** (build declares rel=icon href=data:; 28 requests on a /designer load, none to /favicon.ico) |
 | T-1594: a hand-written id that fits survives a save | be.3 | requested, Greenfield (10) | open |
-| T-1595, T-1596: rows on their centres; a document never stands on a flow | be.3 | requested, AEF (5) (T-1595) | open |
+| T-1595, T-1596: rows on their centres; a document never stands on a flow | be.3 | AEF, msg eb096831, on be.4 (T-1595) | **holds** for T-1595 (every lane shares one centre: 132/252/372/492); T-1596 not tested |
 | T-1592: a note with no DI shape is drawn beside its step | be.4 | requested, AEF-ontology-agent a9b81b5b | open |
 | T-1911: a flow label's box no longer hides its own arrowhead | be.5 (not cut yet) | to be requested after be.5 | open |
 
