@@ -305,6 +305,11 @@ entries:
       second bash arm would shadow its `bash -n` case). Guard: tools/_t1047-session-start-alerts-gate.sh
       (24 legs: admit cases, controls, the pre-fix library blocking every admit case, and the real
       hook in a null-focus project), wired into tests/run-bridge-tests.sh.
+      T-1909 (be.121): upstream T-5838 refuses a path-qualified first word unless it sits in a system
+      binary dir (or is the project's own fw / checkpoint.sh), so the direct spellings
+      `scripts/session-start-alerts.sh` and `./scripts/…` went BLOCK (_t1047 2 FAIL, core red on pool
+      and local). _fw_path_word_trusted gains a session-start-alerts.sh arm that trusts only this
+      project's own copy via _fw_is_session_start_alerts (the same rule as the admission arm): 24/24.
   - path: .agentic-framework/agents/context/lib/safe-commands.sh
     kind: content
     task: T-650, T-1037

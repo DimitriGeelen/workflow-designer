@@ -2766,6 +2766,11 @@ _fw_path_word_trusted() {
         fw)
             PROJECT_ROOT="$proj" _fw_is_own_launcher "$p"
             return ;;
+        session-start-alerts.sh)
+            # 832 T-1909 (keeps T-1047 working under T-5838): only this project's own copy, by the
+            # same rule its admission arm uses (scripts/…, ./scripts/…, $PROJECT_ROOT/scripts/…).
+            PROJECT_ROOT="$proj" _fw_is_session_start_alerts "$w"
+            return ;;
         checkpoint.sh)
             r="$(realpath -m -- "$p" 2>/dev/null)" || return 1
             a="$(realpath -m -- "${FRAMEWORK_ROOT:-/nonexistent}/agents/context/checkpoint.sh" 2>/dev/null)"
