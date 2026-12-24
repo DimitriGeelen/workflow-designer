@@ -108,7 +108,6 @@ def hook_allows(cmd):
 # entry is removed rather than the pin silently going stale again.
 UPSTREAM_GATED_READS = {
     "python3 -c \"print([t for t in topics if t['count'] >= 50])\"": "python3 -c is not allowlisted upstream",
-    "git log --oneline -5 | tac": "tac is not allowlisted upstream",
     'curl -sf "$WURL/"': "an unexpanded $VAR URL is refused upstream",
     "curl --output-dir /tmp http://example.com": "--output-dir is treated as a write option upstream",
 }

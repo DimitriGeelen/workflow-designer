@@ -1275,6 +1275,19 @@ _fw_option_runs_program() {
     return 1
 }
 
+# 832 T-1047: is $1 THIS project's scripts/session-start-alerts.sh? The /resume skill's step 7
+# (AEF T-3327) runs it at session START, before any task is focused, so the no-task gate must
+# admit it or the unseen-mail check never runs when it matters. It reads the inbox; --mark-seen
+# writes only .context/working/.alerts-seen-offset (framework state, like `fw context`). Only a
+# relative scripts/ path or $PROJECT_ROOT/scripts/ is admitted — never a same-named file
+# elsewhere. Redirects on the line are still judged by has_bash_write_pattern on the original.
+_fw_is_session_start_alerts() {
+    case "$1" in
+        scripts/session-start-alerts.sh|./scripts/session-start-alerts.sh) return 0 ;;
+    esac
+    [ -n "${PROJECT_ROOT:-}" ] && [ "$1" = "$PROJECT_ROOT/scripts/session-start-alerts.sh" ]
+}
+
 # Single (non-compound) command classification. This is the original
 # is_bash_safe_command body, unchanged apart from the name.
 _fw_single_command_is_safe() {
@@ -1636,6 +1649,12 @@ _fw_single_command_is_safe() {
                     return 0
                     ;;
             esac
+            ;;
+
+        # 832 T-1047: /resume's mail check, this project's copy only (see _fw_is_session_start_alerts).
+        # The `bash scripts/session-start-alerts.sh` spelling is admitted in the bash|sh arm.
+        session-start-alerts.sh)
+            _fw_is_session_start_alerts "$(echo "$cmd" | awk '{print $1}')" && return 0
             ;;
 
         # Category 2: File reading
@@ -2039,6 +2058,15 @@ _fw_single_command_is_safe() {
                     # of why it fired.
                     return 0
                     ;;
+                fix-learned)
+                    # 832 T-650 (restored by T-1037 on 1.7.740): `fw fix-learned T-XXX "text"`
+                    # IS `fw context add-learning "text" --task T-XXX --source P-001` (bin/fw's
+                    # branch execs exactly that), and add-learning is admitted above. The
+                    # completion prompt prints THIS spelling, so refusing it refuses the
+                    # framework's own advice. An allowlist of effects must not be indexed by
+                    # spelling; tools/_t650-*.sh asserts alias/target parity pairwise.
+                    return 0
+                    ;;
                 handover)
                     # T-2878: session handover is the Session End Protocol's
                     # mandatory step; it runs precisely when no task is active.
@@ -2149,6 +2177,8 @@ _fw_single_command_is_safe() {
             if grep -qE '^\s*(ba)?sh\s+-n\b' <<< "$cmd"; then
                 return 0
             fi
+            # 832 T-1047: `bash scripts/session-start-alerts.sh …` (see the arm of that name)
+            _fw_is_session_start_alerts "$(echo "$cmd" | awk '{print $2}')" && return 0
             ;;
 
         # Special: echo without redirect is safe (diagnostic output)
@@ -2232,6 +2262,43 @@ _fw_redirect_write_rules() {
 }
 
 # Check if a command contains file-write patterns
+# 832 T-636 (re-applied on 1.7.740 by T-1005): framework verbs whose quoted arguments are
+# PROSE the framework stores, not shell it runs. Only for these may a verb named inside quotes
+# (`fw note "tee writes a copy"`) be ignored by the rm/tee checks below.
+_sc_is_framework_prose_verb() {
+    local c="$1" tok1 tok2 tok3 rest
+    rest="${c#"${c%%[![:space:]]*}"}"          # ltrim
+    tok1="${rest%%[[:space:]]*}"
+    case "$tok1" in
+        fw|*/fw) ;;
+        *) return 1 ;;
+    esac
+    rest="${rest#"$tok1"}"; rest="${rest#"${rest%%[![:space:]]*}"}"
+    tok2="${rest%%[[:space:]]*}"
+    rest="${rest#"$tok2"}"; rest="${rest#"${rest%%[![:space:]]*}"}"
+    tok3="${rest%%[[:space:]]*}"
+    case "$tok2" in
+        note) return 0 ;;
+        # T-650: the alias needs its OWN entry here, not just in _sc_simple_is_safe.
+        # The two lists answer different questions — "is this verb safe with no task?"
+        # and "does this verb take free prose that must not be read as shell?" — and
+        # `fw fix-learned T-XXX "<sentence>"` needs a yes from both. With only the first,
+        # the command is admitted and then trips on its own argument the moment a learning
+        # contains `>` or `&&`, which is exactly the kind of sentence a bugfix learning is.
+        fix-learned) return 0 ;;
+        context)
+            case "$tok3" in add-learning|add-pattern|add-decision) return 0 ;; esac
+            ;;
+        task)
+            case "$tok3" in create) return 0 ;; esac
+            ;;
+        git)
+            case "$tok3" in commit) return 0 ;; esac
+            ;;
+    esac
+    return 1
+}
+
 has_bash_write_pattern() {
     local cmd="$1"
 
@@ -2252,7 +2319,20 @@ has_bash_write_pattern() {
     # command over the 64KB pipe buffer, grep -q matches line 1 and exits, echo
     # takes SIGPIPE, the pipeline returns 141, and a non-zero return here means
     # "no write found": the gate failed OPEN on a match (measured 0/5 at HEAD).
-    local _scan="$cmd" _sprev=""
+    # 832 T-404/T-632 (re-applied on 1.7.740 by T-1005): judge REDIRECTS on shell structure,
+    # not on characters inside quotes. `grep -n "a\\|>>\\|b" f`, `echo "a > b"` and
+    # `python3 -c "...>= 50..."` are reads; the raw-text scan called them writes and the
+    # no-task gate refused them. Uses upstream's _fw_strip_quoted. Conservative fallbacks to
+    # the RAW text: unbalanced quotes (strip fails), or any command substitution, since
+    # stripping a double-quoted "$(cmd > f)" would hide a real write.
+    # T-1899: still NOT superseded on be.120 (upstream's T-5092 clears `echo "a > b"` but still
+    # calls `python3 -c "...>= 50..."` and `echo a \> b` writes). It is also why AEF's t2936 leg 1
+    # (an anti-vacuity leg: the raw predicate must trip on a quoted arrow) fails here: deliberate.
+    local _rview="$cmd"
+    if [[ "$cmd" != *'$('* && "$cmd" != *'`'* ]] && declare -F _fw_strip_quoted >/dev/null 2>&1; then
+        _rview="$(_fw_strip_quoted "$cmd")" || _rview="$cmd"
+    fi
+    local _scan="$_rview" _sprev=""
     while [ "$_scan" != "$_sprev" ]; do
         _sprev="$_scan"
         # T-5572: `>&/dev/null` (`&>` spelled the other way) joins the strip.
@@ -2307,8 +2387,27 @@ sys.stdout.write(r) if r is not None else sys.exit(1)' "$_FW_SAFE_COMMANDS_LIB" 
         return 0
     fi
 
+    # 832 T-1899: most of our T-632/T-640 block is removed, as upstream now catches it: 2>FILE and
+    # &>FILE (T-3746/T-5572 redirect rules), sed w and sort -o (T-3746, above), uniq IN OUT (T-4628,
+    # at the allowlist), measured case by case on be.120. Its sort rule ran past `|` and called
+    # `sort f | grep -o x` a write (AEF t3746 leg 6); its `echo | grep -q` form is the T-4479
+    # fail-open shape.
+    # KEPT, because of OUR quote-stripped _scan above: an awk program's `print > "f"` lives inside
+    # quotes, so the redirect rules never see it here (upstream reads raw text and T-5092 keeps
+    # runnable awk unblanked; ours blanks it). Without this, `awk '{print > "f"}' x` is a read AND
+    # allowlisted: a write with no task (measured on the T-1899 draft). Judged on RAW text.
+    if grep -qE '(^|[^[:alnum:]_-])[gm]?awk\b' <<< "$cmd" \
+       && grep -qE '>|system[[:space:]]*\(|print[^|]*\|' <<< "$cmd"; then
+        return 0
+    fi
+
     # Destructive file operations (already caught by Tier 0 but belt-and-suspenders)
-    if grep -qE '\b(rm|rmdir)\b' <<< "$cmd"; then
+    # T-636 (re-applied by T-1005): verbs named INSIDE a quoted argument of a framework PROSE
+    # verb are text, not commands. Any other command keeps the raw view: `bash -c "rm -rf x"`
+    # executes its quotes.
+    local _pview="$cmd"
+    if [ "$_rview" != "$cmd" ] && _sc_is_framework_prose_verb "$cmd"; then _pview="$_rview"; fi
+    if grep -qE '\b(rm|rmdir)\b' <<< "$_pview"; then
         return 0
     fi
 
@@ -2318,7 +2417,7 @@ sys.stdout.write(r) if r is not None else sys.exit(1)' "$_FW_SAFE_COMMANDS_LIB" 
     fi
 
     # tee (writes to file)
-    if grep -qE '\btee\b' <<< "$cmd"; then
+    if grep -qE '\btee\b' <<< "$_pview"; then
         return 0
     fi
 

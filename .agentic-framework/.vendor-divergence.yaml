@@ -446,6 +446,9 @@ entries:
       awaiting judgement; with its active-task-scan.py hunk), T-677 (a partial run never clobbers the
       day's fuller record), T-873 (an unreviewed CLAUDE.md.bak is read), T-934 (unit-suite check skips
       where no suite exists). These are the upstream debt.
+      T-1909 (be.121): T-934's skip conflicted with upstream T-5781 (no report and no registered job ->
+      WARN naming the job to register) in the same place. Resolved as both, in order: no suite and no
+      report -> skipped (ours); a suite but no report and no job -> upstream's T-5781 warn.
       REDESIGNED: T-525 (fabric coverage as a ratio, a FALL in registered cards named). Upstream
       moved the coverage verdict into the drift check (AEF T-2735), so the old block had no home; the
       ratio + direction-vs-prior-daily-report logic now sits in the drift check's unregistered > 0 arm
@@ -533,6 +536,8 @@ entries:
       _sc_strip_quoted). Retargeted to the real hook and extractor; no gate defect found (ours and pristine be.120
       gave identical verdicts on all 30 commands). 5 reads upstream still refuses are pinned as expected refusals
       (UPSTREAM_GATED_READS). Now a core leg, test_safe_commands-corpus: 122 passed, 5 xfailed.
+      T-1909 (be.121): upstream T-5836 admits tac; the corpus went red on that entry by design ("upstream now
+      admits ... remove it") and it was removed: 123 passed, 4 xfailed.
 
   - path: .agentic-framework/agents/context/check-active-task.sh
     kind: content
@@ -1333,25 +1338,10 @@ entries:
       (2 fail on the old code). Sent as an addendum to patch 0010 (docs/upstream-pickups/I-t1123-handoff-hypothesis-gate).
       T-1895: the 6 AEF review_* tests and 2 emit_review_post_move tests that fail on our copy fail through
       this blocker (see the lib/task-audit.sh entry); deliberate.
-  - path: .agentic-framework/lib/drift_target.py
-    kind: content
-    task: T-1904, T-1906
-    upstream: fix
-    reason: >-
-      Upstream's helper (T-5722/T-5745) read pattern 3 only as `git commit -m "T-N: …"`, so `fw git commit -m
-      "T-N: …"` (any path to fw; the spelling the framework's own guidance prints) returned no target, its empty
-      answer switched the hook's old regexes off, and the focus-drift gate ADMITTED a commit for another task
-      through fw while refusing the bare git form (real hook, focus T-1904, CLAUDECODE=1; pristine be.120 the
-      same). _commit_target now drops a leading fw before git. Hidden for weeks because tools/_t1005 inherited
-      the caller's FRAMEWORK_ROOT: on the pool it is unset, the helper was never found and the regexes answered
-      (green); in an agent's shell it failed 15/18. _t1005 and _t921 now pin FRAMEWORK_ROOT as the hook does:
-      18/18 in session, env -i and pool environments; 15/18 in all three on the old file. Offered to AEF; AEF fixed
-      it their own way as T-5839 (eddb3e62b, next be-tag): drop this half at that upgrade if _t1005 stays 18/18.
-      T-1906: the helper did not unwrap ssh, so `ssh host "… fw task update T-N"` (one quoted remote word) was no
-      drift target, undoing our T-921 decision (the regexes caught it). _command_target now reads the words after
-      the host (options with values skipped) as a command line, as it does for sh -c. Real hook: the ssh form for
-      another task refused as FOCUS-DRIFT, the matching task and `ssh host uptime` admitted. _t921 0 failed (its
-      ssh leg fails on the previous file).
+  # ── T-1909: ADOPTED upstream at the v1.8.16-be.121 re-vendor and REMOVED from this manifest:
+  #    .agentic-framework/lib/drift_target.py (832 T-1904: fw git commit for another task admitted by the drift gate;
+  #    832 T-1906: ssh remote commands not a drift target). AEF took both as T-5839 and T-5845, in their own code.
+  #    Not re-applied; on be.121's own file tools/_t1005 18/18 and tools/_t921 0 failed (both pin FRAMEWORK_ROOT).
 
   # ── T-1348: superseded at the v1.8.16-be.3 re-vendor and REMOVED from this manifest:
   #    .agentic-framework/agents/context/check-tier0.sh (T-1347, the Tier-0 pre-filter fail-open). AEF took the fix as
