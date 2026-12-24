@@ -18,6 +18,7 @@ artifact, kit SHA256SUMS, validator and mapping verified), which is field use bu
 | 0.55.0-be.2 | `designer-v0.55.0-be.2` | 2026-12-10 | see RELEASE-NOTES-0.55.0.md |
 | 0.55.0-be.3 | `designer-v0.55.0-be.3` (commit 330e0ea7f) | 2026-12-11 | see RELEASE-NOTES-0.55.0.md |
 | 0.55.0-be.4 | `designer-v0.55.0-be.4` (commit 0346fb182) | 2026-12-13 | 2fa6d91eafda18ca295ce93bb3ba88d5ef3a1657ba91dff5228d8b58950bac10 (1559144 bytes) |
+| 0.55.0-be.5 | `designer-v0.55.0-be.5` (commit 4eb614286) | 2026-12-24 | f466b69be7bff1f1203803aa1b8a0370a4eb7ccc922dc62e1b8beefbcff8558b (1560670 bytes) |
 
 ## Evidence per fix
 
@@ -42,7 +43,7 @@ artifact, kit SHA256SUMS, validator and mapping verified), which is field use bu
 | T-1594: a hand-written id that fits survives a save | be.3 | requested, Greenfield (10) | open |
 | T-1595, T-1596: rows on their centres; a document never stands on a flow | be.3 | AEF, msg eb096831, on be.4 (T-1595) | **holds** for T-1595 (every lane shares one centre: 132/252/372/492); T-1596 not tested |
 | T-1592: a note with no DI shape is drawn beside its step | be.4 | requested, AEF-ontology-agent a9b81b5b | open |
-| T-1911: a flow label's box no longer hides its own arrowhead | be.5 (not cut yet) | to be requested after be.5 | open |
+| T-1911: a flow label's box no longer hides its own arrowhead | be.5 | requested of AEF, Greenfield and AEF-ontology-agent (msgs 8fc1f2b7, 896ba0d4, 4ca2e57c) | open |
 
 ## Reports
 
