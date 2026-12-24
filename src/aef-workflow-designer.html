@@ -932,6 +932,12 @@ font-family: 'Outfit';
     text-rendering: geometricPrecision; /* T-1256: unhinted, so a label's width does not change with zoom or engine */
     paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
   .edge-hit { fill: none; stroke: transparent; stroke-width: 16; cursor: pointer; }
+  /* T-1911: a labelled flow's arrowheads are painted by its .edge-head copy, above the label's background */
+  .edge-path.head-above { marker-start: none; marker-end: none; }
+  /* markerUnits is strokeWidth: the copy carries the line's width, or its arrowheads change size */
+  .edge-head { stroke-width: 1.5; }
+  .edge.selected .edge-head, .edge.dragging .edge-head { stroke-width: 2.5px; }
+  .edge[data-instance="traversed"] .edge-head { stroke-width: 2px; }
 
   /* Edge handles — only rendered for the currently selected edge */
   .edge-handle { cursor: grab; }
@@ -6192,6 +6198,14 @@ function renderEdges() {
       // more segments in tight corridors than its narrower width saves.
       g.appendChild(el('rect', { x: lp.rx, y: lp.ry, width: lp.rw, height: 14, fill: 'var(--bg)', rx: 2, 'data-elr': e.id }));
       g.appendChild(el('text', { x: lp.tx, y: lp.ty, class: 'edge-label', 'text-anchor': lp.anchor, 'data-el': e.id }, [text(e.name)]));
+      // T-1911: the label's opaque background is painted after the flow's line, so a label set next to its target hid
+      // half of its own arrowhead (5 corpus maps at Fit; reviewer on T-1910). The END MARKERS are painted above it, on
+      // an unstroked copy of the line that takes no pointer events: the line itself stays under the text. The line keeps
+      // its marker attributes (label placement reads them, T-1277) but stops painting them (.head-above, CSS), so an
+      // arrowhead is painted once, not twice over itself.
+      const ep = g.querySelector('path.edge-path'); if (ep) ep.classList.add('head-above');
+      g.appendChild(el('path', { d: path, class: 'edge-head', fill: 'none', stroke: 'none', 'pointer-events': 'none',
+        'marker-start': isSelected ? 'url(#arrow-source-selected)' : 'url(#arrow-source)', 'marker-end': isSelected ? 'url(#arrow-selected)' : 'url(#arrow)' }));
     }
 
     // Handles only when this edge is selected

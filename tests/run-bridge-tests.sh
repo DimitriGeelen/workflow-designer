@@ -2225,6 +2225,21 @@ else
 fi
 }
 leg core "test_safe_commands-corpus" _leg_237
+_leg_238() {
+
+# ── T-1911: a flow label's opaque background never hides its own flow's arrowhead ──
+# Found by the independent reviewer on T-1910 (0.55.0 dogfood, amber): half an arrowhead under a label box on five
+# corpus maps at Fit. All corpus maps, every flow: a labelled flow paints its end arrowhead above its label background
+# and once; an unlabelled flow paints it on its line (control); same stroke width (same size). Fails on be.4 (leg 1, 136/136).
+if node "$ROOT/tools/_t1911-arrowhead-above-label-cdp.mjs" > "$TMP/leg-_t1911.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "a flow label's background hides its own arrowhead again, an arrowhead is painted twice or at another size, or an unlabelled flow lost its arrowhead (run 'node tools/_t1911-arrowhead-above-label-cdp.mjs'; T-1911)"
+  show_output "$TMP/leg-_t1911.out" "_t1911-arrowhead-above-label-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "_t1911-arrowhead-above-label-cdp" _leg_238
 _leg_071() {
 
 # ── T-1241: the audience lens narrows the side panel, details view and canvas, and never changes a saved byte ──
