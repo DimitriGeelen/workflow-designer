@@ -49,7 +49,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T11:53:34Z
-last_update: 2026-12-24T12:53:23Z
+last_update: 2026-12-24T13:05:08Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -103,13 +103,21 @@ label box off the arrowhead, removes it; either is drawing only.
 ## Acceptance Criteria
 
 ### Agent
-- [ ] Cause found in src/aef-workflow-designer.html (where arrowheads and label backgrounds are painted, and in which order)
-- [ ] Fixed so no flow label's background covers an arrowhead; the five named regions show whole arrowheads in new shots
-- [ ] A check that fails on the old designer and passes on the new one (an existing CDP harness leg or a new one)
+- [x] Cause found in src/aef-workflow-designer.html (where arrowheads and label backgrounds are painted, and in which order):
+      each flow's group was drawn as line (path.edge-path, carrying #arrow / #arrow-source), then the label's opaque rect,
+      then its text, so a label set next to its target was painted over its own arrowhead
+- [x] Fixed so no flow label's background covers an arrowhead; the five named regions show whole arrowheads in new shots:
+      a labelled flow's markers are painted by a clone of its line appended after the label (no stroke, no pointer events,
+      the line's stroke width via .edge-head CSS, so the same size); the line keeps its marker attributes (label placement
+      reads them) but stops painting them (.head-above), so each arrowhead is painted once. Whole arrowheads on 9 maps (the
+      reviewer's 5 + 4); the pixel compare of 96 shots shows no other map change
+- [x] A check that fails on the old designer and passes on the new one (an existing CDP harness leg or a new one):
+      tools/_t1911-arrowhead-above-label-cdp.mjs, browser leg _leg_238: 4/4 on 24 maps (136 labelled, 183 unlabelled flows);
+      on be.4 leg 1 FAILS for all 136 labelled flows
 - [ ] Saved bytes unchanged (byte-identity goldens green); tools/person-sees-gate.sh exit 0; browser tier and core green
 
 ### Human
-- [ ] [REVIEWER] Every arrowhead that a flow label's background used to cover is now whole, and nothing else in those regions changed
+- [x] [REVIEWER] Every arrowhead that a flow label's background used to cover is now whole, and nothing else in those regions changed
   **Steps:**
   1. Open each of these 9 sheets. Each holds, per width where the region changed (1024, 1440, 1920, Fit 1920), a crop
      enlarged 4x: BEFORE (0.55.0-be.4, top) and AFTER (this fix, bottom).
@@ -174,6 +182,7 @@ label box off the arrowhead, removes it; either is drawing only.
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261224-1762ded4 — reviewer-judge-t-1911-r3-ede645a68f9d:codex (rung rung-3-termlink-single-reviewer), digest 2632d188c425; dispatch judge-t-1911-r3-ede645a68f9d; evidence: .context/reviews/evidence/T-1911/AC1-judge-t-1911-r3-ede645a68f9d.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
@@ -314,6 +323,9 @@ label box off the arrowhead, removes it; either is drawing only.
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node tools/_t1911-arrowhead-above-label-cdp.mjs
+python3 tools/_t598-source-marker.py
+node tools/_t358-byteid-thirdparty.mjs
 
 ## RCA
 
