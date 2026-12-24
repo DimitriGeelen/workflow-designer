@@ -357,3 +357,10 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1569-a-flow-label-stands-under-a-gateways-dia.md
 - **Context:** Initial task creation
+
+### 2026-12-24 — a neighbouring label covers an arrowhead (accepted into this item by the operator)
+- The independent reviewer on T-1910 (0.55.0 dogfood, V-20261224-1cbc73fe, amber): on verification-gate (sheet fit-12,
+  region 825,1070,14,12) the lower half of the arrowhead entering frw_gw_rca is covered by the background of the
+  NEIGHBOURING flow label 'RCA/evolution/inception'. T-1911 lifts an arrowhead above its own flow's label only.
+- The operator accepted it as part of this known item for stable 0.55.0 (2026-12-24, option 2). The general fix (paint
+  every arrowhead above every label background) is its own task.
