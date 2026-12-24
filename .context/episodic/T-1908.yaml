@@ -1,0 +1,84 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1908: Pool ignores our node pins: every 832 pool job (browser and core shards, both shadows) runs on pool-w2, so 11 jobs share one worker and browser checks time out there
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-24T08:06:48Z
+# ============================================================================
+
+task_id: T-1908
+task_name: "Pool ignores our node pins: every 832 pool job (browser and core shards, both shadows) runs on pool-w2, so 11 jobs share one worker and browser checks time out there"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-24T00:28:14Z
+completed: 2026-12-24T08:05:55Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-24T01:28:20+01:00
+last_commit: 2026-12-24T08:29:50+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  capture — the pool ignores our node pins; all 11 jobs of a round run on pool-w2. every 832 pool job on pool-w2 (ring20: pool-132 retired, live-huawei-one down, pins to them now refused): browser tier one unsplit pool job (browser_shards=1, which tier-gate now honours instead of forcing 2; operator's option a, browser max_parallel 1), core 2 shards on pool-w2; split-gate teeth case 9 (17/17, fails on the old gate)
+
+# Key outcomes
+outcomes:
+  - 'tools/pool/workers names only pool-w2: browser_shards=1 (unsplit), core_shards=2 on "pool-w2 pool-w2" (plan'
+  - 'tools/pool/tier-gate.sh treats browser_shards=1 (or core_shards=1) as "run unsplit", which today it forces up to 2:'
+  - 'ring20 told the operator''s choice (a) (msg 23fac549: browser max_parallel 1 on pool-w2, core stays 2)'
+  - 'A round on the new placement: no refused pin, browser as one pool job, core as 2 shards, both gates green (round'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1908-pool-ignores-our-node-pins-every-832-poo.md'
+  - 'tools/_t1462-split-gate-teeth.sh'
+  - 'tools/pool/tier-gate.sh'
+  - 'tools/pool/workers'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-24T01:28:20'
+    action: 'T-1908: capture — the pool ignores our node pins; all 11 jobs of a round run on pool-w2'
+  - time: '2026-12-24T08:29:50'
+    action: 'T-1908: every 832 pool job on pool-w2 (ring20: pool-132 retired, live-huawei-one down, pins to them now refused): browser tier one unsplit pool job (browser_shards=1, which tier-gate now honours instead of forcing 2; operator''s option a, browser max_parallel 1), core 2 shards on pool-w2; split-gate teeth case 9 (17/17, fails on the old gate)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 457 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 457
+  commits: 3
+  files_changed: 7
+  lines_added: 575
+  lines_removed: 25
+  footprint_refreshed_at: '2026-12-24T08:06:55Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1908-pool-ignores-our-node-pins-every-832-poo.md
+generated_by: context-agent-hybrid

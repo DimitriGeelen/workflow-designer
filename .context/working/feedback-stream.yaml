@@ -26209,3 +26209,21 @@ scan_id: R-1f211673
 task_id: T-1907
 payload:
   task_file: .tasks/active/T-1907-t1069-authority-marker-clearance-cdp-hit.md
+---
+kind: scan_emitted
+timestamp: '2026-12-24T08:06:39Z'
+scan_id: R-8be191ef
+task_id: T-1908
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-24T08:06:39Z'
+scan_id: R-8be191ef
+task_id: T-1908
+payload:
+  task_file: .tasks/active/T-1908-pool-ignores-our-node-pins-every-832-poo.md

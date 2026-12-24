@@ -15,13 +15,13 @@ description: >
   following what they now support, or a check in tier-gate.sh that reads each result's
   node and reports a pin that was not honoured instead of trusting it.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [tools/pool/tier-gate.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -50,8 +50,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T00:28:14Z
-last_update: 2026-12-24T07:29:50Z
-date_finished:
+last_update: 2026-12-24T08:05:55Z
+date_finished: 2026-12-24T08:05:55Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -115,7 +115,10 @@ shadow, queued); the browser gate stops reddening on contention.
       tools/_t1462-split-gate-teeth.sh: one unsplit pool job, no shards, no shadow; 17/17, and case 9 FAILS on HEAD's
       tier-gate.sh (it split into 1/2, 2/2 and a shadow). _t1486 local-split teeth green
 - [x] ring20 told the operator's choice (a) (msg 23fac549: browser max_parallel 1 on pool-w2, core stays 2)
-- [ ] A round on the new placement: no refused pin, browser as one pool job, core as 2 shards, both gates green
+- [x] A round on the new placement: no refused pin, browser as one pool job, core as 2 shards, both gates green (round
+      1575324bc, 2026-12-24: browser "running the browser tier on ring20's POOL" as one job, green after 2088 s; core as 2
+      shards + shadow, green after 566 s (the 5-shard split took 1000-1700 s); all 4 pool jobs on pool-w2, exit 0; no
+      refusal, no DIFFER marker)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -406,3 +409,21 @@ bash tools/_t1462-split-gate-teeth.sh
 
 ### 2026-12-24T07:25:36Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-24T08:05:55Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-8be191ef
+- **Timestamp:** 2026-12-24T08:06:39Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#2 (Agent)** — tools/pool/tier-gate.sh treats browser_shards=1 (or core_shards=1) as "run unsplit", which today it forces up to 2:
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/tier-gate.sh in: tools/pool/tier-gate.sh treats browser_shards=1 (or core_shards=1) as "run unsplit", which today it forces up to 2:`
