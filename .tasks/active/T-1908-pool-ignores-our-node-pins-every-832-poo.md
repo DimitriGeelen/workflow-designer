@@ -1,11 +1,23 @@
 ---
 id: T-1908
-name: "Pool ignores our node pins: every 832 pool job (browser and core shards, both shadows) runs on pool-w2, so 11 jobs share one worker and browser checks time out there"
+name: "Pool ignores our node pins: every 832 pool job (browser and core shards, both
+  shadows) runs on pool-w2, so 11 jobs share one worker and browser checks time out
+  there"
 description: >
-  Found by T-1907 (2026-12-24): round 080baba30 pinned browser shards to pool-w2/live-huawei-one, the shadow to pool-132 and core shards over all three (tools/pool/workers, T-1488 allotment), but all 11 jobs ran on pool-w2; e.g. shard 2/4 submitted with --node live-huawei-one reports node=pool-w2, requested_node=None, pin=None in pool-result.json. Explains this week's pool-only browser reds (_t1069 load timeouts x2, shard 1/4 dying after 27 legs, _t396's render gate), each green locally and on a later run, and the two DIFFER markers the operator had to clear (jobs 229, 230). Reported to proxmox-ring20-management. Needs: ring20's answer; then either their fix, our placement following what they now support, or a check in tier-gate.sh that reads each result's node and reports a pin that was not honoured instead of trusting it.
+  Found by T-1907 (2026-12-24): round 080baba30 pinned browser shards to pool-w2/live-huawei-one,
+  the shadow to pool-132 and core shards over all three (tools/pool/workers, T-1488
+  allotment), but all 11 jobs ran on pool-w2; e.g. shard 2/4 submitted with --node
+  live-huawei-one reports node=pool-w2, requested_node=None, pin=None in pool-result.json.
+  Explains this week's pool-only browser reds (_t1069 load timeouts x2, shard 1/4
+  dying after 27 legs, _t396's render gate), each green locally and on a later run,
+  and the two DIFFER markers the operator had to clear (jobs 229, 230). Reported to
+  proxmox-ring20-management. Needs: ring20's answer; then either their fix, our placement
+  following what they now support, or a check in tier-gate.sh that reads each result's
+  node and reports a pin that was not honoured instead of trusting it.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +50,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T00:28:14Z
-last_update: 2026-12-24T00:28:14Z
-date_finished: null
+last_update: 2026-12-24T07:29:50Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +62,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-24T07:25:37Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=pool); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1908: Pool ignores our node pins: every 832 pool job (browser and core shards, both shadows) runs on pool-w2, so 11 jobs share one worker and browser checks time out there
@@ -57,20 +89,33 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1907's round 080baba30 (2026-12-24): all 11 pool jobs ran on pool-w2 although tools/pool/workers
+pinned shards to live-huawei-one and pool-132 too (shard 2/4: `--node live-huawei-one`, result node=pool-w2, pin=None).
+ring20 (proxmox-ring20-management, msgs 0c78ba89, 26404740; their T-3161/T-3162) confirmed: pool-132 retired 2026-12-08,
+live-huawei-one down since ~2026-11-20; only pool-w2 offers 832.bridge-core/browser; a pin to a missing node fell through
+silently, and is now REFUSED. Correction to the description above: pool-w2 already ran at most 2 browser + 2 core 832 jobs
+at once (the rest queued), so the timeouts came with 2 Chrome + 2 core runs together, not 5 Chrome.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** our placement names two nodes that no longer exist; with ring20's fix every such pin is refused,
+so the next split round loses those shards. With one browser node, 4 shards + a shadow buy no speed, only contention.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** place every 832 pool job on pool-w2 in the shape the operator chose (option a, 2026-12-24: browser max_parallel 1
+on pool-w2, core stays 2): the browser tier as ONE unsplit pool job, core as 2 shards on pool-w2.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** no pin is refused; a round puts at most 1 browser and 2 core shard jobs on pool-w2 (plus the core
+shadow, queued); the browser gate stops reddening on contention.
 
 ## Acceptance Criteria
 
 ### Agent
-<!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] tools/pool/workers names only pool-w2: browser_shards=1 (unsplit), core_shards=2 on "pool-w2 pool-w2" (plan
+      tests/shard-plan-core-2.tsv exists), no shard_nodes/shadow_node line naming a retired node; the history comments kept
+- [x] tools/pool/tier-gate.sh treats browser_shards=1 (or core_shards=1) as "run unsplit", which today it forces up to 2:
+      split_ok returns 1 when the raw <tier>_shards line is 1 (and T1462_K is unset). New case 9 in
+      tools/_t1462-split-gate-teeth.sh: one unsplit pool job, no shards, no shadow; 17/17, and case 9 FAILS on HEAD's
+      tier-gate.sh (it split into 1/2, 2/2 and a shadow). _t1486 local-split teeth green
+- [x] ring20 told the operator's choice (a) (msg 23fac549: browser max_parallel 1 on pool-w2, core stays 2)
+- [ ] A round on the new placement: no refused pin, browser as one pool job, core as 2 shards, both gates green
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +302,10 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -qx 'browser_shards=1' tools/pool/workers
+grep -qx 'core_shard_nodes="pool-w2 pool-w2"' tools/pool/workers
+test -f tests/shard-plan-core-2.tsv
+bash tools/_t1462-split-gate-teeth.sh
 
 ## RCA
 
@@ -354,3 +403,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1908-pool-ignores-our-node-pins-every-832-poo.md
 - **Context:** Initial task creation
+
+### 2026-12-24T07:25:36Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

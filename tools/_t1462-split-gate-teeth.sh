@@ -111,5 +111,13 @@ c=$(ls -t build/tiergate/split-shadow/core-*.compare 2>/dev/null | head -1)
 [ "$rc" = 0 ] && grep -q 'core tier on ring20.s POOL as 2 shards' gate.out && grep -q 'shard-coverage: ok' gate.out \
   && grep -qx '1/2|w-s1' stub-nodes.log && grep -qx '2/2|w-s2' stub-nodes.log && grep -qx 'whole|' stub-nodes.log && [ -n "$c" ] && grep -q '^PASS  C1' "$c"
 leg $? "core_shards=2: 2 shards pinned to the core nodes, coverage ok, the core shadow compares clean (rc $rc; $(tr '\n' ' ' < stub-nodes.log))"
+# 9 (T-1908) browser_shards=1 in tools/pool/workers: ONE unsplit pool job, no shards and no shadow (ring20 2026-12-24: one
+# browser node; the operator's option a). Before T-1908, K was forced up to 2 and the gate split anyway.
+printf 'browser_shards=1\nshard_nodes="w-a"\nshadow_node=w-a\n' > tools/pool/workers
+git add -A && git -c user.name=t -c user.email=t@invalid commit -qm workers1
+rm -f stub-nodes.log build/pool/last-browser-shard*.result
+rc=$(T1467_POOL_ONLY=1 STUB_RC_W=0 gate)
+[ "$rc" = 0 ] && ! grep -q 'shards in parallel' gate.out && grep -qx 'whole|' stub-nodes.log && [ "$(wc -l < stub-nodes.log)" = 1 ]
+leg $? "browser_shards=1: one unsplit pool job, no shards, no shadow (rc $rc; $(tr '\n' ' ' < stub-nodes.log 2>/dev/null))"
 echo "=== $pass passed, $fail failed ==="
 [ "$fail" -eq 0 ]

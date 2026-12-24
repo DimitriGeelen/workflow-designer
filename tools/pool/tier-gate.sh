@@ -173,6 +173,9 @@ SHARD_NODES=$(wline "${WP}shard_nodes")
 SHADOW_NODE=$(wline "${WP}shadow_node")
 node_of() { echo "$SHARD_NODES" | awk -v i="$1" '{print $i}'; }
 split_ok() {
+    # T-1908: <tier>_shards=1 in tools/pool/workers means "one unsplit pool job" (ring20, 2026-12-24: only pool-w2 runs 832
+    # jobs; operator's option (a): browser max_parallel 1 there). K itself is forced up to 2 above, so this is read raw.
+    [ "$(wline "${TIER}_shards")" = 1 ] && [ -z "${T1462_K:-}" ] && return 1
     [ "${T1462_SPLIT:-1}" != 0 ] && [ -f "$ROOT/tests/shard-plan-$TIER-$K.tsv" ] || return 1
     [ "$TIER" = browser ] || [ -n "${T1462_K:-}" ] || [ -n "$(wline "${TIER}_shards")" ]
 }

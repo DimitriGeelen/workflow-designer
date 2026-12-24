@@ -5,9 +5,15 @@
 # browser together, fine while the gates run one after the other. 6 shards + the shadow on pool-132 = 7. No more until ring20 measures.
 # T-1488 (ring20 msgs 14e80ac5, e32ee17c, 2026-11-22): pool-w1 retired as a runner (host out of memory; ring20 T-2844);
 # without it 832 has core 5 / browser 5 (pool-w2 2/2, pool-132 1/1, live-huawei-one 2/2). pool-w2 follows later, announced.
-browser_shards=4
-shard_nodes="pool-w2 live-huawei-one pool-w2 live-huawei-one"
-shadow_node=pool-132
+# T-1908 (ring20 msgs 0c78ba89, 26404740, 2026-12-24; their T-3161/T-3162): pool-132 retired 2026-12-08, live-huawei-one
+# down since ~2026-11-20; ONLY pool-w2 offers 832.bridge-core / 832.bridge-browser. Pins to the other two had silently
+# fallen through to pool-w2 (all 11 jobs of a round there); ring20 now REFUSES a pin to a node not in the pool. With one
+# browser node, shards buy no speed, only contention: operator's option (a), 2026-12-24 — 832.bridge-browser max_parallel
+# 1 on pool-w2 (ring20 sets it), so the browser tier is ONE unsplit pool job (browser_shards=1, read by tier-gate's
+# split_ok). Spread back out only when ring20 says another node offers 832.bridge-browser.
+browser_shards=1
+shard_nodes="pool-w2"
+shadow_node=pool-w2
 # T-1486: this machine's half of a gate as local_shards_<tier> parallel shards, each in a clean clone of HEAD (k=1: unsplit,
 # as before). 3 to start; 4 from 2026-11-22 (operator: "the working machine is underutilized"; measured with 3 core shards running: 29-34% CPU idle, 61 GB free, no I/O wait). Back to 3 on any infra-class failure.
 local_shards_browser=4
@@ -18,5 +24,7 @@ local_shards_core=4
 # pool-132 x1; core there is ~1.2x slower than on pool-w1 (measured 2026-11-22, 391/398 s for 322 leg-s). The unsplit
 # shadow goes where the pool puts it (no core_shadow_node line), queued behind the shards. Re-split when browser and core
 # run at once (T-1482). Remove core_shards to run core unsplit on the pool again.
-core_shards=5
-core_shard_nodes="pool-w2 live-huawei-one pool-w2 live-huawei-one pool-132"
+# T-1908: core as 2 shards, both on pool-w2 (its 832.bridge-core max_parallel is 2; plan tests/shard-plan-core-2.tsv);
+# the unsplit core shadow queues behind them there.
+core_shards=2
+core_shard_nodes="pool-w2 pool-w2"
