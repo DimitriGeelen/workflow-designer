@@ -80,7 +80,7 @@ release task, which follows).
 - [ ] The [REVIEW] criterion below is judged green by the independent reviewer, and the verdict applied
 
 ### Human
-- [ ] [REVIEW] All 24 of our maps read well in the 0.55.0 (stable) candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+- [ ] [REVIEWER] All 24 of our maps read well in the 0.55.0 (stable) candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
   **Steps:**
   1. Open each of these 15 sheets (each shows maps inside a 40 px grey margin; the margin is the sheet, not the map):
      - `.context/working/judge-evidence/T-1910/fit-01-arc-lifecycle+assumption-validation.png`
