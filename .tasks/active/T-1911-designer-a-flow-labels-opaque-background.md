@@ -49,7 +49,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T11:53:34Z
-last_update: 2026-12-24T12:19:38Z
+last_update: 2026-12-24T12:21:28Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -109,6 +109,26 @@ label box off the arrowhead, removes it; either is drawing only.
 - [ ] Saved bytes unchanged (byte-identity goldens green); tools/person-sees-gate.sh exit 0; browser tier and core green
 
 ### Human
+- [ ] [REVIEWER] Every arrowhead that a flow label's background used to cover is now whole, and nothing else in those regions changed
+  **Steps:**
+  1. Open each of these 9 sheets. Each holds, per width where the region changed (1024, 1440, 1920, Fit 1920), a crop
+     enlarged 4x: BEFORE (0.55.0-be.4, top) and AFTER (this fix, bottom).
+     - `.context/working/judge-evidence/T-1911/context-memory-arrowhead-before-after.png`
+     - `.context/working/judge-evidence/T-1911/fabric-blast-radius-arrowhead-before-after.png`
+     - `.context/working/judge-evidence/T-1911/harvest-pipeline-arrowhead-before-after.png`
+     - `.context/working/judge-evidence/T-1911/promotion-pipeline-arrowhead-before-after.png`
+     - `.context/working/judge-evidence/T-1911/release-pipeline-arrowhead-before-after.png`
+     - `.context/working/judge-evidence/T-1911/review-emission-arrowhead-before-after.png`
+     - `.context/working/judge-evidence/T-1911/session-capture-arrowhead-before-after.png`
+     - `.context/working/judge-evidence/T-1911/tier0-escalation-arrowhead-before-after.png`
+     - `.context/working/judge-evidence/T-1911/verification-gate-arrowhead-before-after.png`
+  2. In each pair check: the AFTER arrowhead is a whole triangle where the BEFORE one was cut by a label's box; it has the
+     same size and position; the label text, its box and the line are otherwise the same.
+  Context: 96 shots (24 maps x 1024/1440/1920/Fit) were compared pixel by pixel before and after the fix; strong changes
+  are only at these arrowheads (4-107 px each); the only other change is a one-shade anti-alias strip at the top toolbar
+  edge in some Fit shots. The whole-map dogfood review of the candidate follows separately (T-1910).
+  **Expected:** every AFTER arrowhead whole; no other change visible in any pair.
+  **If not:** name the sheet, the width and what differs.
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
