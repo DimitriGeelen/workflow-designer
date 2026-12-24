@@ -26263,3 +26263,21 @@ scan_id: R-ff30f3dc
 task_id: T-1909
 payload:
   task_file: .tasks/active/T-1909-upgrade-aef-to-v1816-be121-t-5839-t-5845.md
+---
+kind: scan_emitted
+timestamp: '2026-12-24T14:25:34Z'
+scan_id: R-dd67b0f4
+task_id: T-1910
+payload:
+  overall: CONCERN
+  finding_count: 3
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-24T14:25:34Z'
+scan_id: R-dd67b0f4
+task_id: T-1910
+payload:
+  task_file: .tasks/active/T-1910-dogfood-designer-0550-stable-on-our-24-m.md

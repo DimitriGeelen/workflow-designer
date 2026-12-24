@@ -1,0 +1,126 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1910: Dogfood designer 0.55.0 (stable) on our 24 maps — the be.4 content, AEF's v1.8.16 release needs a stable pin
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-24T14:25:44Z
+# ============================================================================
+
+task_id: T-1910
+task_name: "Dogfood designer 0.55.0 (stable) on our 24 maps — the be.4 content, AEF's v1.8.16 release needs a stable pin"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-24T11:43:01Z
+completed: 2026-12-24T14:25:23Z
+duration_days: 0
+updates_count: 2
+first_commit: 2026-12-24T12:47:35+01:00
+last_commit: 2026-12-24T15:24:06+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  dogfood 0.55.0 — 24/24 at Clean's positions, 96 shots differing from be.4's only in the version badge (48 px each), 15 sheets for the reviewer; [REVIEW] criterion written. reviewer verdict. the dogfood criterion is written for the reviewer ([REVIEWER]; same class, taste, reviewer-judged) — T-1066 core leg red on the open [REVIEW] after the amber verdict. dogfood pass redone on the T-1911 candidate (sha 024d7a7b…): 24/24 at Clean's positions; 96 shots, 68 badge-only vs be.4, 28 also at the 9 maps' repaired arrowheads; 15 sheets; criterion context updated. session handover S-2026-1224-1457 (hand-written Where We Are, decisions, failures, gotchas, next action). operator accepted the neighbouring-label arrowhead on verification-gate into known item T-1569 for 0.55.0 (reviewer amber V-20261224-1cbc73fe); recorded in T-1569 and the criterion; general fix filed as T-1912
+
+# Key outcomes
+outcomes:
+  - '`tools/_t1556-corpus-positions.py --check` reports every one of the 24 maps "already at Clean''s positions" (24/24, rc 0)'
+  - '96 shots of the candidate in docs/reports/dogfood/0.55.0/ (24 maps x 1024/1440/1920/Fit), compared pixel by pixel'
+  - 'Contact sheets built by tools/_t1604-dogfood-sheets.py and copied to .context/working/judge-evidence/T-1910/ (15)'
+  - 'The [REVIEW] criterion below is judged green by the independent reviewer, and the verdict applied (V-20261224-6ebbf155,'
+  - '[REVIEWER] All 24 of our maps read well in the 0.55.0 (stable) candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'operator accepted the neighbouring-label arrowhead on verification-gate into known item T-1569 for 0.55.0 (reviewer amber V-20261224-1cbc73fe); recorded in T-1569 and the criterion; general fix filed as T-1912'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/handovers/LATEST.md'
+  - '.context/handovers/S-2026-1224-1457.md'
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1910/AC1-judge-t-1910-r3-a07a7b853d90.md'
+  - '.context/reviews/evidence/T-1910/AC1-judge-t-1910-r3-b8d7053c4215.md'
+  - '.context/reviews/evidence/T-1910/AC1-judge-t-1910-r3-cfb47810e038.md'
+  - '.context/reviews/evidence/blobs/00aad6744a1e3329892e6ecf5f46214f8935563a88b02297ed52318d64374f56.webp'
+  - '.context/reviews/evidence/blobs/0a0985fc004d33e7922c4587a90844f36855b72b73176ddfa5060d87f4d62af6.webp'
+  - '.context/reviews/evidence/blobs/1956641098bf0e0589016b9a072ef1028ee21a0d3966fc3682df35d27630b4b0.webp'
+  - '.context/reviews/evidence/blobs/36a9c3e7e59209adc245e93721db8fd6ac7d049f020b1d76e5e0656082c62628.webp'
+  - '.context/reviews/evidence/blobs/3b031680cdf39abd2ff60096c15278549b77b2f99edd7cf62923effab295de29.webp'
+  - '.context/reviews/evidence/blobs/3e8d29a0d6238d1fbb47710a0c2d49f174f35766dbb1ac7c67cae44073492d77.webp'
+  - '.context/reviews/evidence/blobs/46adee1afa10a532406e784f9c644f9cccad53cb6c9d461b0696bf6e1072695a.webp'
+  - '.context/reviews/evidence/blobs/5a57bfacc3732a51144f742f34818fb50ee5ee3324ad16b38b608f293f3b23f2.webp'
+  - '.context/reviews/evidence/blobs/759f792e4c5a0cbc1a4b10c0bbeeb075a64df161763f56258fcef61bc2259a1c.webp'
+  - '.context/reviews/evidence/blobs/7e15efea99c31d4bc742e138a8dd8d50072c6a3c1fe5dfbb97047a2954a25b29.webp'
+  - '.context/reviews/evidence/blobs/8f49fb4453eee16fbc5fff38a8aa904599e1c23eee49fe5787ae10d6faaabf12.webp'
+  - '.context/reviews/evidence/blobs/b3fb2989c2e50093cee5e3563be5967b4e52457ae944f3cac6ab01338c7e562b.webp'
+  - '.context/reviews/evidence/blobs/cdecb197db76742dc0c6d8b731669c9e243aea8a97470c380c49109b3cdf7f38.webp'
+  - '.context/reviews/evidence/blobs/dafb9760baaca4fa1ebb794878549caf65a187e01a66f46b6113d08005c74024.webp'
+  - '.context/reviews/evidence/blobs/de992b9bfb049af95cecca78168f39e508a4b4cec21de55090c87bb1c8013b1d.webp'
+  - '.context/reviews/evidence/blobs/e6ad21a55dde4d9f4d02f8a66ef1fd87b58c77fec5688f6bf61c0b9cd9c848e6.webp'
+  - '.context/reviews/evidence/blobs/e6c9ddeaeeb8a9db21d9091d869c83bcd686485d5b30fe119e546d444c797d13.webp'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1569-a-flow-label-stands-under-a-gateways-dia.md'
+  - '.tasks/active/T-1910-dogfood-designer-0550-stable-on-our-24-m.md'
+  - '.tasks/active/T-1912-designer-paint-every-flows-arrowheads-ab.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-24T12:47:35'
+    action: 'T-1910: dogfood 0.55.0 — 24/24 at Clean''s positions, 96 shots differing from be.4''s only in the version badge (48 px each), 15 sheets for the reviewer; [REVIEW] criterion written'
+  - time: '2026-12-24T12:50:30'
+    action: 'T-1910: reviewer verdict'
+  - time: '2026-12-24T13:12:33'
+    action: 'T-1910: the dogfood criterion is written for the reviewer ([REVIEWER]; same class, taste, reviewer-judged) — T-1066 core leg red on the open [REVIEW] after the amber verdict'
+  - time: '2026-12-24T14:57:07'
+    action: 'T-1910: dogfood pass redone on the T-1911 candidate (sha 024d7a7b…): 24/24 at Clean''s positions; 96 shots, 68 badge-only vs be.4, 28 also at the 9 maps'' repaired arrowheads; 15 sheets; criterion context updated'
+  - time: '2026-12-24T14:58:49'
+    action: 'T-1910: session handover S-2026-1224-1457 (hand-written Where We Are, decisions, failures, gotchas, next action)'
+  - time: '2026-12-24T14:59:26'
+    action: 'T-1910: reviewer verdict'
+  - time: '2026-12-24T15:22:14'
+    action: 'T-1910: operator accepted the neighbouring-label arrowhead on verification-gate into known item T-1569 for 0.55.0 (reviewer amber V-20261224-1cbc73fe); recorded in T-1569 and the criterion; general fix filed as T-1912'
+  - time: '2026-12-24T15:24:06'
+    action: 'T-1910: reviewer verdict'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 8 commit(s), 162 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 162
+  commits: 9
+  files_changed: 35
+  lines_added: 1663
+  lines_removed: 17
+  footprint_refreshed_at: '2026-12-24T14:25:54Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1910-dogfood-designer-0550-stable-on-our-24-m.md
+generated_by: context-agent-hybrid

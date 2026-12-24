@@ -4,10 +4,11 @@ name: "Dogfood designer 0.55.0 (stable) on our 24 maps — the be.4 content, AEF
 description: >
   Dogfood designer 0.55.0 (stable) on our 24 maps — the be.4 content, AEF's v1.8.16 release needs a stable pin
 
-status: started-work
+status: work-completed
 workflow_type: build
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T11:43:01Z
-last_update: 2026-12-24T14:22:13Z
-date_finished: null
+last_update: 2026-12-24T14:25:23Z
+date_finished: 2026-12-24T14:25:23Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -73,14 +74,18 @@ release task, which follows).
 ## Acceptance Criteria
 
 ### Agent
-- [ ] `tools/_t1556-corpus-positions.py --check` reports every one of the 24 maps "already at Clean's positions" (24/24, rc 0)
-- [ ] 96 shots of the candidate in docs/reports/dogfood/0.55.0/ (24 maps x 1024/1440/1920/Fit), compared pixel by pixel
-      with be.4's; any difference is named
-- [ ] Contact sheets built by tools/_t1604-dogfood-sheets.py and copied to .context/working/judge-evidence/T-1910/
-- [ ] The [REVIEW] criterion below is judged green by the independent reviewer, and the verdict applied
+- [x] `tools/_t1556-corpus-positions.py --check` reports every one of the 24 maps "already at Clean's positions" (24/24, rc 0)
+      (on the final candidate, src sha256 024d7a7bd7ab65521bdb803794f36e0e4e3845e19b4ad534beaa2f68a880ce85 = be.4 + T-1911)
+- [x] 96 shots of the candidate in docs/reports/dogfood/0.55.0/ (24 maps x 1024/1440/1920/Fit), compared pixel by pixel
+      with be.4's; any difference is named (68 differ only in the version badge; 28 also at the arrowheads T-1911
+      repaired, on 9 maps)
+- [x] Contact sheets built by tools/_t1604-dogfood-sheets.py and copied to .context/working/judge-evidence/T-1910/ (15)
+- [x] The [REVIEW] criterion below is judged green by the independent reviewer, and the verdict applied (V-20261224-6ebbf155,
+      rung 3, claude-code seat; after two ambers: be.4's covered arrowheads -> fixed by T-1911; one neighbouring-label
+      arrowhead -> accepted by the operator into T-1569, general fix T-1912)
 
 ### Human
-- [ ] [REVIEWER] All 24 of our maps read well in the 0.55.0 (stable) candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+- [x] [REVIEWER] All 24 of our maps read well in the 0.55.0 (stable) candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
   **Steps:**
   1. Open each of these 15 sheets (each shows maps inside a 40 px grey margin; the margin is the sheet, not the map):
      - `.context/working/judge-evidence/T-1910/fit-01-arc-lifecycle+assumption-validation.png`
@@ -147,6 +152,7 @@ release task, which follows).
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261224-6ebbf155 — reviewer-judge-t-1910-r3-cfb47810e038:reviewer (rung rung-3-termlink-single-reviewer), digest 05308dad1adb; dispatch judge-t-1910-r3-cfb47810e038; evidence: .context/reviews/evidence/T-1910/AC1-judge-t-1910-r3-cfb47810e038.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
@@ -287,6 +293,9 @@ release task, which follows).
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+test "$(ls docs/reports/dogfood/0.55.0/*.png | wc -l)" -ge 96
+test "$(ls docs/reports/dogfood/0.55.0/review/*.png | wc -l)" -eq 15
+grep -q 'V-20261224-6ebbf155' .context/reviews/verdicts.jsonl
 
 ## RCA
 
@@ -384,3 +393,25 @@ release task, which follows).
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1910-dogfood-designer-0550-stable-on-our-24-m.md
 - **Context:** Initial task creation
+
+### 2026-12-24T14:25:23Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-dd67b0f4
+- **Timestamp:** 2026-12-24T14:25:34Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 3
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — `tools/_t1556-corpus-positions.py --check` reports every one of the 24 maps "already at Clean's positions" (24/24, rc 0)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1556-corpus-positions.py in: `tools/_t1556-corpus-positions.py --check` reports every one of the 24 maps "already at Clean's positions" (24/24, rc 0)`
+- **AC#3 (Agent)** — Contact sheets built by tools/_t1604-dogfood-sheets.py and copied to .context/working/judge-evidence/T-1910/ (15)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1604-dogfood-sheets.py in: Contact sheets built by tools/_t1604-dogfood-sheets.py and copied to .context/working/judge-evidence/T-1910/ (15)`
+- **AC#1 (Human)** — [REVIEWER] All 24 of our maps read well in the 0.55.0 (stable) candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+  - **reviewer-prose-mismatch** (partial, heuristic) — `matched='read' in: all 24 maps read well; any defect named is one of the known items listed above.`
