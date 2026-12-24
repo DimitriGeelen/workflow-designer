@@ -43,7 +43,7 @@ artifact, kit SHA256SUMS, validator and mapping verified), which is field use bu
 | T-1594: a hand-written id that fits survives a save | be.3 | requested, Greenfield (10) | open |
 | T-1595, T-1596: rows on their centres; a document never stands on a flow | be.3 | AEF, msg eb096831, on be.4 (T-1595) | **holds** for T-1595 (every lane shares one centre: 132/252/372/492); T-1596 not tested |
 | T-1592: a note with no DI shape is drawn beside its step | be.4 | AEF-ontology-agent, msg 3d981208, 2026-12-24 (their T-197) | **holds** (glossary-term-ratification @a0dd666 in vendored be.4, 1440 px: the note drawn right of its step, level with it; no "not shown yet" line) |
-| T-1911: a flow label's box no longer hides its own arrowhead | be.5 | requested of AEF, Greenfield and AEF-ontology-agent (msgs 8fc1f2b7, 896ba0d4, 4ca2e57c) | open |
+| T-1911: a flow label's box no longer hides its own arrowhead | be.5 | AEF, msg e0ae045a, 2026-12-24 (their T-5880) | **holds** (artifact verified; exemplar and aef-task-lifecycle v5 exported with be.4 and be.5: the 'now' flow's arrowhead notched by its label in be.4, whole in be.5; nothing else moved) |
 
 ## Reports
 
