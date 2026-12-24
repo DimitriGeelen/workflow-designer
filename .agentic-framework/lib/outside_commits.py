@@ -33,11 +33,14 @@ import json
 import os
 import re
 import subprocess
+import time
 import sys
 from pathlib import Path
 
 PROJECT = Path(os.environ.get("PROJECT_ROOT") or Path.cwd())
-_SQUASH = re.compile(r"\(#(\d+)\)\s*$")
+# T-5803: a PR reference anywhere in the subject ("T-5301 (#68): …" as well as a
+# squash title's trailing "(#68)"). Only a hint: GitHub must still bind the commit.
+_SQUASH = re.compile(r"\(#(\d+)\)")
 _MERGE_PR = re.compile(r"^Merge pull request #(\d+)\b")
 
 
@@ -106,11 +109,20 @@ def github_repo() -> str:
 def _gh(args: list[str]) -> tuple[int | None, str, str]:
     """(rc, stdout, stderr) of one gh call; rc None when gh could not be started."""
     gh = os.environ.get("FW_GH_BIN", "gh")
-    try:
-        p = subprocess.run([gh, *args], capture_output=True, text=True, timeout=30)
-    except (OSError, subprocess.SubprocessError) as e:
-        return None, "", f"gh unavailable: {e}"
-    return p.returncode, p.stdout, p.stderr
+    # T-5803: one retry after a short pause. Under host load or a transient GitHub
+    # error a single failed call decided the verdict, and pushes were refused on it.
+    pause = float(os.environ.get("FW_GH_RETRY_PAUSE", "3"))
+    result: tuple[int | None, str, str] = (None, "", "gh not run")
+    for attempt in (1, 2):
+        try:
+            p = subprocess.run([gh, *args], capture_output=True, text=True, timeout=30)
+            result = (p.returncode, p.stdout, p.stderr)
+        except (OSError, subprocess.SubprocessError) as e:
+            result = (None, "", f"gh unavailable: {e}")
+        if result[0] == 0 or attempt == 2:
+            break
+        time.sleep(pause)
+    return result
 
 
 def pr_info(repo: str, n: int, cache: dict) -> tuple[str | None, str, str]:
@@ -192,7 +204,18 @@ def commit_on_github(repo: str, sha: str) -> tuple[bool | None, str]:
     return None, f"gh api failed: {text.strip()[:120]}"
 
 
-def verify_operator_pr(repo: str, sha: str, hints: list[int], login: str, cache: dict) -> dict:
+def approved_mergers(pol: dict) -> set[str]:
+    """T-5821: logins whose PR merges accept an outside commit. The operator always; plus
+    the policy's `approved_mergers` list when present (operator ruling D-1249, 2026-12-22:
+    MikeEchoVoid is a maintainer). An absent list means the operator alone, as before."""
+    names = {pol["operator_github_login"]}
+    extra = pol.get("approved_mergers")
+    if isinstance(extra, list):
+        names |= {str(n).strip() for n in extra if str(n).strip()}
+    return names
+
+
+def verify_operator_pr(repo: str, sha: str, hints: list[int], login, cache: dict) -> dict:
     """T-5580: is ``sha`` part of a PR the operator merged, AS GITHUB RECORDS IT?
 
     Candidate PR numbers come from the subject / merge title (hints only) and from GitHub's
@@ -218,8 +241,10 @@ def verify_operator_pr(repo: str, sha: str, hints: list[int], login: str, cache:
         if not who:
             failed = failed or (n, f"PR #{n} is not recorded as merged")
             continue
-        if who != login:
-            failed = failed or (n, f"PR #{n} merged by {who}, not the operator")
+        logins = {login} if isinstance(login, str) else set(login)
+        if who not in logins:
+            failed = failed or (n, f"PR #{n} merged by {who}, not an approved merger "
+                                   f"({', '.join(sorted(logins))})")
             continue
         if (containing and n in containing) or msha == sha:
             return {"status": "ok", "pr": n, "reason": ""}
@@ -238,8 +263,21 @@ def verify_operator_pr(repo: str, sha: str, hints: list[int], login: str, cache:
 
 
 def _hints(c: dict) -> list[int]:
-    own = _SQUASH.search(c["subject"]) or (_MERGE_PR.match(c["subject"]) if len(c["parents"]) >= 2 else None)
-    return [int(own.group(1))] if own else []
+    """PR numbers the subject names, as candidates only (GitHub must bind the commit).
+
+    T-5803: every "(#N)" in the subject, the trailing one first (GitHub's squash title
+    appends the PR number at the end: "T-0004 (#3): fix thing (#7)" is PR #7), then the
+    others in order ("T-5301 (#68): ..." names #68 mid-subject). A merge title counts too."""
+    subj = c["subject"]
+    if len(c["parents"]) >= 2:
+        m = _MERGE_PR.match(subj)
+        if m:
+            return [int(m.group(1))]
+    nums = [int(n) for n in _SQUASH.findall(subj)]
+    trailing = re.search(r"\(#(\d+)\)\s*$", subj)
+    if trailing:
+        nums.insert(0, int(trailing.group(1)))
+    return list(dict.fromkeys(nums))
 
 
 def _read_commits(rev_args: list[str]) -> list[dict]:
@@ -285,9 +323,12 @@ def check(branch: str = "bleeding-edge") -> dict:
 
     via_merge = _via_merge(commits)
     repo, cache, alarms = github_repo(), {}, []
-    login = pol["operator_github_login"]
+    login = approved_mergers(pol)  # T-5821: the operator plus any listed maintainer
     for c in outside:
-        hints = _hints(c) or ([via_merge[c["sha"]]] if c["sha"] in via_merge else [])
+        # T-5803: the merge that brought the commit in is stronger evidence than a PR
+        # number its own subject mentions, so it is tried first; both stay candidates.
+        hints = list(dict.fromkeys(([via_merge[c["sha"]]] if c["sha"] in via_merge else [])
+                                   + _hints(c)))
         a = {"sha": c["sha"], "short": c["sha"][:9], "author": f"{c['name']} <{c['email']}>",
              "subject": c["subject"], "pr": hints[0] if hints else None}
         v = verify_operator_pr(repo, c["sha"], hints, login, cache)
@@ -298,7 +339,11 @@ def check(branch: str = "bleeding-edge") -> dict:
             a.update(level="FAIL", reason="pushed directly, not through a PR")
         elif v["status"] == "unverified" and not hints and v["pr"] is None:
             # T-5155: nothing names a PR and GitHub could not be asked: still FAIL.
-            a.update(level="FAIL", reason=f"pushed directly, not through a PR ({v['reason']})")
+            # T-5803: but say what is known. The check did not establish a direct
+            # push; it could not confirm a PR. Retrying is the first remedy.
+            a.update(level="FAIL", reason=("could not confirm it came through a PR: the subject names "
+                                           f"none and GitHub did not answer ({v['reason']}); "
+                                           "retry the push, and if it persists inspect the commit"))
         elif v["status"] == "unverified":
             a.update(level="WARN", reason=v["reason"])
         else:
@@ -473,7 +518,7 @@ def check_pushed(push_range: str) -> dict:
     if not pol_path.is_file():
         return {"result": "not-configured", "summary": f"not configured (no {pol_path.name})", "alarms": []}
     pol = load_policy(pol_path)
-    repo, login = github_repo(), pol["operator_github_login"]
+    repo, login = github_repo(), approved_mergers(pol)  # T-5821
     notes: list[str] = []
     commits = pushed_commits(push_range, repo, notes)
     note = f" ({'; '.join(notes)})" if notes else ""
@@ -498,7 +543,10 @@ def check_pushed(push_range: str) -> dict:
                            f"make `gh auth status` pass, then push again")
             alarms.append(a)
             continue
-        hints = _hints(c) or ([via_merge[c["sha"]]] if c["sha"] in via_merge else [])
+        # T-5803: the merge that brought the commit in is stronger evidence than a PR
+        # number its own subject mentions, so it is tried first; both stay candidates.
+        hints = list(dict.fromkeys(([via_merge[c["sha"]]] if c["sha"] in via_merge else [])
+                                   + _hints(c)))
         v = verify_operator_pr(repo, c["sha"], hints, login, cache)
         if v["status"] == "ok":
             continue

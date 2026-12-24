@@ -1275,19 +1275,6 @@ _fw_option_runs_program() {
     return 1
 }
 
-# 832 T-1047: is $1 THIS project's scripts/session-start-alerts.sh? The /resume skill's step 7
-# (AEF T-3327) runs it at session START, before any task is focused, so the no-task gate must
-# admit it or the unseen-mail check never runs when it matters. It reads the inbox; --mark-seen
-# writes only .context/working/.alerts-seen-offset (framework state, like `fw context`). Only a
-# relative scripts/ path or $PROJECT_ROOT/scripts/ is admitted — never a same-named file
-# elsewhere. Redirects on the line are still judged by has_bash_write_pattern on the original.
-_fw_is_session_start_alerts() {
-    case "$1" in
-        scripts/session-start-alerts.sh|./scripts/session-start-alerts.sh) return 0 ;;
-    esac
-    [ -n "${PROJECT_ROOT:-}" ] && [ "$1" = "$PROJECT_ROOT/scripts/session-start-alerts.sh" ]
-}
-
 # Single (non-compound) command classification. This is the original
 # is_bash_safe_command body, unchanged apart from the name.
 _fw_single_command_is_safe() {
@@ -1454,6 +1441,9 @@ _fw_single_command_is_safe() {
             timeout|nohup|nice|stdbuf|command|env|flock) ;;
             *) break ;;
         esac
+        # T-5838: a path-qualified wrapper (/tmp/x/timeout) runs THAT file; do not unwrap it.
+        # The base judgement below refuses the untrusted path word.
+        _fw_path_word_trusted "$(printf '%s' "$cmd" | awk '{print $1}')" || break
         # `command -v X` / `command -V X` do not RUN X, they print where it lives —
         # read-only, and Category 3 already answers for them. Stripping would hand the
         # judge `X` itself, so `command -v git` would be decided as if it were `git`
@@ -1500,7 +1490,11 @@ _fw_single_command_is_safe() {
                 _wrest="${_wnext#"${_wnext%%[![:space:]]*}"}"
                 ;;
             flock)
-                # the lock path — any single non-option token
+                # T-5837: the lock operand. flock opens a PATH with O_CREAT, so a path operand
+                # makes the command a write (it creates the lock file) — stop unwrapping and let
+                # the `flock` base be refused. Only a file-descriptor number creates nothing.
+                _wtok=$(printf '%s' "$_wrest" | awk '{print $1}')
+                [[ "$_wtok" =~ ^[0-9]+$ ]] || break
                 _wnext="${_wrest#*[[:space:]]}"
                 [ "$_wnext" = "$_wrest" ] && break
                 _wrest="${_wnext#"${_wnext%%[![:space:]]*}"}"
@@ -1543,6 +1537,8 @@ _fw_single_command_is_safe() {
     # compound commands; it is not, and that assumption was the whole defect.
     local base
     base=$(echo "$cmd" | awk '{print $1}' | sed 's|.*/||')
+    # T-5838: a path-qualified first word must be what its basename claims.
+    _fw_path_word_trusted "$(echo "$cmd" | awk '{print $1}')" || return 1
 
     case "$base" in
         # Category 1: Git read-only
@@ -1642,14 +1638,10 @@ _fw_single_command_is_safe() {
             esac
             ;;
 
-        # 832 T-1047: /resume's mail check, this project's copy only (see _fw_is_session_start_alerts).
-        # The `bash scripts/session-start-alerts.sh` spelling is admitted in the bash|sh arm.
-        session-start-alerts.sh)
-            _fw_is_session_start_alerts "$(echo "$cmd" | awk '{print $1}')" && return 0
-            ;;
-
         # Category 2: File reading
-        cat|head|tail|ls|wc|file|stat|realpath|readlink|basename|dirname|test|\[)
+        # T-5836: tac is cat in reverse — operands are files it reads; its only options
+        # (-b, -r, -s SEP) change how lines are split, none writes or runs a program.
+        cat|tac|head|tail|ls|wc|file|stat|realpath|readlink|basename|dirname|test|\[)
             return 0
             ;;
 
@@ -1977,6 +1969,15 @@ _fw_single_command_is_safe() {
                         status) case " $cmd " in *" --probe "*) ;; *) return 0 ;; esac ;;
                     esac
                     ;;
+                runme)
+                    # T-5842: `pending` is /resume's session-start check for operator runs
+                    # nobody is watching; it runs before focus. It reads .context/runme/ and the
+                    # process table; its one write removes a finished run's stale watch.json
+                    # (gitignored framework state, the T-3856 `sidecar alerts --mark-seen`
+                    # precedent). `path NAME` prints a path. `new`, `watch`, `job` and `queue`
+                    # write scripts, start watchers or run steps, and stay gated.
+                    case "$fw_sub3" in pending|path) return 0 ;; esac
+                    ;;
                 cron)
                     case "$fw_sub3" in status|list) return 0 ;; esac
                     ;;
@@ -2036,15 +2037,6 @@ _fw_single_command_is_safe() {
                     # T-2878: observation capture. Same class as the context
                     # add-* verbs above — the gate must not block the record
                     # of why it fired.
-                    return 0
-                    ;;
-                fix-learned)
-                    # 832 T-650 (restored by T-1037 on 1.7.740): `fw fix-learned T-XXX "text"`
-                    # IS `fw context add-learning "text" --task T-XXX --source P-001` (bin/fw's
-                    # branch execs exactly that), and add-learning is admitted above. The
-                    # completion prompt prints THIS spelling, so refusing it refuses the
-                    # framework's own advice. An allowlist of effects must not be indexed by
-                    # spelling; tools/_t650-*.sh asserts alias/target parity pairwise.
                     return 0
                     ;;
                 handover)
@@ -2157,8 +2149,6 @@ _fw_single_command_is_safe() {
             if grep -qE '^\s*(ba)?sh\s+-n\b' <<< "$cmd"; then
                 return 0
             fi
-            # 832 T-1047: `bash scripts/session-start-alerts.sh …` (see the arm of that name)
-            _fw_is_session_start_alerts "$(echo "$cmd" | awk '{print $2}')" && return 0
             ;;
 
         # Special: echo without redirect is safe (diagnostic output)
@@ -2242,43 +2232,6 @@ _fw_redirect_write_rules() {
 }
 
 # Check if a command contains file-write patterns
-# 832 T-636 (re-applied on 1.7.740 by T-1005): framework verbs whose quoted arguments are
-# PROSE the framework stores, not shell it runs. Only for these may a verb named inside quotes
-# (`fw note "tee writes a copy"`) be ignored by the rm/tee checks below.
-_sc_is_framework_prose_verb() {
-    local c="$1" tok1 tok2 tok3 rest
-    rest="${c#"${c%%[![:space:]]*}"}"          # ltrim
-    tok1="${rest%%[[:space:]]*}"
-    case "$tok1" in
-        fw|*/fw) ;;
-        *) return 1 ;;
-    esac
-    rest="${rest#"$tok1"}"; rest="${rest#"${rest%%[![:space:]]*}"}"
-    tok2="${rest%%[[:space:]]*}"
-    rest="${rest#"$tok2"}"; rest="${rest#"${rest%%[![:space:]]*}"}"
-    tok3="${rest%%[[:space:]]*}"
-    case "$tok2" in
-        note) return 0 ;;
-        # T-650: the alias needs its OWN entry here, not just in _sc_simple_is_safe.
-        # The two lists answer different questions — "is this verb safe with no task?"
-        # and "does this verb take free prose that must not be read as shell?" — and
-        # `fw fix-learned T-XXX "<sentence>"` needs a yes from both. With only the first,
-        # the command is admitted and then trips on its own argument the moment a learning
-        # contains `>` or `&&`, which is exactly the kind of sentence a bugfix learning is.
-        fix-learned) return 0 ;;
-        context)
-            case "$tok3" in add-learning|add-pattern|add-decision) return 0 ;; esac
-            ;;
-        task)
-            case "$tok3" in create) return 0 ;; esac
-            ;;
-        git)
-            case "$tok3" in commit) return 0 ;; esac
-            ;;
-    esac
-    return 1
-}
-
 has_bash_write_pattern() {
     local cmd="$1"
 
@@ -2299,20 +2252,7 @@ has_bash_write_pattern() {
     # command over the 64KB pipe buffer, grep -q matches line 1 and exits, echo
     # takes SIGPIPE, the pipeline returns 141, and a non-zero return here means
     # "no write found": the gate failed OPEN on a match (measured 0/5 at HEAD).
-    # 832 T-404/T-632 (re-applied on 1.7.740 by T-1005): judge REDIRECTS on shell structure,
-    # not on characters inside quotes. `grep -n "a\\|>>\\|b" f`, `echo "a > b"` and
-    # `python3 -c "...>= 50..."` are reads; the raw-text scan called them writes and the
-    # no-task gate refused them. Uses upstream's _fw_strip_quoted. Conservative fallbacks to
-    # the RAW text: unbalanced quotes (strip fails), or any command substitution, since
-    # stripping a double-quoted "$(cmd > f)" would hide a real write.
-    # T-1899: still NOT superseded on be.120 (upstream's T-5092 clears `echo "a > b"` but still
-    # calls `python3 -c "...>= 50..."` and `echo a \> b` writes). It is also why AEF's t2936 leg 1
-    # (an anti-vacuity leg: the raw predicate must trip on a quoted arrow) fails here: deliberate.
-    local _rview="$cmd"
-    if [[ "$cmd" != *'$('* && "$cmd" != *'`'* ]] && declare -F _fw_strip_quoted >/dev/null 2>&1; then
-        _rview="$(_fw_strip_quoted "$cmd")" || _rview="$cmd"
-    fi
-    local _scan="$_rview" _sprev=""
+    local _scan="$cmd" _sprev=""
     while [ "$_scan" != "$_sprev" ]; do
         _sprev="$_scan"
         # T-5572: `>&/dev/null` (`&>` spelled the other way) joins the strip.
@@ -2367,27 +2307,8 @@ sys.stdout.write(r) if r is not None else sys.exit(1)' "$_FW_SAFE_COMMANDS_LIB" 
         return 0
     fi
 
-    # 832 T-1899: most of our T-632/T-640 block is removed, as upstream now catches it: 2>FILE and
-    # &>FILE (T-3746/T-5572 redirect rules), sed w and sort -o (T-3746, above), uniq IN OUT (T-4628,
-    # at the allowlist), measured case by case on be.120. Its sort rule ran past `|` and called
-    # `sort f | grep -o x` a write (AEF t3746 leg 6); its `echo | grep -q` form is the T-4479
-    # fail-open shape.
-    # KEPT, because of OUR quote-stripped _scan above: an awk program's `print > "f"` lives inside
-    # quotes, so the redirect rules never see it here (upstream reads raw text and T-5092 keeps
-    # runnable awk unblanked; ours blanks it). Without this, `awk '{print > "f"}' x` is a read AND
-    # allowlisted: a write with no task (measured on the T-1899 draft). Judged on RAW text.
-    if grep -qE '(^|[^[:alnum:]_-])[gm]?awk\b' <<< "$cmd" \
-       && grep -qE '>|system[[:space:]]*\(|print[^|]*\|' <<< "$cmd"; then
-        return 0
-    fi
-
     # Destructive file operations (already caught by Tier 0 but belt-and-suspenders)
-    # T-636 (re-applied by T-1005): verbs named INSIDE a quoted argument of a framework PROSE
-    # verb are text, not commands. Any other command keeps the raw view: `bash -c "rm -rf x"`
-    # executes its quotes.
-    local _pview="$cmd"
-    if [ "$_rview" != "$cmd" ] && _sc_is_framework_prose_verb "$cmd"; then _pview="$_rview"; fi
-    if grep -qE '\b(rm|rmdir)\b' <<< "$_pview"; then
+    if grep -qE '\b(rm|rmdir)\b' <<< "$cmd"; then
         return 0
     fi
 
@@ -2397,7 +2318,7 @@ sys.stdout.write(r) if r is not None else sys.exit(1)' "$_FW_SAFE_COMMANDS_LIB" 
     fi
 
     # tee (writes to file)
-    if grep -qE '\btee\b' <<< "$_pview"; then
+    if grep -qE '\btee\b' <<< "$cmd"; then
         return 0
     fi
 
@@ -2710,6 +2631,55 @@ _fw_is_own_launcher() {
     _b="$(realpath -m -- "${PROJECT_ROOT:-/nonexistent}/.agentic-framework/bin/fw" 2>/dev/null)"
     _c="$(_fw_project_shim_real)" || _c=""
     [ -n "$_l" ] && { [ "$_l" = "$_a" ] || [ "$_l" = "$_b" ] || { [ -n "$_c" ] && [ "$_l" = "$_c" ]; }; }
+}
+
+# T-5838: is a PATH-QUALIFIED command word trusted to be what its basename claims? Every arm
+# below the base extraction judges `basename`, so `./cat` matched `cat` while running whatever
+# file sits at ./cat (same for fw, checkpoint.sh and the wrappers). A word with no `/` is
+# looked up on PATH and is not this helper's business (returns 0). Otherwise:
+#   fw            -> must be this project's own launcher (_fw_is_own_launcher)
+#   checkpoint.sh -> must be the framework's own agents/context/checkpoint.sh
+#   anything else -> must sit in a system binary directory (literal path, symlinks not
+#                    followed, so /bin/cat counts as /bin)
+# A relative word resolves against the payload cwd, else PROJECT_ROOT.
+_fw_path_word_trusted() {
+    local w="$1" base p r a b d proj
+    case "$w" in */*) ;; *) return 0 ;; esac
+    base="${w##*/}"
+    # T-5847: the project the word belongs to — PROJECT_ROOT, else the directory a relative
+    # word resolves against. A library caller (a unit test sourcing this file) may not set
+    # PROJECT_ROOT; comparing its own launcher against /nonexistent refused it.
+    case "${_FW_PAYLOAD_CWD:-}" in
+        /*) proj="${PROJECT_ROOT:-$_FW_PAYLOAD_CWD}" ;;
+        *)  proj="${PROJECT_ROOT:-$PWD}" ;;
+    esac
+    case "$w" in
+        /*) p="$w" ;;
+        *)  case "${_FW_PAYLOAD_CWD:-}" in
+                /*) p="${_FW_PAYLOAD_CWD}/$w" ;;
+                *)  p="$proj/$w" ;;
+            esac ;;
+    esac
+    # Nothing at that path: the shell can only answer "command not found", so nothing
+    # planted can run. Only an EXISTING file is a substitution risk.
+    [ -e "$p" ] || [ -L "$p" ] || return 0
+    case "$base" in
+        fw)
+            PROJECT_ROOT="$proj" _fw_is_own_launcher "$p"
+            return ;;
+        checkpoint.sh)
+            r="$(realpath -m -- "$p" 2>/dev/null)" || return 1
+            a="$(realpath -m -- "${FRAMEWORK_ROOT:-/nonexistent}/agents/context/checkpoint.sh" 2>/dev/null)"
+            b="$(realpath -m -- "$proj/.agentic-framework/agents/context/checkpoint.sh" 2>/dev/null)"
+            [ -n "$r" ] && { [ "$r" = "$a" ] || [ "$r" = "$b" ]; }
+            return ;;
+    esac
+    d="$(realpath -ms -- "$p" 2>/dev/null)" || return 1
+    d="${d%/*}"
+    case "$d" in
+        /usr/bin|/bin|/usr/local/bin|/usr/sbin|/sbin) return 0 ;;
+    esac
+    return 1
 }
 
 # T-4108 round 2: can this (already safe-judged) segment change the shell's

@@ -70,8 +70,6 @@ _GIT_GLOBAL_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace",
                           "--config-env"}
 _COMMIT_ID = re.compile(r"^(T-[0-9]+):")
 _SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
-# 832 T-1906: ssh's options that take a value (OpenSSH ssh(1)), so `ssh -p 22 host cmd` finds the host.
-_SSH_OPTS_WITH_VALUE = set("BbcDEeFIiJLlmOoPpQRSWw")
 _TASK_ID = re.compile(r"^(T-[0-9]+)")
 _CTX_ADD = re.compile(r"^add-[a-z-]+$")
 _MAX_DEPTH = 6
@@ -117,9 +115,10 @@ def _segment_target(words: list[str]) -> str | None:
 def _commit_target(words: list[str]) -> str | None:
     """T-5745, pattern 3 on ONE executed simple command: `git [global opts] commit … -m "T-N: …"`.
     The id comes from the commit's own message value, never from other text."""
-    # 832 T-1904: `fw git commit -m "T-N: …"` (any path to fw) is the framework's own spelling of the
-    # same commit, and the one its guidance prints. Read only `git …` here and the drift gate admitted a
-    # commit for another task through fw, while refusing the bare `git commit` form.
+    # T-5839 (832 msg 3bb80c22): `fw git commit …` in any launcher spelling (fw, bin/fw,
+    # .agentic-framework/bin/fw) is the same commit — and the form our own guidance prints.
+    # Without this the helper answered "no target", the hook trusted that and skipped the
+    # regexes, and a cross-task commit spelled the fw way passed the gate (fail-open).
     if len(words) >= 2 and _is_fw(words[0]) and words[1] == "git":
         words = words[1:]
     if not words or os.path.basename(words[0]) != "git":
@@ -211,6 +210,31 @@ def target(command: str, depth: int = 0) -> str | None:
     return None
 
 
+#: OpenSSH ssh(1) options that take a value (`-p 22` or `-p22`); every other letter is a flag.
+_SSH_VALUE_OPTS = set("BbcDEeFIiJLlmOoPpQRSWw")
+
+
+def _ssh_remote_words(words: list[str]) -> list[str]:
+    """The remote command words of `ssh [opts] host [cmd…]` (words[0] is ssh); [] when none."""
+    i = 1
+    while i < len(words):
+        w = words[i]
+        if w == "--":
+            i += 1
+            break
+        if not w.startswith("-") or w == "-":
+            break
+        j = 1
+        while j < len(w):                  # bundled flags (-tv), then maybe a value option
+            if w[j] in _SSH_VALUE_OPTS:
+                if j == len(w) - 1:
+                    i += 1                 # value is the next word (-p 22)
+                break                      # else the value is the rest of this word (-p22)
+            j += 1
+        i += 1
+    return words[i + 1:]                   # words[i] is the host
+
+
 def _command_target(words: list[str], depth: int, scan: bool = True) -> str | None:
     """The target of one executed simple command (dequoted words), fail closed (T-5759)."""
     k = 0
@@ -235,18 +259,11 @@ def _command_target(words: list[str], depth: int, scan: bool = True) -> str | No
     if head == "eval":
         return target(" ".join(words[1:]), depth + 1)
     if head == "ssh":
-        # 832 T-1906: ssh joins the words after the host with spaces and hands them to the remote
-        # shell, as `sh -c` does with its string, so they are an executed command line (832 T-921
-        # had restored this form; the regexes caught it, this helper did not). The host may be this
-        # machine or a pool worker sharing the repo. Options taking a value are skipped with it.
-        i = 1
-        while i < len(words) and words[i].startswith("-") and words[i] != "--":
-            w = words[i]
-            i += 2 if (len(w) == 2 and w[1] in _SSH_OPTS_WITH_VALUE) else 1
-        if i < len(words) and words[i] == "--":
-            i += 1
-        remote = " ".join(words[i + 1:])
-        return target(remote, depth + 1) if remote else None
+        # T-5845 (832 T-1906): ssh joins the words after the host and runs them in the remote
+        # shell, exactly as `sh -c` runs its string, and the host may be this machine or a pool
+        # worker on the same repo. Skip the options and the host, then read the rest as a line.
+        rest = _ssh_remote_words(words)
+        return target(" ".join(rest), depth + 1) if rest else None
     t = _segment_target(words)
     if t or head in _DATA_COMMANDS or head in ("fw", "git") or not scan:
         return t
