@@ -27,7 +27,7 @@ artifact, kit SHA256SUMS, validator and mapping verified), which is field use bu
 | T-1534: clean layout then undo gives the save from before | be.1 | requested, Greenfield 63a28b32 (2) | open |
 | T-1535: phases up to 10 px apart move as one edge; a row that cannot follow says so | be.1 | requested, Greenfield (3) | open |
 | T-1537: the notice dock no longer covers a scrolled map | be.1 | requested, Greenfield (4) | open |
-| T-1520: the authoring kit carries `designer/SKILL.md` | be.1 | requested, AEF d41510a1 (1) | open |
+| T-1520: the authoring kit carries `designer/SKILL.md` | be.1 | AEF: not checkable (they receive no kit); kit path sent, msg 7cbc0aa7 | open |
 | T-1554: an exported picture carries its fonts | be.2 | requested, Greenfield (11) | open |
 | T-1549, T-1550, T-1551: the designer command (roundtrip, export) in the kit | be.2 | requested, AEF (1) | open |
 | T-1556: Clean layout leaves the id under a stacked step its room | be.2 | requested, Greenfield (9) | open |
@@ -36,9 +36,9 @@ artifact, kit SHA256SUMS, validator and mapping verified), which is field use bu
 | T-1560: selecting a flow no longer moves other labels | be.2 | requested, Greenfield (6) | open |
 | T-1561, T-1558: flow ends touch outlines; two flows never start from one point | be.2 | requested, Greenfield (7) | open |
 | T-1559, T-1566: ids and names off the lane lines | be.2 | requested, Greenfield (8) | open |
-| T-1584, T-1585, T-1586: validator --strict wording; W-XML-IO-UNWRAPPED | be.3 | requested, AEF (2) | open |
-| T-1587: terminalKind is success or error | be.3 | requested, AEF (3) | open |
-| T-1588: no /favicon.ico request | be.3 | requested, AEF (4) | open |
+| T-1584, T-1585, T-1586: validator --strict wording; W-XML-IO-UNWRAPPED | be.3 | AEF, msg f625e5c6, 2026-12-24, on be.4 (their T-5857) | **holds** (aef-task-lifecycle v5: map-wide line says what the map records; all 5 raised warnings end '(a warning, raised to ERROR by --strict)'; an unwrapped aef:input gives W-XML-IO-UNWRAPPED, the unedited map none) |
+| T-1587: terminalKind is success or error | be.3 | AEF, msg f625e5c6, on be.4 | **holds** (terminalKind='archived' gives W-XML-TERMINAL-KIND; 'success' none) |
+| T-1588: no /favicon.ico request | be.3 | AEF, msg f625e5c6, on be.4 | **holds** (build declares rel=icon href=data:; 28 requests on a /designer load, none to /favicon.ico) |
 | T-1594: a hand-written id that fits survives a save | be.3 | requested, Greenfield (10) | open |
 | T-1595, T-1596: rows on their centres; a document never stands on a flow | be.3 | requested, AEF (5) (T-1595) | open |
 | T-1592: a note with no DI shape is drawn beside its step | be.4 | requested, AEF-ontology-agent a9b81b5b | open |
