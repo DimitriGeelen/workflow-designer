@@ -3176,3 +3176,9 @@ learnings:
   task: T-1904
   date: 2026-12-23
   context: Added via context agent
+- id: PL-465
+  learning: "AEF upgrade jobs (runme, partial + sparse clone): the first sparse phase must be '/bin/ /lib/ /policy/designer-pin.yaml', not '/bin/ /lib/'. Without the pin file on disk, fw vendor --print-includes --upgrade silently drops the two vendor/designer paths and exits 0 (17 paths instead of 19), so the upgrade leaves the pinned designer build 'absent at source' (job 231, be.121; AEF reproduced it, msg c206df1b, their T-5856 fixes it). Until T-5856 ships, add the pin to phase 1; afterwards 'fw designer sync --from-tag' is the fallback."
+  source: P-001
+  task: T-1914
+  date: 2026-12-24
+  context: Added via context agent
