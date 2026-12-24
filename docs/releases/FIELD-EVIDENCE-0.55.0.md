@@ -8,7 +8,8 @@ preflight needs it committed.
 cut that evening (msg e1949da1: AEF v1.8.16 refuses a pre-release designer pin; all AEF's field tests hold). Asked
 whether to cut now, our operator chose (option 1, verbatim "1, cut stable 0.55.0"): **cut stable 0.55.0 now, including
 T-1912**, with every fix still marked open below shipped untested in the field (Greenfield's items, msg 63a28b32, not
-answered yet; T-1459 never requested) and T-1912 shipped on our own dogfood pass (T-1919) and its reviewer green
+answered yet; their msg ac631f3e, 22:20Z: nothing tested, not to be counted as evidence, sellers' test round first; T-1459
+never requested) and T-1912 shipped on our own dogfood pass (T-1919) and its reviewer green
 (V-20261224-ad521020). Before that the operator had chosen field evidence first (2026-12-24, over deciding for the
 untested fixes). Requests: Greenfield (msg 63a28b32: the user-facing fixes, items 1-11), AEF (msg d41510a1: kit,
 designer command, validator, favicon, exemplar), AEF-ontology-agent (msg a9b81b5b: T-1592). AEF serves be.4 since
