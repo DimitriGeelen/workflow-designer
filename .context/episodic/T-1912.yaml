@@ -1,0 +1,115 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1912: Designer: paint every flow's arrowheads above every flow label's background, not only its own label's
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-24T23:14:07Z
+# ============================================================================
+
+task_id: T-1912
+task_name: "Designer: paint every flow's arrowheads above every flow label's background, not only its own label's"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-24T14:22:00Z
+completed: 2026-12-24T23:13:08Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-24T22:02:36+01:00
+last_commit: 2026-12-24T22:24:14+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  every flow's arrowheads in one layer above every flow label (a neighbouring label covered half an arrowhead on verification-gate); _t1911 extended to every label and the selected state. reviewer verdict. arrowhead copies are solid (reviewer amber V-20261224-ca77a3e5: a translucent copy let the traversed line show through the head); _t1911 leg 6, traversed state
+
+# Key outcomes
+outcomes:
+  - 'Every flow''s arrowheads are painted on its .edge-head clone in one layer (g.edge-heads) appended last to #g-edges;'
+  - 'tools/_t1911-arrowhead-above-label-cdp.mjs extended: leg 1 asserts every flow''s end arrowhead is painted after'
+  - 'Saved bytes unchanged (byte-identity goldens green); tools/person-sees-gate.sh exit 0; browser tier and core green'
+  - '[REVIEWER] Every arrowhead that a NEIGHBOURING flow label used to cover is now whole, and nothing else changed'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1912/AC1-judge-t-1912-r3-9d31b4e7cbb3.md'
+  - '.context/reviews/evidence/T-1912/AC1-judge-t-1912-r3-edc4fc755b69.md'
+  - '.context/reviews/evidence/blobs/1dad0188d31eb2f828ad5f85c0b1dcc5e2579162f12322bedb111d5a019db4dd.webp'
+  - '.context/reviews/evidence/blobs/30447455188dd3a68f6ee095637e5b65a2db40bf5ee70f02bed967385c5baaa5.webp'
+  - '.context/reviews/evidence/blobs/327a92af83b18fcfa2315ad44664e6c80214c484aa6379cacb618bcdc92e3bd3.webp'
+  - '.context/reviews/evidence/blobs/3649261d48e2dc1a8230dede469632599f8015edf850456f6c1c46aed31ce14f.webp'
+  - '.context/reviews/evidence/blobs/3f802dab5c26750635b5a5191017ee7baf86d88e74d114f2af2ccddcc93b6f6f.webp'
+  - '.context/reviews/evidence/blobs/4f617c5c88c4b22ff3f1cc084c152f12585489a6c71d945870bc8835d2cd6466.webp'
+  - '.context/reviews/evidence/blobs/72c1546fe614649dd851ce3f1caee5627328021ca27074487282fae2c1c4f979.webp'
+  - '.context/reviews/evidence/blobs/7475cfc8e063bba31887607fc0258ba82b3809f1da37cea38b5e0f839acd5081.webp'
+  - '.context/reviews/evidence/blobs/932024df072a029caf39fca12e2af1b78f40505ee2178fdfa28724f46acb4682.webp'
+  - '.context/reviews/evidence/blobs/96f44245146b8fc6e934e8b6612324c7a23d33e7905ff5ce2f002e6da8b22dea.webp'
+  - '.context/reviews/evidence/blobs/a700f11f892870df735ad9edad2ad7c18c30839d3b41d872f6fa53e5ed6ce5f9.webp'
+  - '.context/reviews/evidence/blobs/a95b6dfc32db91faab9fc3fdebc799772a2b0cbabcdba55586fdc2dba6697c2d.webp'
+  - '.context/reviews/evidence/blobs/b0e5cad029d8479cd4b17758329e930ff2145a6056cb3b701f85fcd7d4dd1428.webp'
+  - '.context/reviews/evidence/blobs/c29a36ea27624c7e4adc56ff9e49c29468a7881d221d6c860f1943832b3979b1.webp'
+  - '.context/reviews/evidence/blobs/c5bad00908ce8d36bbac4846d729fdc5bd162660c052cd000d8683f3a1cf8ace.webp'
+  - '.context/reviews/evidence/blobs/eaf01d0685f90de061cab0734e1ba536ba61c19738312373627ff120106134c7.webp'
+  - '.context/reviews/evidence/blobs/eb988c8e79e391496d8dd405ccb6e7e9e48181875f37be61195fd9454c763c1f.webp'
+  - '.context/reviews/evidence/blobs/f857d1e463a5bd9ffa82a6ca83a8b9a1af0f749b44d765ff446bd43fa4ccc89b.webp'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1912-designer-paint-every-flows-arrowheads-ab.md'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1911-arrowhead-above-label-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-24T22:02:36'
+    action: 'T-1912: every flow''s arrowheads in one layer above every flow label (a neighbouring label covered half an arrowhead on verification-gate); _t1911 extended to every label and the selected state'
+  - time: '2026-12-24T22:09:59'
+    action: 'T-1912: reviewer verdict'
+  - time: '2026-12-24T22:15:20'
+    action: 'T-1912: arrowhead copies are solid (reviewer amber V-20261224-ca77a3e5: a translucent copy let the traversed line show through the head); _t1911 leg 6, traversed state'
+  - time: '2026-12-24T22:24:14'
+    action: 'T-1912: reviewer verdict'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 4 commit(s), 531 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 531
+  commits: 5
+  files_changed: 37
+  lines_added: 613
+  lines_removed: 88
+  footprint_refreshed_at: '2026-12-24T23:14:51Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1912-designer-paint-every-flows-arrowheads-ab.md
+generated_by: context-agent-hybrid

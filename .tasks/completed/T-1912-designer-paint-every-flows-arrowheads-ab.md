@@ -1,22 +1,24 @@
 ---
-id: T-1918
-name: "_t396 tag-state probe pipes echo into grep -q under pipefail (SIGPIPE false
-  absent)"
+id: T-1912
+name: "Designer: paint every flow's arrowheads above every flow label's background,
+  not only its own label's"
 description: >
-  Local browser tier red at 8c1fc4043 (round for T-1912): _t396 branch B reported
-  'loud warning names the missing tag: absent' while the same probe alone passes 10/10.
-  The script runs set -o pipefail and checks the release output with echo "$OUT" |
-  grep -q (6 places): grep -q can exit on its match before echo finishes, echo takes
-  SIGPIPE, the pipeline returns 141 and the check fails with the text present (L-387,
-  T-1331). Fix: here-strings.
+  T-1911 lifts a labelled flow's arrowheads above its OWN label's background. The
+  independent reviewer on T-1910 (V-20261224-1cbc73fe) found a neighbouring label
+  still covering half an arrowhead: verification-gate, the flow entering frw_gw_rca
+  under 'RCA/evolution/inception' (fit-12, 825,1070,14,12). The operator accepted
+  it into known item T-1569 for stable 0.55.0 (2026-12-24). Fix for the next release:
+  put every flow's arrowhead carrier (the .edge-head clone, also for unlabelled flows)
+  in one layer drawn after all flows and labels; extend tools/_t1911-arrowhead-above-label-cdp.mjs
+  leg 1 to any label background, not only the own one.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [src/aef-workflow-designer.html, tests/run-bridge-tests.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -44,9 +46,9 @@ related_tasks: []
 #                                 # FW_I_AM_DEMO_ORCHESTRATOR=1 (env) is passed. Prevents the parent
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
-created: 2026-12-24T22:04:55Z
-last_update: '2026-12-24T22:05:01Z'
-date_finished:
+created: 2026-12-24T14:22:00Z
+last_update: 2026-12-24T23:13:08Z
+date_finished: 2026-12-24T23:13:08Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -58,7 +60,7 @@ date_finished:
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
 bvp_scores_proposed:
-  - ts: '2026-12-24T22:05:01Z'
+  - ts: '2026-12-24T20:48:36Z'
     estimator: bvp-estimator-v1-heuristic
     scores:
       D1: 0
@@ -79,34 +81,59 @@ bvp_scores_proposed:
     rubric_sha: e4a00f38e801
 ---
 
-# T-1918: _t396 tag-state probe pipes echo into grep -q under pipefail (SIGPIPE false absent)
+# T-1912: Designer: paint every flow's arrowheads above every flow label's background, not only its own label's
 
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** the round for T-1912 at 8c1fc4043 (2026-12-24): local browser tier RED, one leg,
-`_t396-release-tag-state.sh` branch B "loud warning names the missing tag — absent"
-(build/tiergate/tier-browser.red-20261224T213449Z.log); the pool's browser tier green; the probe alone 10/10.
+**Background / trigger:** The independent reviewer on T-1910 (V-20261224-1cbc73fe) found half an arrowhead on
+verification-gate covered by a neighbouring flow's label ('RCA/evolution/inception', the flow entering frw_gw_rca, Fit
+1920). The operator accepted it into known item T-1569 for stable 0.55.0 (2026-12-24) and asked for the fix in the next
+release.
 
-**Problem / hypothesis:** the probe runs `set -uo pipefail` and judges the release output with
-`echo "$OUT" | grep -q PAT` (6 places). grep -q exits at its first match; echo, still writing a multi-line value, takes
-SIGPIPE; the pipeline returns 141 and the check reads "absent" with the text present (L-387, T-1331, T-4921). Line 78
-(`if ... ; then bad "false NOT-TAGGED warning"`) is the fail-open direction of the same race.
+**Problem / hypothesis:** T-1911 paints a labelled flow's arrowheads on a clone of its line appended after its OWN label.
+Each flow is still one group in #g-edges, painted in order, so any later flow's label background is painted over every
+earlier flow's arrowheads, labelled or not.
 
-**Goal:** the probe's verdicts do not depend on a pipe race.
+**Goal:** no flow label's background covers any flow's arrowhead.
 
-**Expected outcome:** every `grep -q` verdict in the probe reads the capture through a here-string; the probe passes
-10/10 alone and the browser leg no longer flakes on it.
+**Expected outcome:** every flow's arrowhead carrier (the .edge-head clone, now also for unlabelled flows) sits in one
+layer, the last child of #g-edges, drawn after every flow line and every flow label; arrowheads keep their size, colour,
+selection and traversed looks; saved bytes unchanged.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [x] No `echo "$OUT" | grep -q` left in tools/_t396-release-tag-state.sh; each of the 6 verdicts greps `<<<"$OUT"`
-- [x] The probe passes 10/10 alone; the T-1331 pipe-grep census does not rise (it may fall)
-      (10/10; census 260 -> 254, baseline lowered to 254)
+- [x] Every flow's arrowheads are painted on its .edge-head clone in one layer (g.edge-heads) appended last to #g-edges;
+      the line keeps its marker attributes but stops painting them (.head-above); the clone carries the selected,
+      dragging, floating and traversed looks (stroke width and opacity)
+      (renderEdges(); CSS .edge-head.selected/.dragging/.floating/[data-instance=traversed]; _t598 9/9, picture export green)
+- [x] tools/_t1911-arrowhead-above-label-cdp.mjs extended: leg 1 asserts every flow's end arrowhead is painted after
+      EVERY flow label background (not only its own); it fails on 0.55.0-be.5 and passes on the fix; legs 2 and 4 hold for
+      all flows; a new leg checks a selected flow's arrowhead carrier switches to the selected markers and width
+      (24 maps, 319 flows, 136 labels: be.5 leg 1 FAIL for 247 flows, legs 2-5 pass; fix 5/5 PASS)
+- [x] Saved bytes unchanged (byte-identity goldens green); tools/person-sees-gate.sh exit 0; browser tier and core green
+      (tools/pool/round.sh)
+      (_t358 byteid PASS; person-sees gate exit 0, 346 s; round at 9e86a16a2: core green pool and local 1136 s, browser
+      green on the pool 201/201; local browser red on one leg, _t263-save-target, a 120 s CDP timeout at load ~38, 3/3
+      green alone, unrelated to T-1912 (an earlier local red, _t396, was a SIGPIPE flake fixed as T-1918); the operator
+      chose to push on that evidence, 2026-12-25; pushed bcffea525..109c414a8)
 
 ### Human
+- [x] [REVIEWER] Every arrowhead that a NEIGHBOURING flow label used to cover is now whole, and nothing else changed
+  **Steps:**
+  1. Open each before/after sheet listed in the task's `## Visual Verification` (crops enlarged 4x, BEFORE be.5 top,
+     AFTER this fix bottom), one per region whose pixels changed between be.5 and this fix over 24 maps x 1024/1440/1920/Fit.
+  2. In each pair check: the AFTER arrowhead is a whole triangle where the BEFORE one was cut by a label's box; same size
+     and position; label text, its box and the lines otherwise the same.
+  3. One intended change besides (round 1 amber, V-20261224-ca77a3e5): in the TRAVERSED state an unlabelled flow's
+     arrowhead was painted at the line's 90% opacity in be.5 (a labelled one, on its own copy, was already solid); now
+     every arrowhead is solid, one uniform colour with no line showing through, 14 shades brighter than be.5's
+     unlabelled ones. Sheet `verification-gate-traversed-other-head-before-after.png` shows one such head.
+  **Expected:** every AFTER arrowhead whole and one uniform colour; no other change visible in any pair besides the
+  intended one in step 3.
+  **If not:** name the sheet, the width and what differs.
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -151,6 +178,7 @@ SIGPIPE; the pipeline returns 141 and the check reads "absent" with the text pre
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261224-ad521020 — reviewer-judge-t-1912-r3-edc4fc755b69:reviewer (rung rung-3-termlink-single-reviewer), digest 6866574af9dc; dispatch judge-t-1912-r3-edc4fc755b69; evidence: .context/reviews/evidence/T-1912/AC1-judge-t-1912-r3-edc4fc755b69.md, .context/reviews/evidence/blobs/b0e5cad029d8479cd4b17758329e930ff2145a6056cb3b701f85fcd7d4dd1428.webp, .context/reviews/evidence/blobs/eb988c8e79e391496d8dd405ccb6e7e9e48181875f37be61195fd9454c763c1f.webp, .context/reviews/evidence/blobs/932024df072a029caf39fca12e2af1b78f40505ee2178fdfa28724f46acb4682.webp, .context/reviews/evidence/blobs/c5bad00908ce8d36bbac4846d729fdc5bd162660c052cd000d8683f3a1cf8ace.webp; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
@@ -291,23 +319,55 @@ SIGPIPE; the pipeline returns 141 and the check reads "absent" with the text pre
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
-test "$(grep -c 'grep -q .* <<<"$OUT"' tools/_t396-release-tag-state.sh)" -ge 7
-bash tools/_t396-release-tag-state.sh > /tmp/.t1918.out 2>&1 && grep -q "10 as expected, 0 disagreeing" /tmp/.t1918.out
-python3 tools/_t1331-pipe-grep-q-census.py > /tmp/.t1918c.out 2>&1 && grep -q "PASS: no increase" /tmp/.t1918c.out
+node tools/_t1911-arrowhead-above-label-cdp.mjs
+python3 tools/_t598-source-marker.py
+node tools/_t358-byteid-thirdparty.mjs
+node tools/_t1440-picture-export-cdp.mjs
+
+## Visual Verification
+
+Shots: 24 corpus maps x opening state at 1024/1440/1920 + Fit 1920 (`tools/_t1565-dogfood-shots.mjs`), shot with
+0.55.0-be.5 (`build/t1912/before/`) and with this fix (`build/t1912/after/`), compared pixel by pixel: the only strong
+change in 96 pairs is on verification-gate at 1920 (1132,251 19x16) and Fit 1920 (1005,223 18x15), the arrowhead of the
+flow into the gateway 'RCA / evolution / inception gates pass?' (e_10). Every other pair is identical, or differs by one
+shade (max 1) in the top-toolbar anti-alias strip seen in T-1911's compare too.
+States the change touches, verification-gate around the gateway, element shots at 1024/1440/1920, be.5 vs fix
+(`build/t1912/state-before/`, `build/t1912/state-after/`): e_10 selected; every flow traversed (instance overlay,
+T-1428). Strong changes (over 40 shades) only at that arrowhead. In the traversed shots the other arrowheads differ by
+14 shades: be.5 painted an unlabelled traversed flow's head at the line's 90% opacity, now every head is solid (round-1
+reviewer amber: a translucent copy over the line let the green line show through the head; fixed, and _t1911 leg 6
+asserts every carrier is opaque in the traversed state, failing on fafd9fac6 for 319 carriers).
+Sheets (crops enlarged 4x, BEFORE be.5 top, AFTER bottom), read one by one:
+- `.context/working/judge-evidence/T-1912/verification-gate-opening-before-after.png`: 1920 and Fit; before, the
+  neighbouring label 'RCA/ev…' cut the lower half of the arrowhead; after, a whole triangle, same size and place;
+  label text, its box and the line unchanged.
+- `.context/working/judge-evidence/T-1912/verification-gate-selected-before-after.png`: 1024/1440/1920; the selected
+  (accent) arrowhead whole after, cut before; endpoint handles and the line unchanged.
+- `.context/working/judge-evidence/T-1912/verification-gate-traversed-before-after.png`: 1024/1440/1920; the arrowhead
+  whole after, cut before; one uniform colour, no line band through it; green traversed line unchanged.
+- `.context/working/judge-evidence/T-1912/verification-gate-traversed-other-head-before-after.png`: 1920; an unlabelled
+  traversed flow's arrowhead, before at 90% opacity, after solid (the intended 14-shade change); size and place same.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| opening | flow arrowheads | ok | ok | ok | changed only at verification-gate 1920 (and Fit), now whole |
+| flow selected | arrowhead, handles | ok | ok | ok | selected head whole, accent colour, same size |
+| flows traversed | arrowheads | ok | ok | ok | head whole, same size, solid (was 90% for unlabelled flows) |
 
 ## RCA
 
-**Symptom:** local browser tier red at 8c1fc4043: `_t396` branch B "loud warning names the missing tag — absent"; the
-probe alone 10/10, the pool's tier green.
+**Symptom:** on verification-gate at 1920 and Fit, a neighbouring flow's label ('RCA/ev…') hid the lower half of the
+arrowhead of the flow into the gateway 'RCA / evolution / inception gates pass?' (reviewer V-20261224-1cbc73fe on T-1910).
 
-**Root cause:** the probe judges a multi-line capture with `echo "$OUT" | grep -q PAT` under `set -o pipefail`. grep -q
-exits at its first match, echo takes SIGPIPE while still writing, the pipeline returns 141, and the verdict reads
-"absent" with the text present.
+**Root cause:** each flow is one SVG group in #g-edges (line, label background, label text), painted in document order.
+T-1911 moved a labelled flow's arrowheads above its OWN label (a clone appended inside the same group), but every later
+group, including its label's opaque background, is still painted over every earlier flow's arrowheads.
 
-**Why structurally allowed:** the T-1331 census only ratchets the count of such sites (baseline 260) so new ones are
-refused; the old ones, this probe's 6 among them, stayed until one flaked.
+**Why structurally allowed:** T-1911's check (leg 1 of `_t1911`) compared a flow's arrowhead only with its own label;
+nothing compared it with other flows' labels, and the pixel compare looked only at the regions T-1911 changed.
 
-**Prevention:** the 6 sites use here-strings; the census baseline is lowered to 254, so they cannot come back.
+**Prevention:** `_t1911` leg 1 now asserts every flow's end arrowhead is painted after every flow label background in
+the document (fails on be.5 for 247 of 319 flows; browser leg _leg_238), plus a selected-state leg.
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
@@ -399,10 +459,31 @@ refused; the old ones, this probe's 6 among them, stayed until one flaked.
 
 ## Updates
 
-### 2026-12-24T22:04:55Z — task-created [task-create-agent]
+### 2026-12-24T14:22:00Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
-- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1918-t396-tag-state-probe-pipes-echo-into-gre.md
+- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1912-designer-paint-every-flows-arrowheads-ab.md
 - **Context:** Initial task creation
 
-### 2026-12-24T22:05:00Z — status-update [task-update-agent]
+### 2026-12-24T20:48:34Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-24T23:13:08Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-3be0c536
+- **Timestamp:** 2026-12-24T23:13:46Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#3 (Agent)** — Saved bytes unchanged (byte-identity goldens green); tools/person-sees-gate.sh exit 0; browser tier and core green
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/person-sees-gate.sh in: Saved bytes unchanged (byte-identity goldens green); tools/person-sees-gate.sh exit 0; browser tier and core green`
+- **AC#1 (Human)** — [REVIEWER] Every arrowhead that a NEIGHBOURING flow label used to cover is now whole, and nothing else changed
+  - **reviewer-prose-mismatch** (partial, heuristic) — `matched='reads' in: every AFTER arrowhead whole and one uniform colour; no other change visible in any pair besides the   intended one in step 3.`

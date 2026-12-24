@@ -9,8 +9,8 @@ description: >
 
 status: started-work
 workflow_type: test
-current_node: frw_1_start
-owner: agent
+current_node: frw_3_run
+owner: human
 horizon: now
 tags: []
 components: []
@@ -42,7 +42,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T22:09:58Z
-last_update: 2026-12-24T22:14:34Z
+last_update: 2026-12-24T22:24:39Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -104,11 +104,12 @@ designer_sha256 is the src being released; be.5's record (T-1910) no longer matc
       verification-gate 1920 and Fit 1920 differ strongly, at the repaired arrowhead; against the committed
       docs/reports/dogfood/0.55.0/ shots every one also differs in the version badge, which those show as be.4)
 - [x] Contact sheets built by tools/_t1604-dogfood-sheets.py and copied to .context/working/judge-evidence/T-1919/ (15)
-- [ ] The [REVIEWER] criterion below is judged green by the independent reviewer and the verdict applied; the record
+- [x] The [REVIEWER] criterion below is judged green by the independent reviewer and the verdict applied; the record
       docs/reports/dogfood/0.55.0.yaml is committed and `tools/_t1565-dogfood-gate.py check --version 0.55.0` passes
+      (V-20261224-a50a0c6b applied; record committed 109c414a8; gate: "OK: 0.55.0 dogfooded on our own maps")
 
 ### Human
-- [x] [REVIEWER] All 24 of our maps read well in the stable 0.55.0 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+- [ ] [REVIEWER] All 24 of our maps read well in the stable 0.55.0 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
   **Steps:**
   1. Open each of these 15 sheets (each shows maps inside a 40 px grey margin; the margin is the sheet, not the map):
      - `.context/working/judge-evidence/T-1919/fit-01-arc-lifecycle+assumption-validation.png`
@@ -174,7 +175,6 @@ designer_sha256 is the src being released; be.5's record (T-1910) no longer matc
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
-  **Reviewer verdict:** green V-20261224-a50a0c6b — reviewer-judge-t-1919-r3-f2e61caba507:codex (rung rung-3-termlink-single-reviewer), digest 345250dce751; dispatch judge-t-1919-r3-f2e61caba507; evidence: .context/reviews/evidence/T-1919/AC1-judge-t-1919-r3-f2e61caba507.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
@@ -315,6 +315,8 @@ designer_sha256 is the src being released; be.5's record (T-1910) no longer matc
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tools/_t1565-dogfood-gate.py check --version 0.55.0 > /tmp/.t1919.out 2>&1 && grep -q "^OK: 0.55.0" /tmp/.t1919.out  # needs: fixture (holds only while src is the candidate; the release bump changes it)
+test "$(ls docs/reports/dogfood/0.55.0-stable/*.png | wc -l)" -ge 96
 
 ## RCA
 

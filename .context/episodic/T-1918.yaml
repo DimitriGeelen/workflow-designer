@@ -1,0 +1,79 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1918: _t396 tag-state probe pipes echo into grep -q under pipefail (SIGPIPE false absent)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-24T23:12:57Z
+# ============================================================================
+
+task_id: T-1918
+task_name: "_t396 tag-state probe pipes echo into grep -q under pipefail (SIGPIPE false absent)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-24T22:04:55Z
+completed: 2026-12-24T23:11:53Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-24T23:07:02+01:00
+last_commit: 2026-12-24T23:07:02+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  _t396 judges the release output through here-strings, not echo | grep -q under pipefail (SIGPIPE false 'absent' turned the local browser tier red at 8c1fc4043); census baseline 260 -> 254
+
+# Key outcomes
+outcomes:
+  - 'No `echo "$OUT" | grep -q` left in tools/_t396-release-tag-state.sh; each of the 6 verdicts greps `<<<"$OUT"`'
+  - 'The probe passes 10/10 alone; the T-1331 pipe-grep census does not rise (it may fall)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1918-t396-tag-state-probe-pipes-echo-into-gre.md'
+  - 'tools/_t1331-pipe-grep-q-baseline.txt'
+  - 'tools/_t396-release-tag-state.sh'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-24T23:07:02'
+    action: 'T-1918: _t396 judges the release output through here-strings, not echo | grep -q under pipefail (SIGPIPE false ''absent'' turned the local browser tier red at 8c1fc4043); census baseline 260 -> 254'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 66 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 66
+  commits: 2
+  files_changed: 9
+  lines_added: 705
+  lines_removed: 27
+  footprint_refreshed_at: '2026-12-24T23:14:51Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1918-t396-tag-state-probe-pipes-echo-into-gre.md
+generated_by: context-agent-hybrid
