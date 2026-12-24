@@ -4,26 +4,45 @@ The stable `designer-v0.55.0` is cut only when every fix in its bleeding-edge cu
 operator decides for the rest (T-1539). This file collects that evidence as it arrives (832 T-1553). The stable job's
 preflight needs it committed.
 
-**State: not ready.** One of the five fixes in be.1 has a field test. Two more items wait for the next cut.
+**State: not ready — field tests requested (2026-12-24, T-1913).** The operator chose field evidence before the stable cut
+(over deciding for the untested fixes). Requests: Greenfield (msg 63a28b32: the user-facing fixes, items 1-11), AEF
+(msg d41510a1: kit, designer command, validator, favicon, exemplar), AEF-ontology-agent (msg a9b81b5b: T-1592). T-1911
+is in no cut yet: 0.55.0-be.5 will carry it, then it is asked for too. AEF serves be.4 since 2026-12-24 (their T-5828:
+artifact, kit SHA256SUMS, validator and mapping verified), which is field use but not a test of any fix.
 
 ## Cuts
 
 | cut | tag | on origin | artifact sha256 |
 |---|---|---|---|
 | 0.55.0-be.1 | `designer-v0.55.0-be.1` (commit 71d47ec8b) | 2026-12-04 | cf2f7352803ef78a315e7686f8422ac6603e18eeaf1f4187c3a5206e817ac0ce (1517430 bytes) |
+| 0.55.0-be.2 | `designer-v0.55.0-be.2` | 2026-12-10 | see RELEASE-NOTES-0.55.0.md |
+| 0.55.0-be.3 | `designer-v0.55.0-be.3` (commit 330e0ea7f) | 2026-12-11 | see RELEASE-NOTES-0.55.0.md |
+| 0.55.0-be.4 | `designer-v0.55.0-be.4` (commit 0346fb182) | 2026-12-13 | 2fa6d91eafda18ca295ce93bb3ba88d5ef3a1657ba91dff5228d8b58950bac10 (1559144 bytes) |
 
 ## Evidence per fix
 
 | fix | in cut | field test | result |
 |---|---|---|---|
 | T-1544: a name under an event or a gateway takes the mouse | be.1 | Greenfield, msg c7eed960, 2026-12-05 | **holds** (name under an event); under a gateway and double-click not tested |
-| T-1534: clean layout then undo gives the save from before | be.1 | none yet | open |
-| T-1535: phases up to 10 px apart move as one edge; a row that cannot follow says so | be.1 | none yet | open |
-| T-1537: the notice dock no longer covers a scrolled map | be.1 | none yet | open |
-| T-1520: the authoring kit carries `designer/SKILL.md` | be.1 | none yet | open |
-| T-1554: an exported picture carries its fonts | next cut (not cut yet) | none yet | open |
-| T-1549, T-1550, T-1551: the designer command (roundtrip, export) in the kit | next cut (not cut yet) | none yet | open |
-| T-1556: Clean layout leaves the id under a stacked step its room | next cut (not cut yet) | none yet | open |
+| T-1534: clean layout then undo gives the save from before | be.1 | requested, Greenfield 63a28b32 (2) | open |
+| T-1535: phases up to 10 px apart move as one edge; a row that cannot follow says so | be.1 | requested, Greenfield (3) | open |
+| T-1537: the notice dock no longer covers a scrolled map | be.1 | requested, Greenfield (4) | open |
+| T-1520: the authoring kit carries `designer/SKILL.md` | be.1 | requested, AEF d41510a1 (1) | open |
+| T-1554: an exported picture carries its fonts | be.2 | requested, Greenfield (11) | open |
+| T-1549, T-1550, T-1551: the designer command (roundtrip, export) in the kit | be.2 | requested, AEF (1) | open |
+| T-1556: Clean layout leaves the id under a stacked step its room | be.2 | requested, Greenfield (9) | open |
+| T-1459: a flow no longer runs through its own step | be.2 | none yet (seen in our dogfood) | open |
+| T-1557, T-1460: a map from another tool opens as the file drew it | be.2 | requested, Greenfield (5) | open |
+| T-1560: selecting a flow no longer moves other labels | be.2 | requested, Greenfield (6) | open |
+| T-1561, T-1558: flow ends touch outlines; two flows never start from one point | be.2 | requested, Greenfield (7) | open |
+| T-1559, T-1566: ids and names off the lane lines | be.2 | requested, Greenfield (8) | open |
+| T-1584, T-1585, T-1586: validator --strict wording; W-XML-IO-UNWRAPPED | be.3 | requested, AEF (2) | open |
+| T-1587: terminalKind is success or error | be.3 | requested, AEF (3) | open |
+| T-1588: no /favicon.ico request | be.3 | requested, AEF (4) | open |
+| T-1594: a hand-written id that fits survives a save | be.3 | requested, Greenfield (10) | open |
+| T-1595, T-1596: rows on their centres; a document never stands on a flow | be.3 | requested, AEF (5) (T-1595) | open |
+| T-1592: a note with no DI shape is drawn beside its step | be.4 | requested, AEF-ontology-agent a9b81b5b | open |
+| T-1911: a flow label's box no longer hides its own arrowhead | be.5 (not cut yet) | to be requested after be.5 | open |
 
 ## Reports
 
