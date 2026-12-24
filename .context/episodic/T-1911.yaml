@@ -1,0 +1,121 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1911: Designer: a flow label's opaque background hides half of its own flow's arrowhead (5 corpus maps at Fit 1920)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-24T13:51:51Z
+# ============================================================================
+
+task_id: T-1911
+task_name: "Designer: a flow label's opaque background hides half of its own flow's arrowhead (5 corpus maps at Fit 1920)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-24T11:53:34Z
+completed: 2026-12-24T13:51:35Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-24T13:19:39+01:00
+last_commit: 2026-12-24T14:05:09+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  a labelled flow's arrowheads are painted above its own label background (an unstroked .edge-head copy carries the markers; the line keeps its marker attributes for label placement but stops painting them; same stroke width, so same size); whole arrowheads on 9 corpus maps (the reviewer's 5 + 4), no other map pixel changes; saved bytes unchanged (byteid green); person-sees gate exit 0; new browser leg _t1911 (4/4; leg 1 fails on be.4, 136/136). [REVIEWER] criterion with before/after sheets of the 9 maps' arrowheads. build the arrowhead carrier as a clone of the line, so the source cue stays applied in one place (T-598 guard red on the round: 2 applications; now 9/9); renders as before (87/96 identical, the rest the toolbar-edge strip); review sheet named escalation-map (the map's name read as an operator-only class, as T-1604 found). reviewer verdict. reviewer verdict (codex seat codex, recorded by the runtime). reviewer verdict applied (V-20261224-1762ded4, green, codex seat; the first two ambers were about crop placement, not the fix); agent criteria 1-3 and verification written
+
+# Key outcomes
+outcomes:
+  - 'Cause found in src/aef-workflow-designer.html (where arrowheads and label backgrounds are painted, and in which order):'
+  - 'Fixed so no flow label''s background covers an arrowhead; the five named regions show whole arrowheads in new shots:'
+  - 'A check that fails on the old designer and passes on the new one (an existing CDP harness leg or a new one):'
+  - 'Saved bytes unchanged (byte-identity goldens green); tools/person-sees-gate.sh exit 0; browser tier and core green'
+  - '[REVIEWER] Every arrowhead that a flow label''s background used to cover is now whole, and nothing else in those regions changed'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'reviewer verdict applied (V-20261224-1762ded4, green, codex seat; the first two ambers were about crop placement, not the fix); agent criteria 1-3 and verification written'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/evidence/T-1911/AC1-judge-t-1911-r3-55f3564bb06a.md'
+  - '.context/reviews/evidence/T-1911/AC1-judge-t-1911-r3-da67b53077ec.md'
+  - '.context/reviews/evidence/T-1911/AC1-judge-t-1911-r3-ede645a68f9d.md'
+  - '.context/reviews/evidence/blobs/283d77c7a60c765a4c4bce2b0df5a905761795896dc884058a8ca05adf7ce589.webp'
+  - '.context/reviews/evidence/blobs/30de4f7b15f3c419d5321d61b5d7c8b152739e7d894db66f8bc478c3257dae4f.webp'
+  - '.context/reviews/evidence/blobs/4ecf686d5a8380bc8817553ac21cf601ac4b737ab995a41bed1d6ac1a60aa351.webp'
+  - '.context/reviews/evidence/blobs/7a49861e8fae7c99e52d8bc589eed4dcddbf85d7716ee89e9c1e4f55ee28a9e1.webp'
+  - '.context/reviews/evidence/blobs/976f321246c9518144ab229b3009608af10e1b6e36b7f57eab9e7b975957c92a.webp'
+  - '.context/reviews/evidence/blobs/a50a8087a57e74c3ad5a4c14b03710bd437df5759cb78c3621fa0c0d687d6968.webp'
+  - '.context/reviews/evidence/blobs/babbd3573b305ba0804f6210e34278b95c2be6f54cce8648e949c53a2fb83ff6.webp'
+  - '.context/reviews/evidence/blobs/bb26e95678fa1e2f88f9f0463f5b512a8278603e3dd5d05e0ba26da5f55d4619.webp'
+  - '.context/reviews/evidence/blobs/bc0251709a9e5debff6976ffd9d570a0c31df251b4c380cd6f4aad79cb6f235c.webp'
+  - '.context/reviews/evidence/blobs/bf1aa1eedfb80f87aaf3af2f34d4c070ba97132808f6197185bbc18888cce3aa.webp'
+  - '.context/reviews/evidence/blobs/c046e9a061aa5a56344c41923d0a3584ec0f042fe2a83181436dd548d3b05d78.webp'
+  - '.context/reviews/evidence/blobs/c15bd352358c25817282d473b6e9fa39692a8ed2c209bb90ce5b11cdb7ed289b.webp'
+  - '.context/reviews/evidence/blobs/c7654c8668e57a282162665ee09e17482aac3c8f2bd2029bc9dc91653a57c5b6.webp'
+  - '.context/reviews/evidence/blobs/cee6bc0b4bb3701fb01a8b3dcbe8da5f4f2cb65638cd9cba72dcaef8a82b92a7.webp'
+  - '.context/reviews/evidence/blobs/d1a757a514a694342f1dc19e3e222c9da4daaf3e8606e904a31c352efada4e7b.webp'
+  - '.context/reviews/evidence/blobs/fb505272056b045e58b2761d2fe43824a0eaa5778128d357f7a647d5ab7553d5.webp'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1911-designer-a-flow-labels-opaque-background.md'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1911-arrowhead-above-label-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-24T13:19:39'
+    action: 'T-1911: a labelled flow''s arrowheads are painted above its own label background (an unstroked .edge-head copy carries the markers; the line keeps its marker attributes for label placement but stops painting them; same stroke width, so same size); whole arrowheads on 9 corpus maps (the reviewer''s 5 + 4), no other map pixel changes; saved bytes unchanged (byteid green); person-sees gate exit 0; new browser leg _t1911 (4/4; leg 1 fails on be.4, 136/136)'
+  - time: '2026-12-24T13:21:28'
+    action: 'T-1911: [REVIEWER] criterion with before/after sheets of the 9 maps'' arrowheads'
+  - time: '2026-12-24T13:53:23'
+    action: 'T-1911: build the arrowhead carrier as a clone of the line, so the source cue stays applied in one place (T-598 guard red on the round: 2 applications; now 9/9); renders as before (87/96 identical, the rest the toolbar-edge strip); review sheet named escalation-map (the map''s name read as an operator-only class, as T-1604 found)'
+  - time: '2026-12-24T13:56:56'
+    action: 'T-1911: reviewer verdict'
+  - time: '2026-12-24T14:00:37'
+    action: 'T-1911: reviewer verdict'
+  - time: '2026-12-24T14:03:09'
+    action: 'T-1911: reviewer verdict (codex seat codex, recorded by the runtime)'
+  - time: '2026-12-24T14:05:09'
+    action: 'T-1911: reviewer verdict applied (V-20261224-1762ded4, green, codex seat; the first two ambers were about crop placement, not the fix); agent criteria 1-3 and verification written'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 7 commit(s), 118 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 118
+  commits: 8
+  files_changed: 32
+  lines_added: 550
+  lines_removed: 31
+  footprint_refreshed_at: '2026-12-24T13:51:59Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1911-designer-a-flow-labels-opaque-background.md
+generated_by: context-agent-hybrid

@@ -14,13 +14,13 @@ description: >
   keep the label background off the arrowhead (placement), or paint arrowheads above
   label backgrounds (layer order). Drawing only; saved bytes unchanged.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [src/aef-workflow-designer.html, tests/run-bridge-tests.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -49,8 +49,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T11:53:34Z
-last_update: 2026-12-24T13:05:08Z
-date_finished:
+last_update: 2026-12-24T13:51:35Z
+date_finished: 2026-12-24T13:51:35Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -114,7 +114,9 @@ label box off the arrowhead, removes it; either is drawing only.
 - [x] A check that fails on the old designer and passes on the new one (an existing CDP harness leg or a new one):
       tools/_t1911-arrowhead-above-label-cdp.mjs, browser leg _leg_238: 4/4 on 24 maps (136 labelled, 183 unlabelled flows);
       on be.4 leg 1 FAILS for all 136 labelled flows
-- [ ] Saved bytes unchanged (byte-identity goldens green); tools/person-sees-gate.sh exit 0; browser tier and core green
+- [x] Saved bytes unchanged (byte-identity goldens green); tools/person-sees-gate.sh exit 0; browser tier and core green
+      (_t358 byteid PASS; person-sees gate exit 0, 6/6 checks, 498 s; round 12101dfee: core green 1133 s, browser green
+      3365 s, pool and local; pushed 176cb5aea..6ae64570e)
 
 ### Human
 - [x] [REVIEWER] Every arrowhead that a flow label's background used to cover is now whole, and nothing else in those regions changed
@@ -426,3 +428,25 @@ node tools/_t358-byteid-thirdparty.mjs
 
 ### 2026-12-24T11:57:28Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-24T13:51:35Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-15dff05a
+- **Timestamp:** 2026-12-24T13:51:45Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 3
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — Cause found in src/aef-workflow-designer.html (where arrowheads and label backgrounds are painted, and in which order):
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=src/aef-workflow-designer.html in: Cause found in src/aef-workflow-designer.html (where arrowheads and label backgrounds are painted, and in which order):`
+- **AC#4 (Agent)** — Saved bytes unchanged (byte-identity goldens green); tools/person-sees-gate.sh exit 0; browser tier and core green
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/person-sees-gate.sh in: Saved bytes unchanged (byte-identity goldens green); tools/person-sees-gate.sh exit 0; browser tier and core green`
+- **AC#1 (Human)** — [REVIEWER] Every arrowhead that a flow label's background used to cover is now whole, and nothing else in those regions changed
+  - **reviewer-prose-mismatch** (partial, heuristic) — `matched='reads' in: every AFTER arrowhead whole; no other change visible in any pair.`

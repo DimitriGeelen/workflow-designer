@@ -26227,3 +26227,21 @@ scan_id: R-8be191ef
 task_id: T-1908
 payload:
   task_file: .tasks/active/T-1908-pool-ignores-our-node-pins-every-832-poo.md
+---
+kind: scan_emitted
+timestamp: '2026-12-24T13:51:45Z'
+scan_id: R-15dff05a
+task_id: T-1911
+payload:
+  overall: CONCERN
+  finding_count: 3
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-24T13:51:45Z'
+scan_id: R-15dff05a
+task_id: T-1911
+payload:
+  task_file: .tasks/active/T-1911-designer-a-flow-labels-opaque-background.md
