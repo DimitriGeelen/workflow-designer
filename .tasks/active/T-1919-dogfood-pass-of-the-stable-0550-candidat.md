@@ -42,7 +42,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T22:09:58Z
-last_update: '2026-12-24T22:10:07Z'
+last_update: 2026-12-24T22:14:34Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -108,7 +108,7 @@ designer_sha256 is the src being released; be.5's record (T-1910) no longer matc
       docs/reports/dogfood/0.55.0.yaml is committed and `tools/_t1565-dogfood-gate.py check --version 0.55.0` passes
 
 ### Human
-- [ ] [REVIEWER] All 24 of our maps read well in the stable 0.55.0 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+- [x] [REVIEWER] All 24 of our maps read well in the stable 0.55.0 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
   **Steps:**
   1. Open each of these 15 sheets (each shows maps inside a 40 px grey margin; the margin is the sheet, not the map):
      - `.context/working/judge-evidence/T-1919/fit-01-arc-lifecycle+assumption-validation.png`
@@ -174,6 +174,7 @@ designer_sha256 is the src being released; be.5's record (T-1910) no longer matc
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261224-a50a0c6b — reviewer-judge-t-1919-r3-f2e61caba507:codex (rung rung-3-termlink-single-reviewer), digest 345250dce751; dispatch judge-t-1919-r3-f2e61caba507; evidence: .context/reviews/evidence/T-1919/AC1-judge-t-1919-r3-f2e61caba507.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 

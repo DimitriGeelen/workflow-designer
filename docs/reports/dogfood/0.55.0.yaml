@@ -1,0 +1,13 @@
+# T-1565 dogfood record for designer 0.55.0 (stable), read by tools/_t1565-dogfood-gate.py in the release job's preflight.
+# Pass: T-1919 (2026-12-24), made on exactly this designer (0.55.0-be.5 + T-1912; src sha256 below). 24/24 maps already
+# at Clean's positions; 96 shots: against be.5's file shot the same way, only verification-gate at 1920 and Fit 1920
+# differ strongly, at the arrowhead T-1912 repaired; 15 contact sheets by tools/_t1604-dogfood-sheets.py.
+# Review: the independent reviewer (rung 3), T-1919's criterion with all 15 sheets: green. The operator chose to cut the
+# stable now, including T-1912, on 2026-12-24 (T-1913; docs/releases/FIELD-EVIDENCE-0.55.0.md).
+version: 0.55.0
+task: T-1919
+designer_sha256: 22770c3cf8c89db19e23de4b5a9f097a8fa32d22c2212fc6cb0ed3c4b0190f61
+maps: 24
+shots: docs/reports/dogfood/0.55.0-stable/
+review: [V-20261224-a50a0c6b]
+known: [T-1564, T-1569, T-1572, T-1573, T-1574]
