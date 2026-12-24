@@ -3,21 +3,21 @@
 # this file exactly, including released/src_commit (T-387).
 # AEF vendors a pinned copy of the artifact named below and verifies its sha256.
 # Protocol: docs/aef-designer-integration-protocol.md
-latest: "0.55.0-be.4"
-artifact: "dist/aef-workflow-designer-0.55.0-be.4.html"
-sha256: "2fa6d91eafda18ca295ce93bb3ba88d5ef3a1657ba91dff5228d8b58950bac10"
-bytes: 1559144
+latest: "0.55.0-be.5"
+artifact: "dist/aef-workflow-designer-0.55.0-be.5.html"
+sha256: "f466b69be7bff1f1203803aa1b8a0370a4eb7ccc922dc62e1b8beefbcff8558b"
+bytes: 1560670
 source: "src/aef-workflow-designer.html"
 # T-387 (AEF rail 464): consumer-facing release identity. None derived from the others.
 #   released   — ISO8601 UTC, when this artifact was CUT
 #   src_commit — the commit it was built from
 #   supersedes — the previous version present in dist/ ("" for the first release)
-version: "0.55.0-be.4"
+version: "0.55.0-be.5"
 # T-1542 (T-1539): the channel of this cut — "be" (designer-vX.Y.Z-be.N, bleeding-edge) or "stable" (designer-vX.Y.Z).
 channel: "be"
-released: "2026-12-13T01:23:16Z"
-src_commit: "4534a0afafd6b0bd5f358280feb5131915478496"
-supersedes: "0.55.0-be.3"
+released: "2026-12-24T14:38:01Z"
+src_commit: "783e7780d689049d5bcb1314db4d47abc66732bc"
+supersedes: "0.55.0-be.4"
 # T-258/T-246: structured capability flags — a consumer (AEF) self-configures
 # conditional behaviour at re-pin by reading these instead of sniffing bytes.
 # annotation_seam: postMessage aef:ready/aef:annotate read-only badge layer
@@ -26,7 +26,7 @@ capabilities:
   annotation_seam: 1
 # T-974: the vendor authoring kit for this version. Verify the directory with
 #   (cd <kit> && sha256sum -c SHA256SUMS), and SHA256SUMS itself against kit_sha256.
-kit: "dist/aef-authoring-kit-0.55.0-be.4"
-kit_sha256: "c730bd32963f570cdafe7b4d2ba2a79c43e74b7aa6e75e9bf6a1e6e0f4bb62e4"
+kit: "dist/aef-authoring-kit-0.55.0-be.5"
+kit_sha256: "efe21bccaaadabe0793455369e3e5fd028a0821c8586f6aa53042992a76f41c7"
 # T-1542: false for a bleeding-edge cut (its kit is not calibrated with live reviewers; a stable's always is).
 kit_calibrated: false
