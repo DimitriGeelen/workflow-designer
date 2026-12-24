@@ -49,7 +49,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T11:53:34Z
-last_update: 2026-12-24T12:21:28Z
+last_update: 2026-12-24T12:53:23Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -120,7 +120,8 @@ label box off the arrowhead, removes it; either is drawing only.
      - `.context/working/judge-evidence/T-1911/release-pipeline-arrowhead-before-after.png`
      - `.context/working/judge-evidence/T-1911/review-emission-arrowhead-before-after.png`
      - `.context/working/judge-evidence/T-1911/session-capture-arrowhead-before-after.png`
-     - `.context/working/judge-evidence/T-1911/tier0-escalation-arrowhead-before-after.png`
+     - `.context/working/judge-evidence/T-1911/escalation-map-arrowhead-before-after.png` (the escalation map; named as the
+       dogfood sheets name it, T-1604)
      - `.context/working/judge-evidence/T-1911/verification-gate-arrowhead-before-after.png`
   2. In each pair check: the AFTER arrowhead is a whole triangle where the BEFORE one was cut by a label's box; it has the
      same size and position; the label text, its box and the line are otherwise the same.

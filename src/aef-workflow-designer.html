@@ -6203,9 +6203,16 @@ function renderEdges() {
       // an unstroked copy of the line that takes no pointer events: the line itself stays under the text. The line keeps
       // its marker attributes (label placement reads them, T-1277) but stops painting them (.head-above, CSS), so an
       // arrowhead is painted once, not twice over itself.
-      const ep = g.querySelector('path.edge-path'); if (ep) ep.classList.add('head-above');
-      g.appendChild(el('path', { d: path, class: 'edge-head', fill: 'none', stroke: 'none', 'pointer-events': 'none',
-        'marker-start': isSelected ? 'url(#arrow-source-selected)' : 'url(#arrow-source)', 'marker-end': isSelected ? 'url(#arrow-selected)' : 'url(#arrow)' }));
+      // A CLONE of the line carries its markers, so they stay applied in one place (T-598's guard: one source-cue
+      // application, switched with marker-end on selection).
+      const ep = g.querySelector('path.edge-path');
+      if (ep) {
+        const hd = ep.cloneNode(false);
+        hd.setAttribute('class', 'edge-head'); hd.setAttribute('fill', 'none'); hd.setAttribute('stroke', 'none');
+        hd.setAttribute('pointer-events', 'none');
+        ep.classList.add('head-above');
+        g.appendChild(hd);
+      }
     }
 
     // Handles only when this edge is selected
