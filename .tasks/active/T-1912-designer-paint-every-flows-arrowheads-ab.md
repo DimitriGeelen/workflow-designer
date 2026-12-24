@@ -47,7 +47,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T14:22:00Z
-last_update: '2026-12-24T20:48:36Z'
+last_update: 2026-12-24T21:02:37Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -123,7 +123,12 @@ selection and traversed looks; saved bytes unchanged.
      AFTER this fix bottom), one per region whose pixels changed between be.5 and this fix over 24 maps x 1024/1440/1920/Fit.
   2. In each pair check: the AFTER arrowhead is a whole triangle where the BEFORE one was cut by a label's box; same size
      and position; label text, its box and the lines otherwise the same.
-  **Expected:** every AFTER arrowhead whole; no other change visible in any pair.
+  3. One intended change besides (round 1 amber, V-20261224-ca77a3e5): in the TRAVERSED state an unlabelled flow's
+     arrowhead was painted at the line's 90% opacity in be.5 (a labelled one, on its own copy, was already solid); now
+     every arrowhead is solid, one uniform colour with no line showing through, 14 shades brighter than be.5's
+     unlabelled ones. Sheet `verification-gate-traversed-other-head-before-after.png` shows one such head.
+  **Expected:** every AFTER arrowhead whole and one uniform colour; no other change visible in any pair besides the
+  intended one in step 3.
   **If not:** name the sheet, the width and what differs.
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
@@ -323,7 +328,10 @@ flow into the gateway 'RCA / evolution / inception gates pass?' (e_10). Every ot
 shade (max 1) in the top-toolbar anti-alias strip seen in T-1911's compare too.
 States the change touches, verification-gate around the gateway, element shots at 1024/1440/1920, be.5 vs fix
 (`build/t1912/state-before/`, `build/t1912/state-after/`): e_10 selected; every flow traversed (instance overlay,
-T-1428). Each pair differs only at that arrowhead.
+T-1428). Strong changes (over 40 shades) only at that arrowhead. In the traversed shots the other arrowheads differ by
+14 shades: be.5 painted an unlabelled traversed flow's head at the line's 90% opacity, now every head is solid (round-1
+reviewer amber: a translucent copy over the line let the green line show through the head; fixed, and _t1911 leg 6
+asserts every carrier is opaque in the traversed state, failing on fafd9fac6 for 319 carriers).
 Sheets (crops enlarged 4x, BEFORE be.5 top, AFTER bottom), read one by one:
 - `.context/working/judge-evidence/T-1912/verification-gate-opening-before-after.png`: 1920 and Fit; before, the
   neighbouring label 'RCA/ev…' cut the lower half of the arrowhead; after, a whole triangle, same size and place;
@@ -331,13 +339,15 @@ Sheets (crops enlarged 4x, BEFORE be.5 top, AFTER bottom), read one by one:
 - `.context/working/judge-evidence/T-1912/verification-gate-selected-before-after.png`: 1024/1440/1920; the selected
   (accent) arrowhead whole after, cut before; endpoint handles and the line unchanged.
 - `.context/working/judge-evidence/T-1912/verification-gate-traversed-before-after.png`: 1024/1440/1920; the arrowhead
-  whole after, cut before; green traversed line unchanged.
+  whole after, cut before; one uniform colour, no line band through it; green traversed line unchanged.
+- `.context/working/judge-evidence/T-1912/verification-gate-traversed-other-head-before-after.png`: 1920; an unlabelled
+  traversed flow's arrowhead, before at 90% opacity, after solid (the intended 14-shade change); size and place same.
 
 | state | control | 1024 | 1440 | 1920 | note |
 |-------|---------|------|------|------|------|
 | opening | flow arrowheads | ok | ok | ok | changed only at verification-gate 1920 (and Fit), now whole |
 | flow selected | arrowhead, handles | ok | ok | ok | selected head whole, accent colour, same size |
-| flows traversed | arrowheads | ok | ok | ok | head whole, same size |
+| flows traversed | arrowheads | ok | ok | ok | head whole, same size, solid (was 90% for unlabelled flows) |
 
 ## RCA
 

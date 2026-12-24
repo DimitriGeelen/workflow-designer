@@ -935,11 +935,13 @@ font-family: 'Outfit';
   /* T-1911, T-1912: every flow's arrowheads are painted by its .edge-head copy, in one layer after every flow and every
      flow label (g.edge-heads, the last child of #g-edges), so no label background covers any arrowhead */
   .edge-path.head-above { marker-start: none; marker-end: none; }
-  /* markerUnits is strokeWidth: the copy carries the line's width, or its arrowheads change size; and the line's opacity */
+  /* markerUnits is strokeWidth: the copy carries the line's width, or its arrowheads change size. It does NOT carry the
+     line's opacity (traversed .9, floating .7): a translucent copy over the line lets the line show through the head
+     (reviewer amber on T-1912); a solid head is what be.5 already painted for a labelled flow */
   .edge-head { stroke-width: 1.5; }
   .edge-head.selected, .edge-head.dragging { stroke-width: 2.5px; }
-  .edge-head[data-instance="traversed"] { stroke-width: 2px; opacity: .9; }
-  .edge-head.floating { stroke-width: 1.5px; opacity: 0.7; }
+  .edge-head[data-instance="traversed"] { stroke-width: 2px; }
+  .edge-head.floating { stroke-width: 1.5px; }
 
   /* Edge handles — only rendered for the currently selected edge */
   .edge-handle { cursor: grab; }
