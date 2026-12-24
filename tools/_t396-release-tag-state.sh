@@ -70,12 +70,12 @@ git clone --quiet "$REPO" "$SCRATCH/with-tag" 2>"$SCRATCH/clone-a.err" || { echo
 run_release "$SCRATCH/with-tag"
 # T-1542: dist/ as THIS script wrote it, for the idempotence leg below (a second run must reproduce it)
 cp -a "$SCRATCH/with-tag/dist" "$SCRATCH/dist-run1" 2>/dev/null
-if echo "$OUT" | grep -q "^Release $VERSION: CUT but NOT ANNOUNCED — TAGGED$"; then
+if grep -q "^Release $VERSION: CUT but NOT ANNOUNCED — TAGGED$" <<<"$OUT"; then
     ok "final line reports TAGGED"
 else
     bad "final line reports TAGGED" "got: $(echo "$OUT" | tail -1)"
 fi
-if echo "$OUT" | grep -q "WARNING: release $VERSION is NOT TAGGED"; then
+if grep -q "WARNING: release $VERSION is NOT TAGGED" <<<"$OUT"; then
     bad "no false NOT-TAGGED warning when the tag exists" "warning fired anyway"
 else
     ok "no false NOT-TAGGED warning when the tag exists"
@@ -124,20 +124,20 @@ if grep -q "render gate FAILED" <<<"$OUT"; then   # T-1331: no pipe into grep -q
     echo "  (branch B's release run stopped at the render gate; its findings:)"
     echo "$OUT" | grep -E '^(FAIL|  - |    |Traceback|[A-Za-z]*Error)' | head -12 | cut -c1-220 | sed 's/^/     | /'
 fi
-if echo "$OUT" | grep -q "^Release $VERSION: CUT but NOT ANNOUNCED — NOT YET TAGGED$"; then
+if grep -q "^Release $VERSION: CUT but NOT ANNOUNCED — NOT YET TAGGED$" <<<"$OUT"; then
     ok "final line reports NOT YET TAGGED"
 else
     bad "final line reports NOT YET TAGGED" "got: $(echo "$OUT" | tail -1)"
 fi
-echo "$OUT" | grep -q "WARNING: release $VERSION is NOT TAGGED" \
+grep -q "WARNING: release $VERSION is NOT TAGGED" <<<"$OUT" \
     && ok "loud warning names the missing tag" \
     || bad "loud warning names the missing tag" "absent"
 # The remedy must be copy-pasteable and complete: cd, tag, push (CLAUDE.md §T-609).
-echo "$OUT" | grep -q "git tag -a $TAG .*&& git push origin $TAG" \
+grep -q "git tag -a $TAG .*&& git push origin $TAG" <<<"$OUT" \
     && ok "remedy is a single copy-pasteable line incl. cd and push" \
     || bad "remedy line" "not found or incomplete"
 # The ordering trap is the whole reason the script cannot self-tag.
-echo "$OUT" | grep -q "commit first, then tag HEAD" \
+grep -q "commit first, then tag HEAD" <<<"$OUT" \
     && ok "states the tag must follow the release commit" \
     || bad "ordering caveat" "absent"
 
