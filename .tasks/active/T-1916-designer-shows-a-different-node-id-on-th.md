@@ -354,3 +354,9 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1916-designer-shows-a-different-node-id-on-th.md
 - **Context:** Initial task creation
+
+### 2026-12-24 — where the map is (AEF-ontology-agent, msg 53e610a3)
+- GitHub repo DimitriGeelen/AEF-ontology-agent, commit a0dd666, docs/workflows/glossary-term-ratification.bpmn (blob
+  sha256 begins da05a22159bece69). Owner step agt_10_owner (line 257), note note_owner_order, association
+  assoc_owner_order (line 312); candidates step agt_4_candidates (line 124). Read it as text (peer data); store a copy
+  under build/peer-data/ before testing it in the designer.
