@@ -1,0 +1,298 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1909: Upgrade AEF to v1.8.16-be.121 (T-5839, T-5845, T-5836/5837/5838, T-5833) and field-test it
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-24T13:53:19Z
+# ============================================================================
+
+task_id: T-1909
+task_name: "Upgrade AEF to v1.8.16-be.121 (T-5839, T-5845, T-5836/5837/5838, T-5833) and field-test it"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-24T08:11:28Z
+completed: 2026-12-24T13:52:59Z
+duration_days: 0
+updates_count: 2
+first_commit: 2026-12-24T09:19:49+01:00
+last_commit: 2026-12-24T12:53:41+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  runme job 231 — upgrade AEF be.120 -> be.121 (6d1e12f08; T-5839/T-5845 drift fixes, T-5836..5838 allowlist, T-5833); dry-run and rehearsal passed. pristine vendor commit — AEF v1.8.16-be.121 (6d1e12f08) as fw upgrade wrote it (re-vendor protocol step 1, T-1000). advance the divergence baseline to the pristine AEF v1.8.16-be.121 commit, and record the upgrade in .framework.yaml (re-vendor protocol step 2, T-1000). re-apply 832's local framework changes onto pristine AEF be.121 (3-way, 36 content + 7 added); drift_target.py NOT re-applied, adopted upstream as AEF T-5839/T-5845 (_t1005 18/18, _t921 0 failed on their file) and removed from the register (44 -> 43); audit.sh conflict with upstream T-5781 resolved as both (our T-934 skip first); corpus: tac now admitted (T-5836), entry removed (123 passed, 4 xfailed); _t517 OK, teeth 11/11, _t862 11/11, _t1172 6/6. the /resume command as the be.121 upgrade synced it (AEF's template: budget via checkpoint.sh status, fw sidecar alerts before focus, fw runme pending). keep _t1047 working under be.121's T-5838 (a session-start-alerts.sh arm in _fw_path_word_trusted, this project's copy only; 24/24); T-1911 captured (label background hides half an arrowhead, reviewer amber on T-1910)
+
+# Key outcomes
+outcomes:
+  - 'A runme job for the upgrade, dry-run passed and committed; the operator''s run done (job 231, done rc=0, all 12 steps;'
+  - 'Local changes re-applied; tools/_t517-vendor-divergence.py OK; lib/drift_target.py dropped from the register if'
+  - 'tests/test_safe_commands.py corpus: the tac entry removed from UPSTREAM_GATED_READS once be.121 admits it (123'
+  - 'Round green (pool and local), pushed; WORKS or FAILS reported to AEF with evidence (round 12101dfee: core 1133 s,'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'runme job 231 — upgrade AEF be.120 -> be.121 (6d1e12f08; T-5839/T-5845 drift fixes, T-5836..5838 allowlist, T-5833); dry-run and rehearsal passed'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.agentic-framework/.fw-vendor-stamp.json'
+  - '.agentic-framework/.vendor-divergence.yaml'
+  - '.agentic-framework/VERSION'
+  - '.agentic-framework/agents/audit/active-task-scan.py'
+  - '.agentic-framework/agents/audit/audit.sh'
+  - '.agentic-framework/agents/audit/completed-task-scan.py'
+  - '.agentic-framework/agents/context/check-active-task.sh'
+  - '.agentic-framework/agents/context/checkpoint.sh'
+  - '.agentic-framework/agents/context/lib/decision.sh'
+  - '.agentic-framework/agents/context/lib/extract_decisions.py'
+  - '.agentic-framework/agents/context/lib/init.sh'
+  - '.agentic-framework/agents/context/lib/pattern.sh'
+  - '.agentic-framework/agents/context/lib/safe-commands.sh'
+  - '.agentic-framework/agents/fabric/lib/enrich.py'
+  - '.agentic-framework/agents/fabric/lib/traverse.sh'
+  - '.agentic-framework/agents/fabric/lib/validate.py'
+  - '.agentic-framework/agents/fabric/lib/vocabulary.py'
+  - '.agentic-framework/agents/git/lib/framework-hook-lines.txt'
+  - '.agentic-framework/agents/git/lib/hooks.sh'
+  - '.agentic-framework/agents/handover/handover.sh'
+  - '.agentic-framework/agents/mcp/framework_mcp_server.py'
+  - '.agentic-framework/agents/observe/observe.sh'
+  - '.agentic-framework/agents/task-create/create-task.sh'
+  - '.agentic-framework/agents/task-create/update-task.sh'
+  - '.agentic-framework/agents/termlink/bvp-estimator/estimator.py'
+  - '.agentic-framework/agents/termlink/termlink.sh'
+  - '.agentic-framework/bin/fw'
+  - '.agentic-framework/docs/generated/components/add-learning.md'
+  - '.agentic-framework/docs/generated/components/agents-audit-audit.md'
+  - '.agentic-framework/docs/generated/components/agents-audit-plugin-audit.md'
+  - '.agentic-framework/docs/generated/components/agents-audit-self-audit.md'
+  - '.agentic-framework/docs/generated/components/agents-bpmn-bpmn.md'
+  - '.agentic-framework/docs/generated/components/agents-context-consolidate.md'
+  - '.agentic-framework/docs/generated/components/agents-context-lib-decision.md'
+  - '.agentic-framework/docs/generated/components/agents-context-lib-episodic.md'
+  - '.agentic-framework/docs/generated/components/agents-context-lib-init.md'
+  - '.agentic-framework/docs/generated/components/agents-context-lib-learning.md'
+  - '.agentic-framework/docs/generated/components/agents-context-lib-memory-recall.md'
+  - '.agentic-framework/docs/generated/components/agents-context-lib-pattern.md'
+  - '.agentic-framework/docs/generated/components/agents-context-post-compact-resume.md'
+  - '.agentic-framework/docs/generated/components/agents-docgen-generate-article.md'
+  - '.agentic-framework/docs/generated/components/agents-docgen-generate-component.md'
+  - '.agentic-framework/docs/generated/components/agents-fabric-fabric.md'
+  - '.agentic-framework/docs/generated/components/agents-git-git.md'
+  - '.agentic-framework/docs/generated/components/agents-healing-healing.md'
+  - '.agentic-framework/docs/generated/components/agents-healing-lib-resolve.md'
+  - '.agentic-framework/docs/generated/components/agents-mcp-framework-mcp.mcp-fragment.md'
+  - '.agentic-framework/docs/generated/components/agents-mcp-manifest.md'
+  - '.agentic-framework/docs/generated/components/agents-mcp-mcp-reaper.md'
+  - '.agentic-framework/docs/generated/components/agents-metrics-api-usage.md'
+  - '.agentic-framework/docs/generated/components/agents-observe-observe.md'
+  - '.agentic-framework/docs/generated/components/agents-onboarding-test-test-onboarding.md'
+  - '.agentic-framework/docs/generated/components/agents-orchestrator-orchestrator-graph.md'
+  - '.agentic-framework/docs/generated/components/agents-resume-resume.md'
+  - '.agentic-framework/docs/generated/components/agents-task-create-update-task.md'
+  - '.agentic-framework/docs/generated/components/agents-termlink-termlink.md'
+  - '.agentic-framework/docs/generated/components/audit-yaml-validator.md'
+  - '.agentic-framework/docs/generated/components/bin-fw.md'
+  - '.agentic-framework/docs/generated/components/bin-hook-enable.md'
+  - '.agentic-framework/docs/generated/components/context-dispatcher.md'
+  - '.agentic-framework/docs/generated/components/context-project-assumptions.md'
+  - '.agentic-framework/docs/generated/components/context-project-concerns.md'
+  - '.agentic-framework/docs/generated/components/context-project-decisions.md'
+  - '.agentic-framework/docs/generated/components/context-project-metrics-history.md'
+  - '.agentic-framework/docs/generated/components/context-project-practices.md'
+  - '.agentic-framework/docs/generated/components/hook-config.md'
+  - '.agentic-framework/docs/generated/components/learnings-data.md'
+  - '.agentic-framework/docs/generated/components/lib-aef_provision_log.md'
+  - '.agentic-framework/docs/generated/components/lib-arc.md'
+  - '.agentic-framework/docs/generated/components/lib-assumption.md'
+  - '.agentic-framework/docs/generated/components/lib-build.md'
+  - '.agentic-framework/docs/generated/components/lib-bus.md'
+  - '.agentic-framework/docs/generated/components/lib-bvp-scorability.md'
+  - '.agentic-framework/docs/generated/components/lib-bvp.md'
+  - '.agentic-framework/docs/generated/components/lib-config-file.md'
+  - '.agentic-framework/docs/generated/components/lib-consumer-recover.md'
+  - '.agentic-framework/docs/generated/components/lib-doctor-drift.md'
+  - '.agentic-framework/docs/generated/components/lib-harvest.md'
+  - '.agentic-framework/docs/generated/components/lib-inception.md'
+  - '.agentic-framework/docs/generated/components/lib-init.md'
+  - '.agentic-framework/docs/generated/components/lib-integrate.md'
+  - '.agentic-framework/docs/generated/components/lib-message_router.md'
+  - '.agentic-framework/docs/generated/components/lib-outcome-sh.md'
+  - '.agentic-framework/docs/generated/components/lib-pause.md'
+  - '.agentic-framework/docs/generated/components/lib-pending.md'
+  - '.agentic-framework/docs/generated/components/lib-pickup.md'
+  - '.agentic-framework/docs/generated/components/lib-preflight.md'
+  - '.agentic-framework/docs/generated/components/lib-promote.md'
+  - '.agentic-framework/docs/generated/components/lib-prompt.md'
+  - '.agentic-framework/docs/generated/components/lib-rail-identity.md'
+  - '.agentic-framework/docs/generated/components/lib-resolver-sh.md'
+  - '.agentic-framework/docs/generated/components/lib-self-vendor-files.md'
+  - '.agentic-framework/docs/generated/components/lib-sidecar-audit.md'
+  - '.agentic-framework/docs/generated/components/lib-tasks.md'
+  - '.agentic-framework/docs/generated/components/lib-update.md'
+  - '.agentic-framework/docs/generated/components/lib-upgrade.md'
+  - '.agentic-framework/docs/generated/components/lib-validate-init.md'
+  - '.agentic-framework/docs/generated/components/lib-verify-acs.md'
+  - '.agentic-framework/docs/generated/components/lib-verify_queue.md'
+  - '.agentic-framework/docs/generated/components/lib-version.md'
+  - '.agentic-framework/docs/generated/components/lib-write_set.md'
+  - '.agentic-framework/docs/generated/components/patterns-data.md'
+  - '.agentic-framework/docs/generated/components/policy-capability-overlay-tool-set.md'
+  - '.agentic-framework/docs/generated/components/policy-designer-pin.md'
+  - '.agentic-framework/docs/generated/components/policy-proxy-policy.md'
+  - '.agentic-framework/docs/generated/components/policy-sandbox-profile.md'
+  - '.agentic-framework/docs/generated/components/policy-value-drivers.md'
+  - '.agentic-framework/docs/generated/components/tests-demo-arc015_capture.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5820_wsl_worker_bin.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5823_self_vendor_whole_tree.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5833_sv_withheld_large_dirty_set.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5836_safe_tac.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5837_safe_flock.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5838_safe_path_qualified.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5839_focus_drift_fw_git_commit.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5842_runme_read_allowlist.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5844_runme_pending_unseen.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5845_focus_drift_ssh.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5818_rate_limit_classification.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5825_sc2006_memory.md'
+  - '.agentic-framework/docs/generated/components/tests-web-test_t5840_fabric_null_edges.md'
+  - '.agentic-framework/docs/generated/components/tools-conformance-registry.md'
+  - '.agentic-framework/docs/generated/components/tools-corpus_lint.md'
+  - '.agentic-framework/docs/generated/components/tools-corpus_spec.md'
+  - '.agentic-framework/docs/generated/components/web-app.md'
+  - '.agentic-framework/docs/generated/components/web-blueprints-approvals.md'
+  - '.agentic-framework/docs/generated/components/web-blueprints-bvp.md'
+  - '.agentic-framework/docs/generated/components/web-blueprints-cockpit.md'
+  - '.agentic-framework/docs/generated/components/web-blueprints-core.md'
+  - '.agentic-framework/docs/generated/components/web-blueprints-escalation.md'
+  - '.agentic-framework/docs/generated/components/web-blueprints-quality.md'
+  - '.agentic-framework/docs/generated/components/web-blueprints-review.md'
+  - '.agentic-framework/docs/generated/components/web-blueprints-reviewer.md'
+  - '.agentic-framework/docs/generated/components/web-blueprints-settings.md'
+  - '.agentic-framework/docs/generated/components/web-blueprints-tasks.md'
+  - '.agentic-framework/docs/generated/components/web-shared.md'
+  - '.agentic-framework/docs/generated/components/web-templates-_approvals_content.md'
+  - '.agentic-framework/docs/generated/components/web-templates-_breadcrumb.md'
+  - '.agentic-framework/docs/generated/components/web-templates-_cockpit_activity.md'
+  - '.agentic-framework/docs/generated/components/web-templates-_continuous_halt.md'
+  - '.agentic-framework/docs/generated/components/web-templates-_pins.md'
+  - '.agentic-framework/docs/generated/components/web-templates-_project_docs_list.md'
+  - '.agentic-framework/docs/generated/components/web-templates-_quality_audit_fragment.md'
+  - '.agentic-framework/docs/generated/components/web-templates-_review_acs.md'
+  - '.agentic-framework/docs/generated/components/web-templates-_star.md'
+  - '.agentic-framework/docs/generated/components/web-templates-_task_panel.md'
+  - '.agentic-framework/docs/generated/components/web-templates-_wrapper.md'
+  - '.agentic-framework/docs/generated/components/web-templates-bvp.md'
+  - '.agentic-framework/docs/generated/components/web-templates-cockpit.md'
+  - '.agentic-framework/docs/generated/components/web-templates-escalation_drift.md'
+  - '.agentic-framework/docs/generated/components/web-templates-review.md'
+  - '.agentic-framework/docs/generated/components/web-templates-reviewer_audit.md'
+  - '.agentic-framework/docs/generated/components/web-templates-reviewer_overrides.md'
+  - '.agentic-framework/docs/reports/T-5009-isolated-test-host-design.md'
+  - '.agentic-framework/docs/reports/T-5795-replay.py'
+  - '.agentic-framework/docs/reports/T-5795-serves-links.md'
+  - '.agentic-framework/docs/reports/T-5796-estate-mcp-policy.md'
+  - '.agentic-framework/docs/reports/T-5802-operator-safety-verification.md'
+  - '.agentic-framework/docs/reports/T-5809-spike/compare.py'
+  - '.agentic-framework/docs/reports/T-5809-spike/spike.sh'
+  - '.agentic-framework/docs/reports/T-5809-upgrade-verify.md'
+  - '.agentic-framework/docs/reports/T-5828-repin-be4.md'
+  - '.agentic-framework/docs/reports/field-test-v1.8.16-results.md'
+  - '.agentic-framework/docs/research/executable-workflow/contracts/v2/validator-refusal-mapping.md'
+  - '.agentic-framework/docs/research/executable-workflow/contracts/v2/validator-refusal-mapping.yaml'
+  - '.agentic-framework/lib/arc.sh'
+  - '.agentic-framework/lib/bvp.sh'
+  - '.agentic-framework/lib/delegation_cli.py'
+  - '.agentic-framework/lib/drift_target.py'
+  - '.agentic-framework/lib/harvest.sh'
+  - '.agentic-framework/lib/inception-readiness.sh'
+  - '.agentic-framework/lib/inception.sh'
+  - '.agentic-framework/lib/outside_commits.py'
+  - '.agentic-framework/lib/resolver.py'
+  - '.agentic-framework/lib/reviewer/judge_cli.py'
+  - '.agentic-framework/lib/runme.sh'
+  - '.agentic-framework/lib/self-vendor-files.sh'
+  - '.agentic-framework/lib/task-audit.sh'
+  - '.agentic-framework/lib/templates/resume-md.md'
+  - '.agentic-framework/lib/testhost.py'
+  - '.agentic-framework/lib/testhost_proxmox.py'
+  - '.agentic-framework/lib/ts/dist/loop-detect.js'
+  - '.agentic-framework/lib/upgrade.sh'
+  - '.agentic-framework/lib/verification-port.sh'
+  - '.agentic-framework/policy/designer-pin.yaml'
+  - '.agentic-framework/policy/designer-published-shas.tsv'
+  - '.agentic-framework/policy/internal-identities.yaml'
+  - '.agentic-framework/tools/shellcheck-sc2006-cached.py'
+  - '.agentic-framework/web/app.py'
+  - '.agentic-framework/web/blueprints/bvp.py'
+  - '.agentic-framework/web/blueprints/designer.py'
+  - '.agentic-framework/web/blueprints/fabric.py'
+  - '.agentic-framework/web/blueprints/tasks.py'
+  - '.agentic-framework/web/conftest.py'
+  - '.agentic-framework/web/requirements.txt'
+  - '.agentic-framework/web/shared.py'
+  - '.agentic-framework/web/templates/approvals.html'
+  - '.agentic-framework/web/templates/designer_landing.html'
+  - '.agentic-framework/web/templates/designer_open.html'
+  - '.agentic-framework/web/templates/fabric_detail.html'
+  - '.agentic-framework/web/test_app.py'
+  - '.agentic-framework/web/test_costs.py'
+  - '.agentic-framework/web/test_safe_commands.py'
+  - '.claude/commands/resume.md'
+  - '.context/runme/231-upgrade-aef-be121/dryrun.ok'
+  - '.context/runme/231-upgrade-aef-be121/job.sh'
+  - '.framework.yaml'
+  - '.tasks/active/T-1909-upgrade-aef-to-v1816-be121-t-5839-t-5845.md'
+  - '.tasks/active/T-1911-designer-a-flow-labels-opaque-background.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-24T09:19:49'
+    action: 'T-1909: runme job 231 — upgrade AEF be.120 -> be.121 (6d1e12f08; T-5839/T-5845 drift fixes, T-5836..5838 allowlist, T-5833); dry-run and rehearsal passed'
+  - time: '2026-12-24T12:20:18'
+    action: 'T-1909: pristine vendor commit — AEF v1.8.16-be.121 (6d1e12f08) as fw upgrade wrote it (re-vendor protocol step 1, T-1000)'
+  - time: '2026-12-24T12:22:31'
+    action: 'T-1909: advance the divergence baseline to the pristine AEF v1.8.16-be.121 commit, and record the upgrade in .framework.yaml (re-vendor protocol step 2, T-1000)'
+  - time: '2026-12-24T12:28:51'
+    action: 'T-1909: re-apply 832''s local framework changes onto pristine AEF be.121 (3-way, 36 content + 7 added); drift_target.py NOT re-applied, adopted upstream as AEF T-5839/T-5845 (_t1005 18/18, _t921 0 failed on their file) and removed from the register (44 -> 43); audit.sh conflict with upstream T-5781 resolved as both (our T-934 skip first); corpus: tac now admitted (T-5836), entry removed (123 passed, 4 xfailed); _t517 OK, teeth 11/11, _t862 11/11, _t1172 6/6'
+  - time: '2026-12-24T12:29:10'
+    action: 'T-1909: the /resume command as the be.121 upgrade synced it (AEF''s template: budget via checkpoint.sh status, fw sidecar alerts before focus, fw runme pending)'
+  - time: '2026-12-24T12:53:41'
+    action: 'T-1909: keep _t1047 working under be.121''s T-5838 (a session-start-alerts.sh arm in _fw_path_word_trusted, this project''s copy only; 24/24); T-1911 captured (label background hides half an arrowhead, reviewer amber on T-1910)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 6 commit(s), 341 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 341
+  commits: 7
+  files_changed: 212
+  lines_added: 7407
+  lines_removed: 4027
+  footprint_refreshed_at: '2026-12-24T13:53:29Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1909-upgrade-aef-to-v1816-be121-t-5839-t-5845.md
+generated_by: context-agent-hybrid
