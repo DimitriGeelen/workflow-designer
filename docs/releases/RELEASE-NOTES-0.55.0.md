@@ -179,6 +179,16 @@ Found by AEF-ontology-agent's first map (their T-106; 832's review T-1589).
   whichever covers no step or document and stays in the step's lane. Drawing only: nothing new is saved, and notes
   with a shape are drawn as before. Guard: browser leg `_t1592-loose-note`.
 
+### In `0.55.0-be.5`
+
+- **A flow label's box no longer hides its own arrowhead (T-1911; found by the independent reviewer of the 0.55.0
+  dogfood pass).** Each flow was drawn as its line (carrying the arrowheads), then the label's opaque box, then the text,
+  so a label set next to its target covered half of its own arrowhead: on 9 of our 24 maps at some width. A labelled
+  flow's arrowheads are now painted above its label's box, once and at the same size; the line still runs under the
+  text. Drawing only: nothing saved changes. One arrowhead under a NEIGHBOURING flow's label (verification-gate) is
+  known, in T-1569; painting every arrowhead above every label is T-1912. Guard: browser leg
+  `_t1911-arrowhead-above-label-cdp`.
+
 ## What changes in stored maps
 
 - **`0.55.0-be.1`: nothing changes in what a save writes.** No change touches the save path of a map nobody edits,
