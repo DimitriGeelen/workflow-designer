@@ -2227,14 +2227,16 @@ fi
 leg core "test_safe_commands-corpus" _leg_237
 _leg_238() {
 
-# ── T-1911: a flow label's opaque background never hides its own flow's arrowhead ──
+# ── T-1911, T-1912: no flow label's opaque background hides any flow's arrowhead ──
 # Found by the independent reviewer on T-1910 (0.55.0 dogfood, amber): half an arrowhead under a label box on five
-# corpus maps at Fit. All corpus maps, every flow: a labelled flow paints its end arrowhead above its label background
-# and once; an unlabelled flow paints it on its line (control); same stroke width (same size). Fails on be.4 (leg 1, 136/136).
+# corpus maps at Fit (its own label, T-1911), then one under a NEIGHBOURING flow's label on verification-gate (T-1912).
+# All corpus maps, every flow: its end arrowhead is painted after every flow label background, once, by a carrier that
+# takes no pointer events, at the line's stroke width (same size); a selected flow's carrier paints the selected head.
+# Fails on be.4 (leg 1, 136/136 labelled flows) and on be.5 (leg 1, 247 of 319 flows).
 if node "$ROOT/tools/_t1911-arrowhead-above-label-cdp.mjs" > "$TMP/leg-_t1911.out" 2>&1; then
   pass=$((pass + 1))
 else
-  report FAIL "a flow label's background hides its own arrowhead again, an arrowhead is painted twice or at another size, or an unlabelled flow lost its arrowhead (run 'node tools/_t1911-arrowhead-above-label-cdp.mjs'; T-1911)"
+  report FAIL "a flow label's background hides a flow's arrowhead again, an arrowhead is painted twice, at another size or not as selected, or its carrier takes pointer events (run 'node tools/_t1911-arrowhead-above-label-cdp.mjs'; T-1911, T-1912)"
   show_output "$TMP/leg-_t1911.out" "_t1911-arrowhead-above-label-cdp.mjs"
   fail=$((fail + 1))
 fi

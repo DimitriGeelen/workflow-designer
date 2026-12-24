@@ -1,13 +1,22 @@
 ---
 id: T-1912
-name: "Designer: paint every flow's arrowheads above every flow label's background, not only its own label's"
+name: "Designer: paint every flow's arrowheads above every flow label's background,
+  not only its own label's"
 description: >
-  T-1911 lifts a labelled flow's arrowheads above its OWN label's background. The independent reviewer on T-1910 (V-20261224-1cbc73fe) found a neighbouring label still covering half an arrowhead: verification-gate, the flow entering frw_gw_rca under 'RCA/evolution/inception' (fit-12, 825,1070,14,12). The operator accepted it into known item T-1569 for stable 0.55.0 (2026-12-24). Fix for the next release: put every flow's arrowhead carrier (the .edge-head clone, also for unlabelled flows) in one layer drawn after all flows and labels; extend tools/_t1911-arrowhead-above-label-cdp.mjs leg 1 to any label background, not only the own one.
+  T-1911 lifts a labelled flow's arrowheads above its OWN label's background. The
+  independent reviewer on T-1910 (V-20261224-1cbc73fe) found a neighbouring label
+  still covering half an arrowhead: verification-gate, the flow entering frw_gw_rca
+  under 'RCA/evolution/inception' (fit-12, 825,1070,14,12). The operator accepted
+  it into known item T-1569 for stable 0.55.0 (2026-12-24). Fix for the next release:
+  put every flow's arrowhead carrier (the .edge-head clone, also for unlabelled flows)
+  in one layer drawn after all flows and labels; extend tools/_t1911-arrowhead-above-label-cdp.mjs
+  leg 1 to any label background, not only the own one.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +47,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T14:22:00Z
-last_update: 2026-12-24T14:22:00Z
-date_finished: null
+last_update: '2026-12-24T20:48:36Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +59,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-24T20:48:36Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1912: Designer: paint every flow's arrowheads above every flow label's background, not only its own label's
@@ -57,22 +86,45 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** The independent reviewer on T-1910 (V-20261224-1cbc73fe) found half an arrowhead on
+verification-gate covered by a neighbouring flow's label ('RCA/evolution/inception', the flow entering frw_gw_rca, Fit
+1920). The operator accepted it into known item T-1569 for stable 0.55.0 (2026-12-24) and asked for the fix in the next
+release.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** T-1911 paints a labelled flow's arrowheads on a clone of its line appended after its OWN label.
+Each flow is still one group in #g-edges, painted in order, so any later flow's label background is painted over every
+earlier flow's arrowheads, labelled or not.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** no flow label's background covers any flow's arrowhead.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** every flow's arrowhead carrier (the .edge-head clone, now also for unlabelled flows) sits in one
+layer, the last child of #g-edges, drawn after every flow line and every flow label; arrowheads keep their size, colour,
+selection and traversed looks; saved bytes unchanged.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Every flow's arrowheads are painted on its .edge-head clone in one layer (g.edge-heads) appended last to #g-edges;
+      the line keeps its marker attributes but stops painting them (.head-above); the clone carries the selected,
+      dragging, floating and traversed looks (stroke width and opacity)
+      (renderEdges(); CSS .edge-head.selected/.dragging/.floating/[data-instance=traversed]; _t598 9/9, picture export green)
+- [x] tools/_t1911-arrowhead-above-label-cdp.mjs extended: leg 1 asserts every flow's end arrowhead is painted after
+      EVERY flow label background (not only its own); it fails on 0.55.0-be.5 and passes on the fix; legs 2 and 4 hold for
+      all flows; a new leg checks a selected flow's arrowhead carrier switches to the selected markers and width
+      (24 maps, 319 flows, 136 labels: be.5 leg 1 FAIL for 247 flows, legs 2-5 pass; fix 5/5 PASS)
+- [ ] Saved bytes unchanged (byte-identity goldens green); tools/person-sees-gate.sh exit 0; browser tier and core green
+      (tools/pool/round.sh)
 
 ### Human
+- [ ] [REVIEWER] Every arrowhead that a NEIGHBOURING flow label used to cover is now whole, and nothing else changed
+  **Steps:**
+  1. Open each before/after sheet listed in the task's `## Visual Verification` (crops enlarged 4x, BEFORE be.5 top,
+     AFTER this fix bottom), one per region whose pixels changed between be.5 and this fix over 24 maps x 1024/1440/1920/Fit.
+  2. In each pair check: the AFTER arrowhead is a whole triangle where the BEFORE one was cut by a label's box; same size
+     and position; label text, its box and the lines otherwise the same.
+  **Expected:** every AFTER arrowhead whole; no other change visible in any pair.
+  **If not:** name the sheet, the width and what differs.
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -257,8 +309,50 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node tools/_t1911-arrowhead-above-label-cdp.mjs
+python3 tools/_t598-source-marker.py
+node tools/_t358-byteid-thirdparty.mjs
+node tools/_t1440-picture-export-cdp.mjs
+
+## Visual Verification
+
+Shots: 24 corpus maps x opening state at 1024/1440/1920 + Fit 1920 (`tools/_t1565-dogfood-shots.mjs`), shot with
+0.55.0-be.5 (`build/t1912/before/`) and with this fix (`build/t1912/after/`), compared pixel by pixel: the only strong
+change in 96 pairs is on verification-gate at 1920 (1132,251 19x16) and Fit 1920 (1005,223 18x15), the arrowhead of the
+flow into the gateway 'RCA / evolution / inception gates pass?' (e_10). Every other pair is identical, or differs by one
+shade (max 1) in the top-toolbar anti-alias strip seen in T-1911's compare too.
+States the change touches, verification-gate around the gateway, element shots at 1024/1440/1920, be.5 vs fix
+(`build/t1912/state-before/`, `build/t1912/state-after/`): e_10 selected; every flow traversed (instance overlay,
+T-1428). Each pair differs only at that arrowhead.
+Sheets (crops enlarged 4x, BEFORE be.5 top, AFTER bottom), read one by one:
+- `.context/working/judge-evidence/T-1912/verification-gate-opening-before-after.png`: 1920 and Fit; before, the
+  neighbouring label 'RCA/ev…' cut the lower half of the arrowhead; after, a whole triangle, same size and place;
+  label text, its box and the line unchanged.
+- `.context/working/judge-evidence/T-1912/verification-gate-selected-before-after.png`: 1024/1440/1920; the selected
+  (accent) arrowhead whole after, cut before; endpoint handles and the line unchanged.
+- `.context/working/judge-evidence/T-1912/verification-gate-traversed-before-after.png`: 1024/1440/1920; the arrowhead
+  whole after, cut before; green traversed line unchanged.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| opening | flow arrowheads | ok | ok | ok | changed only at verification-gate 1920 (and Fit), now whole |
+| flow selected | arrowhead, handles | ok | ok | ok | selected head whole, accent colour, same size |
+| flows traversed | arrowheads | ok | ok | ok | head whole, same size |
 
 ## RCA
+
+**Symptom:** on verification-gate at 1920 and Fit, a neighbouring flow's label ('RCA/ev…') hid the lower half of the
+arrowhead of the flow into the gateway 'RCA / evolution / inception gates pass?' (reviewer V-20261224-1cbc73fe on T-1910).
+
+**Root cause:** each flow is one SVG group in #g-edges (line, label background, label text), painted in document order.
+T-1911 moved a labelled flow's arrowheads above its OWN label (a clone appended inside the same group), but every later
+group, including its label's opaque background, is still painted over every earlier flow's arrowheads.
+
+**Why structurally allowed:** T-1911's check (leg 1 of `_t1911`) compared a flow's arrowhead only with its own label;
+nothing compared it with other flows' labels, and the pixel compare looked only at the regions T-1911 changed.
+
+**Prevention:** `_t1911` leg 1 now asserts every flow's end arrowhead is painted after every flow label background in
+the document (fails on be.5 for 247 of 319 flows; browser leg _leg_238), plus a selected-state leg.
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
@@ -354,3 +448,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1912-designer-paint-every-flows-arrowheads-ab.md
 - **Context:** Initial task creation
+
+### 2026-12-24T20:48:34Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
