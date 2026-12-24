@@ -1,9 +1,14 @@
-# Workflow Designer 0.55.0 — release notes (drafted; bleeding-edge cuts first)
+# Workflow Designer 0.55.0 — release notes
 
 **Since:** `designer-v0.54.0`. The designer now releases on two channels (T-1539), as AEF does: **bleeding-edge cuts**
 `designer-v0.55.0-be.N` (a tag, no GitHub Release; the kit is not calibrated) and the **stable** `designer-v0.55.0`
 once the field has verified every fix (then the kit is calibrated, `master` moves and a GitHub Release is published).
-These notes grow with each cut and become the stable's notes.
+These notes grew with each cut and are the stable's notes.
+
+**Stable `0.55.0` (2026-12-24)** is `0.55.0-be.5` plus one drawing fix, T-1912. Field evidence: every fix AEF and
+AEF-ontology-agent were asked to test holds; Greenfield's field tests of the user-facing fixes had not come back, and the
+operator decided to cut without them (docs/releases/FIELD-EVIDENCE-0.55.0.md, per fix). The release was tried on our 24
+maps first (dogfood pass T-1919, reviewed by the independent reviewer).
 
 **First cut: `0.55.0-be.1`.** Five fixes, four from Greenfield's field tests of 0.53.0 and 0.54.0. The kit now also
 carries the skill for working with the designer.
@@ -189,6 +194,17 @@ Found by AEF-ontology-agent's first map (their T-106; 832's review T-1589).
   known, in T-1569; painting every arrowhead above every label is T-1912. Guard: browser leg
   `_t1911-arrowhead-above-label-cdp`.
 
+### In `0.55.0` (stable)
+
+- **No flow label's box hides any flow's arrowhead (T-1912; found by the independent reviewer of the 0.55.0 dogfood
+  pass).** be.5 lifted a labelled flow's arrowheads above its own label's box, but each flow was still drawn after the
+  ones before it, so a later flow's label box could cover an earlier flow's arrowhead (verification-gate: the flow into
+  'RCA / evolution / inception gates pass?'). Every flow's arrowheads are now painted in one layer after every flow and
+  every label, once, at the same size, in the selected and traversed looks too; the lines still run under the label
+  text. In the instance view (a run's traversed flows) every arrowhead is solid now; be.5 drew an unlabelled flow's
+  arrowhead there at 90%. Drawing only: nothing saved changes. Guard: browser leg `_t1911-arrowhead-above-label-cdp`
+  (now every label, the selected and the traversed state).
+
 ## What changes in stored maps
 
 - **`0.55.0-be.1`: nothing changes in what a save writes.** No change touches the save path of a map nobody edits,
@@ -227,11 +243,13 @@ Found by AEF-ontology-agent's first map (their T-106; 832's review T-1589).
 a stable designer (your operator, msg f575bf09). Its `dist/MANIFEST.yaml` says `channel: "be"` and
 `kit_calibrated: false`; every other key is as in a stable MANIFEST (T-1542). The layout is the same: the artifact,
 `dist/aef-authoring-kit-0.55.0-be.1/` with `SHA256SUMS`, and pull at the tag.
+The stable `0.55.0` says `channel: "stable"` and `kit_calibrated: true` (the kit calibrated with codex and GLM-5.3),
+its kit is `dist/aef-authoring-kit-0.55.0/`, and it has a GitHub Release; pull at the tag as before.
 
 **What changes in Check (`POST /api/validate`):** nothing up to `0.55.0-be.2`. In `0.55.0-be.3`: the new warning
 `W-XML-IO-UNWRAPPED`, the terminalKind warnings (`W-TERMINAL-KIND`, `W-XML-TERMINAL-KIND`), and the strict wording and
 `strict_raised` key above (T-1584..T-1587). A warning only: no map that validated before is refused now. In
-`0.55.0-be.4`: nothing (the validator is unchanged since be.3).
+`0.55.0-be.4`, `0.55.0-be.5` and the stable: nothing (the validator is unchanged since be.3).
 
 **The refusal mapping:** 832's pinned copy was your file byte-for-byte (3e24a33b; 832 T-1536). For `0.55.0-be.3` 832
 adds three entries, `W-XML-IO-UNWRAPPED`, `W-TERMINAL-KIND` and `W-XML-TERMINAL-KIND` (design_only, prevent nothing),

@@ -4,11 +4,15 @@ The stable `designer-v0.55.0` is cut only when every fix in its bleeding-edge cu
 operator decides for the rest (T-1539). This file collects that evidence as it arrives (832 T-1553). The stable job's
 preflight needs it committed.
 
-**State: not ready — field tests requested (2026-12-24, T-1913).** The operator chose field evidence before the stable cut
-(over deciding for the untested fixes). Requests: Greenfield (msg 63a28b32: the user-facing fixes, items 1-11), AEF
-(msg d41510a1: kit, designer command, validator, favicon, exemplar), AEF-ontology-agent (msg a9b81b5b: T-1592). T-1911
-is in no cut yet: 0.55.0-be.5 will carry it, then it is asked for too. AEF serves be.4 since 2026-12-24 (their T-5828:
-artifact, kit SHA256SUMS, validator and mapping verified), which is field use but not a test of any fix.
+**State: ready — the operator decided for the untested fixes (2026-12-24, T-1913).** AEF's operator asked for the stable
+cut that evening (msg e1949da1: AEF v1.8.16 refuses a pre-release designer pin; all AEF's field tests hold). Asked
+whether to cut now, our operator chose (option 1, verbatim "1, cut stable 0.55.0"): **cut stable 0.55.0 now, including
+T-1912**, with every fix still marked open below shipped untested in the field (Greenfield's items, msg 63a28b32, not
+answered yet; T-1459 never requested) and T-1912 shipped on our own dogfood pass (T-1919) and its reviewer green
+(V-20261224-ad521020). Before that the operator had chosen field evidence first (2026-12-24, over deciding for the
+untested fixes). Requests: Greenfield (msg 63a28b32: the user-facing fixes, items 1-11), AEF (msg d41510a1: kit,
+designer command, validator, favicon, exemplar), AEF-ontology-agent (msg a9b81b5b: T-1592). AEF serves be.4 since
+2026-12-24 (their T-5828: artifact, kit SHA256SUMS, validator and mapping verified).
 
 ## Cuts
 
@@ -45,6 +49,7 @@ artifact, kit SHA256SUMS, validator and mapping verified), which is field use bu
 | T-1592: a note with no DI shape is drawn beside its step | be.4 | AEF-ontology-agent, msg 3d981208, 2026-12-24 (their T-197) | **holds** (glossary-term-ratification @a0dd666 in vendored be.4, 1440 px: the note drawn right of its step, level with it; no "not shown yet" line) |
 | T-1911: a flow label's box no longer hides its own arrowhead | be.5 | AEF, msg e0ae045a, 2026-12-24 (their T-5880) | **holds** (artifact verified; exemplar and aef-task-lifecycle v5 exported with be.4 and be.5: the 'now' flow's arrowhead notched by its label in be.4, whole in be.5; nothing else moved) |
 | T-1911 (second field) | be.5 | AEF-ontology-agent, msg 8531fb37, 2026-12-24 (their report docs/reports/T-198-designer-arrowhead.md) | not exercised (artifact verified; their glossary-term-ratification map has no label next to its target; be.4 and be.5 pixel-identical apart from the version label: no regression) |
+| T-1912: every flow's arrowheads above every flow label | stable only (after be.5) | none (no cut carried it before the stable) | **operator's decision** 2026-12-24: shipped on the dogfood pass T-1919 and reviewer green V-20261224-ad521020 |
 
 ## Reports
 
@@ -65,8 +70,8 @@ artifact, kit SHA256SUMS, validator and mapping verified), which is field use bu
 
 ## Still needed before the stable
 
-1. A field test of T-1534, T-1535 and T-1537 (Greenfield's maps are where they were found), or the operator's decision.
-2. A field statement on T-1520 from a consumer who used `designer/SKILL.md` from the kit (AEF asked for it), or the
-   operator's decision.
-3. T-1544's untested parts (a name under a gateway, the double-click), or the operator's decision that the start-event
-   test covers the fix.
+Nothing: the operator decided for every fix still open above (2026-12-24, see State). Answers that arrive after the cut
+are recorded here and, where one shows a fault, filed as a task for the next release.
+
+Was needed (kept for the record): field tests of T-1534, T-1535 and T-1537; a field statement on T-1520 from a consumer
+who used `designer/SKILL.md`; T-1544's untested parts (a name under a gateway, the double-click).
