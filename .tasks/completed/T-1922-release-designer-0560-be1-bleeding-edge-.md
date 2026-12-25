@@ -9,13 +9,13 @@ description: >
   section 2: id numbers and flow ids). Dogfood pass T-1923, notes, release job, announce
   to AEF, Greenfield, AEF-ontology-agent.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_3_run
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [src/aef-workflow-designer.html]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -44,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T15:27:30Z
-last_update: 2026-12-25T19:16:51Z
-date_finished:
+last_update: 2026-12-25T19:17:14Z
+date_finished: 2026-12-25T19:17:14Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -410,3 +410,28 @@ with the job ids (832-browser-21fcd2e0f02a-20261225T154557 here).
 
 ### 2026-12-25T15:40:21Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-25T19:17:14Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-b138148b
+- **Timestamp:** 2026-12-25T19:17:17Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 3
+
+**Per-AC findings:**
+
+- **AC#3 (Agent)** — The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/release-job.py in: The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub)`
+
+**Verification-level findings:**
+
+  1. **empty-output-success** (partial, heuristic) @ Verification:line 138
+     - evidence: `git ls-remote --exit-code --tags origin designer-v0.56.0-be.1 > /dev/null`
+  2. **empty-output-success** (partial, heuristic) @ Verification:line 140
+     - evidence: `git ls-remote --exit-code https://github.com/DimitriGeelen/workflow-designer.git refs/tags/designer-v0.56.0-be.1 > /dev/null`
