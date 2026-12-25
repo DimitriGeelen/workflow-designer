@@ -128,8 +128,10 @@ Copy its shape.
 - **Which BPMN ids survive the designer.** The designer writes a node's id as `<lane abbr>_<n>_<slug>` for an activity
   (n counts the lane's activities left to right) and `<lane abbr>_<kind>_<slug>` for an event or gateway (`start`,
   `end`, `gw`, `link`, …). An id you write in that pattern for the node's own lane keeps its slug through a save
-  (`agt_end_notagreed` stays); any other id is renamed from the first word of the name. Ids are presentation: the
-  `aef:uid` is the identity, and it is never rewritten.
+  (`agt_end_notagreed` stays); any other id is renamed from the first word of the name. The NUMBER is not kept: it
+  is recounted from where the step stands, so `agt_10_owner` drawn as the lane's fourth activity is saved as
+  `agt_4_owner`, and the steps to its right move up by one. Ids are presentation: the `aef:uid` is the identity, and
+  it is never rewritten. Anything that must keep pointing at a step across saves names its `aef:uid`, not its id.
 - Plain `<task>` is accepted, as are `userTask`, `serviceTask` and `scriptTask`.
 
 ## 3. What a lane is, and which authority it gets

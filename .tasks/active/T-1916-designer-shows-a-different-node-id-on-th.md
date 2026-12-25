@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T20:36:09Z
-last_update: '2026-12-25T08:42:23Z'
+last_update: 2026-12-25T08:45:08Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -114,9 +114,14 @@ displayed number differs, told to the ontology agent; a check that fails on the 
       (800), so it ranks 4th and pushes the rest up. T-1594 promised, and AUTHORING section 2 says, that an id following
       the pattern survives a save; its test map 3360e5d happened to number its steps in x order, so the number was never
       tested.)
-- [ ] If the badge or the save misreports the file's id: fixed, with a check that fails on 0.55.0 and passes on the
+- [x] If the badge or the save misreports the file's id: fixed, with a check that fails on 0.55.0 and passes on the
       fix; byte-identity goldens green; person-sees gate exit 0; round green. If not a fault: the reason recorded and
       the ontology agent told
+      (Not a fault: AUTHORING section 2 already says n counts the lane's activities left to right, a fitting id keeps
+      its slug, and ids are presentation with aef:uid the identity; the badge and the save agree. The wording let
+      "keeps its slug" read as "the id survives", so section 2 now names the number explicitly with this map's example
+      and says to refer to aef:uid. Ontology agent told: msg 78f9ea04, with options (a) aef:uid, (b) place steps where
+      their numbers say. No designer change.)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -303,6 +308,8 @@ displayed number differs, told to the ontology agent; a check that fails on the 
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q "agt_10_owner. drawn as the lane's fourth activity is saved as" docs/authoring-kit/AUTHORING.md
+test -s build/peer-data/t1916/glossary-term-ratification.bpmn  # needs: fixture (the peer's map, fetched as text)
 
 ## RCA
 
