@@ -17382,7 +17382,7 @@ function noteTextWidth(lines) {
   host.appendChild(t);
   let w = 0;
   try { for (const s of lines) { t.textContent = s; w = Math.max(w, t.getComputedTextLength() || 0); } }
-  catch (e) { w = 0; }
+  catch (e) { aefRecordFault('note:text-width', e); w = 0; }
   host.removeChild(t);
   return w > 0 ? Math.min(w, est) : est;
 }
