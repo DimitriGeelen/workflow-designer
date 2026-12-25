@@ -17,7 +17,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2027-01-01
 created: 2026-12-25T19:14:13Z
-last_update: '2026-12-25T19:15:17Z'
+last_update: 2026-12-25T19:15:38Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -144,10 +144,13 @@ the same commit within minutes, with the push gate, hooks and release jobs uncha
 -->
 - **IW-1: Did AEF flip to GitHub primary (T-479), and how: which remote do its pushes go to, which way does its mirror
   run, and what changed in its CI, hooks and release path?**
-  confidence: 1
-  disposition: (open — asked AEF on consult-832)
-  rationale: AEF's T-479 report (vendored snapshot) recommends option B and reads "awaiting review"; .framework.yaml
-  names github.com/DimitriGeelen/agentic-engineering-framework as AEF's upstream
+  confidence: 2
+  disposition: answered
+  rationale: AEF msg 92aa2557 (2026-12-25): yes, T-479 GO (closed 2026-03-28); origin = GitHub, every push and release
+  tag goes there only; OneDev is a copy driven from AEF's side by a 15-minute cron running `fw mirror sync` (T-1594),
+  which our vendored framework already has (`fw mirror sync|status`); push gate runs on the push to origin only.
+  Lessons: force-align to one canonical copy once, deliberately (T-1513 divergence); decide whether tags are mirrored
+  (theirs are not, by design); push code must push to exactly one remote (T-1255). Details in the report.
 - **IW-2: What in 832 assumes OneDev is origin, and what would change: the push gate (tools/_t1288-prepush-gate.sh), the
   pool's inputs from git (tools/pool/*), release jobs (tools/release-job.py: do_push, do_mirror), the handover push, the
   OneDev buildspec mirror job (.onedev-buildspec.yml), the "never push GitHub directly" rule (T-823)?**
