@@ -67,6 +67,36 @@ Tags: OneDev 70, GitHub 67; GitHub lacks `designer-v0.13.0`, `designer-v0.14.0` 
 `archive/master-before-designer-v0.54.0` (the mirror check reports the first two). Making GitHub canonical needs only
 those three tags pushed to it once; no force push.
 
+### IW-3: who else reads from OneDev (2026-12-25)
+
+- **AEF's designer intake reads OneDev.** AEF's `policy/designer-pin.yaml` (our vendored copy) has
+  `source_origin: "ssh://git@<git-host>:6611/workflow-designer"`: `fw designer sync --from-tag` fetches the artifact
+  and MANIFEST at our annotated tag from there, and `fw doctor`'s drift probe lists our `designer-v*` tags there
+  (pull-at-tag, our T-247 / AEF T-2616; A-017 validated 2026-07-23: AEF's host key is authorized on OneDev). Every
+  consumer that takes the designer through AEF's framework (`fw upgrade`, `fw designer sync`) follows that source.
+  So after a flip OneDev must keep receiving our `designer-v*` tags promptly, or AEF must move `source_origin` to
+  GitHub first. `fw mirror sync` carries only `v*` tags today, which would leave AEF's intake blind to new releases.
+- **Consumers who download** (Greenfield, the ontology agent, cloud jobs: docs/reports/cloud-jobs-2026-10-21.md) use
+  GitHub already.
+- **The test pool** does not read OneDev (IW-2: it gets bundles of the local repo).
+- **ring20's side** (estate scans, backups, dashboards, the OneDev mirror job's secret): asked ring20, 2026-12-25;
+  answer pending.
+
+### IW-4: credentials and access (2026-12-25, read-only checks)
+
+- **Pushing to GitHub from this host works today over HTTPS:** `gh` is logged in as DimitriGeelen with scopes `repo`,
+  `workflow`; git's credential helper for github.com is `gh auth git-credential`; the repo grants push and admin.
+  SSH to GitHub is refused (no key registered), so origin would be the HTTPS URL. Release jobs run on this host, so the
+  same login serves them; the stable job already uses it for `gh release`.
+- **Pushing to OneDev** (what `fw mirror sync` would do) uses the SSH access every push uses today; nothing new.
+- **GitHub has no branch protection and no rulesets** on master or bleeding-edge. Today that matters little (only
+  OneDev's mirror pushes there); once GitHub is the push target, protecting master and bleeding-edge against force
+  pushes on GitHub's side would mirror what our Tier 0 hook does locally (a decision for the build).
+- **The OneDev mirror job's `github-push-token`** (set by ring20 on project 45, T-016) would no longer be needed once
+  the job is removed; whether to delete the secret is ring20's (asked).
+- **Who owns what:** the GitHub login on this host and the repo's settings are the operator's; OneDev's project
+  settings and secrets are ring20's.
+
 **What the flip touches, in short:** one git setting, the release job's mirror step, the mirror check with its test and
 alert, the OneDev buildspec, a cron line for `fw mirror sync`, and one standing rule. The push gate, the pool, the
 handover and the runme launcher need nothing.

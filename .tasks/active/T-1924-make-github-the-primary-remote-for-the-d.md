@@ -17,7 +17,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2027-01-01
 created: 2026-12-25T19:14:13Z
-last_update: 2026-12-25T19:21:01Z
+last_update: 2026-12-25T19:25:37Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -165,14 +165,22 @@ the same commit within minutes, with the push gate, hooks and release jobs uncha
   archive/master-before-designer-v0.54.0) — no force push needed
 - **IW-3: Who reads from OneDev today (ring20's pool workers, other agents, AEF), and do they need a copy that stays
   current?**
-  confidence: 0
-  disposition: (open)
-  rationale: the pool takes "inputs from git only"; its source remote not yet checked
+  confidence: 2
+  disposition: answered
+  rationale: AEF's designer intake reads OneDev: policy/designer-pin.yaml source_origin =
+  ssh://git@<git-host>:6611/workflow-designer (fw designer sync --from-tag, the drift probe; T-247/A-017), so after
+  a flip OneDev must keep getting designer-v* tags promptly (fw mirror sync carries v* only) or AEF moves source_origin
+  to GitHub first. Downloaders (Greenfield, ontology agent, cloud jobs) use GitHub; the pool reads no remote. ring20's
+  side (scans, backups, dashboards) asked 2026-12-25, pending — recorded in the report when it comes
 - **IW-4: What credentials and access does a GitHub-primary setup need (push from this host and from release jobs;
   OneDev pulling or receiving a copy), and who owns them (operator, ring20)?**
-  confidence: 0
-  disposition: (open)
-  rationale: T-016 used an estate-wide GITHUB_TOKEN set by ring20 on OneDev project 45
+  confidence: 3
+  disposition: answered
+  rationale: read-only checks: gh logged in as DimitriGeelen (scopes repo, workflow), git's github.com credential helper
+  is gh, repo permission push+admin, so HTTPS push works from this host (and the release jobs, which run here); SSH to
+  GitHub refused (no key), so origin would be the HTTPS URL. OneDev push uses today's SSH access. GitHub has no branch
+  protection or rulesets (a build-time decision). The OneDev mirror job's github-push-token is ring20's to remove
+  (asked). Operator owns the GitHub login and repo settings; ring20 owns OneDev's
 
 ## Exploration Plan
 
