@@ -2,12 +2,16 @@
 id: T-1921
 name: "Person-sees gate: include the kit's exemplar.bpmn in the maps it measures"
 description: >
-  T-1915: the kit exemplar shipped with a flow through a gateway name (AEF T-5865) because the person-sees gate measures our 24 corpus maps only. Add docs/authoring-kit/exemplar.bpmn to the maps the gate's render harnesses measure (crossings, label clearance), so a kit change that draws badly is caught before release.
+  T-1915: the kit exemplar shipped with a flow through a gateway name (AEF T-5865)
+  because the person-sees gate measures our 24 corpus maps only. Add docs/authoring-kit/exemplar.bpmn
+  to the maps the gate's render harnesses measure (crossings, label clearance), so
+  a kit change that draws badly is caught before release.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +42,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T11:22:24Z
-last_update: 2026-12-25T11:22:24Z
-date_finished: null
+last_update: '2026-12-25T12:53:45Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +54,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-25T12:53:45Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=gateway); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1921: Person-sees gate: include the kit's exemplar.bpmn in the maps it measures
@@ -57,20 +81,29 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1915: the kit's exemplar (docs/authoring-kit/exemplar.bpmn) shipped with a flow through a
+gateway's name and id (AEF T-5865). The person-sees gate (tools/person-sees-gate.sh) measures our 24 corpus maps
+only, so nothing looked at the exemplar's picture.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the gate's crossing check, label-clearance (tools/_t1256-label-clearance-cdp.mjs), reads
+examples/aef-processes/rendered/ and compares most legs against older releases; the exemplar is in none of them.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** a kit change that draws a flow through a name, id caption or arrowhead on the exemplar is refused by the gate.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** an absolute leg in _t1256 over the exemplar (0 crossings), run by the gate's label-clearance check.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] _t1256 has a leg over docs/authoring-kit/exemplar.bpmn, opened as a person opens it, at 1024/1440/1920 and
+      Fit, lens all, ids on: gwFlow = idFlow = head = 0 (absolute)
+      (leg 9: the lens-shot opening state at 1024/1440/1920, the same run with Fit whole diagram at 1920; also no
+      byte change and a vacuity guard; T1256_EXEMPLAR substitutes the file)
+- [ ] The leg fails on the exemplar as it was before T-1915 (git show 0b9c2ccec^:docs/authoring-kit/exemplar.bpmn)
+      and passes on the current one; the other _t1256 legs unchanged; tools/person-sees-gate.sh exit 0; round green
+      (old exemplar: leg 9 red at all four views, 'Manager approves?' and mgr_gw_manager x approve-claim--pay-claim;
+      current: 0/0/0 at all four; every other _t1256 leg green)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +290,8 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node tools/_t1256-label-clearance-cdp.mjs > /tmp/.t1921.out 2>&1 && grep -q '"Fit 1920": "gwFlow 0, idFlow 0, head 0"' /tmp/.t1921.out
+bash tools/person-sees-gate.sh --only label-clearance
 
 ## RCA
 
@@ -354,3 +389,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1921-person-sees-gate-include-the-kits-exempl.md
 - **Context:** Initial task creation
+
+### 2026-12-25T12:53:44Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

@@ -24,6 +24,8 @@
 //   8. covered (T-1556): no id caption or foreign-type tag lies under ANOTHER step's shape, on any corpus map, lens all,
 //      at 1920 and 1440: absolute (0), not against a baseline. Clean layout stacked parallel steps 12 px apart where an
 //      id needs about 15 (audit-process: four ids);
+//   9. (T-1921) the authoring kit's exemplar (docs/authoring-kit/exemplar.bpmn; T1256_EXEMPLAR substitutes it), opened
+//      as in leg 7 at 1024/1440/1920: gwFlow = idFlow = head = 0, absolute (it shipped with one, T-1915);
 //   4. at 1024 the map opens with its node and gateway text at >= MIN_PX (stated in T-1256) rendered size, and
 //      nothing is hidden: every node's shape is in the canvas's scrollable area.
 // T1256_SRC substitutes another designer file (e.g. the 0.24.0 source: legs 1, 2 and 4 must go red).
@@ -32,7 +34,7 @@ import { makeProfileDir } from './_cdp-profile.mjs';
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdtempSync, existsSync, readFileSync, readdirSync, mkdirSync, copyFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import net from 'node:net';
 import { pageWsUrl } from './_cdp-attach.mjs';
@@ -59,6 +61,7 @@ async function waitReady(cmd) { const t0 = Date.now(); for (;;) { const ok = awa
 
 const LIFECYCLE = join(REPO, '.agentic-framework/.context/designer/projects/aef-task-lifecycle/v3.bpmn');
 const CORPUS_DIR = join(REPO, 'examples/aef-processes/rendered');
+const EXEMPLAR = process.env.T1256_EXEMPLAR ? resolve(process.env.T1256_EXEMPLAR) : join(REPO, 'docs/authoring-kit/exemplar.bpmn');   // leg 9 (T-1921)
 const LENSFILE = join(REPO, 'lens-definition.interim.json');
 
 // In-page: measure the rendered canvas. Everything in screen px, so text and flows compare in one space.
@@ -235,7 +238,7 @@ const SHOT_MAP = `(async function(args){
   await new Promise(function(r){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ r(); }); }); });
   var m = window.__t1256measure();
   selection = null;
-  return { gwFlow: m.gwFlow, idFlow: m.idFlow, head: m.head, hits: m.hits, bytesChanged: buildBpmnXml(state) !== base };
+  return { gwFlow: m.gwFlow, idFlow: m.idFlow, head: m.head, hits: m.hits, segs: m.segs, labels: m.labels, bytesChanged: buildBpmnXml(state) !== base };
 })`;
 
 // Leg 4: at the opening view, the rendered size of node and gateway text, and whether every node is reachable.
@@ -357,6 +360,24 @@ async function main() {
       }
       report.corpusShotTotal = `${st[0]}->${st[1]}`;
       if (st[1] > st[0]) errs.push(`leg7: corpus total in the lens-shot state rose ${st[0]} -> ${st[1]}`);
+      // leg 9 (T-1921): the authoring kit's exemplar, which authors copy, opened the same way at 1024/1440/1920:
+      // gwFlow = idFlow = head = 0, absolute. It shipped with a flow through 'Manager approves?' and its id (T-1915,
+      // AEF T-5865) while the corpus legs could not see it. T1256_EXEMPLAR substitutes another copy (the BITE: the
+      // exemplar before T-1915, `git show 0b9c2ccec^:docs/authoring-kit/exemplar.bpmn`, is red).
+      const exXml = readFileSync(EXEMPLAR, 'utf8');
+      report.exemplar = {};
+      // ... and at Fit whole diagram (1920), where text keeps its legible size and so takes more room (T-1917)
+      const FIT_MAP = SHOT_MAP.replace("if (typeof openingZoom === 'function') openingZoom();", "if (typeof setZoom === 'function') setZoom(null);");
+      if (FIT_MAP === SHOT_MAP) errs.push('leg9: could not derive the Fit run from the lens-shot run (SHOT_MAP changed)');
+      for (const [w, h, how] of [[1024, 768, 'open'], [1440, 900, 'open'], [1920, 1080, 'open'], [1920, 1080, 'fit']]) {
+        const r = await session(SRC, w, h, cmd => ev(cmd, `(${how === 'fit' ? FIT_MAP : SHOT_MAP})(${JSON.stringify({ xml: exXml })})`));
+        const at = how === 'fit' ? 'Fit ' + w : String(w);
+        const n = r.gwFlow + r.idFlow + r.head;
+        report.exemplar[at] = `gwFlow ${r.gwFlow}, idFlow ${r.idFlow}, head ${r.head}` + (n ? ': ' + r.hits.filter(x => /^(gw|id|head) /.test(x)).join('; ') : '');
+        if (n) errs.push(`leg9: the kit exemplar at ${at}: a flow crosses a name, an id caption or an arrowhead: ${r.hits.filter(x => /^(gw|id|head) /.test(x)).join('; ')}`);
+        if (!(r.segs > 5 && r.labels > 5)) errs.push(`leg9: the kit exemplar at ${at}: almost nothing measured (${r.segs} segments, ${r.labels} labels) — vacuous`);
+        if (r.bytesChanged) errs.push(`leg9: the kit exemplar at ${at}: buildBpmnXml changed after the render`);
+      }
     }
     if (process.env.T1256_ONLY === 'leg5') throw new Error('T1256_ONLY=leg5: the other legs were not run');
     const corpusCfgs = [{ lens: 'all', ids: true }, { lens: 'all', ids: false }];
