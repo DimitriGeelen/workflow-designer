@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T14:26:30Z
-last_update: 2026-12-24T20:37:00Z
+last_update: 2026-12-24T22:20:44Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -70,11 +70,19 @@ tools/release-job.py stable, whose preflight runs the dogfood gate against a com
 ## Acceptance Criteria
 
 ### Agent
-- [ ] Release notes for 0.55.0 committed (its section, stored maps, Check, known items incl. T-1569's accepted arrowhead)
-- [ ] The dogfood gate passes for 0.55.0 (`tools/_t1565-dogfood-gate.py check --version 0.55.0`), with the record
+- [x] Release notes for 0.55.0 committed (its section, stored maps, Check, known items incl. T-1569's accepted arrowhead)
+      (stable section with T-1912, which repaired the arrowhead the operator had accepted into T-1569; commit 90dd21d4a)
+- [x] The dogfood gate passes for 0.55.0 (`tools/_t1565-dogfood-gate.py check --version 0.55.0`), with the record
       docs/reports/dogfood/0.55.0.yaml and the shots committed under this task
-- [ ] The release job (tools/release-job.py stable) dry-run passes and the operator's run is done (tag on origin and GitHub)
-- [ ] AEF told on consult-832 (version, tag, sha256, bytes, what changed since be.4); Greenfield and AEF-ontology-agent told
+      (the operator's choice of 2026-12-24 brought T-1912 into the stable, so a new pass was made as T-1919: record and
+      shots committed there, reviewer green; the gate passed in job 234's preflight)
+- [x] The release job (tools/release-job.py stable) dry-run passes and the operator's run is done (tag on origin and GitHub)
+      (job 234, done rc=0 2026-12-25 00:32Z: both calibrations PASS, browser on the pool and core green, tag
+      designer-v0.55.0 = 9617601d7 on origin and GitHub, origin master fast-forwarded to it, GitHub Release with the HTML,
+      the kit tar.gz and SHA256SUMS)
+- [x] AEF told on consult-832 (version, tag, sha256, bytes, what changed since be.4); Greenfield and AEF-ontology-agent told
+      (artifact sha256 ee5d2687…3b0c, 1561945 bytes, kit SHA256SUMS sha256 07791ab6…2c75; AEF msg 34c9b508, Greenfield
+      2c82316e, AEF-ontology-agent 64797a49)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
