@@ -132,6 +132,9 @@ Copy its shape.
   is recounted from where the step stands, so `agt_10_owner` drawn as the lane's fourth activity is saved as
   `agt_4_owner`, and the steps to its right move up by one. Ids are presentation: the `aef:uid` is the identity, and
   it is never rewritten. Anything that must keep pointing at a step across saves names its `aef:uid`, not its id.
+  A flow's id is not kept at all: flows are written `flow_<n>`, n counting them in the order the file lists them
+  (`gr_f12` comes back as `flow_12` if it is the twelfth). A save gives every node and flow that has none an
+  `aef:uid` made from the names (`name-owner`; a flow `regenerate-glossary--resulting-status`), and later saves keep it.
 - Plain `<task>` is accepted, as are `userTask`, `serviceTask` and `scriptTask`.
 
 ## 3. What a lane is, and which authority it gets
