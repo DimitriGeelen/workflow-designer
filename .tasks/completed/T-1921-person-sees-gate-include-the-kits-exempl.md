@@ -7,11 +7,11 @@ description: >
   to the maps the gate's render harnesses measure (crossings, label clearance), so
   a kit change that draws badly is caught before release.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -42,8 +42,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T11:22:24Z
-last_update: 2026-12-25T13:10:20Z
-date_finished:
+last_update: 2026-12-25T13:16:40Z
+date_finished: 2026-12-25T13:16:40Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -395,3 +395,23 @@ bash tools/person-sees-gate.sh --only label-clearance
 ### 2026-12-25T12:53:44Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-25T13:16:40Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-346d50e8
+- **Timestamp:** 2026-12-25T13:22:08Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — _t1256 has a leg over docs/authoring-kit/exemplar.bpmn, opened as a person opens it, at 1024/1440/1920 and
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=docs/authoring-kit/exemplar.bpmn in: _t1256 has a leg over docs/authoring-kit/exemplar.bpmn, opened as a person opens it, at 1024/1440/1920 and`
+- **AC#2 (Agent)** — The leg fails on the exemplar as it was before T-1915 (git show 0b9c2ccec^:docs/authoring-kit/exemplar.bpmn)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=docs/authoring-kit/exemplar.bpmn in: The leg fails on the exemplar as it was before T-1915 (git show 0b9c2ccec^:docs/authoring-kit/exemplar.bpmn)`

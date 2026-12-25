@@ -26443,3 +26443,21 @@ scan_id: R-4d4aaab8
 task_id: T-1917
 payload:
   task_file: .tasks/active/T-1917-designer-places-an-unconnected-step-dire.md
+---
+kind: scan_emitted
+timestamp: '2026-12-25T13:22:08Z'
+scan_id: R-346d50e8
+task_id: T-1921
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-25T13:22:08Z'
+scan_id: R-346d50e8
+task_id: T-1921
+payload:
+  task_file: .tasks/active/T-1921-person-sees-gate-include-the-kits-exempl.md

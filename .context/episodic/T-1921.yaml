@@ -1,0 +1,80 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1921: Person-sees gate: include the kit's exemplar.bpmn in the maps it measures
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-25T13:22:25Z
+# ============================================================================
+
+task_id: T-1921
+task_name: "Person-sees gate: include the kit's exemplar.bpmn in the maps it measures"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-25T11:22:24Z
+completed: 2026-12-25T13:16:40Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-25T14:10:19+01:00
+last_commit: 2026-12-25T14:16:38+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  _t1256 leg 9 — the kit exemplar, opened as a person opens it (1024/1440/1920) and at Fit: no flow through a name, an id caption or an arrowhead (red on the pre-T-1915 exemplar). evidence
+
+# Key outcomes
+outcomes:
+  - '_t1256 has a leg over docs/authoring-kit/exemplar.bpmn, opened as a person opens it, at 1024/1440/1920 and'
+  - 'The leg fails on the exemplar as it was before T-1915 (git show 0b9c2ccec^:docs/authoring-kit/exemplar.bpmn)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1921-person-sees-gate-include-the-kits-exempl.md'
+  - 'tools/_t1256-label-clearance-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-25T14:10:19'
+    action: 'T-1921: _t1256 leg 9 — the kit exemplar, opened as a person opens it (1024/1440/1920) and at Fit: no flow through a name, an id caption or an arrowhead (red on the pre-T-1915 exemplar)'
+  - time: '2026-12-25T14:16:38'
+    action: 'T-1921: evidence'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 114 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 114
+  commits: 3
+  files_changed: 5
+  lines_added: 201
+  lines_removed: 21
+  footprint_refreshed_at: '2026-12-25T13:22:38Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1921-person-sees-gate-include-the-kits-exempl.md
+generated_by: context-agent-hybrid
