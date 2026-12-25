@@ -355,6 +355,15 @@ with its core test and session alert; (6) the operator retires the standing rule
 - **Change:** status: started-work → work-completed
 - **Reason:** Inception decision: GO
 
+### 2026-12-25T19:55:00Z — build tasks filed [agent]
+- **Build tasks for the GO:** T-1926 (pre-push secret scan, first), T-1927 (release job's mirror step and the mirror
+  check retargeted to the OneDev copy), T-1928 (the switch: operator job; AEF and ring20 notified). The formal
+  `unlocks_inception_decision` link could not be written: this record is closed, so it carries no `inception_decisions:`
+  list, and the closed-record gate refuses adding one without the operator's override.
+- **On the recommendation scan above:** T-5044 (AEF), T-3175, T-2818, T-2819 (ring20) are other projects' task ids and
+  `policy/designer-pin.yaml` is AEF's file (vendored at .agentic-framework/policy/designer-pin.yaml); T-479 here matched
+  an unrelated 832 task of the same number. None changes the decision.
+
 ## Reviewer Verdict (v1.5)
 
 - **Scan ID:** R-04a85220
