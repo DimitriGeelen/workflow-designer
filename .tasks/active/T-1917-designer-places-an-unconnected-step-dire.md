@@ -11,7 +11,7 @@ description: >
 status: started-work
 workflow_type: build
 current_node: frw_3_run
-owner: human
+owner: agent
 horizon: now
 tags: []
 components: []
@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T20:36:10Z
-last_update: 2026-12-25T12:46:26Z
+last_update: 2026-12-25T12:46:52Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -116,7 +116,7 @@ or from document placement (T-1596 class: a document never stands on a flow), no
       after red and amber rounds. The agent is told when it ships.)
 
 ### Human
-- [ ] [REVIEWER] Where a step stood on a document or its label, the document now stands clear, and nothing else got worse
+- [x] [REVIEWER] Where a step stood on a document or its label, the document now stands clear, and nothing else got worse
   **Steps:**
   1. Open each sheet (BEFORE 0.55.0 above, AFTER this fix below; crops enlarged):
      - `.context/working/judge-evidence/T-1917/glossary-a0dd666-1440-before-after.png`
@@ -189,6 +189,7 @@ or from document placement (T-1596 class: a document never stands on a flow), no
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261225-5d48047b — reviewer-judge-t-1917-r3-a3fb97e97c2d:reviewer (rung rung-3-termlink-single-reviewer), digest 2985f711c920; dispatch judge-t-1917-r3-a3fb97e97c2d; evidence: .context/reviews/evidence/T-1917/AC1-judge-t-1917-r3-a3fb97e97c2d.md, .context/reviews/evidence/blobs/88ebb407e67e52e6ea986821dea7ebfc9df8629dd01dfbb173a72f9dcf158e2b.webp, .context/reviews/evidence/blobs/036695cdabb4b8f8d607b765d1eb55ecc34a49017bd66c76135b3ab4848cbf87.webp, .context/reviews/evidence/blobs/5ab0a6ebb8f50bdb489a3b17b92b7ad303a03f2737f4cabd6f0b28146066612f.webp, .context/reviews/evidence/blobs/ab2f266442bfdf35a6a5322c7f912853de20f9b6841d9da6d6c7c0d27ff55318.webp, .context/reviews/evidence/blobs/bf3e6cc7b793af6e248ef4a7e4da66f6f07ac923b01a0bf37edc26213076e9b7.webp; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
