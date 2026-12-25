@@ -26541,3 +26541,21 @@ scan_id: R-4c7d6e00
 task_id: T-1926
 payload:
   task_file: .tasks/active/T-1926-pre-push-secret-scan-refuse-a-push-whose.md
+---
+kind: scan_emitted
+timestamp: '2026-12-25T21:18:46Z'
+scan_id: R-69403aa1
+task_id: T-1927
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-25T21:18:46Z'
+scan_id: R-69403aa1
+task_id: T-1927
+payload:
+  task_file: .tasks/active/T-1927-release-job-and-mirror-check-for-github-.md

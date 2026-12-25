@@ -9,13 +9,13 @@ description: >
   tests/test_t1542_release_channels.py and the session-start alert line. Lands with
   the switch (T-1928).
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [tests/test_t1552_mirror_lag.py, tools/_t1552-mirror-lag.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -44,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:49:17Z
-last_update: 2026-12-25T20:59:38Z
-date_finished:
+last_update: 2026-12-25T21:18:39Z
+date_finished: 2026-12-25T21:18:39Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -407,3 +407,23 @@ python3 tests/test_t1542_release_channels.py > /tmp/.t1927b.out 2>&1 && grep -q 
 
 ### 2026-12-25T20:55:01Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-25T21:18:39Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-69403aa1
+- **Timestamp:** 2026-12-25T21:18:46Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — tools/_t1552-mirror-lag.sh decides the copy from origin's URL (`--copy` prints it); origin on OneDev: output as
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1552-mirror-lag.sh in: tools/_t1552-mirror-lag.sh decides the copy from origin's URL (`--copy` prints it); origin on OneDev: output as`
+- **AC#2 (Agent)** — tools/release-job.py's generated do_mirror asks the tool for the copy at run time (not at job load, which the
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/release-job.py in: tools/release-job.py's generated do_mirror asks the tool for the copy at run time (not at job load, which the`
