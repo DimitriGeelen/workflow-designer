@@ -13,6 +13,10 @@
 //   7. (T-1596) a flow that leaves its task through the bottom does not run through that task's document or its label:
 //      tests/fixtures/t1596/doc-over-bottom-flow.bpmn (made up, shaped like AEF-ontology-agent's map); the document row
 //      stands at least 8 px clear of the flow's x, and the leg says so if the fixture's flow stops leaving the bottom;
+//   8. (T-1917) a document and its label do not stand under another step: tests/fixtures/t1917/doc-under-step.bpmn
+//      (made up, shaped like AEF-ontology-agent's map @a0dd666: an unconnected step placed 160 px under the task that
+//      writes the document); the drawn page and label boxes clear the step's box and its id caption; the leg says so if
+//      the fixture's step stops standing where the row would go;
 //   5. a map WITHOUT documents (kitchen-sink is not one: it has one; so tests/fixtures/t1366/plain-event-kinds.bpmn)
 //      draws nothing in the data layer and its lanes do not change.
 // T1369_SRC substitutes another designer file (the BITE: on the pre-T-1369 source, legs 1-3 are red; on the 0.37.0 source, leg 6 is red).
@@ -34,6 +38,7 @@ const SRC = process.env.T1369_SRC || join(REPO, 'src/aef-workflow-designer.html'
 const MAP = readFileSync(join(REPO, 'tests/fixtures/t1369/documents.bpmn'), 'utf8');
 const PLAIN = readFileSync(join(REPO, 'tests/fixtures/t1366/plain-event-kinds.bpmn'), 'utf8');
 const BOTTOM = readFileSync(join(REPO, 'tests/fixtures/t1596/doc-over-bottom-flow.bpmn'), 'utf8');   // T-1596
+const UNDER = readFileSync(join(REPO, 'tests/fixtures/t1917/doc-under-step.bpmn'), 'utf8');   // T-1917
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function findChrome() { const cache = join(homedir(), '.cache', 'ms-playwright'); const c = []; if (existsSync(cache)) for (const d of readdirSync(cache)) if (d.startsWith('chromium-')) c.push(join(cache, d, 'chrome-linux64', 'chrome')); c.sort().reverse(); for (const x of c) if (existsSync(x)) return x; throw new Error('no chromium'); }
@@ -116,6 +121,27 @@ const ASSERT = `(() => {
     }
   }
 
+  // 8. T-1917: the document row stands clear of another step placed where it would go (drawing only).
+  load(window.__UNDER__);
+  var w8 = state.nodes.filter(function(n){ return n.name === 'Write the candidates'; })[0], o8 = state.nodes.filter(function(n){ return n.name === 'Name the owner'; })[0];
+  var g8 = document.querySelector('#g-data [data-data-object="R_CAND"]');
+  if (!w8 || !o8) errs.push('leg8: the fixture lost its tasks');
+  else if (!g8) errs.push('leg8: the candidates file is not drawn');
+  else {
+    var dw = dims(w8), od = dims(o8);
+    var rowTop = w8.y + dw.h + DATA_DOC_GAP;
+    if (!(o8.x < w8.x + dw.w && o8.x + od.w > w8.x && o8.y < rowTop + DATA_DOC_H + 30 && o8.y > w8.y + dw.h))
+      errs.push('leg8: NOT MEASURED: "Name the owner" no longer stands under "Write the candidates" where the row goes (' + JSON.stringify([o8.x, o8.y]) + '); rebuild the fixture');
+    else {
+      var bx = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };
+      Array.from(g8.querySelectorAll('path, text')).forEach(function(x){ var bb = x.getBBox(); bx.l = Math.min(bx.l, bb.x); bx.r = Math.max(bx.r, bb.x + bb.width); bx.t = Math.min(bx.t, bb.y); bx.b = Math.max(bx.b, bb.y + bb.height); });
+      var st = { l: o8.x, r: o8.x + od.w, t: o8.y, b: o8.y + od.h + 14 };   // the step and its id caption
+      info.leg8 = { doc: bx, step: st };
+      if (bx.l < st.r && bx.r > st.l && bx.t < st.b && bx.b > st.t)
+        errs.push('leg8: the candidates file or its label (x ' + Math.round(bx.l) + '..' + Math.round(bx.r) + ', y ' + Math.round(bx.t) + '..' + Math.round(bx.b) + ') stands under "Name the owner" (x ' + st.l + '..' + st.r + ', y ' + st.t + '..' + st.b + ')');
+    }
+  }
+
   load(window.__PLAIN__);
   var before = JSON.stringify(state.lanes.map(function(l){ return [l.id, l.height]; }));
   if (document.querySelectorAll('#g-data > *').length) errs.push('leg5: a map without documents drew something in the data layer');
@@ -142,7 +168,7 @@ async function main() {
     await cmd('Page.enable'); await cmd('Runtime.enable');
     await cmd('Page.navigate', { url: `${BASE}/designer.html` });
     await waitReady(cmd); await sleep(300);
-    await ev(cmd, `window.__MAP__ = ${JSON.stringify(MAP)}; window.__PLAIN__ = ${JSON.stringify(PLAIN)}; window.__BOTTOM__ = ${JSON.stringify(BOTTOM)};`);
+    await ev(cmd, `window.__MAP__ = ${JSON.stringify(MAP)}; window.__PLAIN__ = ${JSON.stringify(PLAIN)}; window.__BOTTOM__ = ${JSON.stringify(BOTTOM)}; window.__UNDER__ = ${JSON.stringify(UNDER)};`);
     r = await ev(cmd, ASSERT);
     if (r && r.xml) {
       const p = spawnSync('python3', ['-I', '-c', 'import sys, xml.etree.ElementTree as E; E.fromstring(sys.stdin.buffer.read())'], { input: r.xml });

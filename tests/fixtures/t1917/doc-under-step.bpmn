@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- T-1917 fixture (made up, shaped like AEF-ontology-agent's glossary-term-ratification map @a0dd666): "Write the
+     candidates" makes a document, and the file places an unconnected step ("Name the owner") 160 px under it, where the
+     designer draws that document. The document and its label must stand clear of the step. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:aef="http://anchorpoint.framework/aef/extensions"
+                  id="Definitions_t1917" targetNamespace="https://aef.anchorpoint.dev/workflows">
+  <bpmn:process id="Process_t1917" isExecutable="false">
+    <bpmn:extensionElements>
+      <aef:workflowMeta id="t1917-doc-under-step" version="1" schemaVersion="2"/>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LaneSet_t1917">
+      <bpmn:lane id="agent" name="Agent">
+        <bpmn:extensionElements><aef:laneMeta abbr="agt" authority="initiative" height="300"/></bpmn:extensionElements>
+        <bpmn:flowNodeRef>S</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T3</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:dataObject id="DO_cand"/>
+    <bpmn:dataObjectReference id="R_CAND" name="candidates file" dataObjectRef="DO_cand"/>
+    <bpmn:startEvent id="S" name="start">
+      <bpmn:extensionElements><aef:uid value="start"/><aef:position x="120.0" y="120.0"/></bpmn:extensionElements>
+      <bpmn:outgoing>F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="T1" name="Write the candidates">
+      <bpmn:extensionElements><aef:uid value="write-candidates"/><aef:position x="260.0" y="120.0"/></bpmn:extensionElements>
+      <bpmn:incoming>F1</bpmn:incoming>
+      <bpmn:outgoing>F2</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DOA_1"><bpmn:targetRef>R_CAND</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T2" name="Report collisions">
+      <bpmn:extensionElements><aef:uid value="report-collisions"/><aef:position x="440.0" y="120.0"/></bpmn:extensionElements>
+      <bpmn:incoming>F2</bpmn:incoming>
+      <bpmn:outgoing>F3</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DIA_1"><bpmn:sourceRef>R_CAND</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="E" name="done">
+      <bpmn:extensionElements><aef:uid value="done"/><aef:position x="620.0" y="134.0"/></bpmn:extensionElements>
+      <bpmn:incoming>F3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T3" name="Name the owner">
+      <bpmn:extensionElements><aef:uid value="name-owner"/><aef:position x="260.0" y="280.0"/></bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="F1" sourceRef="S" targetRef="T1"><bpmn:extensionElements><aef:uid value="start--write-candidates"/></bpmn:extensionElements></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F2" sourceRef="T1" targetRef="T2"><bpmn:extensionElements><aef:uid value="write-candidates--report-collisions"/></bpmn:extensionElements></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F3" sourceRef="T2" targetRef="E"><bpmn:extensionElements><aef:uid value="report-collisions--done"/></bpmn:extensionElements></bpmn:sequenceFlow>
+  </bpmn:process>
+</bpmn:definitions>

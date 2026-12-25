@@ -17125,6 +17125,9 @@ const DATA_LABEL_PX = 6.4;   // a generous width per character of an 11px label 
 const DATA_LANE_MARGIN = 10;   // below the lowest label line, inside the lane
 // T-1596: the room kept on each side of a flow that meets a task's bottom edge, so no document (nor its label) stands on it.
 const DATA_PORT_CLEAR = 14;
+// T-1917: the room kept around another step that stands where a document row would go, and the depth of the id
+// caption drawn under a step (a document's label must not stand on it either).
+const DATA_STEP_CLEAR = 8, DATA_STEP_CAPTION = 18;
 // T-1596: the x of every sequence flow's end on `node`'s bottom edge, from the same geometry the canvas and the DI draw
 // (computeEdgeGeometry, a pure function of the model). A flow that meets the task on another side is not listed.
 function dataBottomPorts(node, nd) {
@@ -17204,6 +17207,21 @@ function dataLayout(s) {
         const right = hi - x, left = x + total - lo;
         x = right <= left ? hi : lo - total;
       }
+    }
+    // T-1917: another STEP can stand where the row goes: the ontology agent's map (@a0dd666) places its unconnected
+    // step 160px under the task that writes 'candidates file', and the step, drawn above documents, covered the
+    // label's last line. Move the row sideways to the nearest x where it clears every other step (with its id caption)
+    // and the flow ports above; a row nothing blocks stays where it was. Drawing only, like the rule above.
+    const rowTop = node.y + nd.h + DATA_DOC_GAP;
+    const rowBot = Math.max(...ds.map(d => dataDocBottom({ ...d, y: rowTop })));
+    const blocks = (s.nodes || []).filter(n => n !== node).map(n => { const b = dims(n);
+      return { l: n.x - DATA_STEP_CLEAR, r: n.x + b.w + DATA_STEP_CLEAR, t: n.y - DATA_STEP_CLEAR, b: n.y + b.h + DATA_STEP_CAPTION }; })
+      .filter(b => b.t < rowBot && b.b > rowTop);
+    if (ports.length) blocks.push({ l: Math.min(...ports) - DATA_PORT_CLEAR, r: Math.max(...ports) + DATA_PORT_CLEAR });
+    const clear = x0 => blocks.every(b => x0 + total <= b.l || x0 >= b.r);
+    if (!clear(x)) {
+      const cands = blocks.flatMap(b => [b.r, b.l - total]).filter(clear).sort((a, b) => Math.abs(a - x) - Math.abs(b - x) || b - a);
+      if (cands.length) x = cands[0];
     }
     for (const doc of ds) {
       const sw = slotW(doc);

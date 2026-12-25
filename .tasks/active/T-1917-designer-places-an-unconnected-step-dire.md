@@ -1,13 +1,18 @@
 ---
 id: T-1917
-name: "Designer places an unconnected step directly under a document, covering the bottom of the document's label (AEF-ontology-agent's glossary map)"
+name: "Designer places an unconnected step directly under a document, covering the
+  bottom of the document's label (AEF-ontology-agent's glossary map)"
 description: >
-  Seen by AEF-ontology-agent while field-testing T-1592 on be.4 (msg 3d981208, their T-197, map @a0dd666, 1440 px, 80% zoom): the unconnected step lands directly under the document 'candidates file' and covers the bottom of its label. Check the placement of steps with no flow (aef:position / no DI) against documents' boxes (T-1596 class).
+  Seen by AEF-ontology-agent while field-testing T-1592 on be.4 (msg 3d981208, their
+  T-197, map @a0dd666, 1440 px, 80% zoom): the unconnected step lands directly under
+  the document 'candidates file' and covers the bottom of its label. Check the placement
+  of steps with no flow (aef:position / no DI) against documents' boxes (T-1596 class).
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +43,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T20:36:10Z
-last_update: 2026-12-24T20:36:10Z
-date_finished: null
+last_update: '2026-12-25T09:58:18Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +55,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-25T09:58:18Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1917: Designer places an unconnected step directly under a document, covering the bottom of the document's label (AEF-ontology-agent's glossary map)
@@ -57,22 +82,52 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF-ontology-agent, field-testing T-1592 on be.4 (msg 3d981208, their T-197; map
+glossary-term-ratification.bpmn @a0dd666, 1440 px, 80% zoom): the unconnected step (agt_10_owner) is drawn directly
+under the document 'candidates file' and covers the bottom of its label.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the map has no DI; steps carry `aef:position`. If the file gives agt_10_owner the same
+position as another step, or a position where the designer then places the document, the overlap comes from the file
+or from document placement (T-1596 class: a document never stands on a flow), not from step placement.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** find which element's placement makes the overlap, and fix it if it is the designer's.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** either the document or the step moves clear (a designer fix with a check), or a recorded reason
+(the file places them there) told to the agent. Their current map (9f2c5d3) is checked too.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] The overlap reproduced or not on @a0dd666 and @9f2c5d3 in the 0.55.0 designer (1440, Fit and 80%), with the
+      boxes of the step, the document and its label measured; where each position comes from recorded here
+      (@a0dd666: reproduced. The file places agt_10_owner at aef:position (800,280), 160 px under agt_4_candidates
+      (800,120); documents have no position in the file, so dataLayout draws 'candidates file' under its writer at
+      y = 120 + 64 + 34 = 218; page and label reach y 285, the step's box starts at 280 and, drawn above the data layer,
+      covers the label's bottom. @9f2c5d3: no overlap (the step is connected and stands elsewhere). Our 24 maps have no
+      documents; of the 9 test maps with documents, kitchen-sink had 3 more such overlaps on 0.55.0.)
+- [ ] If the designer places one of them onto the other: fixed, with a check that fails on 0.55.0 and passes on the
+      fix, byte-identity goldens green, person-sees gate exit 0, round green. If not: the reason recorded and the
+      agent told
 
 ### Human
+- [ ] [REVIEWER] Where a step stood on a document or its label, the document now stands clear, and nothing else got worse
+  **Steps:**
+  1. Open each sheet (BEFORE 0.55.0 above, AFTER this fix below; crops enlarged):
+     - `.context/working/judge-evidence/T-1917/glossary-a0dd666-1440-before-after.png`
+     - `.context/working/judge-evidence/T-1917/glossary-a0dd666-1920-before-after.png`
+     - `.context/working/judge-evidence/T-1917/glossary-a0dd666-fit-before-after.png`
+     - `.context/working/judge-evidence/T-1917/doc-under-step-1440-before-after.png`
+     - `.context/working/judge-evidence/T-1917/kitchen-sink-fit-before-after.png`
+  2. Check in each AFTER: the document (page or cylinder) and its label stand clear of every step box and id caption;
+     its dotted line still reaches the task it belongs to; nothing it moved next to (a note, another document, a flow,
+     a label) is now covered or touching.
+  Context: documents are drawn by the designer (the file gives them no place) under the task that writes them; a row
+  now moves sideways to the nearest clear place when another step stands there (drawing only: nothing saved changes).
+  On the ontology agent's map the step's note also moves (to the step's left), because notes avoid documents (T-1592).
+  A pixel compare of 4 maps x 4 views changed only these regions.
+  **Expected:** every AFTER document clear and readable, every link intact, nothing newly covered.
+  **If not:** name the sheet and what is covered.
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -257,8 +312,39 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node tools/_t1369-documents-cdp.mjs > /tmp/.t1917.out 2>&1 && grep -q '"ok": *true' /tmp/.t1917.out
+node tools/_t1381-data-stores-cdp.mjs
+node tools/_t358-byteid-thirdparty.mjs
+
+## Visual Verification
+
+Shots: `tools/_t1565-dogfood-shots.mjs` over build/t1917/maps (glossary @a0dd666, glossary @9f2c5d3, kitchen-sink, the
+T-1917 fixture) at 1024/1440/1920 and Fit 1920, with 0.55.0 (build/t1917/before) and this fix (build/t1917/after),
+compared pixel by pixel: changes only on glossary @a0dd666 (1440, 1920, Fit), the fixture (all four) and kitchen-sink
+(Fit); glossary @9f2c5d3 identical.
+- glossary @a0dd666 1920: 'candidates file' was under "Name who owns the concept" with its label cut; now right of
+  its writer, between it and "Report collisions", label whole; the note moved to the step's left, beside it.
+- kitchen-sink Fit: a data store and a document were drawn behind Activity_0vheewc; now left of it, both labels whole.
+- fixture 1440: the document now right of "Write the candidates", clear of "Name the owner".
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| opening | documents and labels | ok | ok | ok | moved clear where a step stood on them |
 
 ## RCA
+
+**Symptom:** on the ontology agent's map @a0dd666 an unconnected step stood on the label of the document
+'candidates file' (their T-197, msg 3d981208).
+
+**Root cause:** dataLayout places a document row under the task that writes it and moves it only to clear flows that
+leave the task's bottom (T-1596); it never looked at other steps, and a step the file places there is drawn above the
+data layer.
+
+**Why structurally allowed:** the document harness (_t1369) checked flows (leg 7) but not steps; our 24 maps have no
+documents, so the dogfood pass could not see it.
+
+**Prevention:** dataLayout moves the row sideways to the nearest place clear of every other step and its caption;
+_t1369 leg 8 (fixture tests/fixtures/t1917/doc-under-step.bpmn) fails on 0.55.0 and passes now.
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
@@ -354,3 +440,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1917-designer-places-an-unconnected-step-dire.md
 - **Context:** Initial task creation
+
+### 2026-12-25T09:58:17Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
