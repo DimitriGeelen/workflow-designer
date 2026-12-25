@@ -1,11 +1,17 @@
 ---
 id: T-1922
-name: "Release designer 0.56.0-be.1 (bleeding-edge): T-1917, the kit exemplar fix (T-1915), AUTHORING id rules (T-1916, T-1920)"
+name: "Release designer 0.56.0-be.1 (bleeding-edge): T-1917, the kit exemplar fix
+  (T-1915), AUTHORING id rules (T-1916, T-1920)"
 description: >
-  Operator 2026-12-25: cut 0.56.0-be.1. Carries T-1917 (documents clear of other steps, captions clear of document labels, links beside captions, notes fit their text), T-1915 (kit exemplar: no flow through a gateway name), T-1916/T-1920 (AUTHORING section 2: id numbers and flow ids). Dogfood pass T-1923, notes, release job, announce to AEF, Greenfield, AEF-ontology-agent.
+  Operator 2026-12-25: cut 0.56.0-be.1. Carries T-1917 (documents clear of other steps,
+  captions clear of document labels, links beside captions, notes fit their text),
+  T-1915 (kit exemplar: no flow through a gateway name), T-1916/T-1920 (AUTHORING
+  section 2: id numbers and flow ids). Dogfood pass T-1923, notes, release job, announce
+  to AEF, Greenfield, AEF-ontology-agent.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T15:27:30Z
-last_update: 2026-12-25T15:27:30Z
-date_finished: null
+last_update: 2026-12-25T16:21:03Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +56,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-25T15:40:22Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=gateway); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1922: Release designer 0.56.0-be.1 (bleeding-edge): T-1917, the kit exemplar fix (T-1915), AUTHORING id rules (T-1916, T-1920)
@@ -71,10 +97,17 @@ AEF-ontology-agent with version, tag, sha256 and bytes.
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] docs/releases/RELEASE-NOTES-0.56.0.md committed (what each change does, stored maps, Check, for AEF, known)
-- [ ] The dogfood gate passes for 0.56.0-be.1 (record from T-1923)
-- [ ] The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub)
-- [ ] AEF, Greenfield and AEF-ontology-agent told (version, tag, sha256, bytes, what it brings)
+- [x] docs/releases/RELEASE-NOTES-0.56.0.md committed (what each change does, stored maps, Check, for AEF, known)
+      (2e268396d; _t1425 shared-contract table agrees; test_t1289, test_t1315, test_t1542 green)
+- [x] The dogfood gate passes for 0.56.0-be.1 (record from T-1923)
+      (record 6856076df, review V-20261225-a2e68cf4; passed in job 235's preflight and job 236's checks)
+- [x] The release job (tools/release-job.py be) dry-run passes and the operator's run is done (tag on origin and GitHub)
+      (job 235 ran steps 1-4, stopped at the browser tier on one pool leg that could not attach to Chrome; retired;
+      resume job 236 done rc=0 2026-12-25 18:02Z: pool browser green, core green, pushed, tag on GitHub. Tag
+      designer-v0.56.0-be.1 = 21fcd2e0f on origin and GitHub)
+- [x] AEF, Greenfield and AEF-ontology-agent told (version, tag, sha256, bytes, what it brings)
+      (artifact sha256 b0575773…4de1, 1565752 bytes, kit SHA256SUMS e61ea147…e50d; AEF e77134b7, AEF-ontology-agent
+      f53edabe, Greenfield 9117b159)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -261,6 +294,9 @@ AEF-ontology-agent with version, tag, sha256 and bytes.
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+git ls-remote --exit-code --tags origin designer-v0.56.0-be.1 > /dev/null
+test "$(sha256sum dist/aef-workflow-designer-0.56.0-be.1.html | cut -c1-64)" = b0575773a4576c7bad43fe46696e4423ff785d052d8f82c176e88e5dae5b4de1
+git ls-remote --exit-code https://github.com/DimitriGeelen/workflow-designer.git refs/tags/designer-v0.56.0-be.1 > /dev/null
 
 ## RCA
 
@@ -358,3 +394,6 @@ AEF-ontology-agent with version, tag, sha256 and bytes.
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1922-release-designer-0560-be1-bleeding-edge-.md
 - **Context:** Initial task creation
+
+### 2026-12-25T15:40:21Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
