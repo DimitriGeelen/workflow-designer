@@ -10,8 +10,8 @@ description: >
 
 status: started-work
 workflow_type: build
-current_node: frw_1_start
-owner: agent
+current_node: frw_3_run
+owner: human
 horizon: now
 tags: []
 components: []
@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T20:36:10Z
-last_update: 2026-12-25T11:02:04Z
+last_update: 2026-12-25T12:46:26Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -116,7 +116,7 @@ or from document placement (T-1596 class: a document never stands on a flow), no
       after red and amber rounds. The agent is told when it ships.)
 
 ### Human
-- [x] [REVIEWER] Where a step stood on a document or its label, the document now stands clear, and nothing else got worse
+- [ ] [REVIEWER] Where a step stood on a document or its label, the document now stands clear, and nothing else got worse
   **Steps:**
   1. Open each sheet (BEFORE 0.55.0 above, AFTER this fix below; crops enlarged):
      - `.context/working/judge-evidence/T-1917/glossary-a0dd666-1440-before-after.png`
@@ -189,7 +189,6 @@ or from document placement (T-1596 class: a document never stands on a flow), no
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
-  **Reviewer verdict:** green V-20261225-4d6e5296 — reviewer-judge-t-1917-r3-1b69d26c5d9e:reviewer (rung rung-3-termlink-single-reviewer), digest 2985f711c920; dispatch judge-t-1917-r3-1b69d26c5d9e; evidence: .context/reviews/evidence/T-1917/AC1-judge-t-1917-r3-1b69d26c5d9e.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
