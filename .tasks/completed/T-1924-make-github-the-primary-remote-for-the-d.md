@@ -6,19 +6,19 @@ description: >
   Inception: Make GitHub the primary remote for the designer, with OneDev as the copy,
   as AEF did
 
-status: started-work
+status: work-completed
 workflow_type: inception
-current_node: frw_1_start
+current_node: frw_end_task
 owner: human
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
 waiting_on: agent
 revisit_at: 2027-01-01
 created: 2026-12-25T19:14:13Z
-last_update: 2026-12-25T19:36:52Z
-date_finished:
+last_update: 2026-12-25T19:48:12Z
+date_finished: 2026-12-25T19:48:12Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── Inception scoring exception (T-2186 Slice 2 / T-2188). See 050-Inceptions.md §Scoring Exception. ──
@@ -208,15 +208,15 @@ ring20 projects; AEF's own setup (we only ask).
 
 ### Agent
 <!-- @auto-tick-on-decide -->
-- [ ] Problem statement validated
+- [x] Problem statement validated
 <!-- @auto-tick-on-decide -->
-- [ ] Assumptions tested
+- [x] Assumptions tested
 <!-- @auto-tick-on-decide -->
-- [ ] Recommendation written with rationale
+- [x] Recommendation written with rationale
 
 ### Human
 <!-- @auto-tick-on-decide -->
-- [ ] [REVIEW] Review exploration findings and approve go/no-go decision
+- [x] [REVIEW] Review exploration findings and approve go/no-go decision
   **Steps:**
   1. Run: `fw task review T-XXX` (opens Watchtower with recommendation, assumptions, research artifacts)
   2. Review the Agent Recommendation section and go/no-go criteria evaluation
@@ -296,7 +296,29 @@ with its core test and session alert; (6) the operator retires the standing rule
 
 ## Decision
 
-<!-- Filled at completion via: fw inception decide T-XXX go|no-go --rationale "..." -->
+**Decision**: GO
+
+**Rationale**: Make GitHub the remote every push goes to, with OneDev kept current as a copy, as one short build in
+ordered steps. It is what the operator asked for and how AEF runs today (T-479 GO, origin GitHub since T-5044, OneDev
+copied by `fw mirror sync` every 15 minutes); it removes the mirror hop every release now waits for and that once
+dropped a release tag (T-1552); the change is small (seven items, IW-2) while the push gate, the pool, the handover and
+the runme launcher need nothing; and the ground is ready: the two copies are identical but for three old tags GitHub
+lacks (no force push needed), and this host can push to GitHub over HTTPS today (IW-4). ring20 confirmed nothing on its
+side reads OneDev (msg bcecc4ad, ring20 T-3175). Two things must be in place BEFORE the first direct push: (a) AEF's
+designer intake, which reads OneDev (IW-3), keeps working: ring20's pull mirror carries our `designer-v*` tags to
+OneDev, and AEF repoints `source_origin` to GitHub in its own time; (b) a pre-push secret scan, because today OneDev's
+push mirror is ring20's secret-scan checkpoint before code reaches GitHub (G-237, ring20 T-2818/T-2819) and our
+pre-push hook scans no content for secrets. Proposed build order, no release cut mid-switch, OneDev current throughout
+(the way back is pointing origin at OneDev again): (1) a pre-push secret scan in this clone (G-237 control 3), with a
+check that it refuses a planted test secret; (2) tell AEF, which repoints `source_origin` to GitHub when ready; (3) push
+the three missing tags to GitHub; (4) origin -> GitHub (HTTPS), OneDev as remote `onedev`; remove OneDev's "Push to
+GitHub Mirror" job from our buildspec; ring20 turns project 45 into a pull mirror from GitHub (read-only token,
+freshness check on cron) and deletes the `github-push-token` secret, and the operator revokes that GitHub token if
+nothing else uses it; (5) retarget the release job's mirror step to the OneDev copy (or drop it) and the mirror check
+with its core test and session alert; (6) the operator retires the standing rule "never push to GitHub directly"
+(T-823); optionally protect master and bleeding-edge against force pushes on GitHub.
+
+**Date**: 2026-12-25T19:48:10Z
 
 ## Updates
 
@@ -305,3 +327,66 @@ with its core test and session alert; (6) the operator retires the standing rule
 
 ### 2026-12-25T19:15:15Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-25T19:48:10Z — inception-decision [inception-workflow]
+- **Action:** Recorded inception decision
+- **Decision:** GO
+- **Rationale:** Make GitHub the remote every push goes to, with OneDev kept current as a copy, as one short build in
+ordered steps. It is what the operator asked for and how AEF runs today (T-479 GO, origin GitHub since T-5044, OneDev
+copied by `fw mirror sync` every 15 minutes); it removes the mirror hop every release now waits for and that once
+dropped a release tag (T-1552); the change is small (seven items, IW-2) while the push gate, the pool, the handover and
+the runme launcher need nothing; and the ground is ready: the two copies are identical but for three old tags GitHub
+lacks (no force push needed), and this host can push to GitHub over HTTPS today (IW-4). ring20 confirmed nothing on its
+side reads OneDev (msg bcecc4ad, ring20 T-3175). Two things must be in place BEFORE the first direct push: (a) AEF's
+designer intake, which reads OneDev (IW-3), keeps working: ring20's pull mirror carries our `designer-v*` tags to
+OneDev, and AEF repoints `source_origin` to GitHub in its own time; (b) a pre-push secret scan, because today OneDev's
+push mirror is ring20's secret-scan checkpoint before code reaches GitHub (G-237, ring20 T-2818/T-2819) and our
+pre-push hook scans no content for secrets. Proposed build order, no release cut mid-switch, OneDev current throughout
+(the way back is pointing origin at OneDev again): (1) a pre-push secret scan in this clone (G-237 control 3), with a
+check that it refuses a planted test secret; (2) tell AEF, which repoints `source_origin` to GitHub when ready; (3) push
+the three missing tags to GitHub; (4) origin -> GitHub (HTTPS), OneDev as remote `onedev`; remove OneDev's "Push to
+GitHub Mirror" job from our buildspec; ring20 turns project 45 into a pull mirror from GitHub (read-only token,
+freshness check on cron) and deletes the `github-push-token` secret, and the operator revokes that GitHub token if
+nothing else uses it; (5) retarget the release job's mirror step to the OneDev copy (or drop it) and the mirror check
+with its core test and session alert; (6) the operator retires the standing rule "never push to GitHub directly"
+(T-823); optionally protect master and bleeding-edge against force pushes on GitHub.
+
+### 2026-12-25T19:48:12Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+- **Reason:** Inception decision: GO
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-04a85220
+- **Timestamp:** 2026-12-25T19:48:14Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Verification-level findings:**
+
+  1. **disposition-incomplete** (partial, heuristic) @ ## Open Questions: IW-4
+     - evidence: `IW-4 disposition='answered' but rationale has no evidence citation (T-NNNN, file:line, docs/reports/, G-/L-/D-id, dialogue-log, or commit hash)`
+
+## Recommendation Verdict (v1.0)
+
+- **Scan ID:** RC-fa8e576f
+- **Timestamp:** 2026-12-25T19:48:14Z
+- **Overall:** CONTRADICTED
+- **Claims:** 11
+
+| Claim | Type | Status |
+|-------|------|--------|
+| `policy/designer-pin.yaml` | file | ✗ fail — file not found at PROJECT_ROOT |
+| `T-479` | task | ✓ pass |
+| `T-5044` | task | ✗ fail — no task file in .tasks/{active,completed}/ |
+| `T-1552` | task | ✓ pass |
+| `T-3175` | task | ✗ fail — no task file in .tasks/{active,completed}/ |
+| `T-2818` | task | ✗ fail — no task file in .tasks/{active,completed}/ |
+| `T-2819` | task | ✗ fail — no task file in .tasks/{active,completed}/ |
+| `T-823` | task | ✓ pass |
+| `T-1594` | task | ✓ pass |
+| `T-1513` | task | ✓ pass |
+| `T-1255` | task | ✓ pass |
