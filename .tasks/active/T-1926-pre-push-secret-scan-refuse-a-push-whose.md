@@ -44,7 +44,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:49:16Z
-last_update: 2026-12-25T19:50:53Z
+last_update: 2026-12-25T20:01:04Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -101,16 +101,22 @@ known false positive is allowed inline with a reason; the hook's bypass is the o
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] tools/_t1926-prepush-secret-scan.py scans the added lines of commits on HEAD not on any remote, for private-key
+- [x] tools/_t1926-prepush-secret-scan.py scans the added lines of commits on HEAD not on any remote, for private-key
       blocks and the token shapes of GitHub, AWS, Slack, Google, OpenAI and Anthropic; exit 1 names file, line and
       kind with the value masked; an inline `secret-scan: allow <reason>` marker allows a line; exit 2 when it cannot
       read the range (never a silent pass)
-- [ ] tests/test_t1926_secret_scan.py (core leg) in a throwaway repo: each planted shape is refused, a clean commit
+      (da6ba3548; the operator's bypass T1926_SECRET_SCAN_BYPASS="<reason>" is logged to tests/.prepush-bypass.tsv)
+- [x] tests/test_t1926_secret_scan.py (core leg) in a throwaway repo: each planted shape is refused, a clean commit
       passes, an allowed line passes, a value is never printed; the test's fake secrets are built at run time, so the
       repo itself carries none
-- [ ] tools/_t1926-install-hook.sh adds the marked line to .git/hooks/pre-push (idempotent, `--check`), called by
+      (15/15 legs; also already-pushed and deleted lines pass, no repo = exit 2, empty bypass refused; both new files
+      self-scan clean)
+- [x] tools/_t1926-install-hook.sh adds the marked line to .git/hooks/pre-push (idempotent, `--check`), called by
       tools/_t1000-install-hook.sh so every upgrade re-installs it; the first install is an operator runme job
-- [ ] The repo's own unpushed range scans clean; core and the round green
+      (operator ran job 237, done rc=0 2026-12-25 20:33Z; `--check`: installed, line 3 of the hook)
+- [x] The repo's own unpushed range scans clean; core and the round green
+      (whole history, 6462 commits, clean; round at da6ba3548 green on pool and local, core 1508 s, browser 2489 s; the
+      first push through the hook: "T-1926 secret scan: clean (2 unpushed commit(s) read)", c0bd2ee5f)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -297,6 +303,9 @@ known false positive is allowed inline with a reason; the hook's bypass is the o
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t1926_secret_scan.py > /tmp/.t1926.out 2>&1 && grep -q "all legs passed" /tmp/.t1926.out
+bash tools/_t1926-install-hook.sh --check  # needs: fixture (the installed hook of this clone)
+python3 tools/_t1926-prepush-secret-scan.py
 
 ## RCA
 
