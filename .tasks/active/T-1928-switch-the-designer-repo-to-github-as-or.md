@@ -1,11 +1,19 @@
 ---
 id: T-1928
-name: "Switch the designer repo to GitHub as origin, OneDev as a pull-mirror copy (operator job; ring20 and AEF notified)"
+name: "Switch the designer repo to GitHub as origin, OneDev as a pull-mirror copy
+  (operator job; ring20 and AEF notified)"
 description: >
-  T-1924 GO, build steps 2-4 and 6. After the secret scan (T-1926) and the mirror retarget (T-1927): notify AEF (repoint designer-pin source_origin when ready) and ring20 (pull mirror on project 45, tags checked, github-push-token deleted); an operator job pushes the three tags GitHub lacks, sets origin to GitHub (HTTPS) with OneDev as remote onedev, and the buildspec's mirror job is removed; the operator retires the standing rule 'never push to GitHub directly' (T-823) and decides GitHub branch protection. Success: T-1924's three named states on the first release after.
+  T-1924 GO, build steps 2-4 and 6. After the secret scan (T-1926) and the mirror
+  retarget (T-1927): notify AEF (repoint designer-pin source_origin when ready) and
+  ring20 (pull mirror on project 45, tags checked, github-push-token deleted); an
+  operator job pushes the three tags GitHub lacks, sets origin to GitHub (HTTPS) with
+  OneDev as remote onedev, and the buildspec's mirror job is removed; the operator
+  retires the standing rule 'never push to GitHub directly' (T-823) and decides GitHub
+  branch protection. Success: T-1924's three named states on the first release after.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:49:17Z
-last_update: 2026-12-25T19:49:17Z
-date_finished: null
+last_update: '2026-12-25T21:24:35Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +58,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-25T21:24:35Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1928: Switch the designer repo to GitHub as origin, OneDev as a pull-mirror copy (operator job; ring20 and AEF notified)
@@ -57,20 +85,40 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1924 GO (operator, 2026-12-25), build steps 2-4 and 6, after T-1926 (pre-push secret
+scan, installed) and T-1927 (the mirror check and the release job follow origin).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** origin is still OneDev with a OneDev -> GitHub push mirror; the switch itself remains: GitHub
+lacks three tags, origin's URL, the buildspec's mirror job, ring20's pull mirror, AEF's designer source.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** origin = GitHub (HTTPS), OneDev a pull-mirror copy (remote `onedev`), with nothing lost on either side.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** branches and tags identical on GitHub and OneDev at the switch; pushes go to GitHub only; ring20's
+pull mirror keeps OneDev current (designer-v* tags checked); AEF's intake moves to GitHub; T-1924's three named states
+hold on the first release after.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] AEF told it can repoint designer-pin `source_origin` to GitHub now (every release it needs is there)
+- [ ] An operator runme job (dry-run passed): preflight proves the two sides equal but for the three tags; steps push
+      those tags to GitHub, set origin to the GitHub HTTPS URL with the old OneDev URL as remote `onedev`, remove
+      `.onedev-buildspec.yml` (the push-mirror job) in a commit pushed to GitHub only, and read both sides back
+- [ ] After the job: ring20 told to make project 45 a pull mirror (read-only token, freshness check, designer-v* tags
+      checked) and delete the `github-push-token` secret; `bash tools/_t1552-mirror-lag.sh` reads the OneDev copy
+- [ ] The first release after the switch shows T-1924's three named states (tag on GitHub in its push step; OneDev in
+      parity within 15 minutes; AEF's `fw designer sync --from-tag` finds it), recorded here
+
+### Human
+- [ ] [REVIEW] The standing rule "never push to GitHub directly" (T-823) is retired, and GitHub branch protection decided
+  **Steps:**
+  1. After the switch job has run, confirm the rule no longer applies (pushes now go to GitHub as origin).
+  2. Decide whether master and bleeding-edge get branch protection on GitHub against force pushes and deletion.
+  3. Revoke the old GitHub token OneDev's mirror job used, once ring20 has deleted its secret, if nothing else uses it.
+  **Expected:** the rule is retired; a protection decision is recorded here; the old token is revoked or kept on purpose.
+  **If not:** tell the agent which part to hold.
+  **Why you:** retiring a standing operator rule, a GitHub repository setting and a credential are the operator's.
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -354,3 +402,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1928-switch-the-designer-repo-to-github-as-or.md
 - **Context:** Initial task creation
+
+### 2026-12-25T21:24:33Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
