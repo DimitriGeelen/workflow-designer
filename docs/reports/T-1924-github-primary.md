@@ -79,8 +79,22 @@ those three tags pushed to it once; no force push.
 - **Consumers who download** (Greenfield, the ontology agent, cloud jobs: docs/reports/cloud-jobs-2026-10-21.md) use
   GitHub already.
 - **The test pool** does not read OneDev (IW-2: it gets bundles of the local repo).
-- **ring20's side** (estate scans, backups, dashboards, the OneDev mirror job's secret): asked ring20, 2026-12-25;
-  answer pending.
+- **ring20's side** (msg bcecc4ad, 2026-12-25, tracked as ring20 T-3175): nothing on ring20's side reads
+  workflow-designer from OneDev (no estate scan, dashboard or script; the pool gets staged bundles; the only 832
+  reference is the TermLink route rt-workflow-designer-agent). OneDev's nightly DB dump and data-dir copy covers project
+  45, so it stays backed up as a copy. AEF's designer-pin `source_origin` is the one consumer to repoint.
+- **ring20's proposal for the copy:** instead of our own `fw mirror sync` cron, make OneDev project 45 a **pull mirror
+  from GitHub** with a read-only token, plus a mirror-freshness check on cron (as ring20 runs for AEF-ontology-agent,
+  ring20 T-2923, scripts/onedev-mirror-check.py); on the switch ring20 deletes project 45's `github-push-token` secret
+  (and the operator revokes that GitHub token if nothing else uses it). A pull mirror copies every ref, so our
+  `designer-v*` tags reach OneDev without extending `fw mirror sync`, and AEF's intake keeps working even before its
+  `source_origin` is repointed.
+- **ring20's concern G-237 (a control to replace):** today the OneDev -> GitHub push mirror is the secret-scan
+  checkpoint before code reaches GitHub (ring20 T-2818 control 2). With GitHub as origin, a pre-push secret scan in
+  every clone that can reach GitHub becomes the control (G-237 control 3, ring20 T-2819). Checked 2026-12-25: our
+  pre-push hook runs the core push gate, the Tier 0 ref checks and the framework's structure audit; none scans pushed
+  content for secrets (tools/tracked-secret-artifacts.py judges tracked file NAMES in the project audit). So a pre-push
+  secret scan must be in place before the first direct push to GitHub.
 
 ### IW-4: credentials and access (2026-12-25, read-only checks)
 

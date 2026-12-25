@@ -17,7 +17,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2027-01-01
 created: 2026-12-25T19:14:13Z
-last_update: 2026-12-25T19:35:39Z
+last_update: 2026-12-25T19:36:52Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -170,7 +170,8 @@ We will know that we are successful when, for the first release after the switch
   ssh://git@<git-host>:6611/workflow-designer (fw designer sync --from-tag, the drift probe; T-247/A-017), so after
   a flip OneDev must keep getting designer-v* tags promptly (fw mirror sync carries v* only) or AEF moves source_origin
   to GitHub first. Downloaders (Greenfield, ontology agent, cloud jobs) use GitHub; the pool reads no remote. ring20's
-  side (scans, backups, dashboards) asked 2026-12-25, pending — recorded in the report when it comes
+  side: nothing reads it (msg bcecc4ad, ring20 T-3175); ring20 proposes OneDev as a pull mirror from GitHub, and
+  flags G-237 (OneDev's push mirror is the secret-scan checkpoint today), both in the report
 - **IW-4: What credentials and access does a GitHub-primary setup need (push from this host and from release jobs;
   OneDev pulling or receiving a copy), and who owns them (operator, ring20)?**
   confidence: 3
@@ -257,16 +258,20 @@ ordered steps. It is what the operator asked for and how AEF runs today (T-479 G
 copied by `fw mirror sync` every 15 minutes); it removes the mirror hop every release now waits for and that once
 dropped a release tag (T-1552); the change is small (seven items, IW-2) while the push gate, the pool, the handover and
 the runme launcher need nothing; and the ground is ready: the two copies are identical but for three old tags GitHub
-lacks (no force push needed), and this host can push to GitHub over HTTPS today (IW-4). The one thing that must come
-first is AEF's designer intake, which reads OneDev (IW-3): either AEF moves its `source_origin` to GitHub, or our
-`designer-v*` tags keep reaching OneDev promptly, before origin moves. Proposed build order, no release cut mid-switch,
-OneDev current throughout (the way back is pointing origin at OneDev again): (1) settle AEF's source with AEF; (2) push
-the three missing tags to GitHub; (3) origin -> GitHub (HTTPS), OneDev as remote `onedev`; (4) remove OneDev's "Push to
-GitHub Mirror" job (ring20/operator) and add the 15-minute `fw mirror sync` cron, carrying `designer-v*` tags; (5)
-retarget the release job's mirror step and the mirror check with its core test and session alert; (6) the operator
-retires the standing rule "never push to GitHub directly" (T-823); optionally protect master and bleeding-edge against
-force pushes on GitHub. Open: ring20's answer on readers on their side (asked 2026-12-25); a reader that needs OneDev
-as the primary would change this to DEFER.
+lacks (no force push needed), and this host can push to GitHub over HTTPS today (IW-4). ring20 confirmed nothing on its
+side reads OneDev (msg bcecc4ad, ring20 T-3175). Two things must be in place BEFORE the first direct push: (a) AEF's
+designer intake, which reads OneDev (IW-3), keeps working: ring20's pull mirror carries our `designer-v*` tags to
+OneDev, and AEF repoints `source_origin` to GitHub in its own time; (b) a pre-push secret scan, because today OneDev's
+push mirror is ring20's secret-scan checkpoint before code reaches GitHub (G-237, ring20 T-2818/T-2819) and our
+pre-push hook scans no content for secrets. Proposed build order, no release cut mid-switch, OneDev current throughout
+(the way back is pointing origin at OneDev again): (1) a pre-push secret scan in this clone (G-237 control 3), with a
+check that it refuses a planted test secret; (2) tell AEF, which repoints `source_origin` to GitHub when ready; (3) push
+the three missing tags to GitHub; (4) origin -> GitHub (HTTPS), OneDev as remote `onedev`; remove OneDev's "Push to
+GitHub Mirror" job from our buildspec; ring20 turns project 45 into a pull mirror from GitHub (read-only token,
+freshness check on cron) and deletes the `github-push-token` secret, and the operator revokes that GitHub token if
+nothing else uses it; (5) retarget the release job's mirror step to the OneDev copy (or drop it) and the mirror check
+with its core test and session alert; (6) the operator retires the standing rule "never push to GitHub directly"
+(T-823); optionally protect master and bleeding-edge against force pushes on GitHub.
 
 **Evidence:**
 - AEF msg 92aa2557 (2026-12-25): T-479 GO; origin = GitHub; OneDev a copy via `fw mirror sync` (T-1594); lessons: one
