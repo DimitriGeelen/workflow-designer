@@ -11,7 +11,7 @@ description: >
 
 status: started-work
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_3_run
 owner: agent
 horizon: now
 tags: []
@@ -44,7 +44,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T15:27:30Z
-last_update: 2026-12-25T16:21:03Z
+last_update: 2026-12-25T19:16:51Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -299,6 +299,19 @@ test "$(sha256sum dist/aef-workflow-designer-0.56.0-be.1.html | cut -c1-64)" = b
 git ls-remote --exit-code https://github.com/DimitriGeelen/workflow-designer.git refs/tags/designer-v0.56.0-be.1 > /dev/null
 
 ## RCA
+
+A release task, not a bug fix (its name says "fix" because it carries T-1915's). The one incident in it:
+
+**Symptom:** release job 235 stopped at its browser step: the pool ran 200 legs green and `_t1465-label-strip` failed.
+
+**Root cause:** not the designer. The harness could not attach to its Chrome on the pool worker ("CDP ATTACH FAILED: no
+page target ... the code under test was never exercised"); the rerun in job 236 was green.
+
+**Why structurally allowed:** a browser start on a pool worker can fail now and then; the tier reports it as red, which
+stops the release before anything is pushed. That is the intended, safe outcome.
+
+**Prevention:** none needed for the release (the gate held). If attach failures recur on pool-w2, report them to ring20
+with the job ids (832-browser-21fcd2e0f02a-20261225T154557 here).
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
