@@ -1,13 +1,20 @@
 ---
 id: T-1915
-name: "Kit exemplar: the flow exp_2_approve -> pay_1_pay runs vertically through the 'Manager approves?' gateway label and its id (mgr_gw_manager)"
+name: "Kit exemplar: the flow exp_2_approve -> pay_1_pay runs vertically through the
+  'Manager approves?' gateway label and its id (mgr_gw_manager)"
 description: >
-  Observed by AEF while field-testing the be.4 kit (msg eb096831, 2026-12-24, their T-5865): in the picture of the authoring kit's exemplar, the flow exp_2_approve -> pay_1_pay runs vertically through the label 'Manager approves?' and the id mgr_gw_manager. Check whether it is the exemplar's positions (fix the exemplar) or the designer's routing/label placement (fix the designer, see T-1569 for the label class), and whether our corpus has the same shape.
+  Observed by AEF while field-testing the be.4 kit (msg eb096831, 2026-12-24, their
+  T-5865): in the picture of the authoring kit's exemplar, the flow exp_2_approve
+  -> pay_1_pay runs vertically through the label 'Manager approves?' and the id mgr_gw_manager.
+  Check whether it is the exemplar's positions (fix the exemplar) or the designer's
+  routing/label placement (fix the designer, see T-1569 for the label class), and
+  whether our corpus has the same shape.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +45,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T18:54:40Z
-last_update: 2026-12-24T18:54:40Z
-date_finished: null
+last_update: '2026-12-25T11:13:57Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +57,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-25T11:13:57Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 2
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=2 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=gateway); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1915: Kit exemplar: the flow exp_2_approve -> pay_1_pay runs vertically through the 'Manager approves?' gateway label and its id (mgr_gw_manager)
@@ -57,22 +84,57 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF, field-testing the be.4 kit (msg eb096831, 2026-12-24, their T-5865): in the picture of
+the authoring kit's exemplar (docs/authoring-kit/exemplar.bpmn), the flow exp_2_approve -> pay_1_pay runs vertically
+through the gateway label 'Manager approves?' and its id mgr_gw_manager.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** either the exemplar places the gateway in the column the flow must cross (its positions), or
+the designer routes the flow / places the gateway's name where they meet (the T-1569 class).
 
-**Goal:** <what we are trying to achieve>
+**Goal:** the exemplar, which authors copy, draws with no flow through a name or id.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** the cause named; the exemplar's positions or the designer fixed; the corpus checked for the same
+shape.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] Reproduced (or not) in 0.55.0 at 1024/1440/1920 and Fit: the flow's route and the gateway's name and id boxes
+      measured; whether the crossing comes from the exemplar's positions or from the designer recorded here
+      (Reproduced at every width and Fit. Route exp_2_approve -> pay_1_pay: (795,284) (795,306) (955,306) (955,438)
+      (1115,438) (1115,460); "Manager approves?" drawn ABOVE its diamond at x 875..974 (below and both sides are taken
+      by its own flows and the incoming one), mgr_gw_manager at 885..963: the vertical at x 955 runs through both. The
+      exemplar's positions cause it: the outcome columns (1060) stand 112 px right of the gateway (900+48), so the only
+      way down for the approve -> pay flow is the narrow channel beside the diamond, where its name has to go. With the
+      outcome columns 60/80 px further right the router takes a channel clear of the name (x 985 / 995); 100 px sends
+      it round a detour. The designer routes and places as designed; our maps never have this shape (below).)
+- [ ] The fix: if the positions, the exemplar moved so no flow crosses a name, an id or a step, and the kit's checks
+      (calibration, AUTHORING snippets, exemplar validation) still pass; if the designer, fixed with a check that fails
+      on 0.55.0. Saved bytes of our 24 maps unchanged; person-sees gate exit 0; round green
+      (exemplar: return-claim-to-employee, claim-returned, pay-claim, claim-paid 80 px right (1060/1220 -> 1140/1300);
+      no flow through any gateway or event name or id at 1024/1440/1920 and Fit; the flow at x 995, 21 px clear of the
+      name. Kit checks green: test_t974_authoring_kit 24/24, test_t1550_export, test_t1549_roundtrip, _t1595 (Clean
+      offers nothing: mapMessiness 0), _t1554, _t1517, _t1521, _t889, _roundtrip-serialization. No src change, so the
+      24 maps' bytes are untouched; round pending)
+- [x] The corpus searched for a flow through a gateway's name or id (measured on all 24 maps)
+      (0 of 24, in the opening view at 1440 and at Fit 1920, on 0.55.0: only the exemplar had it)
 
 ### Human
+- [ ] [REVIEWER] The kit's exemplar reads cleanly after its outcome columns moved: no flow runs through a name or id
+  **Steps:**
+  1. Open the three sheets (BEFORE: the exemplar as shipped in 0.55.0, above; AFTER: this change, below; Fit view):
+     - `.context/working/judge-evidence/T-1915/exemplar-fit-1920-before-after.png`
+     - `.context/working/judge-evidence/T-1915/exemplar-fit-1440-before-after.png`
+     - `.context/working/judge-evidence/T-1915/exemplar-fit-1024-before-after.png`
+  2. In each AFTER check: the flow from "Approve claim" down to "Pay claim" passes clear of "Manager approves?" and its
+     id mgr_gw_manager (it ran through both BEFORE); no other flow, name, id or step is crossed or covered; the map
+     still reads left to right in flow order with every step in its lane.
+  Context: authors copy this exemplar (AEF saw the crossing in its picture, their T-5865). Only four positions moved
+  (the two outcome columns, 80 px right); the opening views at 1024/1440/1920 show only the map's left part, which did
+  not change, so the sheets use Fit.
+  **Expected:** a clean exemplar: no flow through a name or id, nothing else worse.
+  **If not:** name the sheet and what is crossed.
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -257,8 +319,34 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t974_authoring_kit.py > /tmp/.t1915.out 2>&1 && grep -q "24/24 passed" /tmp/.t1915.out
+node tools/_t1595-clean-offer-cdp.mjs
+grep -q 'aef:uid value="pay-claim"' docs/authoring-kit/exemplar.bpmn
+
+## Visual Verification
+
+Shots: the exemplar before (as in 0.55.0) and after, `tools/_t1565-dogfood-shots.mjs` (1024/1440/1920 opening and
+Fit 1920) plus Fit at 1024 and 1440; build/t1915/{before,after}. The opening views show the map's left part only,
+unchanged; at Fit the only change is the outcome columns 80 px right and the approve -> pay flow's channel, now right
+of "Manager approves?".
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| Fit | exemplar flows and names | ok | ok | ok | no flow through a name or id |
 
 ## RCA
+
+**Symptom:** in the kit exemplar's picture, the flow exp_2_approve -> pay_1_pay ran vertically through the gateway
+name 'Manager approves?' and its id (AEF, msg eb096831, their T-5865).
+
+**Root cause:** the exemplar put its outcome columns 112 px right of the manager gateway, so the approve -> pay flow
+could only go down beside the diamond, exactly where the gateway's name had to stand (its other sides carry flows).
+
+**Why structurally allowed:** the kit's checks validate the exemplar and its Clean fixpoint (_t1595) but no check
+measured flows against names on it; the person-sees gate runs over our 24 maps, not the kit's exemplar.
+
+**Prevention:** the exemplar moved; T-1921 adds the exemplar to the maps the person-sees gate measures, so a kit
+change that draws a flow through a name is caught before a release.
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
      fix/bug/rca/broken/crash/error/regression/fail/hotfix).
@@ -354,3 +442,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1915-kit-exemplar-the-flow-exp2approve---pay1.md
 - **Context:** Initial task creation
+
+### 2026-12-25T11:13:56Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
