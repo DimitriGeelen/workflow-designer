@@ -44,7 +44,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:49:17Z
-last_update: '2026-12-25T20:55:03Z'
+last_update: 2026-12-25T20:59:38Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -116,9 +116,9 @@ OneDev address in a script.
       line names the copy
       (M8-M10 added, all 10 pass; C8 unchanged and passing, C9 added for the OneDev wording; alert label "Release
       mirror:", its line naming the copy)
-- [ ] Generated be and stable jobs pass `bash -n`; core and the round green
+- [x] Generated be and stable jobs pass `bash -n`; core and the round green
       (bash -n: both pass. No changed file is on the high-risk list or under src/ or the validator, so the push gate's
-      core run on the pool is the round that applies)
+      core run on the pool is the round that applies: pool green, 217 legs each run once; pushed d081ec318..4a5c616e6)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -305,6 +305,8 @@ OneDev address in a script.
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t1552_mirror_lag.py > /tmp/.t1927a.out 2>&1 && grep -q "all checks passed" /tmp/.t1927a.out
+python3 tests/test_t1542_release_channels.py > /tmp/.t1927b.out 2>&1 && grep -q "all legs passed" /tmp/.t1927b.out
 
 ## RCA
 
