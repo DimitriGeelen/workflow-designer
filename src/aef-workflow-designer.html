@@ -17282,7 +17282,15 @@ function renderData() {
       a = { x: left ? nr.x + 8 : nr.x + nr.w - 8, y: nr.y + nr.h };
       b = rectExit(d, a.x, a.y);
     } else {
-      a = rectExit(nr, d.x + d.w / 2, d.y + d.h / 2); b = rectExit(d, nr.x + nr.w / 2, nr.y + nr.h / 2);
+      a = rectExit(nr, d.x + d.w / 2, d.y + d.h / 2);
+      // T-1917 (review round 2): a link that meets another task's BOTTOM edge ends beside its id caption, on the side the
+      // shape stands, as an anchor's link does (T-1381): a row moved sideways can otherwise send it up into the caption
+      // ('candidates file' -> "Report collisions", arrowhead hidden under agt_3_report).
+      if (Math.abs(a.y - (nr.y + nr.h)) < 0.5) {
+        const left = d.x + d.w / 2 < nr.x + nr.w / 2 - 1;
+        a = { x: left ? nr.x + 8 : nr.x + nr.w - 8, y: nr.y + nr.h };
+      }
+      b = rectExit(d, a.x, a.y);
     }
     const [p, q] = l.dir === 'out' ? [a, b] : [b, a];
     g.appendChild(el('path', { d: `M${p.x.toFixed(1)},${p.y.toFixed(1)} L${q.x.toFixed(1)},${q.y.toFixed(1)}`, fill: 'none',
@@ -17363,7 +17371,23 @@ function notesParse(pk) {
   return out;
 }
 // The lines of a note's text, wrapped to its box (the author's own line breaks kept).
+// T-1917: the widest of `lines` as the note font draws it, measured on a throwaway text in the notes layer; without a
+// page (or before it is laid out) the per-character estimate the wrap uses.
+function noteTextWidth(lines) {
+  const est = Math.max(4, ...lines.map(t => t.length)) * NOTE_CHAR_W;
+  const host = typeof document !== 'undefined' && document.getElementById('g-notes');
+  if (!host) return est;
+  const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  t.setAttribute('class', 'note-text');
+  host.appendChild(t);
+  let w = 0;
+  try { for (const s of lines) { t.textContent = s; w = Math.max(w, t.getComputedTextLength() || 0); } }
+  catch (e) { w = 0; }
+  host.removeChild(t);
+  return w > 0 ? Math.min(w, est) : est;
+}
 function noteLines(n) {
+  if (Array.isArray(n.lines)) return n.lines;   // T-1917: a placed note keeps the lines its box was fitted to
   const max = Math.max(4, Math.floor((n.w - 2 * NOTE_PAD) / NOTE_CHAR_W));
   return String(n.text).split(/\r?\n/).flatMap(p => p.trim() ? wrapText(p.trim().replace(/\s+/g, ' '), max) : ['']);
 }
@@ -17405,8 +17429,12 @@ function notesLayout(s) {
         || (k.ends.targetRef && k.ends.targetRef.id === q.id && k.ends.sourceRef && k.ends.sourceRef.node));
       const step = l && byUid0.get(l.ends.sourceRef && l.ends.sourceRef.id === q.id ? l.ends.targetRef.node : l.ends.sourceRef.node);
       if (!step) continue;
-      const d = dims(step), w = NOTE_LOOSE_W;
-      const h = noteLines({ w, text: q.text }).length * NOTE_LINE + 2 * NOTE_PAD;
+      // T-1917 (review round 2): the box as wide as its text as drawn (wrapped at NOTE_LOOSE_W), not the full width: a
+      // note placed LEFT of its step had its link end at the box's empty right edge, 37 px short of the text (the
+      // glossary map). The lines are kept on the note, so the narrower box draws the same lines.
+      const d = dims(step), lines0 = noteLines({ w: NOTE_LOOSE_W, text: q.text });
+      const w = Math.min(NOTE_LOOSE_W, Math.ceil(noteTextWidth(lines0)) + 2 * NOTE_PAD);
+      const h = lines0.length * NOTE_LINE + 2 * NOTE_PAD;
       const lane = findLane(step.lane);
       const lt = lane ? laneTop(step.lane) : -Infinity, lb = lane ? lt + lane.height : Infinity;
       const cy = step.y + d.h / 2, cx = step.x + d.w / 2, g = NOTE_LOOSE_GAP;
@@ -17417,7 +17445,7 @@ function notesLayout(s) {
         .map(c => ({ ...c, w, h }));
       const inLane = c => c.y >= lt + 4 && c.y + c.h <= lb - 4;
       const pick = cands.find(c => inLane(c) && !hits(c)) || cands.find(c => !hits(c)) || cands[0];
-      placed.push({ id: q.id, text: q.text, x: pick.x, y: pick.y, w, h, placedBy: 'rule' });
+      placed.push({ id: q.id, text: q.text, lines: lines0, x: pick.x, y: pick.y, w, h, placedBy: 'rule' });
       blocks.push({ x: pick.x - 6, y: pick.y - 6, w: w + 12, h: h + 12 });
     }
     if (placed.length) notes = notes.concat(placed);

@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T20:36:10Z
-last_update: 2026-12-25T10:03:45Z
+last_update: 2026-12-25T10:17:39Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -131,6 +131,13 @@ or from document placement (T-1596 class: a document never stands on a flow), no
   obstacles, so that caption takes another clear place: right of its step's box, at the top (kitchen-sink sheet). No
   document label touches a step, an id caption, a name or a flow label on the 4 maps at 1024/1440/1920 (it did in 7
   places per width on 0.55.0, and once in round 1); _t1369 leg 9 checks it at Fit on kitchen-sink.
+  Round 2 was amber (V-20261225-c3d0c496), three points, each answered: (1) on the fixture the moved document's link to
+  "Report collisions" ran up under that step's id caption: a document link that meets another task's bottom edge now
+  ends beside the caption, on the document's side, as an anchor's link already did (T-1381); _t1369 leg 8 checks the
+  link's end against the caption (it fails on round 2: x 471 under the caption at 462..528; now 448). (2) The 1440
+  sheet now shows the whole map at 1440 (the opening view there shows only its left part, which is why the moved
+  document was out of the crop). (3) A placed note's box is now as wide as its text as drawn (measured, its lines kept),
+  so a note left of its step has its link reach the text: the gap was 37 px, now 3-5 px.
   **Expected:** every AFTER document clear and readable, every link intact, nothing newly covered.
   **If not:** name the sheet and what is covered.
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.

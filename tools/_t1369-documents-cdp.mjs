@@ -16,7 +16,8 @@
 //   8. (T-1917) a document and its label do not stand under another step: tests/fixtures/t1917/doc-under-step.bpmn
 //      (made up, shaped like AEF-ontology-agent's map @a0dd666: an unconnected step placed 160 px under the task that
 //      writes the document); the drawn page and label boxes clear the step's box and its id caption; the leg says so if
-//      the fixture's step stops standing where the row would go;
+//      the fixture's step stops standing where the row would go; and the link to the next step ends beside its id
+//      caption, not under it (review round 2);
 //   9. (T-1917 review round 1) on kitchen-sink (tests/fixtures/third-party/kitchen-sink.bpmn, where two documents stood
 //      behind a step on 0.55.0) no document label overlaps a step, a step's id caption or name, or a flow label: the
 //      caption pass counts document labels as obstacles (a caption had moved onto a moved document's label); at Fit;
@@ -143,6 +144,18 @@ const ASSERT = `(() => {
       info.leg8 = { doc: bx, step: st };
       if (bx.l < st.r && bx.r > st.l && bx.t < st.b && bx.b > st.t)
         errs.push('leg8: the candidates file or its label (x ' + Math.round(bx.l) + '..' + Math.round(bx.r) + ', y ' + Math.round(bx.t) + '..' + Math.round(bx.b) + ') stands under "Name the owner" (x ' + st.l + '..' + st.r + ', y ' + st.t + '..' + st.b + ')');
+      // round 2: the link to the reader ("Report collisions") ends beside that step's id caption, not under it.
+      var rd = state.nodes.filter(function(n){ return n.name === 'Report collisions'; })[0];
+      var lk = document.querySelector('#g-data path[data-data-assoc="DIA_1"]');
+      var cap = rd && Array.from(document.querySelectorAll('#g-nodes text.node-id-badge, #g-badges text, #g-badges-top text')).filter(function(t){ return t.textContent === displayIdOf(rd); })[0];
+      if (!rd || !lk || !cap) errs.push('leg8: NOT MEASURED: the reader, its link or its id caption is missing');
+      else {
+        var m8 = /L([\\d.-]+),([\\d.-]+)\\s*$/.exec(lk.getAttribute('d')), cb = cap.getBBox();
+        var ex = m8 ? +m8[1] : NaN, ey = m8 ? +m8[2] : NaN;
+        info.leg8.link = [ex, ey]; info.leg8.caption = [cb.x, cb.y, cb.x + cb.width, cb.y + cb.height];
+        if (!(ex === ex) || (ex > cb.x - 2 && ex < cb.x + cb.width + 2 && ey > cb.y - 10 && ey < cb.y + cb.height + 2))
+          errs.push('leg8: the link to "Report collisions" ends at ' + Math.round(ex) + ',' + Math.round(ey) + ', under its id caption (x ' + Math.round(cb.x) + '..' + Math.round(cb.x + cb.width) + ')');
+      }
     }
   }
 
