@@ -26407,3 +26407,21 @@ scan_id: R-1c2fa742
 task_id: T-1920
 payload:
   task_file: .tasks/active/T-1920-consult-does-a-designer-save-keep-every-.md
+---
+kind: scan_emitted
+timestamp: '2026-12-25T12:45:30Z'
+scan_id: R-5f4063b8
+task_id: T-1915
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-25T12:45:30Z'
+scan_id: R-5f4063b8
+task_id: T-1915
+payload:
+  task_file: .tasks/active/T-1915-kit-exemplar-the-flow-exp2approve---pay1.md

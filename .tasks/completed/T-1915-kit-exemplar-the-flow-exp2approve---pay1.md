@@ -10,11 +10,11 @@ description: >
   routing/label placement (fix the designer, see T-1569 for the label class), and
   whether our corpus has the same shape.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -45,8 +45,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T18:54:40Z
-last_update: 2026-12-25T11:25:53Z
-date_finished:
+last_update: 2026-12-25T12:45:15Z
+date_finished: 2026-12-25T12:45:15Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -452,3 +452,21 @@ change that draws a flow through a name is caught before a release.
 ### 2026-12-25T11:13:56Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-25T12:45:15Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-5f4063b8
+- **Timestamp:** 2026-12-25T12:45:30Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#1 (Human)** — [REVIEWER] The kit's exemplar reads cleanly after its outcome columns moved: no flow runs through a name or id
+  - **reviewer-prose-mismatch** (partial, heuristic) — `matched='reads' in: a clean exemplar: no flow through a name or id, nothing else worse.`

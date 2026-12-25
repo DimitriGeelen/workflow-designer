@@ -1,0 +1,110 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1915: Kit exemplar: the flow exp_2_approve -> pay_1_pay runs vertically through the 'Manager approves?' gateway label and its id (mgr_gw_manager)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-25T12:45:44Z
+# ============================================================================
+
+task_id: T-1915
+task_name: "Kit exemplar: the flow exp_2_approve -> pay_1_pay runs vertically through the 'Manager approves?' gateway label and its id (mgr_gw_manager)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-24T18:54:40Z
+completed: 2026-12-25T12:45:15Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-25T12:22:35+01:00
+last_commit: 2026-12-25T12:27:13+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  kit exemplar's outcome columns 80 px right, so the approve -> pay flow no longer runs through 'Manager approves?' and its id (AEF T-5865); T-1921 filed (exemplar into the person-sees gate). review criterion reworded (the step name 'Pay claim' made AEF's classifier route it to the operator as act-in-the-world). reviewer verdict. criterion restated — the flow may keep its one crossing with the gateway's flow to 'Return claim' (unchanged, forced by the lanes; reviewer round 1 amber)
+
+# Key outcomes
+outcomes:
+  - 'Reproduced (or not) in 0.55.0 at 1024/1440/1920 and Fit: the flow''s route and the gateway''s name and id boxes'
+  - 'The fix: if the positions, the exemplar moved so no flow crosses a name, an id or a step, and the kit''s checks'
+  - 'The corpus searched for a flow through a gateway''s name or id (measured on all 24 maps)'
+  - '[REVIEWER] The kit''s exemplar reads cleanly after its outcome columns moved: no flow runs through a name or id'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1915/AC1-judge-t-1915-r3-15a3b8394775.md'
+  - '.context/reviews/evidence/T-1915/AC1-judge-t-1915-r3-b48590d389af.md'
+  - '.context/reviews/evidence/blobs/152a9c03d87e71c2604ad6a2708d03ba76d7ab0ffef726cd30949140b907beb6.webp'
+  - '.context/reviews/evidence/blobs/4c4f605538347cd4c10546f43fb562063ee39180d887dbd5e46426395365e276.webp'
+  - '.context/reviews/evidence/blobs/59bab83a5325be9a2cda28bb26fef088868d3b5e6a3e1192584116ec8223a94f.webp'
+  - '.context/reviews/evidence/blobs/6631e60116aeb45bd9e32380766d5e3d93369ec7a4f79eed21397ed44a218337.webp'
+  - '.context/reviews/evidence/blobs/8cb6a79b133e35fdf79461934e50515a02bfa41e34ec608ff4c1a05b0136f89d.webp'
+  - '.context/reviews/evidence/blobs/96cfd4a1c7d18e8839e6b7025122e4a427912eae37639822a75d740d3f151bdf.webp'
+  - '.context/reviews/evidence/blobs/c421f3b997fed606d93c8b2aaac1a4b86030ada531c87ee1c97aa9e5c81c2d26.webp'
+  - '.context/reviews/evidence/blobs/cb96fdc76e2798b06d0f7e7112a743eb1208cf8e05fab6fc127b3d0d2efd1043.webp'
+  - '.context/reviews/evidence/blobs/ea5bcba10f7a00d4c8cafad31098a112150b3b8ba222f2c9a5316e4c7c8e0afb.webp'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.context/working/judge-evidence/T-1915/exemplar-fit-1024-before-after.png'
+  - '.context/working/judge-evidence/T-1915/exemplar-fit-1440-before-after.png'
+  - '.context/working/judge-evidence/T-1915/exemplar-fit-1920-before-after.png'
+  - '.tasks/active/T-1915-kit-exemplar-the-flow-exp2approve---pay1.md'
+  - '.tasks/active/T-1921-person-sees-gate-include-the-kits-exempl.md'
+  - 'docs/authoring-kit/exemplar.bpmn'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-25T12:22:35'
+    action: 'T-1915: kit exemplar''s outcome columns 80 px right, so the approve -> pay flow no longer runs through ''Manager approves?'' and its id (AEF T-5865); T-1921 filed (exemplar into the person-sees gate)'
+  - time: '2026-12-25T12:23:42'
+    action: 'T-1915: review criterion reworded (the step name ''Pay claim'' made AEF''s classifier route it to the operator as act-in-the-world)'
+  - time: '2026-12-25T12:24:47'
+    action: 'T-1915: reviewer verdict'
+  - time: '2026-12-25T12:25:52'
+    action: 'T-1915: criterion restated — the flow may keep its one crossing with the gateway''s flow to ''Return claim'' (unchanged, forced by the lanes; reviewer round 1 amber)'
+  - time: '2026-12-25T12:27:13'
+    action: 'T-1915: reviewer verdict'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 5 commit(s), 1070 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1070
+  commits: 6
+  files_changed: 27
+  lines_added: 700
+  lines_removed: 28
+  footprint_refreshed_at: '2026-12-25T12:45:55Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1915-kit-exemplar-the-flow-exp2approve---pay1.md
+generated_by: context-agent-hybrid
