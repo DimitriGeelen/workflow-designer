@@ -6,6 +6,7 @@ description: >
 
 status: started-work
 workflow_type: build
+current_node: frw_3_run
 owner: agent
 horizon: now
 tags: []
@@ -38,7 +39,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T14:26:30Z
-last_update: 2026-12-24T22:20:44Z
+last_update: 2026-12-25T00:33:56Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -269,6 +270,10 @@ tools/release-job.py stable, whose preflight runs the dogfood gate against a com
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+git ls-remote --exit-code --tags origin designer-v0.55.0 > /dev/null
+test "$(sha256sum dist/aef-workflow-designer-0.55.0.html | cut -c1-64)" = ee5d2687094876388b0f12d3143e85013f4ff5d544e1afda43c806ba48423b0c
+gh release view designer-v0.55.0 -R DimitriGeelen/workflow-designer --json isPrerelease -q .isPrerelease > /tmp/.t1913.out 2>&1 && grep -qx false /tmp/.t1913.out
+git fetch -q origin master && git merge-base --is-ancestor designer-v0.55.0 origin/master
 
 ## RCA
 
