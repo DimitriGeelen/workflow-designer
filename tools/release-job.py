@@ -43,7 +43,7 @@ TAG="designer-v$V"
 ART="dist/aef-workflow-designer-$V.html"
 KIT="dist/aef-authoring-kit-$V"
 NODEBIN="$HOME/.nvm/versions/node/v22.22.1/bin"
-MIRROR="${T1552_MIRROR:-https://github.com/DimitriGeelen/workflow-designer.git}"   # where consumers download (T-1552)
+MIRROR="${T1552_MIRROR:-}"   # T-1927: empty = do_mirror asks tools/_t1552-mirror-lag.sh --copy at run time (T-1552)
 '''
 
 COMMON_PREFLIGHT = '''    check "on bleeding-edge" '[ "$(git rev-parse --abbrev-ref HEAD)" = bleeding-edge ]'
@@ -71,7 +71,7 @@ BE_STEPS = '''steps() {
     step_outward "Browser tier on the pool, split (about 7-12 min): stops here if red or no result, nothing pushed" 'do_browser'
     step_outward "Core tier (about 20 minutes, or cached), so the push finds it green" 'do_core'
     step_outward "Push bleeding-edge and $TAG to origin (no GitHub Release for a be cut)" 'do_push'
-    step_outward "Wait for $TAG on GitHub (OneDev's mirror, up to 10 min): consumers download from there" 'do_mirror'
+    step_outward "Wait for $TAG on the copy (GitHub while origin is OneDev; OneDev, which AEF reads, once origin is GitHub; up to 10 min)" 'do_mirror'
 }
 '''
 
@@ -89,7 +89,7 @@ steps() {
     step_outward "Browser tier on the pool, split (about 7-12 min): stops here if red or no result, nothing pushed" 'do_browser'
     step_outward "Core tier (about 20 minutes, or cached), so the push finds it green" 'do_core'
     step_outward "Push bleeding-edge and $TAG to origin" 'do_push'
-    step_outward "Wait for $TAG on GitHub (OneDev's mirror, up to 10 min): the GitHub Release and consumers need it there" 'do_mirror'
+    step_outward "Wait for $TAG on the copy (GitHub while origin is OneDev, where the GitHub Release needs it; OneDev, which AEF reads, once origin is GitHub; up to 10 min)" 'do_mirror'
     step_outward "Fast-forward origin master to $TAG (a plain push: refused if it is not a fast-forward)" 'do_master'
     step_outward "GitHub Release $TAG: notes, the HTML, the kit tar.gz and SHA256SUMS; read back" 'do_gh_release'
 }
@@ -147,17 +147,31 @@ do_push() {
 # never GitHub (the mirror ran for the branch, not for the tag), and nothing looked: Greenfield's download gave 404.
 # Compared by the COMMIT the tag names: the mirror writes our annotated tags as lightweight tags on the same commit
 # (designer-v0.54.0: tag object 4dd197624 on origin, commit 12fe5191d on GitHub), so the tag objects never match.
+# T-1927 (T-1924 GO): the copy is GitHub while origin is OneDev, and OneDev (the remote `onedev`, ring20's pull mirror,
+# read by AEF's designer intake) once origin is GitHub; tools/_t1552-mirror-lag.sh --copy says which, at run time
+# (a job runs nothing at load). T1552_MIRROR overrides the url (then the copy is called GitHub, or T1552_COPY_NAME).
 do_mirror() {
-    local want got="" i tries="${T1552_MIRROR_TRIES:-60}" wait="${T1552_MIRROR_WAIT:-10}"
+    local want got="" i tries="${T1552_MIRROR_TRIES:-60}" wait="${T1552_MIRROR_WAIT:-10}" url="$MIRROR" copy info
+    if [ -n "$url" ]; then copy="${T1552_COPY_NAME:-GitHub}"
+    else
+        info=$(bash tools/_t1552-mirror-lag.sh --copy 2>&1) || { echo "cannot tell which copy to wait for: $info — the agent brings it to you"; return 1; }
+        copy="${info%%$'\t'*}"; url="${info#*$'\t'}"
+    fi
     want=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}") || { echo "no local tag $TAG to compare with"; return 1; }
     for i in $(seq 1 "$tries"); do
-        got=$(git ls-remote "$MIRROR" "refs/tags/$TAG" "refs/tags/$TAG^{}" 2>/dev/null | tail -1 | cut -f1)
-        [ "$got" = "$want" ] && { echo "ok  $TAG is on GitHub at commit $want (after about $(( (i - 1) * wait )) s)"; return 0; }
+        got=$(git ls-remote "$url" "refs/tags/$TAG" "refs/tags/$TAG^{}" 2>/dev/null | tail -1 | cut -f1)
+        [ "$got" = "$want" ] && { echo "ok  $TAG is on $copy at commit $want (after about $(( (i - 1) * wait )) s)"; return 0; }
         [ "$i" = "$tries" ] || sleep "$wait"
     done
-    if [ -n "$got" ]; then echo "$TAG on GitHub names commit $got, not $want (origin's): the mirror holds another commit under this tag"
-    else echo "$TAG is not on GitHub after $(( tries * wait )) s: OneDev's mirror has not carried it"; fi
-    echo "Nothing after this step ran. In OneDev (project workflow-designer) look at the 'Push to GitHub Mirror' run for $TAG and re-run it; never push GitHub directly (T-823) — the agent brings it to you"
+    if [ "$copy" = "GitHub" ]; then
+        if [ -n "$got" ]; then echo "$TAG on GitHub names commit $got, not $want (origin's): the mirror holds another commit under this tag"
+        else echo "$TAG is not on GitHub after $(( tries * wait )) s: OneDev's mirror has not carried it"; fi
+        echo "Nothing after this step ran. In OneDev (project workflow-designer) look at the 'Push to GitHub Mirror' run for $TAG and re-run it; never push GitHub directly (T-823) — the agent brings it to you"
+    else
+        if [ -n "$got" ]; then echo "$TAG on $copy names commit $got, not $want (origin's): the copy holds another commit under this tag"
+        else echo "$TAG is not on $copy after $(( tries * wait )) s: ring20's pull mirror has not carried it"; fi
+        echo "Nothing after this step ran. The tag is on origin (GitHub); ask ring20 (proxmox-ring20-management) to check the pull mirror on OneDev project 45 — AEF's designer intake reads OneDev; never push OneDev by hand — the agent brings it to you"
+    fi
     return 1
 }
 '''

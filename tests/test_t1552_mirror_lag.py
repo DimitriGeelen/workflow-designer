@@ -11,6 +11,12 @@ Stand-in remotes (bare repositories; T1552_ORIGIN / T1552_MIRROR), no network:
   M5 an origin that lists none of the refs is NOT CHECKED (exit 2)
   M6 tags that are not designer tags, and other branches, are not compared
   M7 the session-start alerts print the line (tools/session-start-alerts.py calls the script by name)
+T-1927 (origin becomes GitHub, OneDev a pull-mirror copy; T-1924 GO), in a work repository whose origin is a github.com
+URL that git's url.<base>.insteadOf redirects to a local bare repository (no network):
+  M8 with a remote `onedev`, the copy is OneDev: --copy prints it; a tag the copy lacks is BEHIND naming OneDev and
+     ring20's pull mirror, and never says "push GitHub"
+  M9 the same copy CURRENT when it has every ref
+  M10 origin on GitHub and no remote `onedev`: NOT CHECKED (exit 2), naming the missing remote, never CURRENT
 
 Exit 0 all pass, 1 a check failed.
 """
@@ -103,8 +109,45 @@ def main():
             'M6 tags that are not designer tags and other branches are not compared', f'rc={rc} {out[:120]}')
 
         alerts = open(os.path.join(ROOT, 'tools', 'session-start-alerts.py'), encoding='utf-8').read()
-        leg('"_t1552-mirror-lag.sh"' in alerts and 'mirror_lag()' in alerts and 'GitHub mirror: ' in alerts,
+        leg('"_t1552-mirror-lag.sh"' in alerts and 'mirror_lag()' in alerts and 'Release mirror: ' in alerts,
             'M7 the session-start alerts call the script and print its line')
+
+        # T-1927: origin on GitHub (a github.com URL redirected to a local bare repo), the copy a remote `onedev`
+        def gh_work(with_onedev, copy_refs):
+            w = os.path.join(tmp, 'ghwork-%d-%d' % (with_onedev, len(copy_refs)))
+            git(tmp, 'clone', '-q', origin, w)
+            url = 'https://github.com/example/designer.git'
+            git(w, 'remote', 'set-url', 'origin', url)
+            git(w, 'config', 'url.%s.insteadOf' % origin, url)
+            cp = None
+            if with_onedev:
+                cp = mirror('copy-%d' % len(copy_refs), *copy_refs)
+                git(w, 'remote', 'add', 'onedev', cp)
+            return w, cp
+
+        def lag_repo(w, *args):
+            env = {k: v for k, v in os.environ.items() if not k.startswith('T1552_')}
+            env['T1552_REPO'] = w
+            p = subprocess.run(['bash', TOOL, *args], capture_output=True, text=True, timeout=120, env=env)
+            return p.returncode, (p.stdout + p.stderr).strip()
+
+        w8, cp8 = gh_work(True, ('bleeding-edge', 'master', light('designer-v0.1.0')))
+        rc_c, out_c = lag_repo(w8, '--copy')
+        rc, out = lag_repo(w8)
+        leg(rc_c == 0 and out_c == 'OneDev\t%s' % cp8 and rc == 1 and out.startswith('MIRROR: BEHIND: OneDev lacks designer-v0.2.0-be.1')
+            and "ring20's pull mirror" in out and 'push GitHub' not in out,
+            'M8 origin on GitHub: the copy is the remote onedev; a tag it lacks is BEHIND naming OneDev and its pull mirror',
+            f'copy rc={rc_c} {out_c!r} | rc={rc} {out[:200]}')
+
+        w9, _ = gh_work(True, ('bleeding-edge', 'master', light('designer-v0.1.0'), light('designer-v0.2.0-be.1')))
+        rc, out = lag_repo(w9)
+        leg(rc == 0 and out.startswith('MIRROR: CURRENT: OneDev has all 4 refs'), 'M9 the OneDev copy with every ref is CURRENT', f'rc={rc} {out[:160]}')
+
+        w10, _ = gh_work(False, ())
+        rc_c, out_c = lag_repo(w10, '--copy')
+        rc, out = lag_repo(w10)
+        leg(rc == 2 and rc_c == 2 and out.startswith('NOT CHECKED: origin is GitHub and there is no remote named onedev'),
+            'M10 origin on GitHub without a remote onedev: NOT CHECKED, never CURRENT', f'rc={rc} {out[:140]} | copy rc={rc_c}')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

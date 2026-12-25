@@ -1,11 +1,17 @@
 ---
 id: T-1927
-name: "Release job and mirror check for GitHub as origin: retarget do_mirror and _t1552 (test, session alert) to the OneDev copy"
+name: "Release job and mirror check for GitHub as origin: retarget do_mirror and _t1552
+  (test, session alert) to the OneDev copy"
 description: >
-  T-1924 GO, build step 5. Once origin is GitHub, release-job.py's do_mirror (waits for the tag on GitHub) is a no-op and _t1552-mirror-lag.sh compares GitHub with itself. Retarget both to the OneDev copy (or drop the wait), update tests/test_t1552_mirror_lag.py, tests/test_t1542_release_channels.py and the session-start alert line. Lands with the switch (T-1928).
+  T-1924 GO, build step 5. Once origin is GitHub, release-job.py's do_mirror (waits
+  for the tag on GitHub) is a no-op and _t1552-mirror-lag.sh compares GitHub with
+  itself. Retarget both to the OneDev copy (or drop the wait), update tests/test_t1552_mirror_lag.py,
+  tests/test_t1542_release_channels.py and the session-start alert line. Lands with
+  the switch (T-1928).
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:49:17Z
-last_update: 2026-12-25T19:49:17Z
-date_finished: null
+last_update: '2026-12-25T20:55:03Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +56,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-25T20:55:03Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1927: Release job and mirror check for GitHub as origin: retarget do_mirror and _t1552 (test, session alert) to the OneDev copy
@@ -57,20 +83,42 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1924 GO (operator, 2026-12-25), build step 5. After the switch (T-1928) origin is GitHub
+and OneDev a pull-mirror copy that AEF's designer intake reads (T-1924 IW-3).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** tools/release-job.py's do_mirror waits for the tag on GitHub (T1552_MIRROR, hard-coded
+GitHub URL) and tools/_t1552-mirror-lag.sh compares origin with GitHub; once origin is GitHub both compare GitHub with
+itself and would say "current" while OneDev, which AEF reads, may lag. Their remedy text also names OneDev's push job
+and "never push GitHub directly", which no longer apply.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** both check the copy, whichever side it is, decided from origin's URL, so they are right before, during and
+after the switch with no flag day.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** origin on OneDev: unchanged behaviour and wording (the copy is GitHub). origin on GitHub: the copy
+is the remote `onedev`; messages name OneDev and ring20's pull mirror; without a remote `onedev`, NOT CHECKED. No
+OneDev address in a script.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] tools/_t1552-mirror-lag.sh decides the copy from origin's URL (`--copy` prints it); origin on OneDev: output as
+      before; origin on GitHub: compares with remote `onedev`, names OneDev and its remedy; no remote `onedev`: NOT
+      CHECKED (exit 2)
+      (judged by the CONFIGURED url, `git config remote.origin.url`: `git remote get-url` applies insteadOf rewrites;
+      this repo: `--copy` = GitHub, the check's output unchanged)
+- [x] tools/release-job.py's generated do_mirror asks the tool for the copy at run time (not at job load, which the
+      launcher refuses) and names it in its messages; the step labels no longer say "on GitHub (OneDev's mirror)"
+      (a generated job run against this repo for designer-v0.56.0-be.1: "is on GitHub at commit 21fcd2e0f")
+- [x] tests/test_t1552_mirror_lag.py gains legs for the GitHub-origin direction (a github.com origin redirected to a
+      local bare repo with git's insteadOf, a remote onedev; and one without onedev), its old legs unchanged;
+      tests/test_t1542_release_channels.py C8 still passes and covers the OneDev-copy wording; session-start alert
+      line names the copy
+      (M8-M10 added, all 10 pass; C8 unchanged and passing, C9 added for the OneDev wording; alert label "Release
+      mirror:", its line naming the copy)
+- [ ] Generated be and stable jobs pass `bash -n`; core and the round green
+      (bash -n: both pass. No changed file is on the high-risk list or under src/ or the validator, so the push gate's
+      core run on the pool is the round that applies)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -354,3 +402,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1927-release-job-and-mirror-check-for-github-.md
 - **Context:** Initial task creation
+
+### 2026-12-25T20:55:01Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

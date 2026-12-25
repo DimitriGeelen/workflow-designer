@@ -20,6 +20,8 @@ stand-in leaving a marker when it is consulted, and refusing when told to):
   C8 (T-1552) the generated do_mirror against stand-in mirrors: the tag naming origin's commit passes, as an annotated
      tag and as the lightweight tag the mirror really writes; a missing tag and a tag on another commit fail, each
      named; both job kinds wait for the tag on GitHub right after the push (C7)
+  C9 (T-1927) the same do_mirror with OneDev as the copy (origin on GitHub, T-1924): the tag there passes as "on OneDev";
+     a missing one fails naming OneDev and ring20's pull mirror, never "push GitHub"
 
 Exit 0 all pass, 1 a check failed.
 """
@@ -245,6 +247,17 @@ try:
         and r_other[0] != 0 and 'another commit under this tag' in r_other[1],
         'C8 do_mirror: the tag on origin\'s commit passes (annotated, and lightweight as the mirror writes it); a missing tag and a tag on another commit fail, each named',
         'has=%s light=%s (lightweight=%s) lacks=%s other=%s' % (r_has[0], r_light[0], light_is_light, (r_lacks[0], r_lacks[1][:90]), (r_other[0], r_other[1][:90])))
+
+    # C9 (T-1927): OneDev as the copy (named by T1552_COPY_NAME, as tools/_t1552-mirror-lag.sh --copy names it)
+    def mirror_od(name):
+        p = subprocess.run(['bash', '-c', '. "$1"; do_mirror', 'x', job], cwd=work, capture_output=True, text=True,
+                           env=dict(os.environ, T1552_MIRROR=mirrors[name], T1552_COPY_NAME='OneDev', T1552_MIRROR_TRIES='2', T1552_MIRROR_WAIT='0'))
+        return p.returncode, p.stdout + p.stderr
+    o_has, o_lacks = mirror_od('has'), mirror_od('lacks')
+    leg(o_has[0] == 0 and 'is on OneDev at commit' in o_has[1]
+        and o_lacks[0] != 0 and 'is not on OneDev after' in o_lacks[1] and "ring20's pull mirror" in o_lacks[1] and 'push GitHub' not in o_lacks[1],
+        'C9 do_mirror with OneDev as the copy: the tag there passes; a missing one names OneDev and the pull mirror, never "push GitHub"',
+        'has=%s lacks=%s' % ((o_has[0], o_has[1][:80]), (o_lacks[0], o_lacks[1][:160])))
 finally:
     shutil.rmtree(tmp8, ignore_errors=True)
 
