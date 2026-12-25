@@ -45,7 +45,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T18:54:40Z
-last_update: '2026-12-25T11:13:57Z'
+last_update: 2026-12-25T11:22:36Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -127,7 +127,7 @@ shape.
      - `.context/working/judge-evidence/T-1915/exemplar-fit-1920-before-after.png`
      - `.context/working/judge-evidence/T-1915/exemplar-fit-1440-before-after.png`
      - `.context/working/judge-evidence/T-1915/exemplar-fit-1024-before-after.png`
-  2. In each AFTER check: the flow from "Approve claim" down to "Pay claim" passes clear of "Manager approves?" and its
+  2. In each AFTER check: the flow from "Approve claim" down to the step in the bottom lane passes clear of "Manager approves?" and its
      id mgr_gw_manager (it ran through both BEFORE); no other flow, name, id or step is crossed or covered; the map
      still reads left to right in flow order with every step in its lane.
   Context: authors copy this exemplar (AEF saw the crossing in its picture, their T-5865). Only four positions moved
