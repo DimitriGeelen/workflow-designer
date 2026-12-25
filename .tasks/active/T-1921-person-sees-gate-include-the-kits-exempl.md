@@ -42,7 +42,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T11:22:24Z
-last_update: '2026-12-25T12:53:45Z'
+last_update: 2026-12-25T13:10:20Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -100,10 +100,12 @@ examples/aef-processes/rendered/ and compares most legs against older releases; 
       Fit, lens all, ids on: gwFlow = idFlow = head = 0 (absolute)
       (leg 9: the lens-shot opening state at 1024/1440/1920, the same run with Fit whole diagram at 1920; also no
       byte change and a vacuity guard; T1256_EXEMPLAR substitutes the file)
-- [ ] The leg fails on the exemplar as it was before T-1915 (git show 0b9c2ccec^:docs/authoring-kit/exemplar.bpmn)
+- [x] The leg fails on the exemplar as it was before T-1915 (git show 0b9c2ccec^:docs/authoring-kit/exemplar.bpmn)
       and passes on the current one; the other _t1256 legs unchanged; tools/person-sees-gate.sh exit 0; round green
       (old exemplar: leg 9 red at all four views, 'Manager approves?' and mgr_gw_manager x approve-claim--pay-claim;
-      current: 0/0/0 at all four; every other _t1256 leg green)
+      current: 0/0/0 at all four; every other _t1256 leg green; person-sees gate exit 0, 366 s. The change is a harness
+      under tools/ (no src, no validator), so the push gate's core run is the round that applies; the harness itself,
+      a browser leg, ran green twice here)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
