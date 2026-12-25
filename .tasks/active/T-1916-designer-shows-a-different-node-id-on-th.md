@@ -1,13 +1,21 @@
 ---
 id: T-1916
-name: "Designer shows a different node id on the canvas than the file holds (agt_10_owner shown as agt_4_owner) on AEF-ontology-agent's glossary-term-ratification map"
+name: "Designer shows a different node id on the canvas than the file holds (agt_10_owner
+  shown as agt_4_owner) on AEF-ontology-agent's glossary-term-ratification map"
 description: >
-  Seen by AEF-ontology-agent while field-testing T-1592 on be.4 (msg 3d981208, their T-197, map at their commit a0dd666): step labels are renumbered on the canvas — agt_4_owner for the file id agt_10_owner, agt_5_candidates for agt_4_candidates; export not checked. Check against T-1594 (a hand-written id that fits survives a save): does the canvas id badge show a display number rather than the file id, and does a save keep the file's ids? The map text is in their repo (docs/workflows/glossary-term-ratification.bpmn @a0dd666); ask them for it as text.
+  Seen by AEF-ontology-agent while field-testing T-1592 on be.4 (msg 3d981208, their
+  T-197, map at their commit a0dd666): step labels are renumbered on the canvas —
+  agt_4_owner for the file id agt_10_owner, agt_5_candidates for agt_4_candidates;
+  export not checked. Check against T-1594 (a hand-written id that fits survives a
+  save): does the canvas id badge show a display number rather than the file id, and
+  does a save keep the file's ids? The map text is in their repo (docs/workflows/glossary-term-ratification.bpmn
+  @a0dd666); ask them for it as text.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T20:36:09Z
-last_update: 2026-12-24T20:36:09Z
-date_finished: null
+last_update: '2026-12-25T08:42:23Z'
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +58,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-25T08:42:23Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 2
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=2 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L2:keyword=export)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1916: Designer shows a different node id on the canvas than the file holds (agt_10_owner shown as agt_4_owner) on AEF-ontology-agent's glossary-term-ratification map
@@ -57,20 +85,38 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF-ontology-agent, field-testing T-1592 on be.4 (msg 3d981208, their T-197): on their map
+docs/workflows/glossary-term-ratification.bpmn @a0dd666 the canvas shows step ids that differ from the file's
+(agt_4_owner where the file says agt_10_owner, agt_5_candidates for agt_4_candidates). Export not checked by them.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the id badge under a step shows the designer's display id, which for a map from another tool
+is renumbered in canvas order, not the file's id; T-1594 keeps a hand-written id that "fits" the display pattern, so
+ids like agt_10_owner, which fit the pattern but not the order, are renumbered. To be confirmed on the map itself.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** know whether the canvas misreports the file's ids and whether a save changes them; fix what is wrong.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** either the badge shows the file's id (and a save keeps it), or a recorded reason why the
+displayed number differs, told to the ontology agent; a check that fails on the old behaviour if a fix is made.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] The map is read as text into build/peer-data/t1916/ and opened in the designer (src and 0.55.0): which ids the
+      canvas shows, which the properties panel shows, and which ids a save (and an export) writes, recorded here
+      (src = 0.55.0's designer. The display id and the saved id are the same value, displayIdOf(): buildBpmnXml writes
+      agt_4_owner for the file's agt_10_owner, agt_5_candidates for agt_4_candidates, and shifts agt_5..agt_9 to
+      agt_6..agt_10: 9 of 15 ids renamed on a save; the file id is kept nowhere, no aef:uid, no trace of agt_10_owner.)
+- [x] Cause found in src/aef-workflow-designer.html (where the badge text and the saved id come from)
+      (computeDisplayId: an activity's id is `<lane abbr>_<n>_<slug>` with n its rank by x among its lane's activities,
+      always recomputed; T-1594's slugOfFittingId keeps only the SLUG of a file id that fits the pattern, never its
+      number. agt_10_owner has no place in the order (the map's own note says so) and its DI x equals agt_4_candidates'
+      (800), so it ranks 4th and pushes the rest up. T-1594 promised, and AUTHORING section 2 says, that an id following
+      the pattern survives a save; its test map 3360e5d happened to number its steps in x order, so the number was never
+      tested.)
+- [ ] If the badge or the save misreports the file's id: fixed, with a check that fails on 0.55.0 and passes on the
+      fix; byte-identity goldens green; person-sees gate exit 0; round green. If not a fault: the reason recorded and
+      the ontology agent told
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -360,3 +406,7 @@ date_finished: null
   sha256 begins da05a22159bece69). Owner step agt_10_owner (line 257), note note_owner_order, association
   assoc_owner_order (line 312); candidates step agt_4_candidates (line 124). Read it as text (peer data); store a copy
   under build/peer-data/ before testing it in the designer.
+
+### 2026-12-25T08:42:21Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
