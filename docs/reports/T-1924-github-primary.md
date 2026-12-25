@@ -37,6 +37,39 @@
   one remote, or the other drifts silently (T-1255).
 - **Note for 832:** `fw mirror sync` mirrors `v*` tags; ours are `designer-v*`, so whether it would carry them is a
   point for IW-2.
+- **A date to reconcile:** AEF's own `lib/mirror.sh` (our vendored copy) says origin was OneDev "until 2026-11-03" and
+  is GitHub "since T-5044"; AEF's message puts the push-path change in April (T-1255, T-1513). Both agree on the state
+  today; the history matters only for which AEF tasks to read.
+
+### IW-2: what in 832 assumes OneDev is origin (inventory, 2026-12-25)
+
+Read from the repo; nothing changed. "origin" below is the remote named `origin`, today
+`ssh://git@<git-host>:6611/workflow-designer` (OneDev); `bleeding-edge` and `master` track it.
+
+| Place | What it assumes today | After a flip (origin = GitHub, OneDev a remote `onedev`) |
+|---|---|---|
+| `git remote` / branch tracking | origin = OneDev | set origin's URL to GitHub; add `onedev`; tracking follows `origin` unchanged |
+| Push gate `tools/_t1288-prepush-gate.sh` (+ `.git/hooks/pre-push`) | runs on any push, names no remote | unchanged; runs on the push to GitHub |
+| Pool `tools/pool/submit.sh`, `run-tier.sh` | ships git **bundles** of this local repo (HEAD, bleeding-edge, master, origin/master, tags); never reads OneDev | unchanged |
+| Handover push (framework `handover.sh` `_push_to_remotes`) | pushes `origin` only when there is more than one remote | pushes GitHub only (AEF's lesson c holds by itself) |
+| Release jobs `tools/release-job.py` | `git push origin` for branch and tag; preflight `ls-remote origin`; `do_mirror` waits up to 10 min until GitHub (T1552_MIRROR) has the tag; stable: `gh release` on GitHub; `do_master` pushes origin master | pushes go to GitHub directly; `do_mirror` becomes a no-op (origin is GitHub) — retarget it to wait for the OneDev copy, or drop it; `gh` unchanged |
+| `scripts/release-designer.sh` | prints `git push origin <tag>` as the remedy | unchanged text, now means GitHub |
+| Runme rehearsal `tools/runme-launcher.sh` | copies origin's URL into the throwaway clone and sets its push URL to /dev/null | unchanged |
+| Mirror check `tools/_t1552-mirror-lag.sh` (+ `tests/test_t1552_mirror_lag.py`, a core leg; session-start alert line 4a) | compares origin (OneDev) with GitHub; tells you to re-run OneDev's mirror job, "never push GitHub directly" | must compare origin (GitHub) with `onedev`, or give way to `fw mirror status`; the test and alert text change with it |
+| `tests/test_t1542_release_channels.py` | expects the job text around T1552_MIRROR / the GitHub wait | changes with `do_mirror` |
+| OneDev buildspec `.onedev-buildspec.yml` | the "Push to GitHub Mirror" job: OneDev → GitHub on every branch update and tag | must be removed or disabled, or OneDev pushes back to GitHub (ring20 or operator on OneDev project 45) |
+| The OneDev copy | kept current by OneDev's own job | `fw mirror sync` (our vendored framework has it) every 15 min from cron, as AEF does; it carries `v*` tags only, so `designer-v*` tags need a decision: extend it, or mirror our tags in the release job |
+| Standing rule "never push to GitHub directly" (T-823) | the operator's rule; release jobs and the alert text cite it | retired by the operator: pushing origin is pushing GitHub |
+| CLAUDE.md | names neither OneDev nor GitHub | unchanged |
+
+**Alignment today (AEF's lesson a):** branches are identical on both (master 9617601d7, bleeding-edge 19b36a645).
+Tags: OneDev 70, GitHub 67; GitHub lacks `designer-v0.13.0`, `designer-v0.14.0` and
+`archive/master-before-designer-v0.54.0` (the mirror check reports the first two). Making GitHub canonical needs only
+those three tags pushed to it once; no force push.
+
+**What the flip touches, in short:** one git setting, the release job's mirror step, the mirror check with its test and
+alert, the OneDev buildspec, a cron line for `fw mirror sync`, and one standing rule. The push gate, the pool, the
+handover and the runme launcher need nothing.
 
 ## Dialogue Log
 

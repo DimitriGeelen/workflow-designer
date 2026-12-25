@@ -17,7 +17,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2027-01-01
 created: 2026-12-25T19:14:13Z
-last_update: 2026-12-25T19:15:38Z
+last_update: 2026-12-25T19:21:01Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -154,9 +154,15 @@ the same commit within minutes, with the push gate, hooks and release jobs uncha
 - **IW-2: What in 832 assumes OneDev is origin, and what would change: the push gate (tools/_t1288-prepush-gate.sh), the
   pool's inputs from git (tools/pool/*), release jobs (tools/release-job.py: do_push, do_mirror), the handover push, the
   OneDev buildspec mirror job (.onedev-buildspec.yml), the "never push GitHub directly" rule (T-823)?**
-  confidence: 0
-  disposition: (open)
-  rationale: not yet inventoried
+  confidence: 3
+  disposition: answered
+  rationale: inventory in docs/reports/T-1924-github-primary.md §IW-2, read from the repo. Needs no change: push gate,
+  pool (ships bundles of the local repo, never reads OneDev), framework handover (pushes origin only when several
+  remotes), runme launcher, CLAUDE.md. Changes: origin's URL (+ a `onedev` remote), release-job.py do_mirror (no-op
+  once origin is GitHub), _t1552 mirror check + its core test + session alert, test_t1542's job text, the OneDev
+  buildspec mirror job (remove), a cron for `fw mirror sync` (carries v* tags only: designer-v* needs a decision), and
+  the operator's T-823 rule. Alignment today: branches identical; GitHub lacks 3 tags (designer-v0.13.0, -v0.14.0,
+  archive/master-before-designer-v0.54.0) — no force push needed
 - **IW-3: Who reads from OneDev today (ring20's pool workers, other agents, AEF), and do they need a copy that stays
   current?**
   confidence: 0
