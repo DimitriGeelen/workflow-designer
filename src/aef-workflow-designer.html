@@ -5469,8 +5469,12 @@ function clearLabelsOfFlows() {
     // Another label counts with a word-space of room beside it, so two names never run on as one phrase. Flow
     // labels are already placed (this pass runs after them) and stay where they are; a name keeps clear of them.
     const mineAtStart = own();
+    // T-1917 (review round 1): a document's label too. A document row moved clear of a step stood next to that step's
+    // caption, and the caption, moving off a neighbouring event, landed on the label's end (kitchen-sink: la2_2_activity
+    // over "Reference"). Documents are drawn before this pass (renderEdges -> renderData) and stay where they are.
     const others = Array.from(gNodes.querySelectorAll('text')).filter(t => !mineAtStart.has(t) && !(t.getAttribute('data-nl') === n.uid))
-      .concat(Array.from(gEdges.querySelectorAll('text.edge-label'))).map(boxOf).filter(Boolean)
+      .concat(Array.from(gEdges.querySelectorAll('text.edge-label')))
+      .concat(Array.from(document.querySelectorAll('#g-data text[data-data-label]'))).map(boxOf).filter(Boolean)
       .map(r => ({ x1: r.x1 - GAP, y1: r.y1, x2: r.x2 + GAP, y2: r.y2 }));
     const cy = n.y + d.h / 2, lane = lanes.find(b => cy >= b.y1 && cy < b.y2) || null;
     // T-1559 (review round 1): flow labels as drawn, with their font size. clearFlowLabels (after this pass) moves a flow

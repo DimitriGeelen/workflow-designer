@@ -17,6 +17,9 @@
 //      (made up, shaped like AEF-ontology-agent's map @a0dd666: an unconnected step placed 160 px under the task that
 //      writes the document); the drawn page and label boxes clear the step's box and its id caption; the leg says so if
 //      the fixture's step stops standing where the row would go;
+//   9. (T-1917 review round 1) on kitchen-sink (tests/fixtures/third-party/kitchen-sink.bpmn, where two documents stood
+//      behind a step on 0.55.0) no document label overlaps a step, a step's id caption or name, or a flow label: the
+//      caption pass counts document labels as obstacles (a caption had moved onto a moved document's label); at Fit;
 //   5. a map WITHOUT documents (kitchen-sink is not one: it has one; so tests/fixtures/t1366/plain-event-kinds.bpmn)
 //      draws nothing in the data layer and its lanes do not change.
 // T1369_SRC substitutes another designer file (the BITE: on the pre-T-1369 source, legs 1-3 are red; on the 0.37.0 source, leg 6 is red).
@@ -39,6 +42,7 @@ const MAP = readFileSync(join(REPO, 'tests/fixtures/t1369/documents.bpmn'), 'utf
 const PLAIN = readFileSync(join(REPO, 'tests/fixtures/t1366/plain-event-kinds.bpmn'), 'utf8');
 const BOTTOM = readFileSync(join(REPO, 'tests/fixtures/t1596/doc-over-bottom-flow.bpmn'), 'utf8');   // T-1596
 const UNDER = readFileSync(join(REPO, 'tests/fixtures/t1917/doc-under-step.bpmn'), 'utf8');   // T-1917
+const KSINK = readFileSync(join(REPO, 'tests/fixtures/third-party/kitchen-sink.bpmn'), 'utf8');   // T-1917 leg 9
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function findChrome() { const cache = join(homedir(), '.cache', 'ms-playwright'); const c = []; if (existsSync(cache)) for (const d of readdirSync(cache)) if (d.startsWith('chromium-')) c.push(join(cache, d, 'chrome-linux64', 'chrome')); c.sort().reverse(); for (const x of c) if (existsSync(x)) return x; throw new Error('no chromium'); }
@@ -142,6 +146,21 @@ const ASSERT = `(() => {
     }
   }
 
+  // 9. T-1917 (review round 1): no document label on a step, a step's caption or name, or a flow label (kitchen-sink).
+  load(window.__KSINK__);
+  setZoom(null);   // at Fit, where the reviewer saw it: the text keeps its legible size, so labels and captions need more room
+  var labs9 = Array.from(document.querySelectorAll('#g-data text[data-data-label]'));
+  if (labs9.length < 2) errs.push('leg9: NOT MEASURED: kitchen-sink draws ' + labs9.length + ' document label lines (expected its documents); the fixture changed');
+  else {
+    var bb9 = function(e){ var b = e.getBBox(); return b.width ? { l: b.x, r: b.x + b.width, t: b.y, b: b.y + b.height } : null; };
+    var texts9 = Array.from(document.querySelectorAll('#g-nodes text, #g-badges text, #g-badges-top text, #g-edges text.edge-label')), hits9 = [];
+    labs9.forEach(function(a){ var A = bb9(a); if (!A) return;
+      texts9.forEach(function(t){ var B = bb9(t); if (B && A.l < B.r && B.l < A.r && A.t < B.b && B.t < A.b) hits9.push('"' + a.textContent + '" x "' + t.textContent + '"'); });
+      state.nodes.forEach(function(n){ var d = dims(n); if (A.l < n.x + d.w && n.x < A.r && A.t < n.y + d.h && n.y < A.b) hits9.push('"' + a.textContent + '" under ' + n.name); }); });
+    info.leg9 = { labels: labs9.length, hits: hits9.length };
+    if (hits9.length) errs.push('leg9: document labels overlap: ' + hits9.slice(0, 5).join('; '));
+  }
+
   load(window.__PLAIN__);
   var before = JSON.stringify(state.lanes.map(function(l){ return [l.id, l.height]; }));
   if (document.querySelectorAll('#g-data > *').length) errs.push('leg5: a map without documents drew something in the data layer');
@@ -168,7 +187,7 @@ async function main() {
     await cmd('Page.enable'); await cmd('Runtime.enable');
     await cmd('Page.navigate', { url: `${BASE}/designer.html` });
     await waitReady(cmd); await sleep(300);
-    await ev(cmd, `window.__MAP__ = ${JSON.stringify(MAP)}; window.__PLAIN__ = ${JSON.stringify(PLAIN)}; window.__BOTTOM__ = ${JSON.stringify(BOTTOM)}; window.__UNDER__ = ${JSON.stringify(UNDER)};`);
+    await ev(cmd, `window.__MAP__ = ${JSON.stringify(MAP)}; window.__PLAIN__ = ${JSON.stringify(PLAIN)}; window.__BOTTOM__ = ${JSON.stringify(BOTTOM)}; window.__UNDER__ = ${JSON.stringify(UNDER)}; window.__KSINK__ = ${JSON.stringify(KSINK)};`);
     r = await ev(cmd, ASSERT);
     if (r && r.xml) {
       const p = spawnSync('python3', ['-I', '-c', 'import sys, xml.etree.ElementTree as E; E.fromstring(sys.stdin.buffer.read())'], { input: r.xml });

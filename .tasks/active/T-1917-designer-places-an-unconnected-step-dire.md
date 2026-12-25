@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T20:36:10Z
-last_update: '2026-12-25T09:58:18Z'
+last_update: 2026-12-25T10:03:45Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -126,6 +126,11 @@ or from document placement (T-1596 class: a document never stands on a flow), no
   now moves sideways to the nearest clear place when another step stands there (drawing only: nothing saved changes).
   On the ontology agent's map the step's note also moves (to the step's left), because notes avoid documents (T-1592).
   A pixel compare of 4 maps x 4 views changed only these regions.
+  Round 1 was red (V-20261225-d14f2b94): on kitchen-sink the id caption la2_2_activity, moving off the neighbouring
+  event, landed on the end of the moved label "Data Object Reference". Step id captions now count document labels as
+  obstacles, so that caption takes another clear place: right of its step's box, at the top (kitchen-sink sheet). No
+  document label touches a step, an id caption, a name or a flow label on the 4 maps at 1024/1440/1920 (it did in 7
+  places per width on 0.55.0, and once in round 1); _t1369 leg 9 checks it at Fit on kitchen-sink.
   **Expected:** every AFTER document clear and readable, every link intact, nothing newly covered.
   **If not:** name the sheet and what is covered.
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -324,7 +329,8 @@ compared pixel by pixel: changes only on glossary @a0dd666 (1440, 1920, Fit), th
 (Fit); glossary @9f2c5d3 identical.
 - glossary @a0dd666 1920: 'candidates file' was under "Name who owns the concept" with its label cut; now right of
   its writer, between it and "Report collisions", label whole; the note moved to the step's left, beside it.
-- kitchen-sink Fit: a data store and a document were drawn behind Activity_0vheewc; now left of it, both labels whole.
+- kitchen-sink Fit: a data store and a document were drawn behind Activity_0vheewc; now left of it, both labels whole;
+  the activity's id caption, which in round 1 landed on "Reference", now stands right of its box at the top.
 - fixture 1440: the document now right of "Write the candidates", clear of "Name the owner".
 
 | state | control | 1024 | 1440 | 1920 | note |
