@@ -1,0 +1,141 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1917: Designer places an unconnected step directly under a document, covering the bottom of the document's label (AEF-ontology-agent's glossary map)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-25T12:49:32Z
+# ============================================================================
+
+task_id: T-1917
+task_name: "Designer places an unconnected step directly under a document, covering the bottom of the document's label (AEF-ontology-agent's glossary map)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-24T20:36:10Z
+completed: 2026-12-25T12:49:03Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-25T11:03:44+01:00
+last_commit: 2026-12-25T13:49:01+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  a document row moves clear of another step standing where it goes (the ontology agent's unconnected step covered 'candidates file'); _t1369 leg 8 with its fixture. reviewer verdict. step id captions avoid document labels (reviewer red V-20261225-d14f2b94: a caption landed on a moved label on kitchen-sink); _t1369 leg 9 at Fit, badge layers included. review round 2 (amber V-20261225-c3d0c496): a document link meeting another task's bottom ends beside its caption; a placed note's box fits its drawn text (its link reaches the text); _t1369 leg 8 checks the link end. the note-width measurement records a failure (aefRecordFault) instead of swallowing it (T-821 census red at a70f0c41e). acknowledge V-20261225-93504ded (a false reviewer-is-producer on T-1915; superseded by green V-20261225-67d444c4). verdict withdrawn as stale (the census fix came after the review); re-judge. reviewer green re-applied on the final state
+
+# Key outcomes
+outcomes:
+  - 'The overlap reproduced or not on @a0dd666 and @9f2c5d3 in the 0.55.0 designer (1440, Fit and 80%), with the'
+  - 'If the designer places one of them onto the other: fixed, with a check that fails on 0.55.0 and passes on the'
+  - '[REVIEWER] Where a step stood on a document or its label, the document now stands clear, and nothing else got worse'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'verdict withdrawn as stale (the census fix came after the review); re-judge'
+    source: git-mined
+  - description: 'a document row moves clear of another step standing where it goes (the ontology agent''s unconnected step covered ''candidates file''); _t1369 leg 8 with its fixture'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/acknowledged-refusals.jsonl'
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1917/AC1-judge-t-1917-r3-04517998b40c.md'
+  - '.context/reviews/evidence/T-1917/AC1-judge-t-1917-r3-1b69d26c5d9e.md'
+  - '.context/reviews/evidence/T-1917/AC1-judge-t-1917-r3-7a52bf6fa63c.md'
+  - '.context/reviews/evidence/T-1917/AC1-judge-t-1917-r3-a3fb97e97c2d.md'
+  - '.context/reviews/evidence/blobs/036695cdabb4b8f8d607b765d1eb55ecc34a49017bd66c76135b3ab4848cbf87.webp'
+  - '.context/reviews/evidence/blobs/0e0e284016d65d686a7d8c8fe24f4433cb130f922255a423fd7858ea56fab8d2.webp'
+  - '.context/reviews/evidence/blobs/22c03ac4b52c02528e06e82dbda5079ca2b67556bb1f5bd0ea040016d3cd6a30.webp'
+  - '.context/reviews/evidence/blobs/295ab040ef0c5094e518982c8c4b1dedce8534ae3676fc9de3c4c29bdca61908.webp'
+  - '.context/reviews/evidence/blobs/2c34dbafb1c8c54848dee340089adc9686f2a8af3cd067ba2b4c242dcb3ed4b1.webp'
+  - '.context/reviews/evidence/blobs/2d5a5b493e65f855bf79c947e2d5cb4969edb34272b810d2cbd3ff67b4cd8585.webp'
+  - '.context/reviews/evidence/blobs/3dd8de620cad3b86144b2c9f41af83037b5c7878ebaa491847355510e936131a.webp'
+  - '.context/reviews/evidence/blobs/4cde63116403fac6c29044724b0717e711455ee545d9d942267a5be796b7010e.webp'
+  - '.context/reviews/evidence/blobs/5a9105dedc5d512dfec2a2164286f990a59abcf963e6fc5796afb675f2783deb.webp'
+  - '.context/reviews/evidence/blobs/5ab0a6ebb8f50bdb489a3b17b92b7ad303a03f2737f4cabd6f0b28146066612f.webp'
+  - '.context/reviews/evidence/blobs/7788042f2361298fd6b5076d7c7d6fca7cd95e07ebfa232b6f24dc11ecf76ac1.webp'
+  - '.context/reviews/evidence/blobs/7968db616f3539b75d383d2fd3ea12fbb048398dff03362e70cefd2a14a097ff.webp'
+  - '.context/reviews/evidence/blobs/8209373d1c0fa701fff1a3744c8083c597b5f09d4a4f59ebba5e6252e7029016.webp'
+  - '.context/reviews/evidence/blobs/88ebb407e67e52e6ea986821dea7ebfc9df8629dd01dfbb173a72f9dcf158e2b.webp'
+  - '.context/reviews/evidence/blobs/8b9b04c366ba3baef109d3d46257ec7cff1a695d1f2ac47928ed45b90f15317a.webp'
+  - '.context/reviews/evidence/blobs/8e07f7adf9863ed81196d24975fa9a42901cd09ad64f6304f74e2ca120840fe5.webp'
+  - '.context/reviews/evidence/blobs/90e1e685e4e62b6e949a2b2b4de83a9b1c03086a18d72280c77491ad9a953b61.webp'
+  - '.context/reviews/evidence/blobs/92b8a6639805faa0dbed113d335559571202913c3f8ffc6a5537ef1b11b9eed4.webp'
+  - '.context/reviews/evidence/blobs/aaf8d16f69e9e268e91fc52d56c97fd9a64e068ae2ee3055cbfa6d7e2945239f.webp'
+  - '.context/reviews/evidence/blobs/ab2f266442bfdf35a6a5322c7f912853de20f9b6841d9da6d6c7c0d27ff55318.webp'
+  - '.context/reviews/evidence/blobs/bf3e6cc7b793af6e248ef4a7e4da66f6f07ac923b01a0bf37edc26213076e9b7.webp'
+  - '.context/reviews/evidence/blobs/d9eb139f9196cd4732ab6208ca9d45f1f97883025f411a214269d5889099baf1.webp'
+  - '.context/reviews/evidence/blobs/e6960e32e042aacccac54a1382c3cb0ac3f95c5f7ed386b12456569ea4f0a063.webp'
+  - '.context/reviews/evidence/blobs/f3cdf953233156c69f3634ec5838d6d2d8b4c2f14ca4eb7b7f13534362744daa.webp'
+  - '.context/reviews/evidence/blobs/f6eb78f9680a1af20c7c5a72b3695832bf4f3aefa14bd0d1bc05d9a50d56bcd4.webp'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/refusals-interim.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1917-designer-places-an-unconnected-step-dire.md'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/fixtures/t1917/doc-under-step.bpmn'
+  - 'tools/_t1369-documents-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-25T11:03:44'
+    action: 'T-1917: a document row moves clear of another step standing where it goes (the ontology agent''s unconnected step covered ''candidates file''); _t1369 leg 8 with its fixture'
+  - time: '2026-12-25T11:10:12'
+    action: 'T-1917: reviewer verdict'
+  - time: '2026-12-25T11:17:38'
+    action: 'T-1917: step id captions avoid document labels (reviewer red V-20261225-d14f2b94: a caption landed on a moved label on kitchen-sink); _t1369 leg 9 at Fit, badge layers included'
+  - time: '2026-12-25T11:24:20'
+    action: 'T-1917: reviewer verdict'
+  - time: '2026-12-25T11:32:07'
+    action: 'T-1917: review round 2 (amber V-20261225-c3d0c496): a document link meeting another task''s bottom ends beside its caption; a placed note''s box fits its drawn text (its link reaches the text); _t1369 leg 8 checks the link end'
+  - time: '2026-12-25T11:38:44'
+    action: 'T-1917: reviewer verdict'
+  - time: '2026-12-25T12:02:03'
+    action: 'T-1917: the note-width measurement records a failure (aefRecordFault) instead of swallowing it (T-821 census red at a70f0c41e)'
+  - time: '2026-12-25T13:46:25'
+    action: 'T-1917: acknowledge V-20261225-93504ded (a false reviewer-is-producer on T-1915; superseded by green V-20261225-67d444c4)'
+  - time: '2026-12-25T13:46:51'
+    action: 'T-1917: verdict withdrawn as stale (the census fix came after the review); re-judge'
+  - time: '2026-12-25T13:48:17'
+    action: 'T-1917: reviewer verdict'
+  - time: '2026-12-25T13:49:01'
+    action: 'T-1917: reviewer green re-applied on the final state'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 12 commit(s), 972 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 972
+  commits: 13
+  files_changed: 45
+  lines_added: 672
+  lines_removed: 45
+  footprint_refreshed_at: '2026-12-25T12:49:51Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1917-designer-places-an-unconnected-step-dire.md
+generated_by: context-agent-hybrid
