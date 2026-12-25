@@ -17,7 +17,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2027-01-01
 created: 2026-12-25T19:14:13Z
-last_update: 2026-12-25T19:32:20Z
+last_update: 2026-12-25T19:35:39Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -118,8 +118,7 @@ tag, T-1552), and the operator wants 832 to work like AEF.
 
 We believe that making GitHub the remote every push goes to, with OneDev kept as an automatic copy (as AEF does),
 we will achieve releases that are out the moment they are pushed, with one place of truth that matches AEF's.
-We will know that we are successful when we see a release job push its tag to GitHub directly and a OneDev copy of
-the same commit within minutes, with the push gate, hooks and release jobs unchanged in what they check.
+We will know that we are successful when, for the first release after the switch, all 3 hold: `git ls-remote` on GitHub returns the tag's commit in the release job's own push step (no mirror wait); `fw mirror status` reports OneDev in parity with GitHub (branches and that `designer-v*` tag) within 15 minutes; AEF's `fw designer sync --from-tag` finds that tag.
 
 ## Assumptions
 
