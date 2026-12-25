@@ -40,7 +40,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T15:27:30Z
-last_update: '2026-12-25T15:27:38Z'
+last_update: 2026-12-25T15:32:55Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -104,7 +104,7 @@ documents, document links, placed notes); our 24 maps have no documents, so thei
 - [ ] The [REVIEWER] criterion below judged green and applied; the record committed; the dogfood gate passes
 
 ### Human
-- [ ] [REVIEWER] All 24 of our maps read well in the 0.56.0-be.1 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+- [x] [REVIEWER] All 24 of our maps read well in the 0.56.0-be.1 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
   **Steps:**
   1. Open each of these 15 sheets (each shows maps inside a 40 px grey margin; the margin is the sheet, not the map):
      - `.context/working/judge-evidence/T-1923/fit-01-arc-lifecycle+assumption-validation.png`
@@ -170,6 +170,7 @@ documents, document links, placed notes); our 24 maps have no documents, so thei
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261225-a2e68cf4 — reviewer-judge-t-1923-r3-7d833021afbd:reviewer (rung rung-3-termlink-single-reviewer), digest 48796998e651; dispatch judge-t-1923-r3-7d833021afbd; evidence: .context/reviews/evidence/T-1923/AC1-judge-t-1923-r3-7d833021afbd.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
