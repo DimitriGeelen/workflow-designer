@@ -26461,3 +26461,21 @@ scan_id: R-346d50e8
 task_id: T-1921
 payload:
   task_file: .tasks/active/T-1921-person-sees-gate-include-the-kits-exempl.md
+---
+kind: scan_emitted
+timestamp: '2026-12-25T15:39:57Z'
+scan_id: R-be6e4ada
+task_id: T-1923
+payload:
+  overall: CONCERN
+  finding_count: 3
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-25T15:39:57Z'
+scan_id: R-be6e4ada
+task_id: T-1923
+payload:
+  task_file: .tasks/active/T-1923-dogfood-pass-of-the-0560-be1-candidate-o.md

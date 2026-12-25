@@ -5,11 +5,11 @@ description: >
   T-1565 rule: the release gate needs a dogfood record for exactly the src being released.
   Shots, Clean fixpoint check, contact sheets, independent review, record docs/reports/dogfood/0.56.0-be.1.yaml.
 
-status: started-work
+status: work-completed
 workflow_type: test
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -40,8 +40,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T15:27:30Z
-last_update: 2026-12-25T15:38:09Z
-date_finished:
+last_update: 2026-12-25T15:39:14Z
+date_finished: 2026-12-25T15:39:14Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -415,3 +415,25 @@ python3 tools/_t1565-dogfood-gate.py check --version 0.56.0-be.1 > /tmp/.t1923.o
 
 ### 2026-12-25T15:27:37Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-25T15:39:14Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-be6e4ada
+- **Timestamp:** 2026-12-25T15:39:57Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 3
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — `tools/_t1556-corpus-positions.py --check` reports every one of the 24 maps "already at Clean's positions"
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1556-corpus-positions.py in: `tools/_t1556-corpus-positions.py --check` reports every one of the 24 maps "already at Clean's positions"`
+- **AC#3 (Agent)** — Contact sheets by tools/_t1604-dogfood-sheets.py copied to .context/working/judge-evidence/T-1923/ (15)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1604-dogfood-sheets.py in: Contact sheets by tools/_t1604-dogfood-sheets.py copied to .context/working/judge-evidence/T-1923/ (15)`
+- **AC#1 (Human)** — [REVIEWER] All 24 of our maps read well in the 0.56.0-be.1 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+  - **reviewer-prose-mismatch** (partial, heuristic) — `matched='read' in: all 24 maps read well; any defect named is one of the known items listed above.`
