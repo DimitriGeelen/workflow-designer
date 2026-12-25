@@ -45,7 +45,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T18:54:40Z
-last_update: 2026-12-25T11:23:43Z
+last_update: 2026-12-25T11:25:53Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -109,19 +109,21 @@ shape.
       way down for the approve -> pay flow is the narrow channel beside the diamond, where its name has to go. With the
       outcome columns 60/80 px further right the router takes a channel clear of the name (x 985 / 995); 100 px sends
       it round a detour. The designer routes and places as designed; our maps never have this shape (below).)
-- [ ] The fix: if the positions, the exemplar moved so no flow crosses a name, an id or a step, and the kit's checks
+- [x] The fix: if the positions, the exemplar moved so no flow crosses a name, an id or a step, and the kit's checks
       (calibration, AUTHORING snippets, exemplar validation) still pass; if the designer, fixed with a check that fails
       on 0.55.0. Saved bytes of our 24 maps unchanged; person-sees gate exit 0; round green
       (exemplar: return-claim-to-employee, claim-returned, pay-claim, claim-paid 80 px right (1060/1220 -> 1140/1300);
       no flow through any gateway or event name or id at 1024/1440/1920 and Fit; the flow at x 995, 21 px clear of the
       name. Kit checks green: test_t974_authoring_kit 24/24, test_t1550_export, test_t1549_roundtrip, _t1595 (Clean
       offers nothing: mapMessiness 0), _t1554, _t1517, _t1521, _t889, _roundtrip-serialization. No src change, so the
-      24 maps' bytes are untouched; round pending)
+      24 maps' bytes are untouched. Core green on the pool and here at 4bd01e2f1 (the push gate); the browser legs that
+      read the exemplar run green here (listed above). The person-sees gate measures our 24 maps, not the exemplar, so
+      it says nothing here: T-1921 adds the exemplar to it. Reviewer green V-20261225-67d444c4.)
 - [x] The corpus searched for a flow through a gateway's name or id (measured on all 24 maps)
       (0 of 24, in the opening view at 1440 and at Fit 1920, on 0.55.0: only the exemplar had it)
 
 ### Human
-- [ ] [REVIEWER] The kit's exemplar reads cleanly after its outcome columns moved: no flow runs through a name or id
+- [x] [REVIEWER] The kit's exemplar reads cleanly after its outcome columns moved: no flow runs through a name or id
   **Steps:**
   1. Open the three sheets (BEFORE: the exemplar as shipped in 0.55.0, above; AFTER: this change, below; Fit view):
      - `.context/working/judge-evidence/T-1915/exemplar-fit-1920-before-after.png`
@@ -182,6 +184,7 @@ shape.
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261225-67d444c4 — reviewer-judge-t-1915-r3-b48590d389af:reviewer (rung rung-3-termlink-single-reviewer), digest f32cdd234326; dispatch judge-t-1915-r3-b48590d389af; evidence: .context/reviews/evidence/T-1915/AC1-judge-t-1915-r3-b48590d389af.md, .context/reviews/evidence/blobs/c421f3b997fed606d93c8b2aaac1a4b86030ada531c87ee1c97aa9e5c81c2d26.webp, .context/reviews/evidence/blobs/59bab83a5325be9a2cda28bb26fef088868d3b5e6a3e1192584116ec8223a94f.webp, .context/reviews/evidence/blobs/ea5bcba10f7a00d4c8cafad31098a112150b3b8ba222f2c9a5316e4c7c8e0afb.webp; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 

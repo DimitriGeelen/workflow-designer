@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T20:36:10Z
-last_update: 2026-12-25T10:17:39Z
+last_update: 2026-12-25T11:02:04Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -106,12 +106,17 @@ or from document placement (T-1596 class: a document never stands on a flow), no
       y = 120 + 64 + 34 = 218; page and label reach y 285, the step's box starts at 280 and, drawn above the data layer,
       covers the label's bottom. @9f2c5d3: no overlap (the step is connected and stands elsewhere). Our 24 maps have no
       documents; of the 9 test maps with documents, kitchen-sink had 3 more such overlaps on 0.55.0.)
-- [ ] If the designer places one of them onto the other: fixed, with a check that fails on 0.55.0 and passes on the
+- [x] If the designer places one of them onto the other: fixed, with a check that fails on 0.55.0 and passes on the
       fix, byte-identity goldens green, person-sees gate exit 0, round green. If not: the reason recorded and the
       agent told
+      (Fixed in dataLayout (a row moves clear of other steps), the caption pass (document labels are obstacles), the
+      document links (a link meeting another task's bottom ends beside its caption) and placed notes (box fits its text).
+      _t1369 legs 8 and 9 fail on 0.55.0 and pass now; _t358 byte identity PASS; person-sees gate exit 0 (283 s);
+      round at 87ae33c3d green on pool and local (core 1567 s, browser 4581 s); reviewer green V-20261225-4d6e5296
+      after red and amber rounds. The agent is told when it ships.)
 
 ### Human
-- [ ] [REVIEWER] Where a step stood on a document or its label, the document now stands clear, and nothing else got worse
+- [x] [REVIEWER] Where a step stood on a document or its label, the document now stands clear, and nothing else got worse
   **Steps:**
   1. Open each sheet (BEFORE 0.55.0 above, AFTER this fix below; crops enlarged):
      - `.context/working/judge-evidence/T-1917/glossary-a0dd666-1440-before-after.png`
@@ -184,6 +189,7 @@ or from document placement (T-1596 class: a document never stands on a flow), no
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261225-4d6e5296 — reviewer-judge-t-1917-r3-1b69d26c5d9e:reviewer (rung rung-3-termlink-single-reviewer), digest 2985f711c920; dispatch judge-t-1917-r3-1b69d26c5d9e; evidence: .context/reviews/evidence/T-1917/AC1-judge-t-1917-r3-1b69d26c5d9e.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
