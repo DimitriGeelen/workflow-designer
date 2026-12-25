@@ -17,7 +17,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2027-01-01
 created: 2026-12-25T19:14:13Z
-last_update: 2026-12-25T19:25:37Z
+last_update: 2026-12-25T19:32:20Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -251,17 +251,33 @@ ring20 projects; AEF's own setup (we only ask).
 
 ## Recommendation
 
-**Recommendation:** EXPLORING
+**Recommendation:** GO
 
-**Rationale:**
-
-Operator 2026-12-25 (option 2): open the inception now and ask AEF as part of it. 832 is OneDev-primary with a OneDev->GitHub mirror (T-016); AEF's T-479 recommended flipping to GitHub primary and our .framework.yaml takes AEF from GitHub.
+**Rationale:** Make GitHub the remote every push goes to, with OneDev kept current as a copy, as one short build in
+ordered steps. It is what the operator asked for and how AEF runs today (T-479 GO, origin GitHub since T-5044, OneDev
+copied by `fw mirror sync` every 15 minutes); it removes the mirror hop every release now waits for and that once
+dropped a release tag (T-1552); the change is small (seven items, IW-2) while the push gate, the pool, the handover and
+the runme launcher need nothing; and the ground is ready: the two copies are identical but for three old tags GitHub
+lacks (no force push needed), and this host can push to GitHub over HTTPS today (IW-4). The one thing that must come
+first is AEF's designer intake, which reads OneDev (IW-3): either AEF moves its `source_origin` to GitHub, or our
+`designer-v*` tags keep reaching OneDev promptly, before origin moves. Proposed build order, no release cut mid-switch,
+OneDev current throughout (the way back is pointing origin at OneDev again): (1) settle AEF's source with AEF; (2) push
+the three missing tags to GitHub; (3) origin -> GitHub (HTTPS), OneDev as remote `onedev`; (4) remove OneDev's "Push to
+GitHub Mirror" job (ring20/operator) and add the 15-minute `fw mirror sync` cron, carrying `designer-v*` tags; (5)
+retarget the release job's mirror step and the mirror check with its core test and session alert; (6) the operator
+retires the standing rule "never push to GitHub directly" (T-823); optionally protect master and bleeding-edge against
+force pushes on GitHub. Open: ring20's answer on readers on their side (asked 2026-12-25); a reader that needs OneDev
+as the primary would change this to DEFER.
 
 **Evidence:**
-
-<!-- Add evidence bullets as exploration progresses (file paths,
-     commit hashes, test results). The filing-time recommendation
-     can be revised before fw inception decide. -->
+- AEF msg 92aa2557 (2026-12-25): T-479 GO; origin = GitHub; OneDev a copy via `fw mirror sync` (T-1594); lessons: one
+  canonical copy, force-align once deliberately (T-1513), decide on tags, push to one remote only (T-1255)
+- docs/reports/T-1924-github-primary.md §IW-2: inventory of every place that pushes or reads by remote, with its change
+- Alignment check 2026-12-25: master 9617601d7 and bleeding-edge 19b36a645 identical on both; tags OneDev 70, GitHub 67
+  (missing on GitHub: designer-v0.13.0, designer-v0.14.0, archive/master-before-designer-v0.54.0)
+- AEF `policy/designer-pin.yaml` `source_origin: "ssh://git@<git-host>:6611/workflow-designer"` (IW-3)
+- `gh auth status` (scopes repo, workflow), git credential helper `gh auth git-credential`, repo permission push+admin;
+  GitHub branch protection: none (IW-4)
 
 ## Decisions
 
