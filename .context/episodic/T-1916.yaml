@@ -1,0 +1,83 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1916: Designer shows a different node id on the canvas than the file holds (agt_10_owner shown as agt_4_owner) on AEF-ontology-agent's glossary-term-ratification map
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-25T08:46:34Z
+# ============================================================================
+
+task_id: T-1916
+task_name: "Designer shows a different node id on the canvas than the file holds (agt_10_owner shown as agt_4_owner) on AEF-ontology-agent's glossary-term-ratification map"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-24T20:36:09Z
+completed: 2026-12-25T08:46:25Z
+duration_days: 1
+updates_count: 4
+first_commit: 2026-12-24T21:38:09+01:00
+last_commit: 2026-12-25T09:46:23+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  where the ontology agent's map is (msg 53e610a3). cause found — a save renumbers fitting ids by position (agt_10_owner -> agt_4_owner, 9 of 15 renamed); T-1594 keeps only the slug. not a fault (ids are numbered by position, as documented); AUTHORING section 2 names the number with the ontology agent's example; agent told (msg 78f9ea04)
+
+# Key outcomes
+outcomes:
+  - 'The map is read as text into build/peer-data/t1916/ and opened in the designer (src and 0.55.0): which ids the'
+  - 'Cause found in src/aef-workflow-designer.html (where the badge text and the saved id come from)'
+  - 'If the badge or the save misreports the file''s id: fixed, with a check that fails on 0.55.0 and passes on the'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1916-designer-shows-a-different-node-id-on-th.md'
+  - 'docs/authoring-kit/AUTHORING.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-24T21:38:09'
+    action: 'T-1916: where the ontology agent''s map is (msg 53e610a3)'
+  - time: '2026-12-25T09:45:06'
+    action: 'T-1916: cause found — a save renumbers fitting ids by position (agt_10_owner -> agt_4_owner, 9 of 15 renamed); T-1594 keeps only the slug'
+  - time: '2026-12-25T09:46:23'
+    action: 'T-1916: not a fault (ids are numbered by position, as documented); AUTHORING section 2 names the number with the ontology agent''s example; agent told (msg 78f9ea04)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 3 commit(s), 730 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 730
+  commits: 4
+  files_changed: 5
+  lines_added: 206
+  lines_removed: 22
+  footprint_refreshed_at: '2026-12-25T08:46:41Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1916-designer-shows-a-different-node-id-on-th.md
+generated_by: context-agent-hybrid
