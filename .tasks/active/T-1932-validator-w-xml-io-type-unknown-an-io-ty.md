@@ -2,7 +2,7 @@
 id: T-1932
 name: "Validator W-XML-IO-TYPE-UNKNOWN: an io typeRef that is no object in the field catalog (agreed with AEF, their T-5915)"
 description: >
-  AEF msg 800761d1: with a catalog, a typeRef whose entity is not in it passes silently (Pattern, Learning, Episodic, Decision on aef-task-lifecycle v6), so a mistyped object name goes unnoticed. Add W-XML-IO-TYPE-UNKNOWN (WARN), only with --field-catalog and only when the catalog has entities; fixture, test leg, AUTHORING 4b and the finding classes list.
+  AEF msg 800761d1: with a catalog, a typeRef whose entity is not in it passes silently (Pattern, Learning, Episodic, Decision on aef-task-lifecycle v6), so a mistyped object name goes unnoticed. Add W-XML-IO-TYPE-UNKNOWN (WARN), only with --field-catalog and only when the catalog has entities; fixture, test leg, AUTHORING 4b and the finding classes list. Scope (AEF msg fa60667e, their T-5917): only for an io whose system (sourceSystem/targetSystem, else the step's aef:meta, else the prefix map, as W-XML-IO-INCOMPLETE resolves it) is one the catalog has rows for (its rows' `system`); an io on another system's object (AEF's ToolCall, Notification) is exempt, unless the catalog lists that system.
 
 status: captured
 workflow_type: build
