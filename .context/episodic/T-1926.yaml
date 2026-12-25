@@ -1,0 +1,97 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1926: Pre-push secret scan: refuse a push whose commits add a secret (G-237 control 3), before any direct push to GitHub
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-25T20:43:41Z
+# ============================================================================
+
+task_id: T-1926
+task_name: "Pre-push secret scan: refuse a push whose commits add a secret (G-237 control 3), before any direct push to GitHub"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-25T19:49:16Z
+completed: 2026-12-25T20:43:28Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-25T20:50:52+01:00
+last_commit: 2026-12-25T21:43:27+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  T-1924 GO build tasks filed — T-1926 pre-push secret scan (first), T-1927 mirror step and check retargeted, T-1928 the switch (operator job); T-1924's record lists them. pre-push secret scan (ring20 G-237 control 3): scanner over what a push would publish, test with teeth (core leg), hook installer wired into _t1000; whole history (6462 commits) scans clean. runme job 237 installs the pre-push secret scan (dry-run passed). evidence (job 237 installed the scan; first push through it clean); T-1929, T-1930 filed with AEF (coverage summary, keyRole state)
+
+# Key outcomes
+outcomes:
+  - 'tools/_t1926-prepush-secret-scan.py scans the added lines of commits on HEAD not on any remote, for private-key'
+  - 'tests/test_t1926_secret_scan.py (core leg) in a throwaway repo: each planted shape is refused, a clean commit'
+  - 'tools/_t1926-install-hook.sh adds the marked line to .git/hooks/pre-push (idempotent, `--check`), called by'
+  - 'The repo''s own unpushed range scans clean; core and the round green'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/237-install-prepush-secret-scan/dryrun.ok'
+  - '.context/runme/237-install-prepush-secret-scan/job.sh'
+  - '.tasks/active/T-1926-pre-push-secret-scan-refuse-a-push-whose.md'
+  - '.tasks/active/T-1927-release-job-and-mirror-check-for-github-.md'
+  - '.tasks/active/T-1928-switch-the-designer-repo-to-github-as-or.md'
+  - '.tasks/active/T-1929-validator---coverage-steps-with-io-decis.md'
+  - '.tasks/active/T-1930-catalog-contract-keyrole-state-marks-the.md'
+  - '.tasks/completed/T-1924-make-github-the-primary-remote-for-the-d.md'
+  - 'tests/run-bridge-tests.sh'
+  - 'tests/test_t1926_secret_scan.py'
+  - 'tools/_t1000-install-hook.sh'
+  - 'tools/_t1926-install-hook.sh'
+  - 'tools/_t1926-prepush-secret-scan.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-25T20:50:52'
+    action: 'T-1926: T-1924 GO build tasks filed — T-1926 pre-push secret scan (first), T-1927 mirror step and check retargeted, T-1928 the switch (operator job); T-1924''s record lists them'
+  - time: '2026-12-25T20:59:51'
+    action: 'T-1926: pre-push secret scan (ring20 G-237 control 3): scanner over what a push would publish, test with teeth (core leg), hook installer wired into _t1000; whole history (6462 commits) scans clean'
+  - time: '2026-12-25T21:01:01'
+    action: 'T-1926: runme job 237 installs the pre-push secret scan (dry-run passed)'
+  - time: '2026-12-25T21:43:27'
+    action: 'T-1926: evidence (job 237 installed the scan; first push through it clean); T-1929, T-1930 filed with AEF (coverage summary, keyRole state)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 4 commit(s), 54 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 54
+  commits: 5
+  files_changed: 16
+  lines_added: 2311
+  lines_removed: 18
+  footprint_refreshed_at: '2026-12-25T20:43:50Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1926-pre-push-secret-scan-refuse-a-push-whose.md
+generated_by: context-agent-hybrid
