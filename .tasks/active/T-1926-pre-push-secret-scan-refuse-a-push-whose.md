@@ -44,7 +44,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:49:16Z
-last_update: '2026-12-25T19:50:48Z'
+last_update: 2026-12-25T19:50:53Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -83,20 +83,34 @@ bvp_scores_proposed:
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1924 GO (operator, 2026-12-25), build step 1. ring20 (msg bcecc4ad): its concern G-237
+treats OneDev's push mirror as the secret-scan checkpoint before code reaches GitHub (ring20 T-2818 control 2); with
+GitHub as origin a pre-push secret scan in the clone becomes the control (G-237 control 3, ring20 T-2819).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** our pre-push hook runs the core gate (T-1288), the Tier 0 ref checks and the framework's
+structure audit; none looks at the content being pushed for secrets (tools/tracked-secret-artifacts.py judges tracked
+file NAMES in the project audit). A key pasted into a committed file would reach GitHub unseen once we push there.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** a push whose new commits add a secret is refused before it leaves this clone.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** one marked line in .git/hooks/pre-push runs a scan of the lines the unpushed commits add, for
+high-precision secret shapes; a found secret refuses the push and names file, line and kind (never the value); a
+known false positive is allowed inline with a reason; the hook's bypass is the operator's, logged.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] tools/_t1926-prepush-secret-scan.py scans the added lines of commits on HEAD not on any remote, for private-key
+      blocks and the token shapes of GitHub, AWS, Slack, Google, OpenAI and Anthropic; exit 1 names file, line and
+      kind with the value masked; an inline `secret-scan: allow <reason>` marker allows a line; exit 2 when it cannot
+      read the range (never a silent pass)
+- [ ] tests/test_t1926_secret_scan.py (core leg) in a throwaway repo: each planted shape is refused, a clean commit
+      passes, an allowed line passes, a value is never printed; the test's fake secrets are built at run time, so the
+      repo itself carries none
+- [ ] tools/_t1926-install-hook.sh adds the marked line to .git/hooks/pre-push (idempotent, `--check`), called by
+      tools/_t1000-install-hook.sh so every upgrade re-installs it; the first install is an operator runme job
+- [ ] The repo's own unpushed range scans clean; core and the round green
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.

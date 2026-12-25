@@ -34,6 +34,9 @@ T1239="$ROOT/tools/_t1239-install-hook.sh"   # T-1239: the LAN-address gate, sam
 # T-1288: the core-tier gate in .git/hooks/pre-push, erased by the same reinstall. Installed here so every upgrade
 # job re-installs it; its --check joins the one below once the operator has installed it the first time.
 T1288="$ROOT/tools/_t1288-install-hook.sh"
+# T-1926: the pre-push secret scan (ring20 G-237 control 3, before direct pushes to GitHub, T-1924), the same hook and
+# the same loss on reinstall; installed here for the same reason.
+T1926="$ROOT/tools/_t1926-install-hook.sh"
 # T-1357: git opens the SSH connection to origin BEFORE the pre-push hook and leaves it idle while the T-1288 gate runs
 # the core tier (10-20 min); origin drops an idle connection ("Received disconnect ... Protocol error or corrupt packet",
 # measured: dropped at 11 min without keepalives, kept with ServerAliveInterval=30), and the push is lost. A keepalive
@@ -59,6 +62,7 @@ fi
 [ -f "$T1161" ] && bash "$T1161" >/dev/null
 [ -f "$T1239" ] && bash "$T1239" >/dev/null
 [ -f "$T1288" ] && bash "$T1288" >/dev/null
+[ -f "$T1926" ] && bash "$T1926" >/dev/null
 # T-1357: set the keepalive unless someone already chose a core.sshCommand of their own
 [ -z "$(git -C "$ROOT" config --local --get core.sshCommand 2>/dev/null)" ] && git -C "$ROOT" config --local core.sshCommand "$KEEPALIVE"
 keepalive_line

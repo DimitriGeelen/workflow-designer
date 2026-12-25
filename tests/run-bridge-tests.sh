@@ -695,6 +695,7 @@ orphan_legs=(
   "core|tests/test_t1411_probe_spawn_wait.py|the T-568 probe again gives the Watchtower it starts only seconds, so under load core goes red here and green on the pool (a disagreement), or it waits on a process that already exited (T-1411)"
   "core|tests/test_t1145_decision_handover_guard.py|the Stop hook no longer blocks a reply that hands the operator an unready inception's decision link, blocks a ready or link-free reply, loops, or fails closed (T-1145)"
   "core|tests/test_t1552_mirror_lag.py|the GitHub-mirror check no longer names a designer tag or channel branch GitHub lacks or holds on another commit, reads an unreadable side as current, compares tag objects again (every release differs), or the session-start alerts no longer print it (run 'python3 tests/test_t1552_mirror_lag.py'; T-1552)"
+  "core|tests/test_t1926_secret_scan.py|the pre-push secret scan no longer refuses a push whose new commits add a private key or a GitHub, AWS, Slack, Google, OpenAI or Anthropic token, prints the value, refuses a clean or allowed line, reads already-pushed or deleted lines as published, passes outside a repository, or takes an empty bypass reason (run 'python3 tests/test_t1926_secret_scan.py'; T-1926, ring20 G-237 control 3)"
 )
 # T-1288: each entry is its own leg, its tier the entry's first field (five of these drive a browser).
 _orphan_leg() {
