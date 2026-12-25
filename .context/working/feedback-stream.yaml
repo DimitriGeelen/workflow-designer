@@ -26353,3 +26353,21 @@ scan_id: R-8d9331c6
 task_id: T-1919
 payload:
   task_file: .tasks/active/T-1919-dogfood-pass-of-the-stable-0550-candidat.md
+---
+kind: scan_emitted
+timestamp: '2026-12-25T00:34:30Z'
+scan_id: R-04cf8ee8
+task_id: T-1913
+payload:
+  overall: CONCERN
+  finding_count: 3
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-25T00:34:30Z'
+scan_id: R-04cf8ee8
+task_id: T-1913
+payload:
+  task_file: .tasks/active/T-1913-release-designer-0550-stable-be4--t-1911.md

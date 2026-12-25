@@ -1,0 +1,138 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1913: Release designer 0.55.0 (stable): be.4 + T-1911, for AEF's v1.8.16 stable pin
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-25T00:34:49Z
+# ============================================================================
+
+task_id: T-1913
+task_name: "Release designer 0.55.0 (stable): be.4 + T-1911, for AEF's v1.8.16 stable pin"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-24T14:26:30Z
+completed: 2026-12-25T00:34:27Z
+duration_days: 1
+updates_count: 2
+first_commit: 2026-12-24T15:29:36+01:00
+last_commit: 2026-12-25T01:34:25+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  field evidence for stable 0.55.0 — operator chose field tests first; requests sent to Greenfield, AEF and AEF-ontology-agent; every fix since 0.54.0 listed with who was asked; T-1911 waits for a be.5 cut. field evidence — AEF: T-1584/1585/1586, T-1587, T-1588 hold on be.4 (msg f625e5c6); kit items not checkable there, path sent. field evidence — AEF: kit (T-1520), designer command (T-1549..T-1551) and exemplar rows (T-1595) hold on be.4 (msg eb096831); T-1915 captured (exemplar flow through a gateway label). field evidence — be.5 cut recorded; T-1911's field test requested. handover update — be.5 released, field tests pending, next steps for stable 0.55.0. field evidence — T-1592 holds on be.4 (AEF-ontology-agent, msg 3d981208); T-1916 (canvas shows a different node id) and T-1917 (an unconnected step under a document's label) captured from their report. field evidence — T-1911 holds on be.5 (AEF, msg e0ae045a). field evidence — T-1911 not exercised by AEF-ontology-agent's map, no regression (msg 8531fb37). stable 0.55.0 — the operator's decision in the field evidence (cut now incl. T-1912, untested fixes decided); release notes: stable section (T-1912), channel note for AEF. field evidence — Greenfield: nothing tested, not to be counted (msg ac631f3e). bump designer to 0.55.0 (stable). release designer 0.55.0 (stable). stable 0.55.0 released (designer-v0.55.0, 9617601d7) and announced. verification lines (tag, artifact sha256, GitHub Release, master)
+
+# Key outcomes
+outcomes:
+  - 'Release notes for 0.55.0 committed (its section, stored maps, Check, known items incl. T-1569''s accepted arrowhead)'
+  - 'The dogfood gate passes for 0.55.0 (`tools/_t1565-dogfood-gate.py check --version 0.55.0`), with the record'
+  - 'The release job (tools/release-job.py stable) dry-run passes and the operator''s run is done (tag on origin and GitHub)'
+  - 'AEF told on consult-832 (version, tag, sha256, bytes, what changed since be.4); Greenfield and AEF-ontology-agent told'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'stable 0.55.0 — the operator''s decision in the field evidence (cut now incl. T-1912, untested fixes decided); release notes: stable section (T-1912), channel note for AEF'
+    source: git-mined
+  - description: 'field evidence for stable 0.55.0 — operator chose field tests first; requests sent to Greenfield, AEF and AEF-ontology-agent; every fix since 0.54.0 listed with who was asked; T-1911 waits for a be.5 cut'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/handovers/S-2026-1224-1457.md'
+  - '.tasks/active/T-1913-release-designer-0550-stable-be4--t-1911.md'
+  - '.tasks/active/T-1915-kit-exemplar-the-flow-exp2approve---pay1.md'
+  - '.tasks/active/T-1916-designer-shows-a-different-node-id-on-th.md'
+  - '.tasks/active/T-1917-designer-places-an-unconnected-step-dire.md'
+  - 'VERSION'
+  - 'dist/MANIFEST.yaml'
+  - 'dist/aef-authoring-kit-0.55.0/AUTHORING.md'
+  - 'dist/aef-authoring-kit-0.55.0/CONFORMANCE.md'
+  - 'dist/aef-authoring-kit-0.55.0/CORRECT.md'
+  - 'dist/aef-authoring-kit-0.55.0/GENERATE.md'
+  - 'dist/aef-authoring-kit-0.55.0/REVIEW.md'
+  - 'dist/aef-authoring-kit-0.55.0/RUBRIC.md'
+  - 'dist/aef-authoring-kit-0.55.0/SHA256SUMS'
+  - 'dist/aef-authoring-kit-0.55.0/SKILL.md'
+  - 'dist/aef-authoring-kit-0.55.0/calibration/SOURCE.md'
+  - 'dist/aef-authoring-kit-0.55.0/calibration/clean.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0/calibration/expected.json'
+  - 'dist/aef-authoring-kit-0.55.0/calibration/planted.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0/designer/SKILL.md'
+  - 'dist/aef-authoring-kit-0.55.0/designer/_cdp-profile.mjs'
+  - 'dist/aef-authoring-kit-0.55.0/designer/designer.mjs'
+  - 'dist/aef-authoring-kit-0.55.0/exemplar.bpmn'
+  - 'dist/aef-authoring-kit-0.55.0/loop.sh'
+  - 'dist/aef-authoring-kit-0.55.0/validate-workflow.py'
+  - 'dist/aef-authoring-kit-0.55.0/verify-findings.py'
+  - 'dist/aef-workflow-designer-0.55.0.html'
+  - 'docs/authoring-kit/calibration-records/0.55.0.yaml'
+  - 'docs/releases/FIELD-EVIDENCE-0.55.0.md'
+  - 'docs/releases/RELEASE-NOTES-0.55.0.md'
+  - 'src/aef-workflow-designer.html'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-24T15:29:36'
+    action: 'T-1913: field evidence for stable 0.55.0 — operator chose field tests first; requests sent to Greenfield, AEF and AEF-ontology-agent; every fix since 0.54.0 listed with who was asked; T-1911 waits for a be.5 cut'
+  - time: '2026-12-24T19:52:20'
+    action: 'T-1913: field evidence — AEF: T-1584/1585/1586, T-1587, T-1588 hold on be.4 (msg f625e5c6); kit items not checkable there, path sent'
+  - time: '2026-12-24T19:54:50'
+    action: 'T-1913: field evidence — AEF: kit (T-1520), designer command (T-1549..T-1551) and exemplar rows (T-1595) hold on be.4 (msg eb096831); T-1915 captured (exemplar flow through a gateway label)'
+  - time: '2026-12-24T21:31:16'
+    action: 'T-1913: field evidence — be.5 cut recorded; T-1911''s field test requested'
+  - time: '2026-12-24T21:31:49'
+    action: 'T-1913: handover update — be.5 released, field tests pending, next steps for stable 0.55.0'
+  - time: '2026-12-24T21:36:20'
+    action: 'T-1913: field evidence — T-1592 holds on be.4 (AEF-ontology-agent, msg 3d981208); T-1916 (canvas shows a different node id) and T-1917 (an unconnected step under a document''s label) captured from their report'
+  - time: '2026-12-24T21:37:00'
+    action: 'T-1913: field evidence — T-1911 holds on be.5 (AEF, msg e0ae045a)'
+  - time: '2026-12-24T22:03:18'
+    action: 'T-1913: field evidence — T-1911 not exercised by AEF-ontology-agent''s map, no regression (msg 8531fb37)'
+  - time: '2026-12-24T23:17:14'
+    action: 'T-1913: stable 0.55.0 — the operator''s decision in the field evidence (cut now incl. T-1912, untested fixes decided); release notes: stable section (T-1912), channel note for AEF'
+  - time: '2026-12-24T23:20:41'
+    action: 'T-1913: field evidence — Greenfield: nothing tested, not to be counted (msg ac631f3e)'
+  - time: '2026-12-25T00:28:08'
+    action: 'T-1913: bump designer to 0.55.0 (stable)'
+  - time: '2026-12-25T00:38:10'
+    action: 'T-1913: release designer 0.55.0 (stable)'
+  - time: '2026-12-25T01:33:54'
+    action: 'T-1913: stable 0.55.0 released (designer-v0.55.0, 9617601d7) and announced'
+  - time: '2026-12-25T01:34:25'
+    action: 'T-1913: verification lines (tag, artifact sha256, GitHub Release, master)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 15 commit(s), 607 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 607
+  commits: 16
+  files_changed: 37
+  lines_added: 26791
+  lines_removed: 69
+  footprint_refreshed_at: '2026-12-25T00:35:06Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1913-release-designer-0550-stable-be4--t-1911.md
+generated_by: context-agent-hybrid
