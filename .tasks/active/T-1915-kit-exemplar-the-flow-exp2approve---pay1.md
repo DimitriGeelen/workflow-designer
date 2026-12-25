@@ -45,7 +45,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-24T18:54:40Z
-last_update: 2026-12-25T11:22:36Z
+last_update: 2026-12-25T11:23:43Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -128,11 +128,14 @@ shape.
      - `.context/working/judge-evidence/T-1915/exemplar-fit-1440-before-after.png`
      - `.context/working/judge-evidence/T-1915/exemplar-fit-1024-before-after.png`
   2. In each AFTER check: the flow from "Approve claim" down to the step in the bottom lane passes clear of "Manager approves?" and its
-     id mgr_gw_manager (it ran through both BEFORE); no other flow, name, id or step is crossed or covered; the map
-     still reads left to right in flow order with every step in its lane.
+     id mgr_gw_manager (it ran through both BEFORE); no name, id or step is crossed or covered, and no flow is crossed
+     that was not crossed BEFORE; the map still reads left to right in flow order with every step in its lane.
   Context: authors copy this exemplar (AEF saw the crossing in its picture, their T-5865). Only four positions moved
   (the two outcome columns, 80 px right); the opening views at 1024/1440/1920 show only the map's left part, which did
-  not change, so the sheets use Fit.
+  not change, so the sheets use Fit. The flow still crosses the gateway's flow to "Return claim to employee", as it did
+  BEFORE: going from the upper lane to the bottom lane it must cross either that flow or the one entering the gateway
+  from "Decide whether to approve anyway" (round 1, amber, raised it; the criterion said "no other flow", which the
+  lanes do not allow).
   **Expected:** a clean exemplar: no flow through a name or id, nothing else worse.
   **If not:** name the sheet and what is crossed.
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
