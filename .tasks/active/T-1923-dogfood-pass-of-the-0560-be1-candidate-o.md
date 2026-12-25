@@ -40,7 +40,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T15:27:30Z
-last_update: 2026-12-25T15:32:55Z
+last_update: 2026-12-25T15:38:09Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -101,7 +101,9 @@ documents, document links, placed notes); our 24 maps have no documents, so thei
       (all 96 differ in one region only: the version badge in the toolbar (279..491 x 10..34), which those shots show
       as 0.55.0-be.5; no map pixel changed)
 - [x] Contact sheets by tools/_t1604-dogfood-sheets.py copied to .context/working/judge-evidence/T-1923/ (15)
-- [ ] The [REVIEWER] criterion below judged green and applied; the record committed; the dogfood gate passes
+- [x] The [REVIEWER] criterion below judged green and applied; the record committed; the dogfood gate passes
+      (V-20261225-a2e68cf4; record docs/reports/dogfood/0.56.0-be.1.yaml committed under T-1922 at 6856076df; gate:
+      "OK: 0.56.0-be.1 dogfooded on our own maps with this designer, reviewed green")
 
 ### Human
 - [x] [REVIEWER] All 24 of our maps read well in the 0.56.0-be.1 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
@@ -311,6 +313,8 @@ documents, document links, placed notes); our 24 maps have no documents, so thei
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+test "$(ls docs/reports/dogfood/0.56.0/*.png | wc -l)" -ge 96
+python3 tools/_t1565-dogfood-gate.py check --version 0.56.0-be.1 > /tmp/.t1923.out 2>&1 && grep -q "^OK: 0.56.0-be.1" /tmp/.t1923.out  # needs: fixture (holds only while src is the candidate; the release bump changes it)
 
 ## RCA
 
