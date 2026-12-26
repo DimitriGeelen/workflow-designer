@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T15:21:29Z
-last_update: 2026-12-26T15:25:28Z
+last_update: 2026-12-26T15:32:15Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -106,13 +106,14 @@ bvp_scores_proposed:
 - [ ] The [REVIEWER] criterion below judged green and applied; the record `docs/reports/dogfood/0.56.0-be.2.yaml` committed under T-1940 with the candidate's src sha256
 
 ### Human
-- [ ] [REVIEWER] All 24 of our maps read well in the 0.56.0-be.2 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+- [x] [REVIEWER] All 24 of our maps read well in the 0.56.0-be.2 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
   **Steps:**
   1. Open the contact sheets in `.context/working/judge-evidence/T-1941/`
   2. For each map, check names, flows, labels and badges read cleanly, and compare any io badge with what the step carries
   **Expected:** no new defect; any changed io badge counts the step's io
   **If not:** name the map, the width and the defect
   Judged by the independent reviewer: fw reviewer judge T-1941 --criterion 1
+  **Reviewer verdict:** green V-20261226-6ec26c48 — reviewer-judge-t-1941-r1-d76b64b9ccf5:reviewer (rung rung-1-same-vendor-independent), digest 835005cce640; dispatch judge-t-1941-r1-d76b64b9ccf5; evidence: .context/reviews/evidence/T-1941/AC1-judge-t-1941-r1-d76b64b9ccf5.md; ledger .context/reviews/verdicts.jsonl
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
