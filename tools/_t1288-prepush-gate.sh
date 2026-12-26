@@ -47,6 +47,14 @@ key=$(cd "$ROOT" && git ls-tree -r HEAD -- src tools tests docs/authoring-kit .a
       | grep -vE $'\t''tests/\.(run-history|prepush-bypass)\.tsv$' | sha256sum | cut -c1-64)
 if [ -s "$GREEN" ] && [ "$(cat "$GREEN")" = "$key" ]; then
     echo "T-1288 pre-push: core tier already GREEN for this tree (src/tools/tests/kit/framework unchanged) — no run needed" >&2
+    # T-1935 (G-096): the cached green does not cover the core legs that read files OUTSIDE the key (task files, release
+    # notes, the refusal mapping): a push changing only those skipped them (T-1928's Why-you line reached GitHub). Run
+    # them now; they take seconds. A red one refuses the push; NOT CHECKED (rc 2) refuses too, never a silent pass.
+    if ! bash "$ROOT/tools/_t1935-cache-hit-legs.sh" 8<&-; then
+        echo "T-1288 pre-push: push refused (an outside-key core leg, above; tools/_t1935-outside-key-legs.txt)." >&2
+        echo "  To push anyway, logged: T1288_PREPUSH_BYPASS=\"<reason>\" git push ..." >&2
+        exit 1
+    fi
     exit 0
 fi
 

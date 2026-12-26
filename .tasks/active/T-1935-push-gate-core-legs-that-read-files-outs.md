@@ -1,13 +1,23 @@
 ---
 id: T-1935
-name: "Push gate: core legs that read files outside the cache key (.tasks, docs/releases) are skipped on a cache hit"
+name: "Push gate: core legs that read files outside the cache key (.tasks, docs/releases)
+  are skipped on a cache hit"
 description: >
-  Found 2026-12-26: T-1928's [REVIEW] criterion with an invalid Why you line (written last session) reached GitHub unchecked. The T-1288 pre-push cache keys a green core run on src, tools, tests, docs/authoring-kit and .agentic-framework only (tools/_t1288-prepush-gate.sh:46). A push that changes only task files or release notes therefore passes at once, though core legs read them: tools/_t1066-why-you-check.py reads .tasks/active, tools/_t1425-shared-contracts.py --check reads docs/releases. Both went red on the next full run (round at 12a69ea1b), both pool and local. Goal: on a cache hit, still run the legs whose inputs lie outside the key (they take seconds), or put those inputs in the key; keep the cheap handover push.
+  Found 2026-12-26: T-1928's [REVIEW] criterion with an invalid Why you line (written
+  last session) reached GitHub unchecked. The T-1288 pre-push cache keys a green core
+  run on src, tools, tests, docs/authoring-kit and .agentic-framework only (tools/_t1288-prepush-gate.sh:46).
+  A push that changes only task files or release notes therefore passes at once, though
+  core legs read them: tools/_t1066-why-you-check.py reads .tasks/active, tools/_t1425-shared-contracts.py
+  --check reads docs/releases. Both went red on the next full run (round at 12a69ea1b),
+  both pool and local. Goal: on a cache hit, still run the legs whose inputs lie outside
+  the key (they take seconds), or put those inputs in the key; keep the cheap handover
+  push.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [bug]
 components: []
 related_tasks: []
@@ -38,8 +48,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T11:12:01Z
-last_update: 2026-12-26T11:12:38Z
-date_finished: null
+last_update: 2026-12-26T16:57:01Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +60,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-26T16:04:37Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 0
+    rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
+      D4=0 (no-signal); F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L1:keyword=pool);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1935: Push gate: core legs that read files outside the cache key (.tasks, docs/releases) are skipped on a cache hit
@@ -57,20 +87,26 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** 2026-12-26, twice in one day (G-096):
+- T-1928's `[REVIEW]` criterion with an invalid **Why you:** line reached GitHub unchecked. A task-file-only push hit the cache.
+- T-1936's uncontrolled absence leg was caught only because a full round happened to run on a new tree.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** `tools/_t1288-prepush-gate.sh` keys a green core run on `src tools tests docs/authoring-kit .agentic-framework` at HEAD. Some core legs read files outside that set: task files, release notes, the refusal mapping under `docs/contracts`. A push changing only those passes on the cached green with the legs never run.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** on a cache hit, the gate still runs the core legs whose inputs lie outside the key (each takes seconds), and refuses the push if one is red. A census keeps the list complete. The handover push stays fast.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** a task-file-only push with a broken criterion, or release notes that disagree with the shared-contract table, is refused at push time, not at the next full round.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] A census (`tools/_t1935-outside-key-census.py`) lists every core leg in `tests/run-bridge-tests.sh` whose script reads a path outside the cache key (`.tasks/`, `docs/releases`, `docs/contracts`, `docs/reports`, `.context/…`, `.fabric/`); each is either in the fast list `tools/_t1935-outside-key-legs.txt` (one command per line) or exempted there with a reason; the census exits 1 on an unlisted one
+- [x] On a cache hit, `tools/_t1288-prepush-gate.sh` runs every command in that list; any red one refuses the push and names it; the output says how many ran and how long they took
+- [x] A test proves it: on a cache hit, a broken outside-key leg refuses the push and a green one lets it through; and the census flags a planted unlisted leg (teeth). In the core tier
+- [x] The cache-hit path stays under 60 s on this host (measured 2026-12-26: the gate's whole cache-hit run 11 s, 8 legs green; measured and recorded)
+- [x] G-096 updated to prevention-in-place with this task
+- [ ] The edit to `tools/_t1288-prepush-gate.sh` lands only after release job 242 has pushed (its push runs the hook from the working tree); core and browser tiers green (`bash tools/pool/round.sh`; a high-risk change, pool and local)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +293,10 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t1935_outside_key.py > /tmp/.t1935.out 2>&1 && grep -q "all legs pass" /tmp/.t1935.out
+python3 tools/_t1935-outside-key-census.py > /tmp/.t1935b.out 2>&1 && grep -q "^RATCHET" /tmp/.t1935b.out
+grep -q "_t1935-cache-hit-legs.sh" tools/_t1288-prepush-gate.sh
+grep -q "status: prevention-in-place" <(grep -A3 "id: G-096" .context/project/concerns.yaml)
 
 ## RCA
 
@@ -273,6 +313,13 @@ date_finished: null
      The completion gate (T-1550, G-019) blocks --status work-completed when
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
+**Symptom:** a task-file-only push carried an invalid `[REVIEW]` Why-you line to GitHub (T-1928), and an uncontrolled absence leg (T-1936) was caught only because a full round happened to run.
+
+**Root cause:** the push gate's cache key (`src tools tests docs/authoring-kit .agentic-framework`) was chosen to keep a handover push cheap. Several core legs read files outside it (task files, release notes, the refusal mapping), so a push changing only those found a cached green that never measured them.
+
+**Why structurally allowed:** nothing tied the key to what the legs read. A leg could start reading a new path, and the cache would not know.
+
+**Prevention:** on a cache hit the gate runs the listed outside-key legs (about 11 s). The census finds every core leg reading outside the key, and a ratchet stops an unlisted one being added: the census caught this task's own test the moment it was wired in. The limit is stated in the census: it reads one level deep, not a leg's own helpers.
 
 ## Evolution
 
@@ -354,3 +401,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1935-push-gate-core-legs-that-read-files-outs.md
 - **Context:** Initial task creation
+
+### 2026-12-26T16:04:34Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

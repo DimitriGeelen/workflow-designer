@@ -1,0 +1,3 @@
+# T-1935 ratchet: core legs reading outside the pre-push cache key that are NOT in tools/_t1935-outside-key-legs.txt.
+# May fall (lower it in the same commit that lists or exempts a leg); may not rise. Armed 2026-12-26.
+60

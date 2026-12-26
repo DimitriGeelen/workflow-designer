@@ -1,0 +1,14 @@
+# T-1935 (G-096): core legs whose inputs lie outside the pre-push cache key (src tools tests docs/authoring-kit
+# .agentic-framework). On a cache hit, tools/_t1288-prepush-gate.sh runs every command below; a red one refuses the push.
+# Format: <leg name><TAB><command run from the repo root>   or   <leg name><TAB>exempt: <reason>
+# Keep each command fast (seconds): the handover push has 180 s. Census: tools/_t1935-outside-key-census.py.
+# Timed 2026-12-26 on this host: about 13 s together (_t536 is 9 s of it).
+_t1066-why-you-check	python3 tools/_t1066-why-you-check.py
+test_t1425_shared_contracts	python3 tests/test_t1425_shared_contracts.py
+_t560-absence-census-teeth	python3 tools/_t560-absence-assertion-census.py
+_t585-human-ac-visibility-census	python3 tools/_t585-human-ac-visibility-census.py
+_t621-operator-ac-classification-guard	python3 tools/_t621-operator-ac-classification-guard.py
+_t505-finished-invisible-census	python3 tools/_t505-finished-invisible-census.py
+_t536-status-desync-teeth	python3 tools/_t536-status-desync-teeth.py
+test_t1315_notes_pick	python3 tests/test_t1315_notes_pick.py
+test_t1935_outside_key	exempt: its only outside-key path is inside the fixture suite it writes to a temp dir; it reads no live file outside the key

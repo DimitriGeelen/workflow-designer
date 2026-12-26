@@ -4198,7 +4198,7 @@ concerns:
   related_tasks: ['T-1429', 'T-1427', 'T-893', 'T-884']
 - id: G-096
   type: gap
-  status: watching
+  status: prevention-in-place
   severity: medium
   title: The pre-push core cache passes a push whose only changes are files some core legs read but the cache key leaves out
   detected: '2026-12-26'
@@ -4212,5 +4212,10 @@ concerns:
     proves it with a task-file-only change).'
   containment: 'Both reds fixed (T-1928 Why you names act-in-the-world; the 0.56.0 shared-contracts row says the
     validator moved).'
-  prevention: 'none yet: T-1935.'
+  prevention: 'T-1935: on a cache hit, tools/_t1288-prepush-gate.sh runs tools/_t1935-cache-hit-legs.sh, the core legs
+    listed in tools/_t1935-outside-key-legs.txt (8 that read live task files, release notes or the refusal mapping;
+    about 11 s), and refuses the push on a red one. tools/_t1935-outside-key-census.py finds every core leg whose
+    script reads outside the key (69); those neither listed nor exempted are a ratchet (baseline 60, mostly teeth that
+    build their own task tree): the count may fall, not rise. Core leg tests/test_t1935_outside_key.py has the teeth
+    (a red leg refuses, a planted unlisted leg fails the census). Limit: the census reads each leg one level deep.'
   related_tasks: ['T-1935', 'T-1288', 'T-1066', 'T-1425']
