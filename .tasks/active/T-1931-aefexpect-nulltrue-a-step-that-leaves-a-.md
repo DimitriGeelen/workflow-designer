@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T21:21:10Z
-last_update: 2026-12-26T12:11:36Z
+last_update: 2026-12-26T13:55:14Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -435,3 +435,8 @@ Read per shot: at each width the two expect lines sit one under the other, in th
 ### 2026-12-26T11:34:43Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-26T14:55Z — screenshot criterion: the reviewer could not see, an independent worker could [agent]
+- `fw reviewer judge T-1931 --criterion 1` (rung 5): claude-code green; codex not-checkable ("seat did not open image" for all three PNGs); antigravity not-evaluated; seats 2-3 deferred. Final: not-evaluated, OPERATOR. Forwarded to AEF as a framework gap (msg 127571e7): reviewer seats must read images.
+- On the operator's instruction, an independent TermLink worker (`io-review`, brief without the author's conclusion) judged the three panel shots: **GREEN at 1024, 1440 and 1920**. The two lines have identical colour and spacing (measured from the pixels), are unclipped, and nothing else is broken. Caveat: the grey keyword colour is 2.84:1 against the 4.5:1 minimum, panel-wide, not specific to `null`. Full review: `docs/reports/T-1931-io-panel-readability-review.md`.
+- The `### Human` box stays the operator's to tick (http://<dev-host>:3013/review/T-1931).
