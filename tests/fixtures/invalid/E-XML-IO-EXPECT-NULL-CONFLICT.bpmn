@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- T-1931 E-XML-IO-EXPECT-NULL-CONFLICT fixture: an archive step says it writes horizon: null (null="true") and also says the key is missing (absent="true"). Made up; no catalog needed. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:aef="http://anchorpoint.framework/aef/extensions">
+  <bpmn:process id="Pool_t" name="t"><bpmn:extensionElements><aef:meta mappingVersion="1.1"><aef:prefixes><aef:prefix name="ex" iri="https://example.org/catalog#" kind="field"/></aef:prefixes></aef:meta></bpmn:extensionElements>
+    <bpmn:laneSet id="LS"><bpmn:lane id="agent" name="Agent">
+      <bpmn:flowNodeRef>s</bpmn:flowNodeRef><bpmn:flowNodeRef>T1</bpmn:flowNodeRef><bpmn:flowNodeRef>e</bpmn:flowNodeRef>
+    </bpmn:lane></bpmn:laneSet>
+    <bpmn:startEvent id="s"/>
+    <bpmn:task id="T1" name="Archive the task"><bpmn:extensionElements><aef:io><aef:output name="task" typeRef="ex:entity-task" operation="update"><aef:field fieldRef="ex:attr-task-id" role="match"/><aef:field fieldRef="ex:attr-task-horizon" role="write"/><aef:expect fieldRef="ex:attr-task-horizon" null="true" absent="true"/></aef:output></aef:io></bpmn:extensionElements></bpmn:task>
+    <bpmn:endEvent id="e"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="s" targetRef="T1"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="T1" targetRef="e"/>
+  </bpmn:process>
+</bpmn:definitions>

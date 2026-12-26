@@ -156,6 +156,7 @@ ANCHOR = {
     "W-XML-IO-FIELD-ENTITY":            "NODE",
     "E-XML-IO-EXPECT-CONTRADICTS":      "NODE",
     "E-XML-IO-EXPECT-ABSENT-CONFLICT":  "NODE",   # T-1931
+    "E-XML-IO-EXPECT-NULL-CONFLICT":    "NODE",   # T-1931
     "W-XML-IO-EXPECT-REDUNDANT":        "NODE",
     # T-1377: the general map rules, witnessed by tests/fixtures/warn/W-XML-<code>.bpmn. IO-INCOMPLETE uses R1-R3's io
     # location; BRANCH-UNCONDITIONED marks the gateway, as GW-AMBIGUOUS does; DATA-UNLINKED the document. IO-MISSING's

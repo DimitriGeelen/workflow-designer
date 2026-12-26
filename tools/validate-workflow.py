@@ -1717,7 +1717,8 @@ class XmlValidator:
     # Attributes that take a CURIE (mapping v1.1). `ref` is v1 and has its own read rule, so it is not read here.
     IO_CURIE_ATTRS = ("fieldRef", "typeRef", "conceptRef")
     IO_KEYLESS_OPERATIONS = ("update", "upsert", "delete")
-    # T-1931: the aef:expect keywords (mapping v1.1 section 8) that require a value, which absent="true" excludes.
+    # T-1931: the aef:expect keywords (mapping v1.1 section 8) that require a value, which absent="true" and
+    # null="true" exclude.
     EXPECT_VALUE_KEYWORDS = ("const", "pattern", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum")
 
     def _check_io_v11(self, process):
@@ -1732,8 +1733,11 @@ class XmlValidator:
         R3 W-XML-IO-MATCH-UNRESOLVED, WARN: a role="match" field with neither fieldRef nor path: a key exists, but
            which one is not yet determined.
         R4 E-XML-IO-EXPECT-ABSENT-CONFLICT, ERROR (T-1931, agreed with AEF, their T-5912): an aef:expect with
-           absent="true" (the field has no value after the step: its key is missing or null) that also requires a value
-           (const, an aef:value, a pattern or a bound, or present="true"). No state satisfies both.
+           absent="true" (the key is missing) that also requires a value (const, an aef:value, a pattern or a bound,
+           or present="true"). No state satisfies both.
+        R5 E-XML-IO-EXPECT-NULL-CONFLICT, ERROR (T-1931): an aef:expect with null="true" (the key is present and its
+           value is null; mapping v1.1 counts a null member as present) that also says absent="true" or requires a
+           value (const, an aef:value, a pattern or a bound). null="true" with present="true" is consistent.
         XML-only: the YAML form cannot write any of these constructs (its bridge writes an io's name, type and
         required), which tests/test_rule_form_parity.py re-measures.
 
@@ -1787,18 +1791,24 @@ class XmlValidator:
                                   "a match field with neither fieldRef nor path: a key exists, but which "
                                   "field it is is not yet determined")
                 for e in [c for c in io if c.tag == "{%s}expect" % AEF_NS]:
-                    if e.get("absent") != "true":
-                        continue
-                    wants = [k for k in self.EXPECT_VALUE_KEYWORDS if e.get(k) is not None]
-                    if e.get("present") == "true":
-                        wants.append('present="true"')
+                    key = e.get("fieldRef") or e.get("path") or "(key not named)"
+                    values = [k for k in self.EXPECT_VALUE_KEYWORDS if e.get(k) is not None]
                     if any(c.tag == "{%s}value" % AEF_NS for c in e):
-                        wants.append("aef:value")
-                    if wants:
-                        self.err("E-XML-IO-EXPECT-ABSENT-CONFLICT", loc,
-                                 "aef:expect on %s says absent=\"true\" (no value: the key is missing or null) and "
-                                 "also requires a value (%s): no state satisfies both; keep the one the step means"
-                                 % (e.get("fieldRef") or e.get("path") or "(key not named)", ", ".join(wants)))
+                        values.append("aef:value")
+                    if e.get("absent") == "true":
+                        wants = values + (['present="true"'] if e.get("present") == "true" else [])
+                        if wants:
+                            self.err("E-XML-IO-EXPECT-ABSENT-CONFLICT", loc,
+                                     "aef:expect on %s says absent=\"true\" (the key is missing) and also requires "
+                                     "a value (%s): no state satisfies both; keep the one the step means"
+                                     % (key, ", ".join(wants)))
+                    if e.get("null") == "true":
+                        wants = values + (['absent="true"'] if e.get("absent") == "true" else [])
+                        if wants:
+                            self.err("E-XML-IO-EXPECT-NULL-CONFLICT", loc,
+                                     "aef:expect on %s says null=\"true\" (the key is present and its value is null) "
+                                     "and also says %s: no state satisfies both (a null member counts as present); "
+                                     "keep the one the step means" % (key, ", ".join(wants)))
                 if self.catalog is not None:
                     self._check_io_catalog(io, fields, loc)
 

@@ -69,6 +69,7 @@ reason_codes:
     refuses: advancement when a declared typed input is absent, whatever the worker claims
     prevented_by:
     - E-XML-IO-EXPECT-ABSENT-CONFLICT
+    - E-XML-IO-EXPECT-NULL-CONFLICT
     - E-XML-IO-EXPECT-CONTRADICTS
     - E-XML-IO-MATCH-MISSING
     - W-IO-INPUT
@@ -467,12 +468,19 @@ validator_codes:
     design_only: false
     inferred: false
   E-XML-IO-EXPECT-ABSENT-CONFLICT:
-    rule: an aef:expect says absent="true" (no value, key missing or null) and also requires a value
+    rule: an aef:expect says absent="true" (the key is missing) and also requires a value
     prevents:
     - missing_typed_input
     design_only: false
     inferred: true
-    note: 'T-1931 (AEF T-5912): unsatisfiable like E-XML-IO-EXPECT-CONTRADICTS, so mapped like it; 832 inferred, for AEF to confirm.'
+    note: 'T-1931 (AEF T-5912): unsatisfiable like E-XML-IO-EXPECT-CONTRADICTS, so mapped like it; 832 inferred, AEF agreed (msg b7b68dc6).'
+  E-XML-IO-EXPECT-NULL-CONFLICT:
+    rule: an aef:expect says null="true" (the key is present, its value null) and also absent="true" or a value
+    prevents:
+    - missing_typed_input
+    design_only: false
+    inferred: true
+    note: 'T-1931 (AEF T-5912): mapped like E-XML-IO-EXPECT-ABSENT-CONFLICT; 832 inferred.'
   E-XML-IO-EXPECT-CONTRADICTS:
     rule: an aef:expect requires a value the attribute's own rule forbids
     prevents:

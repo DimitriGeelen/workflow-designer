@@ -76,9 +76,10 @@ MAPPING = "docs/contracts/aef-v2/validator-refusal-mapping.yaml"
 # did; AEF asked to adopt it in their copy (T-5189).
 # T-1587: 5bd2ecb0 -> dfa9c592, two codes added by 832 (W-TERMINAL-KIND, W-XML-TERMINAL-KIND; design_only, prevent
 # nothing), AEF's ruling T-5696 item 4; AEF to adopt with T-5699's entry.
-# T-1931: dfa9c592 -> 08dc76a9, one code added by 832 (E-XML-IO-EXPECT-ABSENT-CONFLICT, mapped like
-# E-XML-IO-EXPECT-CONTRADICTS, inferred), AEF's T-5912; AEF asked to adopt it.
-MAPPING_SHA256 = "08dc76a9ea195b2f2fc567e47ef23046c3ef6cbeb281fdc359cde45500acdf27"
+# T-1931: dfa9c592 -> 6f26465a, two codes added by 832 (E-XML-IO-EXPECT-ABSENT-CONFLICT and
+# E-XML-IO-EXPECT-NULL-CONFLICT, mapped like E-XML-IO-EXPECT-CONTRADICTS, inferred), AEF's T-5912 (msg b7b68dc6
+# agreed the mapping); AEF pins this hash in its copy (08dc76a9 was a draft, never pushed).
+MAPPING_SHA256 = "6f26465aa98f5ecb0ec5f6eb1a859480abaedb0387a74529563e8d2038ad14b1"
 REFUSAL_V2 = CONTRACTS + "/v2/refusal.schema.json"
 VALIDATOR_SRC = "tools/validate-workflow.py"
 CODE_RE = re.compile(r"""["']([EWI]-[A-Z0-9]+(?:-[A-Z0-9]+)*)["']""")
