@@ -77,6 +77,11 @@ try {
   // N5 first: the baseline's save bytes
   await open('baseline.html');
   const baseSave = (await ev(`buildBpmnXml(state)`)).replace(/(<aef:workflowMeta\b[^>]*\suuid=")[^"]*"/, '$1…"');
+  // T-1934: both pages share this origin and profile, so localStorage too. 0.44.0 autosaves 700 ms after the import; on a
+  // slow host that lands before we leave, the page under test restores it, and our import collides and is renamed _v2.
+  // Leave the page (its pending autosave dies with it), then clear the origin's storage: the new page starts empty.
+  await cmd('Page.navigate', { url: 'about:blank' }); await sleep(200);
+  await cmd('Storage.clearDataForOrigin', { origin: `http://127.0.0.1:${port}`, storageTypes: 'all' });
   await open('designer.html');
   const errors = events.filter(e => e.method === 'Runtime.exceptionThrown').map(e => e.params.exceptionDetails.text);
 
