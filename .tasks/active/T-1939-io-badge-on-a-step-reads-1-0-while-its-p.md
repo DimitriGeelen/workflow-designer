@@ -44,7 +44,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T13:56:51Z
-last_update: 2026-12-26T14:10:02Z
+last_update: 2026-12-26T14:13:39Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -101,7 +101,7 @@ bvp_scores_proposed:
 - [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
 
 ### Human
-- [ ] [REVIEWER] The io badge on a step agrees with its panel and stays readable
+- [x] [REVIEWER] The io badge on a step agrees with its panel and stays readable
   **Steps:**
   1. Open `docs/reports/T-1939-evidence/v11-step-{1024,1440,1920}-node.png` (the step "Sync opportunity", magnified 4x) and `v11-step-{1024,1440,1920}.png` (the full window, its panel on the right)
   2. Compare the badge in the step's top-right corner with the inputs and outputs listed in the panel; check `v1-step-*-node.png` ("Assign owner") still shows its badge
@@ -152,6 +152,7 @@ bvp_scores_proposed:
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261226-0f46cdc8 — reviewer-judge-t-1939-r3-60df8637e248:reviewer (rung rung-3-termlink-single-reviewer), digest 78b53d4b76db; dispatch judge-t-1939-r3-60df8637e248; evidence: .context/reviews/evidence/T-1939/AC1-judge-t-1939-r3-60df8637e248.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
