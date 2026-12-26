@@ -294,6 +294,13 @@ How a value is built in general (its type, length, pattern, allowed values) belo
 project's field catalog or ontology, not in every step that touches it. An expectation the attribute's rule forbids
 is an error (`E-XML-IO-EXPECT-CONTRADICTS`); one that only repeats it is a warning (`W-XML-IO-EXPECT-REDUNDANT`).
 
+**A step that changes a state field says the state it leaves.** A state field is the one attribute per object that
+holds where the object is in the process; your field catalog marks it with `keyRole: "state"` (a task's status, a
+decision's outcome). Each step that writes it puts an `aef:expect` on it: the value after the step (or before, when
+the step only acts on objects in one state). `--coverage` counts these steps: the steps whose io touches a state
+field, and how many of them carry the expectation. Do not invent a state the source does not name; leave the step
+without one and the figure says so.
+
 **A value written to another system gets a Mapping line.** When a step reads from one system and writes to another,
 each field it writes says where its value comes from, in the step's documentation:
 `Mapping: <mapping id> (source field -> target field): <the rule>`. The validator does not check these yet (section 8).

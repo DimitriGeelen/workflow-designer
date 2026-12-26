@@ -1,13 +1,19 @@
 ---
 id: T-1930
-name: "Catalog contract: keyRole \"state\" marks the attribute that holds an object's state (joint addition with AEF)"
+name: "Catalog contract: keyRole \"state\" marks the attribute that holds an object's
+  state (joint addition with AEF)"
 description: >
-  AEF msg cafe37a2 agreed: a catalog row may say keyRole: "state" (the contract's existing text key, T-1312) for the field that holds the object's state (Task.status, InceptionDecision.decision). Write it into docs/reports/T-1312-field-catalog-contract.md and AUTHORING 4b; the validator's --coverage (T-1929) uses it; the designer may show it beside the field. AEF emits it from its catalog generator.
+  AEF msg cafe37a2 agreed: a catalog row may say keyRole: "state" (the contract's
+  existing text key, T-1312) for the field that holds the object's state (Task.status,
+  InceptionDecision.decision). Write it into docs/reports/T-1312-field-catalog-contract.md
+  and AUTHORING 4b; the validator's --coverage (T-1929) uses it; the designer may
+  show it beside the field. AEF emits it from its catalog generator.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T20:35:07Z
-last_update: 2026-12-25T20:35:07Z
-date_finished: null
+last_update: 2026-12-26T11:32:33Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +56,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-26T11:23:37Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1930: Catalog contract: keyRole "state" marks the attribute that holds an object's state (joint addition with AEF)
@@ -57,20 +83,21 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF agreed (msg cafe37a2, their T-5914) that a catalog row may say `keyRole: "state"` for the field holding an object's state (Task.status, InceptionDecision.decision). T-1929's `--coverage` state figure already reads it.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the meaning lives only in validator code. The contract (T-1312) lists `keyRole` as free text with no values, and a map author reading AUTHORING does not learn that a state field wants an `aef:expect`.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** the contract names the value `state` and what reads it; AUTHORING 4b tells an author what to do with a state field.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** AEF's catalog generator and a map author read the same definition the validator uses. The designer's display is unchanged (it does not read `keyRole`; showing it is left for later).
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] `docs/reports/T-1312-field-catalog-contract.md` defines `keyRole: "state"` (one field per object holds its state; other values stay free text), says that `validate-workflow.py --coverage` reads it and the designer does not, and cites AEF msg cafe37a2
+- [x] AUTHORING 4b says that a step changing a state field puts an `aef:expect` on it (the value before or after), and that `--coverage` counts those steps
+- [x] The validator, its tests and the kit's other checks are unchanged in behaviour: `tests/test_t1929_coverage.py` and `tests/run-validator-tests.sh` stay green
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +284,10 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q 'keyRole: "state"' docs/reports/T-1312-field-catalog-contract.md
+grep -q 'keyRole: "state"' docs/authoring-kit/AUTHORING.md
+python3 tests/test_t1929_coverage.py > /tmp/.t1930.out 2>&1 && grep -q "all legs pass" /tmp/.t1930.out
+bash tests/run-validator-tests.sh > /tmp/.t1930b.out 2>&1 && grep -q " 0 failed" /tmp/.t1930b.out
 
 ## RCA
 
@@ -354,3 +385,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1930-catalog-contract-keyrole-state-marks-the.md
 - **Context:** Initial task creation
+
+### 2026-12-26T11:23:36Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

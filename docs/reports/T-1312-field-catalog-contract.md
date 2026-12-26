@@ -31,6 +31,13 @@ Only `ref` (non-empty text) is required per row. `notation`, `label`, `system`, 
 `keyRole`, when present, must be text (an empty string is fine). Other keys (`generatedBy`, `count`, `sources`, ...) are
 carried through untouched. The designer reads `ref`, `notation`, `label` and `dataType`.
 
+**`keyRole: "state"` (832 T-1930, agreed with AEF in msg cafe37a2, their T-5914).** One value of `keyRole` has a
+defined meaning: `"state"` marks the field that holds an object's state, the one a process moves through its values
+(AEF's `Task.status`, `InceptionDecision.decision`). Give it to one field per object. Every other `keyRole` value
+(`keyPrimary`, ...) stays free text, carried through as before. `validate-workflow.py --coverage --field-catalog` reads
+it for its state figure (832 T-1929): the steps whose io touches a state field, and how many of them carry an
+`aef:expect` on it. The designer does not read `keyRole`.
+
 **Value rules (T-1365, designer 0.36.0).** Since 0.36.0 the designer also reads these optional keys and shows them,
 read-only, under each io field whose `fieldRef` matches the row's `ref`. They say how a value of the attribute is
 built. They are named after SHACL because the producer's rule lives in its ontology as a `sh:PropertyShape` (agreed
