@@ -10086,7 +10086,8 @@ function ioFindingsBlock(node, item, idx, isInput) {
 // the data kept for the round trip (item.extra, item.children, state.procMetaKept) and writes nothing back; a v1 io
 // with none of it renders exactly as before (no block at all). Editing is slices 2-3.
 const IO_V11_ATTRS = ['fieldRef', 'typeRef', 'schemaRef', 'conceptRef', 'role', 'operation', 'cardinality', 'sourceSystem', 'targetSystem'];
-const IO_V11_KEYWORDS = ['const', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'pattern', 'present', 'absent', 'description'];
+// T-1931: null (the key is present, its value null; mapping v1.1 counts it as present), agreed with AEF (T-5912).
+const IO_V11_KEYWORDS = ['const', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'pattern', 'present', 'absent', 'null', 'description'];
 const AEF_EXT_NS = 'http://anchorpoint.framework/aef/extensions';
 let _procMetaInfoCache = { key: null, info: null };
 function procMetaInfo(s) {   // { mappingVersion, prefixes: [{name, iri, system, kind}] } from the kept process aef:meta

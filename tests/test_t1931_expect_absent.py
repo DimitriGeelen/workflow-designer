@@ -20,7 +20,10 @@ Legs (each a made-up one-step map built here):
   18   null="true", absent="true" and const together: both codes, once each;
   19   null="true" alone: nothing of either code (the archive step's cleared field);
   20   null="true" with present="true": nothing (a null member counts as present);
-  21   the committed fixture tests/fixtures/invalid/E-XML-IO-EXPECT-NULL-CONFLICT.bpmn exits 2 with the code.
+  21   the committed fixture tests/fixtures/invalid/E-XML-IO-EXPECT-NULL-CONFLICT.bpmn exits 2 with the code;
+  22   split over two aef:expect on one field (v1.1 joins them with AND): null="true" + const="x" draws NULL-CONFLICT;
+  23   split: absent="true" + present="true" draws ABSENT-CONFLICT;
+  24   two fields, one null and one with a const: nothing (the merge is per field).
 Exit 0 = all legs pass.
 """
 import importlib.util
@@ -96,6 +99,13 @@ check(19, both('<aef:expect fieldRef="ex:horizon" null="true"/>') == [], "clean 
 check(20, both('<aef:expect fieldRef="ex:horizon" null="true" present="true"/>') == [], "null+present drew a code")
 p = subprocess.run([sys.executable, VALIDATOR, NULL_FIXTURE], capture_output=True, text=True)
 check(21, p.returncode == 2 and NULL in p.stdout, "rc=%s" % p.returncode)
+
+h = both('<aef:expect fieldRef="ex:horizon" null="true"/><aef:expect fieldRef="ex:horizon" const="x"/>')
+check(22, [f.rule for f in h] == [NULL], repr([f.rule for f in h]))
+h = both('<aef:expect fieldRef="ex:horizon" absent="true"/><aef:expect fieldRef="ex:horizon" present="true"/>')
+check(23, [f.rule for f in h] == [CODE], repr([f.rule for f in h]))
+check(24, both('<aef:expect fieldRef="ex:horizon" null="true"/><aef:expect fieldRef="ex:id" const="x"/>') == [],
+      "per-field merge leaked across fields")
 
 print("T-1931 expect absent: %d leg(s) failed" % len(failures) if failures else "T-1931 expect absent: all legs pass")
 sys.exit(1 if failures else 0)

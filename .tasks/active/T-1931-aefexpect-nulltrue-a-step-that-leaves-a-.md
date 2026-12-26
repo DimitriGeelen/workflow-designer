@@ -1,14 +1,15 @@
 ---
 id: T-1931
-name: "aef:expect absent=\"true\" for a field a step clears: null counts as absent; the validator reads absent (agreed with AEF, their T-5912)"
+name: "aef:expect null=\"true\": a step that leaves a field null (key present, value null); the validator reads absent and null (agreed with AEF, their T-5912)"
 description: >
   AEF msg 800761d1: archiving clears horizon and the session focus, and no form says
-  so (const="" is checked as a value). First filed as a new null="true". Rescoped
-  2026-12-26 with AEF (msg 0f434009): mapping v1.1 C2 already has absent="true"
-  ("not there"), and AEF's writer writes key: null, which no reader tells from a
-  missing key. So no new keyword: absent="true" means "no value: the key is missing
-  or null", in AUTHORING 4b; the validator reads absent (today it ignores it); the
-  exemplar's cleared field goes with T-1925. The designer already shows absent.
+  so (const="" is checked as a value). Briefly rescoped to absent="true" ("null counts
+  as absent", AEF msg 0f434009), then corrected by AEF (msgs 1366744a, b7b68dc6):
+  mapping v1.1 says a null member counts as PRESENT, so null="true" it is, with
+  AEF's update-task.sh as the named writer. The validator refuses an aef:expect that
+  claims no value and a value, or null and absent, at once; AUTHORING 4b keeps the
+  three states apart; the designer shows null under the field as it shows absent.
+  The exemplar's cleared field goes with T-1925.
 
 status: started-work
 workflow_type: build
@@ -45,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T21:21:10Z
-last_update: 2026-12-26T11:41:27Z
+last_update: 2026-12-26T11:50:46Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -88,22 +89,35 @@ bvp_scores_proposed:
 
 **Problem / hypothesis:**
 - `const=""` is read as the value "empty", not "no value".
-- Mapping v1.1 C2 has `absent="true"` ("not there"), but AEF's writer keeps the key and writes `null` (msg 0f434009). Read strictly, "absent" would be false for their files.
+- Mapping v1.1 C2 has `absent="true"` ("not there") and counts a null member as present (T-4415 line 391). AEF's writer keeps the key and writes `null`, so neither `absent` nor `const=""` says what archiving does.
 - The validator ignores `absent` and `present`, so an expectation that both requires a value and requires none goes unreported.
 
-**Goal:** one form for "this step leaves the field with no value": `absent="true"`, defined as "the key is missing or null". The validator refuses an `aef:expect` that contradicts itself.
+**Goal:** a third state, `null="true"` (the key is present and its value is null), kept apart from `const=""` and `absent="true"`. The validator refuses an `aef:expect` that contradicts itself, and the designer shows `null` under the field.
 
-**Expected outcome:** AEF can write the archive step's cleared fields with an existing keyword, and the kit and validator agree on its meaning.
+**Expected outcome:** AEF can write the archive step's cleared fields, and the kit, validator and designer agree with mapping v1.1.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [x] AUTHORING 4b says that a field a step clears gets `<aef:expect fieldRef="…" absent="true"/>`; that absent means "no value: the key is missing or null"; and that `const=""` means the empty value, not no value
+- [x] AUTHORING 4b keeps three states apart: `const=""` (the empty value), `null="true"` (key present, value null; AEF's `update-task.sh` on archive) and `absent="true"` (key missing); a null member counts as present
 - [x] New ERROR `E-XML-IO-EXPECT-ABSENT-CONFLICT`: an `aef:expect` with `absent="true"` that also requires a value (`const`, an `aef:value`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, or `present="true"`). It runs without a catalog, and an `absent="true"` alone draws nothing
-- [x] Fixture `tests/fixtures/invalid/E-XML-IO-EXPECT-ABSENT-CONFLICT.bpmn` fires it (`tests/run-validator-tests.sh`); a test file covers each conflicting keyword, the clean `absent="true"` and `absent="false"`
-- [x] The refusal mapping lists the code (mapped like E-XML-IO-EXPECT-CONTRADICTS, inferred; see Decisions); its pinned sha256 and the reason in `tools/_t1425-shared-contracts.py` are updated; `_t1425 --check` is green; AEF is asked to adopt the entry
-- [ ] Core legs green (`tests/run-validator-tests.sh`, the new test, `_t1425 --check`)
+- [x] New ERROR `E-XML-IO-EXPECT-NULL-CONFLICT`: `null="true"` with `absent="true"` or a value requirement; `null="true"` alone or with `present="true"` draws nothing
+- [x] Fixtures `tests/fixtures/invalid/E-XML-IO-EXPECT-{ABSENT,NULL}-CONFLICT.bpmn` fire their codes (`tests/run-validator-tests.sh`); `tests/test_t1931_expect_absent.py` covers each conflicting keyword and the clean cases (21 legs)
+- [x] The refusal mapping lists both codes (mapped like E-XML-IO-EXPECT-CONTRADICTS, inferred; AEF agreed, msg b7b68dc6); the pin in `tools/_t1425-shared-contracts.py` is 6f26465a; `_t1425 --mapping` is green
+- [x] The designer shows `null` on an `aef:expect` line under the io field, as it shows `absent` (`IO_V11_KEYWORDS`), with a CDP leg asserting it
+- [x] `bash tools/person-sees-gate.sh` exits 0 with the change
+- [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
+- [ ] AEF told the final mapping sha256 (6f26465a…) to pin
+
+### Human
+- [ ] [REVIEWER] The `null` keyword reads clearly on the io panel's expect line
+  **Steps:**
+  1. Open the screenshots listed under `## Visual Verification` (an io with `<aef:expect … null="true"/>`, at 1024, 1440 and 1920)
+  2. Check the expect line shows `null true` like the `absent` line beside it, unclipped, and nothing else on the panel moved
+  **Expected:** both keyword lines read the same way; no overlap or clipping
+  **If not:** name the screenshot and what is wrong
+  Judged by the independent reviewer: fw reviewer judge T-1931 --criterion 1
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -296,6 +310,21 @@ python3 tools/_t1425-shared-contracts.py --mapping > /tmp/.t1931c.out 2>&1 && gr
 python3 tests/test_rule_form_parity.py > /tmp/.t1931d.out 2>&1 && grep -q "parity: OK" /tmp/.t1931d.out
 python3 tests/test_finding_anchorability.py > /tmp/.t1931e.out 2>&1 && grep -q "^OK" /tmp/.t1931e.out
 grep -q "E-XML-IO-EXPECT-ABSENT-CONFLICT" docs/authoring-kit/AUTHORING.md
+grep -q "E-XML-IO-EXPECT-NULL-CONFLICT" docs/authoring-kit/AUTHORING.md
+node tools/_t1249-v11-io-cdp.mjs > /tmp/.t1931f.out 2>&1 && grep -q '"errs": \[\]' /tmp/.t1931f.out
+
+## Visual Verification
+
+`bash tools/person-sees-gate.sh` exit 0 (344 s, 2026-12-26) before the shots. Shots by `node tools/_t1249-v11-io-shots.mjs docs/reports/T-1931-evidence`, whose v1.1 step now carries `<aef:expect path="ClosedReason" absent="true"/>` and `<aef:expect path="Horizon" null="true"/>` side by side. Only the `v11-step` shots are kept (the other states do not change).
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| v11-step panel | expect ClosedReason absent true | ok | ok | ok | `docs/reports/T-1931-evidence/v11-step-{1024,1440,1920}-panel.png` |
+| v11-step panel | expect Horizon null true | ok | ok | ok | same line shape as absent; key, then `null`, then `true` |
+| v11-step panel | every other io line (fields, expects, example, edit attributes) | ok | ok | ok | unchanged; nothing moved or clipped |
+| v11-step full viewport | toolbar and panels | ok | ok | ok | `v11-step-{1024,1440,1920}.png` |
+
+Read per shot: at each width the two expect lines sit one under the other, in the same colours and spacing as the `minimum` / `pattern` lines above them. Nothing overlaps, the panel's right edge is clear, and the `edit attributes` toggle and the second input below are where they were.
 
 ## RCA
 
@@ -376,10 +405,10 @@ grep -q "E-XML-IO-EXPECT-ABSENT-CONFLICT" docs/authoring-kit/AUTHORING.md
      - **Why:** [rationale]
      - **Rejected:** [alternatives and why not]
 -->
-### 2026-12-26 — no new keyword: absent="true" covers a cleared field
-- **Chose:** `absent="true"` (mapping v1.1 C2), defined as "the key is missing or null".
-- **Why:** AEF's writer keeps the key and writes null, and no reader of theirs tells null from missing (AEF msg 0f434009). A second keyword would give one state two spellings.
-- **Rejected:** `null="true"` as first filed.
+### 2026-12-26 — null="true" after all (the absent-only rescope reversed the same day)
+- **Chose:** `null="true"` = the key is present and its value is null; `absent="true"` stays "the key is missing".
+- **Why:** mapping v1.1 (T-4415 line 391, decision 1, agreed with greenfield) counts a null member as PRESENT, so defining absent as "missing or null" would change a rule greenfield's producers rely on (AEF msgs 1366744a, b7b68dc6, correcting their 0f434009). Nothing of the absent-only wording was pushed.
+- **Rejected:** absent="true" for null (contradicts mapping v1.1).
 
 ### 2026-12-26 — refusal mapping: like E-XML-IO-EXPECT-CONTRADICTS
 - **Chose:** prevents `missing_typed_input`, design_only false, `inferred: true`, and listed in that reason's prevented_by.

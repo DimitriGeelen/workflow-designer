@@ -59,6 +59,8 @@ ${io(['<aef:input name="opp" typeRef="sf:Opportunity" sourceSystem="sys:crm" req
   '  <aef:field path="LineItems[]" cardinality="many"><aef:when path="Kind" const="TradeIn"/></aef:field>',
   '  <aef:expect path="Status"><aef:value>Won</aef:value><aef:value>Closed Won</aef:value></aef:expect>',
   '  <aef:expect path="Amount" minimum="10000" exclusiveMaximum="1e9" pattern="^[0-9]+$"/>',
+  '  <aef:expect path="ClosedReason" absent="true"/>',   // T-1931: absent and null side by side
+  '  <aef:expect path="Horizon" null="true"/>',
   '  <aef:example path="Amount" value="12500"/>',
   '</aef:input>',
   '<aef:input fieldRef="sfdc:Opportunity.Id" role="read" type="ref"/>',

@@ -1738,6 +1738,7 @@ class XmlValidator:
         R5 E-XML-IO-EXPECT-NULL-CONFLICT, ERROR (T-1931): an aef:expect with null="true" (the key is present and its
            value is null; mapping v1.1 counts a null member as present) that also says absent="true" or requires a
            value (const, an aef:value, a pattern or a bound). null="true" with present="true" is consistent.
+           R4 and R5 read the claims of every aef:expect on one field of one io together (v1.1 joins them with AND).
         XML-only: the YAML form cannot write any of these constructs (its bridge writes an io's name, type and
         required), which tests/test_rule_form_parity.py re-measures.
 
@@ -1790,20 +1791,29 @@ class XmlValidator:
                         self.warn("W-XML-IO-MATCH-UNRESOLVED", loc,
                                   "a match field with neither fieldRef nor path: a key exists, but which "
                                   "field it is is not yet determined")
+                # Mapping v1.1 joins the aef:expect of one io with AND, so the claims on one field are merged first:
+                # a contradiction split over two aef:expect (AEF msg 2f7f121d) is as impossible as one in a single one.
+                claims = {}
                 for e in [c for c in io if c.tag == "{%s}expect" % AEF_NS]:
                     key = e.get("fieldRef") or e.get("path") or "(key not named)"
-                    values = [k for k in self.EXPECT_VALUE_KEYWORDS if e.get(k) is not None]
-                    if any(c.tag == "{%s}value" % AEF_NS for c in e):
-                        values.append("aef:value")
-                    if e.get("absent") == "true":
-                        wants = values + (['present="true"'] if e.get("present") == "true" else [])
+                    c = claims.setdefault(key, {"values": [], "absent": False, "null": False, "present": False})
+                    for k in self.EXPECT_VALUE_KEYWORDS:
+                        if e.get(k) is not None and k not in c["values"]:
+                            c["values"].append(k)
+                    if any(v.tag == "{%s}value" % AEF_NS for v in e) and "aef:value" not in c["values"]:
+                        c["values"].append("aef:value")
+                    for k in ("absent", "null", "present"):
+                        c[k] = c[k] or e.get(k) == "true"
+                for key, c in claims.items():
+                    if c["absent"]:
+                        wants = c["values"] + (['present="true"'] if c["present"] else [])
                         if wants:
                             self.err("E-XML-IO-EXPECT-ABSENT-CONFLICT", loc,
                                      "aef:expect on %s says absent=\"true\" (the key is missing) and also requires "
                                      "a value (%s): no state satisfies both; keep the one the step means"
                                      % (key, ", ".join(wants)))
-                    if e.get("null") == "true":
-                        wants = values + (['absent="true"'] if e.get("absent") == "true" else [])
+                    if c["null"]:
+                        wants = c["values"] + (['absent="true"'] if c["absent"] else [])
                         if wants:
                             self.err("E-XML-IO-EXPECT-NULL-CONFLICT", loc,
                                      "aef:expect on %s says null=\"true\" (the key is present and its value is null) "

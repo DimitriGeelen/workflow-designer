@@ -79,6 +79,7 @@ const EX = {
     '  <aef:expect path="Status"><aef:value>Won</aef:value><aef:value>Closed Won</aef:value></aef:expect>',
     '  <aef:expect path="Amount" minimum="10000" exclusiveMaximum="1e9" pattern="^[0-9]+$"/>',
     '  <aef:expect path="Notes" description="free text" ruleRef="rules:notes" ruleLanguage="shacl" present="true"/>',
+    '  <aef:expect path="Horizon" null="true"/>',   // T-1931: key present, value null (AEF update-task.sh on archive)
     '  <aef:example path="Amount" value="12500"/>',
     '</aef:input>',
     '<aef:input fieldRef="sfdc:Opportunity.Id" role="read" type="ref"/>',
@@ -270,7 +271,7 @@ async function main() {
       'targetSystem', 'sys:erp', 'sys:salesforce', 'derived', 'sys:crm-default', 'step default',
       'LineItems[]', 'when Kind const TradeIn', 'tacton:Opportunity.crmOppExtId', 'match', 'create',
       'StageName', 'Status', 'enum Won, Closed Won', 'minimum 10000', 'exclusiveMaximum 1e9', 'pattern ^[0-9]+$',
-      'present true', 'ruleRef rules:notes', 'example', 'Amount', '12500', 'field', 'expect',
+      'present true', 'ruleRef rules:notes', 'example', 'Amount', '12500', 'field', 'expect', 'Horizon', 'null true',
       'nid:x', 'dataType'];   // T-1304: the full case carried ref and dataType from the start; nothing asked for them
     const miss = want.filter(w => d.v11Text.indexOf(w) < 0);
     const wfWant = ['mappingVersion', '1.1', 'sfdc', 'https://example.org/sfdc#', 'sys:salesforce', 'field', 'tacton', 'https://example.org/tacton#', 'type'];
