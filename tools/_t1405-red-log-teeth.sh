@@ -17,6 +17,7 @@ cd "$S" || exit 2
 git init -q && mkdir -p tools tests .context/working || exit 2
 cp "${T1405_GATE:-$ROOT/tools/_t1288-prepush-gate.sh}" tools/_t1288-prepush-gate.sh || exit 2   # T1405_GATE: control runs
 mkdir -p tools/pool; cp "${T1405_TIERGATE:-$ROOT/tools/pool/tier-gate.sh}" tools/pool/tier-gate.sh; cp "$ROOT/tools/pool/high-risk.re" tools/pool/ 2>/dev/null   # T-1409
+cp "$ROOT/tools/_t1935-cache-hit-legs.sh" "$ROOT/tools/_t1935-outside-key-census.py" tools/ || exit 2   # T-1935: the gate's cache-hit runner (no list here: runs nothing)
 export T1408_POOL=0   # T-1409: this tests the LOCAL red run's kept log; never reach for the real pool from a scratch repo
 git -C "$ROOT" show HEAD:.gitignore > .gitignore 2>/dev/null || exit 2   # the committed root rules, nothing local
 printf '#!/bin/bash\necho "tier core    RED: 1 passed, 1 failed"\necho "  [FAIL] stub leg"\nexit 1\n' > tests/run-bridge-tests.sh

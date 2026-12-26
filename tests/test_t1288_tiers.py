@@ -361,6 +361,11 @@ def test_installer_and_gate():
         os.makedirs(os.path.join(d, "tools", "pool"))
         for f in ("tier-gate.sh", "high-risk.re"):
             shutil.copy(os.path.join(ROOT, "tools", "pool", f), os.path.join(d, "tools", "pool"))
+        # T-1935: on a cache hit the gate runs the outside-key legs through this runner. These cases test the lock and
+        # the green key, so the scratch repo gets the runner and its census with no list file: nothing to run, rc 0
+        # (tests/test_t1935_outside_key.py has the runner's own teeth).
+        for f in ("_t1935-cache-hit-legs.sh", "_t1935-outside-key-census.py"):
+            shutil.copy(os.path.join(ROOT, "tools", f), os.path.join(d, "tools"))
         os.environ["T1408_POOL"] = "0"
         hook = os.path.join(d, ".git", "hooks", "pre-push")
         framework = "#!/bin/bash\n# >>> agentic-framework hook >>>\n(\n_stdin_buf=$(cat)\n)\n"

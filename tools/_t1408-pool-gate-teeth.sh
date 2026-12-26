@@ -26,6 +26,7 @@ mkdir -p tools/pool tests docs .context/working build/pool
 cp "${T1408_GATE:-$ROOT/tools/_t1288-prepush-gate.sh}" tools/_t1288-prepush-gate.sh || exit 2
 # T-1409: the rules live in tools/pool/tier-gate.sh and the one list in tools/pool/high-risk.re (T1408_TIERGATE for controls)
 cp "${T1408_TIERGATE:-$ROOT/tools/pool/tier-gate.sh}" tools/pool/tier-gate.sh 2>/dev/null; cp "$ROOT/tools/pool/high-risk.re" tools/pool/high-risk.re || exit 2
+cp "$ROOT/tools/_t1935-cache-hit-legs.sh" "$ROOT/tools/_t1935-outside-key-census.py" tools/ || exit 2   # T-1935: the gate's cache-hit runner (no list here: runs nothing)
 git -C "$ROOT" show HEAD:.gitignore > .gitignore 2>/dev/null || exit 2
 cat > tests/run-bridge-tests.sh <<'SH'
 #!/bin/bash
