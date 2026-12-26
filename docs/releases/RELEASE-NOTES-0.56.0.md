@@ -49,13 +49,14 @@ after AEF's, and AUTHORING section 2 made exact about which ids a save keeps.
 
 `tools/_t1425-shared-contracts.py --check` (a core leg) holds the last column to what moved since `designer-v0.55.0`,
 the last stable. "Moved" means the 832 artifact changed, not that the contract did. The designer page and the
-authoring kit changed; the validator did not.
+authoring kit changed, and so did the validator (T-1929 adds `--coverage`, after be.1; findings and the
+refusal output are unchanged).
 
 | # | Contract | AEF artifact | 832 artifact | Moved in this release |
 |---|---|---|---|---|
 | 1 | Procedure interchange | contracts v2 `procedure.schema.json` v1, ac9aaefc | designer page (export) | yes |
 | 2 | Mapping / compatibility | "designer produces contracts v2" (AEF T-5184, drafting) | authoring kit | yes |
-| 3 | Validation / refusal diagnostics | contracts v2 `refusal.schema.json` v2, c4148a34 | validate-workflow.py | no |
+| 3 | Validation / refusal diagnostics | contracts v2 `refusal.schema.json` v2, c4148a34 | validate-workflow.py | yes |
 | 4 | Runtime projection | projection schema (AEF T-5185, to be frozen) | designer page (overlay renderer) | yes |
 | 5 | Ratification | `task-lifecycle-contract.md` (frozen T-3386) | designer page (save/export proposal-only) | yes |
 

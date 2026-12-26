@@ -123,7 +123,7 @@ hold on the first release after.
   3. Revoke the old GitHub token OneDev's mirror job used, once ring20 has deleted its secret, if nothing else uses it.
   **Expected:** the rule is retired; a protection decision is recorded here; the old token is revoked or kept on purpose.
   **If not:** tell the agent which part to hold.
-  **Why you:** retiring a standing operator rule, a GitHub repository setting and a credential are the operator's.
+  **Why you:** act-in-the-world — a GitHub repository setting and revoking a credential act outside the repo, and retiring a standing operator rule is the operator's.
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
