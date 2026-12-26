@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:49:17Z
-last_update: 2026-12-26T09:44:48Z
+last_update: 2026-12-26T09:56:19Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -419,3 +419,9 @@ hold on the first release after.
 
 ### 2026-12-26T09:46Z — github-push-token deleted [agent]
 - ring20 (msg d9794473): `github-push-token` deleted from OneDev project 45 at 09:44Z on the operator's go. Only `onedev-mirror-token` (the pull job) remains, and a mirror run after the deletion succeeded. AC3 ticked. Revoking the GitHub-side token remains the operator's step (AC [REVIEW]).
+
+### 2026-12-26T09:58Z — the old token is estate-wide: not revoked for T-1928 [agent]
+- ring20 (msg dfebd6e4, their T-1375 record): the deleted secret held ring20's estate-wide Infisical `GITHUB_TOKEN`. It is a classic token with no expiry and broad scopes (repo, workflow, delete_repo, admin:org), and ring20 scripts still use it (pen-github-folder.py, the T-1642 GHCR scripts). Revoking it would break them, so it is NOT part of T-1928. Narrowing or replacing it is a separate operator decision for ring20.
+- What T-1928 needed is done: the designer no longer uses that token anywhere (OneDev holds no GitHub token for project 45).
+- The operator's classic tokens `onedev-mirror-aef-ontology-agent` and `onedev-mirror-2026-05-18` match nothing of ring20's. Their owner may be AEF or TermLink; ask them before revoking.
+- Branch protection: T-1933 (job 240).
