@@ -67,6 +67,7 @@ async function main() {
         if (!need) { console.error(`warn: ${base} ${s.id}: no I/O section`); continue; }
         await cmd('Emulation.setDeviceMetricsOverride', { width: 1440, height: Math.max(900, Math.min(need + 900, 16000)), deviceScaleFactor: 1, mobile: false });
         await sleep(250);
+        const files = { closed: [], tech: [] };
         for (const tech of [false, true]) {
           const r = await ev(cmd, `(function(){
             renderProperties();
@@ -77,11 +78,20 @@ async function main() {
             var b = sec.getBoundingClientRect(), pr = p.getBoundingClientRect();
             return { x: pr.x, y: Math.max(pr.y, b.y), w: pr.width, h: Math.min(b.bottom, pr.bottom) - Math.max(pr.y, b.y) }; })()`);
           await sleep(150);
-          const file = `${base}-${String(k + 1).padStart(2, '0')}-${s.id}${tech ? '-tech' : ''}.png`;
-          const shot = await cmd('Page.captureScreenshot', { format: 'png', clip: { x: r.x, y: r.y, width: r.w, height: Math.max(40, r.h), scale: 1 } });
-          writeFileSync(join(OUT, file), Buffer.from(shot.data, 'base64')); written.push(file);
+          // T-1945 review: a reviewer seat cannot open a very tall image, so a section taller than PART px is cut into
+          // overlapping parts (-p1, -p2, ...), each listed by name in index.json (a seat that cannot list a folder can
+          // still open every shot)
+          const PART = 1400, OVER = 60, stem = `${base}-${String(k + 1).padStart(2, '0')}-${s.id}${tech ? '-tech' : ''}`;
+          const h = Math.max(40, r.h), parts = h <= PART + OVER ? 1 : Math.ceil((h - OVER) / (PART - OVER));
+          for (let pi = 0; pi < parts; pi++) {
+            const y0 = r.y + pi * (PART - OVER), ph = Math.min(PART, r.y + h - y0);
+            const file = parts === 1 ? `${stem}.png` : `${stem}-p${pi + 1}.png`;
+            const shot = await cmd('Page.captureScreenshot', { format: 'png', clip: { x: r.x, y: y0, width: r.w, height: ph, scale: 1 } });
+            writeFileSync(join(OUT, file), Buffer.from(shot.data, 'base64')); written.push(file);
+            files[tech ? 'tech' : 'closed'].push(file);
+          }
         }
-        index.push({ map: m, step: s.id, name: s.name, inputs: s.ins, outputs: s.outs });
+        index.push({ map: m, step: s.id, name: s.name, inputs: s.ins, outputs: s.outs, files });
       }
     }
     writeFileSync(join(OUT, 'index.json'), JSON.stringify(index, null, 1));

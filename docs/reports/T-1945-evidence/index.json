@@ -4,286 +4,648 @@
   "step": "dl_resolve",
   "name": "fw resolver dispatch — match workflow, assemble envelope, telemetry to dispatches.jsonl",
   "inputs": 2,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-dispatch-loop-v6-01-dl_resolve.png"
+   ],
+   "tech": [
+    "aef-dispatch-loop-v6-01-dl_resolve-tech-p1.png",
+    "aef-dispatch-loop-v6-01-dl_resolve-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-dispatch-loop-v6.bpmn",
   "step": "dl_spawn",
   "name": "spawn isolated worker — fw termlink dispatch (task-tagged, kill watchdog T-577)",
   "inputs": 1,
-  "outputs": 3
+  "outputs": 3,
+  "files": {
+   "closed": [
+    "aef-dispatch-loop-v6-02-dl_spawn.png"
+   ],
+   "tech": [
+    "aef-dispatch-loop-v6-02-dl_spawn-tech-p1.png",
+    "aef-dispatch-loop-v6-02-dl_spawn-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-dispatch-loop-v6.bpmn",
   "step": "dl_retry",
   "name": "re-dispatch retry envelope — linked via retry_of_dispatch_id",
   "inputs": 2,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-dispatch-loop-v6-03-dl_retry.png"
+   ],
+   "tech": [
+    "aef-dispatch-loop-v6-03-dl_retry-tech-p1.png",
+    "aef-dispatch-loop-v6-03-dl_retry-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-dispatch-loop-v6.bpmn",
   "step": "dl_outcome",
   "name": "fw outcome evaluate + backprop — outcome rows joined to dispatch rows (dispatch-outcomes.jsonl)",
   "inputs": 2,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-dispatch-loop-v6-04-dl_outcome.png"
+   ],
+   "tech": [
+    "aef-dispatch-loop-v6-04-dl_outcome-tech-p1.png",
+    "aef-dispatch-loop-v6-04-dl_outcome-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-dispatch-loop-v6.bpmn",
   "step": "dl_pause_resolve",
   "name": "operator resolves pause — fw pause resolve <dispatch_id> --answer",
   "inputs": 1,
-  "outputs": 0
+  "outputs": 0,
+  "files": {
+   "closed": [
+    "aef-dispatch-loop-v6-05-dl_pause_resolve.png"
+   ],
+   "tech": [
+    "aef-dispatch-loop-v6-05-dl_pause_resolve-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-flow-v4.bpmn",
   "step": "if_file",
   "name": "file inception — fw work-on --type inception (T-2204: recommendation + rationale required at filing)",
   "inputs": 0,
-  "outputs": 3
+  "outputs": 3,
+  "files": {
+   "closed": [
+    "aef-inception-flow-v4-01-if_file.png"
+   ],
+   "tech": [
+    "aef-inception-flow-v4-01-if_file-tech-p1.png",
+    "aef-inception-flow-v4-01-if_file-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-flow-v4.bpmn",
   "step": "if_artifact",
   "name": "create research artifact FIRST (C-001) — docs/reports/T-XXX, dialogue log, incremental commits",
   "inputs": 2,
-  "outputs": 3
+  "outputs": 3,
+  "files": {
+   "closed": [
+    "aef-inception-flow-v4-02-if_artifact.png"
+   ],
+   "tech": [
+    "aef-inception-flow-v4-02-if_artifact-tech-p1.png",
+    "aef-inception-flow-v4-02-if_artifact-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-flow-v4.bpmn",
   "step": "if_inception",
   "name": "explore the question — go/no-go",
   "inputs": 3,
-  "outputs": 5
+  "outputs": 5,
+  "files": {
+   "closed": [
+    "aef-inception-flow-v4-03-if_inception-p1.png",
+    "aef-inception-flow-v4-03-if_inception-p2.png"
+   ],
+   "tech": [
+    "aef-inception-flow-v4-03-if_inception-tech-p1.png",
+    "aef-inception-flow-v4-03-if_inception-tech-p2.png",
+    "aef-inception-flow-v4-03-if_inception-tech-p3.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-flow-v4.bpmn",
   "step": "if_children",
   "name": "file build children (GO-scope traceability: inception_decisions / unlocks_inception_decision, T-1984)",
   "inputs": 3,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-inception-flow-v4-04-if_children.png"
+   ],
+   "tech": [
+    "aef-inception-flow-v4-04-if_children-tech-p1.png",
+    "aef-inception-flow-v4-04-if_children-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-flow-v4.bpmn",
   "step": "if_archive",
   "name": "archive: completed/ + episodic; on DEFER set revisit_at + revisit_evidence_needed (T-1451)",
   "inputs": 2,
-  "outputs": 4
+  "outputs": 4,
+  "files": {
+   "closed": [
+    "aef-inception-flow-v4-05-if_archive.png"
+   ],
+   "tech": [
+    "aef-inception-flow-v4-05-if_archive-tech-p1.png",
+    "aef-inception-flow-v4-05-if_archive-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-lifecycle-v4.bpmn",
   "step": "il_wait_agent",
   "name": "exploring — waiting on the agent",
   "inputs": 3,
-  "outputs": 5
+  "outputs": 5,
+  "files": {
+   "closed": [
+    "aef-inception-lifecycle-v4-01-il_wait_agent-p1.png",
+    "aef-inception-lifecycle-v4-01-il_wait_agent-p2.png"
+   ],
+   "tech": [
+    "aef-inception-lifecycle-v4-01-il_wait_agent-tech-p1.png",
+    "aef-inception-lifecycle-v4-01-il_wait_agent-tech-p2.png",
+    "aef-inception-lifecycle-v4-01-il_wait_agent-tech-p3.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-lifecycle-v4.bpmn",
   "step": "il_wait_peer",
   "name": "exploring — waiting on a peer",
   "inputs": 2,
-  "outputs": 2
+  "outputs": 2,
+  "files": {
+   "closed": [
+    "aef-inception-lifecycle-v4-02-il_wait_peer.png"
+   ],
+   "tech": [
+    "aef-inception-lifecycle-v4-02-il_wait_peer-tech-p1.png",
+    "aef-inception-lifecycle-v4-02-il_wait_peer-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-lifecycle-v4.bpmn",
   "step": "il_wait_operator",
   "name": "exploring — waiting on the operator",
   "inputs": 2,
-  "outputs": 2
+  "outputs": 2,
+  "files": {
+   "closed": [
+    "aef-inception-lifecycle-v4-03-il_wait_operator.png"
+   ],
+   "tech": [
+    "aef-inception-lifecycle-v4-03-il_wait_operator-tech-p1.png",
+    "aef-inception-lifecycle-v4-03-il_wait_operator-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-lifecycle-v4.bpmn",
   "step": "il_ready",
   "name": "ready for a recommendation",
   "inputs": 2,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-inception-lifecycle-v4-04-il_ready.png"
+   ],
+   "tech": [
+    "aef-inception-lifecycle-v4-04-il_ready-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-lifecycle-v4.bpmn",
   "step": "il_awaiting_decision",
   "name": "awaiting the operator's decision",
   "inputs": 3,
-  "outputs": 2
+  "outputs": 2,
+  "files": {
+   "closed": [
+    "aef-inception-lifecycle-v4-05-il_awaiting_decision.png"
+   ],
+   "tech": [
+    "aef-inception-lifecycle-v4-05-il_awaiting_decision-tech-p1.png",
+    "aef-inception-lifecycle-v4-05-il_awaiting_decision-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-lifecycle-v4.bpmn",
   "step": "il_go_building",
   "name": "decided GO — build tasks open",
   "inputs": 6,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-inception-lifecycle-v4-06-il_go_building-p1.png",
+    "aef-inception-lifecycle-v4-06-il_go_building-p2.png"
+   ],
+   "tech": [
+    "aef-inception-lifecycle-v4-06-il_go_building-tech-p1.png",
+    "aef-inception-lifecycle-v4-06-il_go_building-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-lifecycle-v4.bpmn",
   "step": "il_decided",
   "name": "decided NO-GO or DEFER",
   "inputs": 3,
-  "outputs": 2
+  "outputs": 2,
+  "files": {
+   "closed": [
+    "aef-inception-lifecycle-v4-07-il_decided.png"
+   ],
+   "tech": [
+    "aef-inception-lifecycle-v4-07-il_decided-tech-p1.png",
+    "aef-inception-lifecycle-v4-07-il_decided-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-inception-lifecycle-v4.bpmn",
   "step": "il_closed",
   "name": "closed",
   "inputs": 4,
-  "outputs": 3
+  "outputs": 3,
+  "files": {
+   "closed": [
+    "aef-inception-lifecycle-v4-08-il_closed-p1.png",
+    "aef-inception-lifecycle-v4-08-il_closed-p2.png"
+   ],
+   "tech": [
+    "aef-inception-lifecycle-v4-08-il_closed-tech-p1.png",
+    "aef-inception-lifecycle-v4-08-il_closed-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-session-lifecycle-v4.bpmn",
   "step": "sl_init",
   "name": "session init — fw context init, read LATEST.md handover, set focus (Session Start Protocol)",
   "inputs": 2,
-  "outputs": 3
+  "outputs": 3,
+  "files": {
+   "closed": [
+    "aef-session-lifecycle-v4-01-sl_init.png"
+   ],
+   "tech": [
+    "aef-session-lifecycle-v4-01-sl_init-tech-p1.png",
+    "aef-session-lifecycle-v4-01-sl_init-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-session-lifecycle-v4.bpmn",
   "step": "sl_work",
   "name": "work loop — task-gated work, commit cadence P-009 (commit every meaningful unit, 15-20 min)",
   "inputs": 2,
-  "outputs": 2
+  "outputs": 2,
+  "files": {
+   "closed": [
+    "aef-session-lifecycle-v4-02-sl_work.png"
+   ],
+   "tech": [
+    "aef-session-lifecycle-v4-02-sl_work-tech-p1.png",
+    "aef-session-lifecycle-v4-02-sl_work-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-session-lifecycle-v4.bpmn",
   "step": "sl_capture",
   "name": "session capture — uncaptured work → tasks, decisions/learnings recorded (agents/session-capture)",
   "inputs": 2,
-  "outputs": 4
+  "outputs": 4,
+  "files": {
+   "closed": [
+    "aef-session-lifecycle-v4-03-sl_capture-p1.png",
+    "aef-session-lifecycle-v4-03-sl_capture-p2.png"
+   ],
+   "tech": [
+    "aef-session-lifecycle-v4-03-sl_capture-tech-p1.png",
+    "aef-session-lifecycle-v4-03-sl_capture-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-session-lifecycle-v4.bpmn",
   "step": "sl_handover",
   "name": "fw handover --commit — generate + auto-commit + push to origin; mirrors follow (T-1144, T-1255)",
   "inputs": 3,
-  "outputs": 2
+  "outputs": 2,
+  "files": {
+   "closed": [
+    "aef-session-lifecycle-v4-04-sl_handover.png"
+   ],
+   "tech": [
+    "aef-session-lifecycle-v4-04-sl_handover-tech-p1.png",
+    "aef-session-lifecycle-v4-04-sl_handover-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-session-lifecycle-v4.bpmn",
   "step": "sl_verify",
   "name": "push-verify — a push killed by its timeout is checked against the remote (git ls-remote)",
   "inputs": 1,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-session-lifecycle-v4-05-sl_verify.png"
+   ],
+   "tech": [
+    "aef-session-lifecycle-v4-05-sl_verify-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-session-lifecycle-v4.bpmn",
   "step": "sl_review",
   "name": "operator processes review queue — fw task review URLs from the handover",
   "inputs": 2,
-  "outputs": 2
+  "outputs": 2,
+  "files": {
+   "closed": [
+    "aef-session-lifecycle-v4-06-sl_review.png"
+   ],
+   "tech": [
+    "aef-session-lifecycle-v4-06-sl_review-tech-p1.png",
+    "aef-session-lifecycle-v4-06-sl_review-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-task-lifecycle-v7.bpmn",
   "step": "tl_create",
   "name": "create the task",
   "inputs": 0,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-task-lifecycle-v7-01-tl_create.png"
+   ],
+   "tech": [
+    "aef-task-lifecycle-v7-01-tl_create-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-task-lifecycle-v7.bpmn",
   "step": "tl_parked",
   "name": "parked in the backlog",
   "inputs": 1,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-task-lifecycle-v7-02-tl_parked.png"
+   ],
+   "tech": [
+    "aef-task-lifecycle-v7-02-tl_parked-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-task-lifecycle-v7.bpmn",
   "step": "tl_start",
   "name": "start work",
   "inputs": 1,
-  "outputs": 3
+  "outputs": 3,
+  "files": {
+   "closed": [
+    "aef-task-lifecycle-v7-03-tl_start.png"
+   ],
+   "tech": [
+    "aef-task-lifecycle-v7-03-tl_start-tech-p1.png",
+    "aef-task-lifecycle-v7-03-tl_start-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-task-lifecycle-v7.bpmn",
   "step": "tl_work",
   "name": "do the work; mark each criterion met as it is reached",
   "inputs": 2,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-task-lifecycle-v7-04-tl_work.png"
+   ],
+   "tech": [
+    "aef-task-lifecycle-v7-04-tl_work-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-task-lifecycle-v7.bpmn",
   "step": "tl_heal",
   "name": "fix the problem (diagnose → resolve)",
   "inputs": 1,
-  "outputs": 3
+  "outputs": 3,
+  "files": {
+   "closed": [
+    "aef-task-lifecycle-v7-05-tl_heal.png"
+   ],
+   "tech": [
+    "aef-task-lifecycle-v7-05-tl_heal-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-task-lifecycle-v7.bpmn",
   "step": "tl_verify",
   "name": "completion checks: criteria met and checks pass",
   "inputs": 2,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-task-lifecycle-v7-06-tl_verify.png"
+   ],
+   "tech": [
+    "aef-task-lifecycle-v7-06-tl_verify-tech-p1.png",
+    "aef-task-lifecycle-v7-06-tl_verify-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-task-lifecycle-v7.bpmn",
   "step": "tl_archive",
   "name": "archive the task and record what was learned",
   "inputs": 1,
-  "outputs": 4
+  "outputs": 4,
+  "files": {
+   "closed": [
+    "aef-task-lifecycle-v7-07-tl_archive.png"
+   ],
+   "tech": [
+    "aef-task-lifecycle-v7-07-tl_archive-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-task-lifecycle-v7.bpmn",
   "step": "tl_human_review",
   "name": "operator reviews the remaining checks and completes the task",
   "inputs": 1,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-task-lifecycle-v7-08-tl_human_review.png"
+   ],
+   "tech": [
+    "aef-task-lifecycle-v7-08-tl_human_review-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-tier0-escalation-v4.bpmn",
   "step": "te_scan",
   "name": "scan command — keyword pre-filter + detailed pattern match",
   "inputs": 1,
-  "outputs": 0
+  "outputs": 0,
+  "files": {
+   "closed": [
+    "aef-tier0-escalation-v4-01-te_scan.png"
+   ],
+   "tech": [
+    "aef-tier0-escalation-v4-01-te_scan-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-tier0-escalation-v4.bpmn",
   "step": "te_dedupe",
   "name": "dedupe + pre-auth check — idempotency sentinel, prior approval/resolved-file hash+TTL match",
   "inputs": 4,
-  "outputs": 2
+  "outputs": 2,
+  "files": {
+   "closed": [
+    "aef-tier0-escalation-v4-02-te_dedupe.png"
+   ],
+   "tech": [
+    "aef-tier0-escalation-v4-02-te_dedupe-tech-p1.png",
+    "aef-tier0-escalation-v4-02-te_dedupe-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-tier0-escalation-v4.bpmn",
   "step": "te_consume",
   "name": "consume approval token",
   "inputs": 3,
-  "outputs": 3
+  "outputs": 3,
+  "files": {
+   "closed": [
+    "aef-tier0-escalation-v4-03-te_consume.png"
+   ],
+   "tech": [
+    "aef-tier0-escalation-v4-03-te_consume-tech-p1.png",
+    "aef-tier0-escalation-v4-03-te_consume-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-tier0-escalation-v4.bpmn",
   "step": "te_audit",
   "name": "write bypass-log.yaml entry — audit trail",
   "inputs": 1,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-tier0-escalation-v4-04-te_audit.png"
+   ],
+   "tech": [
+    "aef-tier0-escalation-v4-04-te_audit-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-tier0-escalation-v4.bpmn",
   "step": "te_halt",
   "name": "HALT — block tool call (exit 2), write pending approval",
   "inputs": 2,
-  "outputs": 2
+  "outputs": 2,
+  "files": {
+   "closed": [
+    "aef-tier0-escalation-v4-05-te_halt.png"
+   ],
+   "tech": [
+    "aef-tier0-escalation-v4-05-te_halt-tech-p1.png",
+    "aef-tier0-escalation-v4-05-te_halt-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-tier0-escalation-v4.bpmn",
   "step": "te_notify",
   "name": "human notification — push + Watchtower surface",
   "inputs": 1,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-tier0-escalation-v4-06-te_notify.png"
+   ],
+   "tech": [
+    "aef-tier0-escalation-v4-06-te_notify-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-tier0-escalation-v4.bpmn",
   "step": "te_hum_review",
   "name": "review pending Tier 0 request",
   "inputs": 2,
-  "outputs": 3
+  "outputs": 3,
+  "files": {
+   "closed": [
+    "aef-tier0-escalation-v4-07-te_hum_review.png"
+   ],
+   "tech": [
+    "aef-tier0-escalation-v4-07-te_hum_review-tech-p1.png",
+    "aef-tier0-escalation-v4-07-te_hum_review-tech-p2.png"
+   ]
+  }
  },
  {
   "map": "aef-tier0-escalation-v4.bpmn",
   "step": "te_reject",
   "name": "write resolved(rejected) + feedback",
   "inputs": 1,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-tier0-escalation-v4-08-te_reject.png"
+   ],
+   "tech": [
+    "aef-tier0-escalation-v4-08-te_reject-tech.png"
+   ]
+  }
  },
  {
   "map": "aef-tier0-escalation-v4.bpmn",
   "step": "te_retry",
   "name": "retry same command",
   "inputs": 3,
-  "outputs": 1
+  "outputs": 1,
+  "files": {
+   "closed": [
+    "aef-tier0-escalation-v4-09-te_retry.png"
+   ],
+   "tech": [
+    "aef-tier0-escalation-v4-09-te_retry-tech.png"
+   ]
+  }
  }
 ]
