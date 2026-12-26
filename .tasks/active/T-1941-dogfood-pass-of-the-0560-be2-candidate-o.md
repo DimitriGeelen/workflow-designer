@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T15:21:29Z
-last_update: '2026-12-26T15:21:34Z'
+last_update: 2026-12-26T15:25:28Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -94,9 +94,15 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] `tools/_t1556-corpus-positions.py --check` reports all 24 maps at Clean's positions
-- [ ] 96 shots of the candidate in `docs/reports/dogfood/0.56.0-be.2/` (24 maps × 1024/1440/1920/Fit), compared pixel by pixel with be.1's (`docs/reports/dogfood/0.56.0/`); every differing region is named and explained (version badge; io badges on steps with unnamed v1.1 io)
-- [ ] Contact sheets by `tools/_t1604-dogfood-sheets.py` in `.context/working/judge-evidence/T-1941/`
+- [x] `tools/_t1556-corpus-positions.py --check` reports all 24 maps at Clean's positions
+      (24/24 "already at Clean's positions", rc 0; candidate src sha256 517a54ce…)
+- [x] 96 shots of the candidate in `docs/reports/dogfood/0.56.0-be.2/` (24 maps × 1024/1440/1920/Fit), compared pixel by pixel with be.1's (`docs/reports/dogfood/0.56.0/`); every differing region is named and explained (version badge; io badges on steps with unnamed v1.1 io)
+      (all 96 differ only in rows 0..67, the toolbar: the version badge reads `v0.56.0-be.1` where be.1's pass, shot
+      before its bump, read `v0.55.0`; the longer text shifts the toolbar's later items, the whole strip where the
+      toolbar wraps at 1024. No map pixel changed: no corpus step carries unnamed v1.1 io, so T-1939 changes no badge
+      on our maps, and T-1931 is panel-only)
+- [x] Contact sheets by `tools/_t1604-dogfood-sheets.py` in `.context/working/judge-evidence/T-1941/`
+      (15 sheets)
 - [ ] The [REVIEWER] criterion below judged green and applied; the record `docs/reports/dogfood/0.56.0-be.2.yaml` committed under T-1940 with the candidate's src sha256
 
 ### Human
