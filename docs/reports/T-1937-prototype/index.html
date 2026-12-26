@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>T-1937 prototype: the io panel as a hierarchy</title>
+<!-- T-1937 (inception, EXPLORING): a research prototype, not designer code. It renders the step "Sync opportunity"
+     from tools/_t1249-v11-io-shots.mjs (the same io as docs/reports/T-1931-evidence/v11-step-1440-panel.png) as
+     object -> fields -> rules, in the designer's dark theme, at the properties panel's width. Data is written out by
+     hand below from that fixture; the phrases follow mapping v1.1's expectation table (T-4415). -->
+<style>
+  :root { --bg:#0d0f13; --surface:#161922; --surface-2:#1d2230; --surface-3:#262d3e; --border:#2a3142;
+    --text:#e8eaef; --text-dim:#8b91a3; --text-hint:#80869a; --accent:#c4ee54; --blue:#6aa8ff; --orange:#f5a847;
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; --sans:'Outfit', system-ui, -apple-system, sans-serif; }
+  body { margin:0; background:#0a0c10; color:var(--text); font-family:var(--sans); }
+  header { padding:14px 20px; border-bottom:1px solid var(--border); }
+  header h1 { font-size:16px; margin:0 0 4px; } header p { margin:0; color:var(--text-dim); font-size:13px; max-width:1000px; }
+  .cols { display:flex; gap:28px; padding:18px 20px; align-items:flex-start; flex-wrap:wrap; }
+  .col h2 { font-size:13px; color:var(--text-dim); margin:0 0 8px; font-weight:500; letter-spacing:.04em; text-transform:uppercase; }
+  .panel { width:320px; background:var(--surface); border:1px solid var(--border); padding:10px 12px 14px; box-sizing:border-box; }
+  .sec { font-size:11px; letter-spacing:.08em; color:var(--text-dim); text-transform:uppercase; margin:2px 0 8px; }
+  .grp { font-size:12px; color:var(--text); font-weight:600; margin:12px 0 6px; }
+  .grp span { color:var(--text-dim); font-weight:400; font-size:11px; }
+  /* the editable row stays as the designer has it today */
+  .row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+  .row .in { flex:1; background:var(--surface-2); border:1px solid var(--border); border-radius:4px; padding:4px 7px;
+    font-family:var(--mono); font-size:11px; color:var(--text); min-height:14px; }
+  .row .in.ph { color:var(--text-dim); }
+  .row .sel { width:70px; background:var(--surface-2); border:1px solid var(--border); border-radius:4px; padding:4px 6px; font-family:var(--mono); font-size:11px; }
+  .row .x { color:var(--text-dim); font-size:12px; }
+  /* the proposed read-only block */
+  .io { border-left:2px solid var(--border); margin:0 0 12px 2px; padding:2px 0 4px 8px; }
+  .head { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 6px; margin-bottom:5px; }
+  .verb { font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.06em; padding:1px 5px; border-radius:3px; }
+  .verb.reads { color:var(--blue); background:rgba(106,168,255,.12); }
+  .verb.writes { color:var(--accent); background:rgba(196,238,84,.12); }
+  .obj { font-size:13px; font-weight:600; color:var(--text); }
+  .sys { font-size:11px; color:var(--text-hint); }
+  .op { font-size:11px; color:var(--text-hint); width:100%; }
+  .req { font-size:10px; color:var(--orange); border:1px solid rgba(245,168,71,.5); border-radius:3px; padding:0 4px; }
+  .fields { display:grid; grid-template-columns:96px 1fr; column-gap:8px; row-gap:1px; font-size:11px; }
+  .fname { font-family:var(--mono); color:var(--text); overflow-wrap:anywhere; padding-top:3px; }
+  .rules { padding-top:3px; }
+  .rule { line-height:1.45; color:var(--text-hint); }
+  .rule b { font-family:var(--mono); font-weight:400; color:var(--text); }
+  .rule .cond { color:var(--text-hint); font-style:italic; }
+  .pill { display:inline-block; font-size:10px; padding:0 5px; border-radius:3px; background:var(--surface-3); color:var(--text-dim); }
+  .pill.key { color:var(--blue); }
+  details { margin-top:5px; font-size:11px; color:var(--text-dim); }
+  summary { cursor:pointer; list-style:none; } summary::before { content:'▸ '; } details[open] summary::before { content:'▾ '; }
+  details .tech { display:grid; grid-template-columns:96px 1fr; column-gap:8px; font-family:var(--mono); font-size:10px; margin-top:4px; }
+  details .tech span:nth-child(odd) { color:var(--text-dim); } details .tech span:nth-child(even) { color:var(--text); overflow-wrap:anywhere; }
+  .edit { font-size:11px; color:var(--text-dim); margin-top:4px; }
+  .add { border:1px dashed var(--border); text-align:center; font-size:11px; color:var(--text-dim); padding:4px; margin:4px 0 10px; }
+  .notes { max-width:420px; font-size:13px; color:var(--text-dim); line-height:1.5; }
+  .notes h3 { color:var(--text); font-size:13px; margin:14px 0 4px; } .notes ul { padding-left:18px; margin:4px 0; }
+  .today img { width:320px; border:1px solid var(--border); display:block; }
+</style></head><body>
+<header>
+  <h1>T-1937 prototype: the io panel as a hierarchy</h1>
+  <p>Step "Sync opportunity". Left: today's panel. Right: the same io, proposed as object → fields → rules. Hover a rule
+     for its raw XML; open "Technical details" for the attributes an author rarely needs.</p>
+</header>
+<div class="cols">
+  <div class="col today"><h2>Today</h2><img src="today-1440-panel.png" alt="today's io panel"></div>
+
+  <div class="col"><h2>Proposed</h2>
+  <div class="panel">
+    <div class="sec">I/O contract</div>
+
+    <div class="grp">Reads <span>· checked before the step</span></div>
+
+    <div class="row"><div class="in">opp</div><div class="sel">string ▾</div><span class="x">✕</span></div>
+    <div class="io">
+      <div class="head"><span class="verb reads">READS</span><span class="obj">Opportunity</span><span class="sys">from crm</span><span class="req">required</span>
+        <span class="op">one record</span></div>
+      <div class="fields">
+        <div class="fname">Status</div><div class="rules"><div class="rule" title='aef:value: Won, Closed Won'>is one of <b>Won</b>, <b>Closed Won</b></div></div>
+        <div class="fname">Amount</div><div class="rules">
+          <div class="rule" title='minimum="10000"'>at least <b>10000</b></div>
+          <div class="rule" title='exclusiveMaximum="1e9"'>less than <b>1e9</b></div>
+          <div class="rule" title='pattern="^[0-9]+$"'>matches <b>^[0-9]+$</b></div>
+          <div class="rule" title='aef:example value="12500"'>e.g. <b>12500</b></div></div>
+        <div class="fname">ClosedReason</div><div class="rules"><div class="rule" title='absent="true"'>is missing</div></div>
+        <div class="fname">Horizon</div><div class="rules"><div class="rule" title='null="true"'>is null</div></div>
+        <div class="fname">LineItems[]</div><div class="rules"><div class="rule" title='cardinality="many"'><span class="pill">list</span></div>
+          <div class="rule cond" title='aef:when path="Kind" const="TradeIn"'>only when <b>Kind</b> is <b>TradeIn</b></div></div>
+      </div>
+      <details><summary>Technical details</summary><div class="tech">
+        <span>typeRef</span><span>sf:Opportunity</span><span>conceptRef</span><span>biz:Deal</span>
+        <span>sourceSystem</span><span>sys:crm</span><span>cardinality</span><span>one</span>
+        <span>dataType</span><span>id (informational)</span><span>ref</span><span>nid:x (v1 attribute)</span></div></details>
+      <div class="edit">▸ edit attributes</div>
+    </div>
+
+    <div class="row"><div class="in ph">name</div><div class="sel">ref ▾</div><span class="x">✕</span></div>
+    <div class="io">
+      <div class="head"><span class="verb reads">READS</span><span class="obj">Opportunity.Id</span><span class="sys">from crm-default · step default</span></div>
+      <details><summary>Technical details</summary><div class="tech">
+        <span>fieldRef</span><span>sfdc:Opportunity.Id</span><span>role</span><span>read</span></div></details>
+      <div class="edit">▸ edit attributes</div>
+    </div>
+    <div class="add">+ add input</div>
+
+    <div class="grp">Writes <span>· checked after the step</span></div>
+
+    <div class="row"><div class="in ph">name</div><div class="sel">string ▾</div><span class="x">✕</span></div>
+    <div class="io">
+      <div class="head"><span class="verb writes">WRITES</span><span class="obj">Opportunity</span><span class="sys">in tacton</span>
+        <span class="op">update, or create if missing</span></div>
+      <div class="fields">
+        <div class="fname">crmOppExtId</div><div class="rules"><div class="rule" title='role="match"'><span class="pill key">key</span> finds the record</div></div>
+        <div class="fname">name</div><div class="rules"><div class="rule" title='role="write"'>written</div></div>
+        <div class="fname">accountId</div><div class="rules"><div class="rule" title='role="create"'>set when created</div></div>
+      </div>
+      <details><summary>Technical details</summary><div class="tech">
+        <span>typeRef</span><span>tacton:Opportunity</span><span>operation</span><span>upsert</span></div></details>
+      <div class="edit">▸ edit attributes</div>
+    </div>
+
+    <div class="row"><div class="in ph">name</div><div class="sel">string ▾</div><span class="x">✕</span></div>
+    <div class="io">
+      <div class="head"><span class="verb writes">WRITES</span><span class="obj">Opportunity</span><span class="sys">in salesforce · from its prefix</span>
+        <span class="op">update</span></div>
+      <div class="fields">
+        <div class="fname">Id</div><div class="rules"><div class="rule" title='role="match"'><span class="pill key">key</span> finds the record</div></div>
+        <div class="fname">StageName</div><div class="rules"><div class="rule" title='const="Closed Won"'>is <b>Closed Won</b></div></div>
+      </div>
+      <details><summary>Technical details</summary><div class="tech">
+        <span>typeRef</span><span>sfdc:Opportunity</span><span>targetSystem</span><span>sys:salesforce (derived)</span></div></details>
+      <div class="edit">▸ edit attributes</div>
+    </div>
+
+    <div class="row"><div class="in ph">name</div><div class="sel">string ▾</div><span class="x">✕</span></div>
+    <div class="io">
+      <div class="head"><span class="verb writes">WRITES</span><span class="obj">Account</span><span class="sys">in salesforce</span>
+        <span class="op">create</span></div>
+      <div class="fields">
+        <div class="fname">Name</div><div class="rules"><div class="rule">written</div></div>
+        <div class="fname">Phone</div><div class="rules"><div class="rule">written</div></div>
+        <div class="fname">OwnerId</div><div class="rules"><div class="rule">written <span class="req">required</span></div></div>
+      </div>
+      <details><summary>Technical details</summary><div class="tech">
+        <span>typeRef</span><span>sfdc:Account</span><span>operation</span><span>create</span></div></details>
+      <div class="edit">▸ edit attributes</div>
+    </div>
+  </div></div>
+
+  <div class="col notes"><h2>What changed</h2>
+    <h3>Structure</h3>
+    <ul><li>Each io starts with a coloured verb, <b>READS</b> (blue) or <b>WRITES</b> (green), then the object and its system. The eye finds every io by its colour, and each one opens with what it is about.</li>
+      <li>Under it, one row per field: the field name in a fixed left column, its rules on the right, one per line. A field's rules, conditions and example sit together.</li>
+      <li>Inputs and outputs are labelled "checked before the step" / "after the step", which is what an expectation means in each place.</li></ul>
+    <h3>Words</h3>
+    <ul><li>Rules read as phrases: is one of, at least, less than, matches, is missing, is null, e.g. Hover any rule for its raw XML.</li>
+      <li>Field roles read as words: <span class="pill key">key</span> finds the record, written, set when created.</li></ul>
+    <h3>Hidden, one click away</h3>
+    <ul><li>typeRef, conceptRef, ref, dataType, raw systems and operations: under "Technical details", collapsed.</li>
+      <li>Never hidden: a rule, a condition, a key, a required field.</li></ul>
+    <h3>Open questions (T-1937)</h3>
+    <ul><li>IW-1: plain v1 io (name, type, required, no object) keeps today's row only; does that sit well beside these blocks?</li>
+      <li>IW-3: the 96 px name column wraps long field names (crmOppExtId just fits); is that acceptable?</li></ul>
+  </div>
+</div>
+</body></html>
