@@ -1,11 +1,21 @@
 ---
 id: T-1945
-name: "Dogfood the io hierarchy (T-1943) on AEF's v1.1 maps: a generic capability, not tuned to our fixture"
+name: "Dogfood the io hierarchy (T-1943) on AEF's v1.1 maps: a generic capability,
+  not tuned to our fixture"
 description: >
-  Operator, 2026-12-26: the io panel hierarchy must hold as a generic capability across projects. Our 24 maps carry only v1 io, so they cannot show it. Ask AEF (999) for read-only copies of their maps that carry mapping v1.1 io (aef-task-lifecycle and the others with typeRef, aef:field, aef:expect), keep them as fixtures under tests/fixtures/aef/ if AEF agrees, open each in the candidate designer, shoot every step's io panel at 1024/1440/1920, and have the independent reviewer judge that the hierarchy reads correctly on maps it was not designed against (every io's head line, field rows, checks, conditions; nothing lost into Technical details that should be visible). Defects found become build tasks. AEF's own field test follows the next cut.
+  Operator, 2026-12-26: the io panel hierarchy must hold as a generic capability across
+  projects. Our 24 maps carry only v1 io, so they cannot show it. Ask AEF (999) for
+  read-only copies of their maps that carry mapping v1.1 io (aef-task-lifecycle and
+  the others with typeRef, aef:field, aef:expect), keep them as fixtures under tests/fixtures/aef/
+  if AEF agrees, open each in the candidate designer, shoot every step's io panel
+  at 1024/1440/1920, and have the independent reviewer judge that the hierarchy reads
+  correctly on maps it was not designed against (every io's head line, field rows,
+  checks, conditions; nothing lost into Technical details that should be visible).
+  Defects found become build tasks. AEF's own field test follows the next cut.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +48,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T19:02:55Z
-last_update: 2026-12-26T19:02:55Z
-date_finished: null
+last_update: 2026-12-26T19:20:50Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +60,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-26T19:18:11Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1945: Dogfood the io hierarchy (T-1943) on AEF's v1.1 maps: a generic capability, not tuned to our fixture
@@ -57,20 +87,31 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** operator, 2026-12-26: the io hierarchy (T-1943) must be a generic capability across projects, so dogfood it on AEF's maps. AEF agreed (msg 88d7a2ef): take its seven maps carrying mapping v1.1 io read-only from its public GitHub repo at a pinned commit, and keep them as committed fixtures under tests/fixtures/aef/.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** slice A was shaped on our own test fixture (`tools/_t1249-v11-io-shots.mjs`). Real maps from another project may carry constructs, names or lengths the fixture lacks, which would break the head line, the field rows or the checks.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** open every step with io in AEF's seven maps in the slice-A designer, screenshot each io panel, and have the independent reviewer judge them.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** a verdict on slice A against maps it was not designed on; any defect found becomes its own build task; AEF gets the shots and the verdict.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] The seven maps fetched read-only from DimitriGeelen/agentic-engineering-framework at one pinned commit (`.context/designer/projects/<name>/vN.bpmn`), each matching the sha256 AEF gave, stored under `tests/fixtures/aef/` with a README naming the commit, the sha256s and AEF's consent (msg 88d7a2ef)
+- [ ] A census of the io they carry (per map: steps with io, v1 vs v1.1, typeRef, aef:field, aef:expect, aef:when, aef:example), recorded in the task
+- [ ] A shots tool opens each map in the designer, selects every step with io and screenshots its properties panel at 1024/1440/1920 (with Technical details open as a second shot); shots under `docs/reports/T-1945-evidence/`
+- [ ] The [REVIEWER] criterion below judged, and its verdict and the shots sent to AEF; each defect it finds filed as its own build task
+
+### Human
+- [ ] [REVIEWER] On AEF's maps, the io panel reads as object → fields → checks for every step, with nothing visible lost
+  **Steps:**
+  1. Open `docs/reports/T-1945-evidence/` (one shot per step with io, per width; `-tech` with Technical details open)
+  2. For each io check: the head names the verb, the object and "from/to <system>" (or "— system not named"), the system phrase never split; each field's row shows its role, conditions (pill) and checks (operators); nothing overlaps or is clipped; Technical details holds the raw attributes
+  **Expected:** every io in AEF's maps reads correctly; no check, condition or key is missing or garbled
+  **If not:** name the map, the step, the image and what is wrong
+  Judged by the independent reviewer: fw reviewer judge T-1945 --criterion 1
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -354,3 +395,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1945-dogfood-the-io-hierarchy-t-1943-on-aefs-.md
 - **Context:** Initial task creation
+
+### 2026-12-26T19:18:08Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
