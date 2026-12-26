@@ -134,7 +134,7 @@ echo
 echo "--- anti-vacuity: prove we reach G-067 specifically"
 
 run_hook "$HOOK" 'echo probe > /tmp/t629.marker'
-if printf '%s' "$OUT" | grep -q 'G-067'; then
+if grep -q 'G-067' <<<"$OUT"; then
     ok "reached G-067 (banner names it)"
 else
     bad "did not reach G-067"
@@ -145,7 +145,7 @@ fi
 
 set_focus "$FILED"
 run_hook "$HOOK" 'echo probe > /tmp/t629.marker'
-if printf '%s' "$OUT" | grep -q 'G-067'; then
+if grep -q 'G-067' <<<"$OUT"; then
     bad "a FILED question still shows G-067 — the banner does not discriminate"
 else
     ok "a filed IW entry clears the gate — the banner discriminates"
@@ -160,7 +160,7 @@ echo "--- the hand-off: does G-020's remedy 2 land you inside G-067?"
 # has started leading one gate deeper instead of out.
 set_focus "$LEGACY"
 run_hook "$HOOK" 'echo probe > /tmp/t629.marker'
-if printf '%s' "$OUT" | grep -q 'G-067'; then
+if grep -q 'G-067' <<<"$OUT"; then
     bad "an inception with NO Open Questions section is blocked — G-020's remedy leads into G-067"
 else
     ok "no Open Questions section is grandfathered — G-020's remedy 2 leads OUT, not deeper"
@@ -174,14 +174,14 @@ echo "--- the three printed remedies, verbatim, from inside the firing state"
 # Remedy 1: add an IW entry to the task file. Remedy 2: remove the section. Both are
 # task-file edits, and both are stated by the message without naming a surface.
 run_hook "$HOOK" "sed -i 's/^## Open Questions/## Open Questions\\n- **IW-1: x**/' .tasks/active/$UNFILED-t629-fixture.md"
-if printf '%s' "$OUT" | grep -q 'G-067'; then
+if grep -q 'G-067' <<<"$OUT"; then
     ok "remedy 1 via shell is REFUSED (expected — no FILE_PATH, exemption cannot apply)"
 else
     bad "remedy 1 via shell was allowed (rc=$RC) — the surface analysis is wrong"
 fi
 
 run_hook "$HOOK" "sed -i '/^## Open Questions/d' .tasks/active/$UNFILED-t629-fixture.md"
-if printf '%s' "$OUT" | grep -q 'G-067'; then
+if grep -q 'G-067' <<<"$OUT"; then
     ok "remedy 2 via shell is REFUSED (expected — same shape)"
 else
     bad "remedy 2 via shell was allowed (rc=$RC) — the surface analysis is wrong"
@@ -190,7 +190,7 @@ fi
 # Remedy 3 is the only one the message states with an explicit mechanism. Asserted on the
 # NOTE the hook prints, not on rc: rc 0 is also what a hook that died early returns.
 run_hook "$HOOK" 'echo probe > /tmp/t629.marker' FW_ALLOW_INCEPTION_OPEN_QUESTIONS_DRIFT=1
-if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'FW_ALLOW_INCEPTION_OPEN_QUESTIONS_DRIFT'; then
+if [ "$RC" -eq 0 ] && grep -q 'FW_ALLOW_INCEPTION_OPEN_QUESTIONS_DRIFT' <<<"$OUT"; then
     ok "remedy 3 (Tier-2 override) is reachable and announces itself"
 else
     bad "remedy 3 did not take effect (rc=$RC) — the only remedy with a stated mechanism"
@@ -201,13 +201,13 @@ echo "--- the remedies the message names actually work (T-1039: through the Edit
 
 TASKFILE="$SANDBOX/.tasks/active/$UNFILED-t629-fixture.md"
 run_edit_hook "$HOOK" "$TASKFILE"
-if [ "$RC" -eq 0 ] && ! printf '%s' "$OUT" | grep -q 'G-067'; then
+if [ "$RC" -eq 0 ] && ! grep -q 'G-067' <<<"$OUT"; then
     ok "remedies 1 and 2 (edit the task file) are reachable through the Edit tool (rc=0)"
 else
     bad "the Edit tool is refused on the task file the message tells you to edit (rc=$RC)"
 fi
 run_edit_hook "$HOOK" "$SANDBOX/src/app.py"
-if printf '%s' "$OUT" | grep -q 'G-067'; then
+if grep -q 'G-067' <<<"$OUT"; then
     ok "control: the same Edit tool on a SOURCE file is still refused by G-067 — the exemption is path-scoped"
 else
     bad "control: Edit on a source file is not refused by G-067 (rc=$RC) — the gate is not firing"
@@ -218,16 +218,16 @@ echo "--- the message itself"
 
 run_hook "$HOOK" 'echo probe > /tmp/t629.marker'
 MISSING=""
-printf '%s' "$OUT" | grep -q "Edit $UNFILED and add at least one entry under '## Open Questions'" || MISSING="$MISSING remedy-1"
-printf '%s' "$OUT" | grep -q 'IW-1:'                                                             || MISSING="$MISSING entry-shape"
-printf '%s' "$OUT" | grep -q "remove the '## Open Questions' section entirely"                   || MISSING="$MISSING remedy-2"
-printf '%s' "$OUT" | grep -q 'FW_ALLOW_INCEPTION_OPEN_QUESTIONS_DRIFT=1'                         || MISSING="$MISSING remedy-3-override"
+grep -q "Edit $UNFILED and add at least one entry under '## Open Questions'" <<<"$OUT" || MISSING="$MISSING remedy-1"
+grep -q 'IW-1:' <<<"$OUT"                                                             || MISSING="$MISSING entry-shape"
+grep -q "remove the '## Open Questions' section entirely" <<<"$OUT"                   || MISSING="$MISSING remedy-2"
+grep -q 'FW_ALLOW_INCEPTION_OPEN_QUESTIONS_DRIFT=1' <<<"$OUT"                         || MISSING="$MISSING remedy-3-override"
 if [ -z "$MISSING" ]; then
     ok "the message names all three remedies, the entry shape and the override variable"
 else
     bad "the message no longer names:$MISSING"
 fi
-if printf '%s' "$OUT" | grep -q 'Blocked command: echo probe'; then
+if grep -q 'Blocked command: echo probe' <<<"$OUT"; then
     ok "names the actual restricted Bash command"
 else
     bad "does not name the restricted command"
@@ -261,7 +261,7 @@ elif ! bash -n "$MUT" 2>/dev/null; then
 else
     ok "teeth: mutant parses (its failure below is behavioural, not syntactic)"
     run_edit_hook "$MUT" "$SANDBOX/src/app.py"
-    if printf '%s' "$OUT" | grep -q 'G-067'; then
+    if grep -q 'G-067' <<<"$OUT"; then
         ok "teeth: mutant still reaches G-067 (the leg below is about the right gate)"
         run_edit_hook "$MUT" "$TASKFILE"
         if [ "$RC" -ne 0 ]; then
