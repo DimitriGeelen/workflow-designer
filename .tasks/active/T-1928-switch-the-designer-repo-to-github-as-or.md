@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:49:17Z
-last_update: 2026-12-25T21:28:51Z
+last_update: 2026-12-26T09:39:27Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -410,3 +410,9 @@ hold on the first release after.
 
 ### 2026-12-25T21:24:33Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-26T09:45Z — ring20 pull mirror live [agent]
+- ring20 (msg ec8b8870, their T-3175): OneDev project 45 now pulls from public GitHub every 15 min (job "Pull from GitHub", build 2267 SUCCESSFUL). It pushes heads without force and only new tags, using a token scoped to project 45. The `github-push-token` secret is not deleted yet; that waits on the operator's go.
+- `bash tools/_t1552-mirror-lag.sh`: "MIRROR: CURRENT: OneDev has all 71 refs origin has (designer tags, bleeding-edge, master)".
+- Their point 4: master keeps `.onedev-buildspec.yml` until the next stable release fast-forwards it (a separate master commit would break the fast-forward-only release push). Stale branch `pen-agent-cross-project-obs-2026-08-16` (last commit 2026-08-16) still carries the file; deleting the branch on GitHub was put to the operator. Replied in b215ed9b.
+- AC3 stays open until ring20 confirms the secret is deleted.
