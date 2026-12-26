@@ -1428,14 +1428,15 @@ font-family: 'Outfit';
   .io-v11-rule.cond { font-style: normal; }
   .io-v11-pill.cond { color: var(--orange); }
   .io-v11-and { color: var(--text-dim); }
-  .io-v11-check { display: inline-block; white-space: nowrap; max-width: 100%; overflow-wrap: anywhere; }   /* a check never breaks inside; lines break at & */
+  .io-v11-check { display: inline; white-space: normal; }   /* T-1949: wraps between values (|) and checks (&); the operator is glued to its value */
+  .io-v11-check b { white-space: nowrap; }
   .io-v11-sys.none { font-style: italic; color: var(--text-dim); }
   .io-v11-pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; padding: 0 4px; border-radius: 3px; background: var(--surface-3); color: var(--text-dim); font-style: normal; }
   .io-v11-pill.key { color: var(--blue); } .io-v11-pill.req { color: var(--orange); }
   .io-v11-tech { margin-top: 3px; font-family: var(--sans); font-size: 10.5px; color: var(--text-dim); }
   .io-v11-tech > summary { cursor: pointer; }
   .io-v11-techgrid { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 8px; font-family: var(--mono); font-size: 10px; margin-top: 2px; }
-  .io-v11-techgrid .k { color: var(--text-dim); } .io-v11-techgrid .v { color: var(--text); overflow-wrap: anywhere; min-width: 0; }
+  .io-v11-techgrid .k { color: var(--text-dim); min-width: 0; overflow-wrap: normal; } .io-v11-techgrid .v { color: var(--text); overflow-wrap: anywhere; min-width: 0; }
   .wf-v11 .wf-v11-pfx { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; margin-top: 3px; }
   .wf-v11 .wf-v11-pfx > span { overflow-wrap: anywhere; min-width: 0; }
 
@@ -10255,12 +10256,13 @@ function ioV11Block(item, isInput, node, editing) {   // editing (T-1301): the e
       if (!e.hasAttribute(k)) continue;
       const v = e.getAttribute(k), raw = `${k}="${v}"`;
       if (V11_STATE[k] && v === 'true') checks.push(seg([val(V11_STATE[k])], raw));
-      else if (V11_PHRASE[k]) checks.push(seg([V11_PHRASE[k] + ' ', val(k === 'const' && v === '' ? '"" (empty text)' : v)], raw));
+      else if (V11_PHRASE[k]) checks.push(seg([V11_PHRASE[k] + '\u00a0', val(k === 'const' && v === '' ? '"" (empty text)' : v)], raw));
       else if (k === 'description') notes.push(rule(['means: ', val(v)], raw));
-      else checks.push(seg([k + ' ', val(v)], raw));
+      else checks.push(seg([k + '\u00a0', val(v)], raw));
     }
     const vals = Array.from(e.children).filter(c => c.localName === 'value').map(c => c.textContent);
-    if (vals.length) checks.push(seg([V11_PHRASE.enum + ' ', val(vals.join(' | '))], 'aef:value: ' + vals.join(', ')));
+    // T-1949: one value per <b>, so a long list wraps between values at " | ", never inside one or away from its "="
+    if (vals.length) checks.push(seg([V11_PHRASE.enum + '\u00a0', ...vals.flatMap((v, i) => i ? [' | ', val(v)] : [val(v)])], 'aef:value: ' + vals.join(', ')));
     if (e.hasAttribute('ruleRef')) notes.push(rule(['rule ', val(e.getAttribute('ruleRef') + (e.hasAttribute('ruleLanguage') ? ` (${e.getAttribute('ruleLanguage')})` : ''))],
       `ruleRef="${e.getAttribute('ruleRef')}"`));
     return { checks, notes };
@@ -10320,7 +10322,9 @@ function ioV11Block(item, isInput, node, editing) {   // editing (T-1301): the e
     const d = el('details', 'io-v11-tech');
     d.appendChild(el('summary', null, 'Technical details'));
     const g = el('div', 'io-v11-techgrid');
-    for (const [k, v] of techRows) { g.appendChild(el('span', 'k', k)); g.appendChild(el('span', 'v', v)); }
+    // T-1949: a long key breaks after . or _ inside its 96 px column, never over the value
+    const wbrSpan = (cls, text) => { const sp = el('span', cls); String(text).split(/(?<=[._ ])/).forEach((part, j) => { if (j) sp.appendChild(document.createElement('wbr')); sp.appendChild(document.createTextNode(part)); }); return sp; };
+    for (const [k, v] of techRows) { g.appendChild(wbrSpan('k', k)); g.appendChild(el('span', 'v', v)); }
     d.appendChild(g);
     box.appendChild(d);
   }

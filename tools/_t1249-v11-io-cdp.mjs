@@ -197,6 +197,22 @@ const PAGE = `(function(){
     r.second = strip(buildBpmnXml(state)) === strip(out);
     return r;
   };
+  // T-1949: every step with io in a map, Technical details opened: the elements wider than their box (text out of its column)
+  window.__clipAll = function(xml){
+    state = parseBpmnXml(xml); refreshDisplayIds();
+    var out = [], steps = 0;
+    state.nodes.forEach(function(n){
+      var io = n.io || {}; if (!((io.inputs || []).length + (io.outputs || []).length)) return;
+      steps++;
+      selection = { kind: 'node', id: n.id }; multiSelect = new Set([n.id]); renderProperties();
+      var p = document.getElementById('properties');
+      p.querySelectorAll('.io-v11-tech').forEach(function(x){ x.open = true; });
+      Array.from(p.querySelectorAll('.io-v11 *')).forEach(function(x){
+        if (x.clientWidth > 0 && x.scrollWidth > x.clientWidth + 1) out.push(n.id + ' ' + x.className + ': ' + (x.textContent || '').slice(0, 40)); });
+    });
+    selection = null; multiSelect = new Set(); renderProperties();
+    return { steps: steps, clipped: out };
+  };
   // T-1939: the step's io badge as drawn on the canvas, beside the io rows the model holds for it
   window.__badge = function(xml, uid){
     state = parseBpmnXml(xml); refreshDisplayIds(); renderAll();
@@ -229,7 +245,7 @@ const PAGE = `(function(){
               heads: Array.from(p.querySelectorAll('.io-v11-head')).map(function(e){ return e.innerText.replace(/\\s+/g, ' ').trim(); }),
               techText: Array.from(p.querySelectorAll('.io-v11-tech')).map(function(e){ return e.textContent; }).join('\\n'),
               techOpen: p.querySelectorAll('.io-v11-tech[open]').length, tech: p.querySelectorAll('.io-v11-tech').length,
-              text: p.innerText, v11: v11.length, v11Text: v11.map(function(e){ return e.innerText; }).join('\\n'),
+              text: p.innerText, v11: v11.length, v11Text: v11.map(function(e){ return e.innerText.replace(/\\u00a0/g, ' '); }).join('\\n'),   // T-1949: an operator's non-breaking space reads as a space
               v11Inputs: v11.reduce(function(s, e){ return s + e.querySelectorAll('input,select,textarea,[contenteditable="true"]').length; }, 0),
               rows: Array.from(p.querySelectorAll('.io-row')).map(function(r){ return r.querySelectorAll('input,select,textarea').length; }) };   // T-1305: the name may be a textarea
     selection = null; multiSelect = new Set(); renderProperties();
@@ -392,6 +408,19 @@ async function main() {
       if (!legs.i.fullInDetails) errs.push('i: the full path aef.worker_run.model_used is not in Technical details');
       if ((iv.clipped || []).length) errs.push('i: clipped on an AEF step: ' + iv.clipped.slice(0, 3).join(' | '));
     } else legs.i = { measured: false, note: 'tests/fixtures/aef/aef-dispatch-loop-v6.bpmn absent' };
+
+    // j. T-1949 (found by T-1945's review): on every step with io in every AEF map, Technical details open, no text in an
+    //    io block leaves its column (multi-value checks wrap between values; long keys break after . or _)
+    const AEF_DIR = join(REPO, 'tests', 'fixtures', 'aef');
+    if (existsSync(AEF_DIR)) {
+      legs.j = { maps: 0, steps: 0, clipped: [] };
+      for (const f of readdirSync(AEF_DIR).filter(x => x.endsWith('.bpmn')).sort()) {
+        const r = await ev(cmd, `window.__clipAll(${JSON.stringify(readFileSync(join(AEF_DIR, f), 'utf8'))})`);
+        legs.j.maps++; legs.j.steps += r.steps;
+        r.clipped.forEach(c => legs.j.clipped.push(f.replace(/\.bpmn$/, '') + ' ' + c));
+      }
+      if (legs.j.clipped.length) errs.push('j: ' + legs.j.clipped.length + ' element(s) out of their column on AEF steps, e.g. ' + legs.j.clipped.slice(0, 4).join(' | '));
+    } else legs.j = { measured: false, note: 'tests/fixtures/aef absent' };
 
     const ok = errs.length === 0;
     console.log(JSON.stringify({ ok, src: SRC, bite: BITE || null, errs, legs }, null, 2));
