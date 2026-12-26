@@ -15764,8 +15764,36 @@ function ioBlockXml(inputs, outputs) {
   for (const o of outputs) out += ioOpen(`          <aef:output${ioAttrsXml(o, false)}`, o.children);
   return out + `        </aef:io>`;
 }
+// T-1948 (found on AEF's task-lifecycle v7 by the T-1945 dogfood): the browser's serializer rewrites quoting
+// (description='... "name" ...' came back as description="... &quot;name&quot; ..."), so "verbatim" has to be the
+// source text itself. Each aef:io element's text is sliced from the file, matched to the DOM's aef:io elements in
+// document order; comments and CDATA are masked first so text inside them is never taken for an element. If the counts
+// differ, or an io uses another prefix (its text could not be written under the root's aef: declaration), there is no
+// slice and the serializer stands in, as before.
+let _ioSource = new WeakMap();
+function ioSourceTexts(text, doc) {
+  const out = new WeakMap();
+  const els = Array.from(doc.getElementsByTagNameNS(AEF_EXT_NS, 'io')).filter(e => e.prefix === 'aef');
+  if (!els.length) return out;
+  const masked = String(text).replace(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/g, m => ' '.repeat(m.length));
+  const found = [];
+  const open = /<aef:io(?=[\s>\/])/g;
+  let m;
+  while ((m = open.exec(masked))) {
+    const gt = masked.indexOf('>', m.index);
+    if (gt < 0) return out;
+    if (masked[gt - 1] === '/') { found.push(text.slice(m.index, gt + 1)); open.lastIndex = gt + 1; continue; }
+    const close = masked.indexOf('</aef:io>', gt);
+    if (close < 0) return out;
+    found.push(text.slice(m.index, close + '</aef:io>'.length));
+    open.lastIndex = close + '</aef:io>'.length;
+  }
+  if (found.length !== els.length) return out;
+  els.forEach((e, i) => out.set(e, found[i]));
+  return out;
+}
 function ioKeptXml(ioEl, io) {
-  const x = ioChildXml({ ownerDocument: ioEl.ownerDocument, childNodes: [ioEl] });
+  const x = _ioSource.get(ioEl) ? [_ioSource.get(ioEl)] : ioChildXml({ ownerDocument: ioEl.ownerDocument, childNodes: [ioEl] });
   const src = x && x[0];
   if (!src || src === ioBlockXml(io.inputs, io.outputs)) return null;
   return { xml: src, sig: ioSig(io) };
@@ -18380,6 +18408,7 @@ function parseBpmnXml(text) {
   const AEF_NS  = 'http://anchorpoint.framework/aef/extensions';
   const byBpmn = (parent, local) => Array.from(parent.getElementsByTagNameNS(BPMN_NS, local));
   const byAef  = (parent, local) => Array.from(parent.getElementsByTagNameNS(AEF_NS, local));
+  _ioSource = ioSourceTexts(text, doc);   // T-1948: each aef:io's text exactly as the file has it
 
   // ---- BPMN DI intake (T-340, operator ruling 2026-08-14, candidate (b)) ----
   //

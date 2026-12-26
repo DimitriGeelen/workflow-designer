@@ -57,6 +57,12 @@ const EX = {
     '  <aef:field fieldRef="tacton:Opportunity.name" role="write"/>',
     '  <aef:field fieldRef="tacton:Opportunity.accountId" role="create"/>',
     '</aef:output>'],
+  // T-1948 (AEF's task-lifecycle v7, found by the T-1945 dogfood): an attribute single-quoted because its value holds
+  // double quotes must come back byte for byte; the serializer used to rewrite it as "...&quot;...&quot;..."
+  quoted: ['<aef:output typeRef="sfdc:Contact" operation="update">',
+    '  <aef:field fieldRef="sfdc:Contact.Id" role="match"/>',
+    "  <aef:expect path=\"Status\" const=\"archived\" description='set by \"archive\" (see the \"retention\" rule)'/>",
+    '</aef:output>'],
   account: ['<aef:output typeRef="sfdc:Account" targetSystem="sys:salesforce" operation="create">',
     '  <aef:field fieldRef="sfdc:Account.Name" role="write"/>',
     '  <aef:field path="Phone" role="write"/>',
