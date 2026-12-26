@@ -381,6 +381,18 @@ async function main() {
     if (legs.g.refRow) errs.push('g: the ref value is shown again as a separate ref row');
     if (!legs.g.dataType) errs.push('g: dataType not in Technical details');
 
+    // i. T-1947 (found by the T-1945 dogfood on AEF's maps): a field path that repeats the io's object shows only what
+    //    follows it (aef.worker_run.model_used under WorkerRun reads model_used); the full path is in Technical details
+    const AEF_DL = join(REPO, 'tests', 'fixtures', 'aef', 'aef-dispatch-loop-v6.bpmn');
+    if (existsSync(AEF_DL)) {
+      const iv = await ev(cmd, `window.__show(${JSON.stringify(readFileSync(AEF_DL, 'utf8'))}, 'dl_spawn')`);
+      legs.i = { heads: iv.heads, shortShown: iv.v11Text.indexOf('model_used') >= 0, prefixShown: iv.v11Text.indexOf('aef.worker_run.') >= 0,
+                 fullInDetails: (iv.techText || '').indexOf('aef.worker_run.model_used') >= 0, clipped: iv.clipped };
+      if (!legs.i.shortShown || legs.i.prefixShown) errs.push('i: AEF WorkerRun rows should read model_used without the aef.worker_run. prefix');
+      if (!legs.i.fullInDetails) errs.push('i: the full path aef.worker_run.model_used is not in Technical details');
+      if ((iv.clipped || []).length) errs.push('i: clipped on an AEF step: ' + iv.clipped.slice(0, 3).join(' | '));
+    } else legs.i = { measured: false, note: 'tests/fixtures/aef/aef-dispatch-loop-v6.bpmn absent' };
+
     const ok = errs.length === 0;
     console.log(JSON.stringify({ ok, src: SRC, bite: BITE || null, errs, legs }, null, 2));
     process.exitCode = ok ? 0 : 1;

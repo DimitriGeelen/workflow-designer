@@ -1,11 +1,22 @@
 ---
 id: T-1947
-name: "io panel: a field path that repeats its object (aef.worker_run.model_used under WorkerRun) shows as model_used, and long names break at . or _ (found by the AEF dogfood)"
+name: "io panel: a field path that repeats its object (aef.worker_run.model_used under
+  WorkerRun) shows as model_used, and long names break at . or _ (found by the AEF
+  dogfood)"
 description: >
-  T-1945's dogfood of the io hierarchy (T-1943) on AEF's seven maps: AEF writes every field as a full dotted path aef.<object>.<field> (aef.task.status, aef.worker_run.model_used, aef.tier0_approval.approved_by). The 96 px field column repeats the object the head already names, and nearly every name breaks mid-word (aef.task.decisio|ns). Our fixture had only short paths. Fix: when a path segment matches the io's object (typeRef local name, compared without case or separators: worker_run = WorkerRun), show only what follows it; the full path goes to Technical details; any name still too long breaks at . or _ (word-break opportunities), not mid-word. Evidence: docs/reports/T-1945-evidence/ (e.g. aef-dispatch-loop-v6-02-dl_spawn.png, aef-tier0-escalation-v4-04-te_audit.png).
+  T-1945's dogfood of the io hierarchy (T-1943) on AEF's seven maps: AEF writes every
+  field as a full dotted path aef.<object>.<field> (aef.task.status, aef.worker_run.model_used,
+  aef.tier0_approval.approved_by). The 96 px field column repeats the object the head
+  already names, and nearly every name breaks mid-word (aef.task.decisio|ns). Our
+  fixture had only short paths. Fix: when a path segment matches the io's object (typeRef
+  local name, compared without case or separators: worker_run = WorkerRun), show only
+  what follows it; the full path goes to Technical details; any name still too long
+  breaks at . or _ (word-break opportunities), not mid-word. Evidence: docs/reports/T-1945-evidence/
+  (e.g. aef-dispatch-loop-v6-02-dl_spawn.png, aef-tier0-escalation-v4-04-te_audit.png).
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [bug]
@@ -38,8 +49,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T19:23:36Z
-last_update: 2026-12-26T19:23:36Z
-date_finished: null
+last_update: 2026-12-26T22:24:01Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +61,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-26T22:21:03Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
+      D4=0 (no-signal); F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1947: io panel: a field path that repeats its object (aef.worker_run.model_used under WorkerRun) shows as model_used, and long names break at . or _ (found by the AEF dogfood)
@@ -57,20 +88,26 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** T-1945's dogfood of the io hierarchy (T-1943) on AEF's seven maps, shots `docs/reports/T-1945-evidence/` (e.g. `aef-dispatch-loop-v6-02-dl_spawn.png`, `aef-tier0-escalation-v4-04-te_audit.png`).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** AEF writes every field as a full dotted path, `aef.<object>.<field>`. The 96 px field column then repeats the object the head already names, and nearly every name breaks mid-word (`aef.task.decisio`/`ns`, `aef.worker_run.m`/`odel_used`). Two causes:
+- The key display strips the object only from a fieldRef, and only when the case matches (`Task.` against `task.`).
+- `overflow-wrap: anywhere` breaks inside words.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** a field's row shows what the head does not already say, and breaks only at a separator.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** under "WRITES WorkerRun to aef" the rows read `model_used`, `status`, `exit_code`; the full path stays one click away.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] A field key (path or fieldRef) whose dotted segments include the io's object (the typeRef's local name, compared without case and without `_`/`-`: `worker_run` = `WorkerRun`, `tier0_approval` = `Tier0Approval`) shows only the segments after it; a key with no such segment, or where the object is its last segment, shows as written
+- [x] The full path or fieldRef of every shortened key is listed in Technical details (`field <shown> → <full>`)
+- [x] A long name breaks only after a `.` or `_` (word-break opportunities), never inside a word
+- [x] `_t1249` gains a leg on AEF's `aef-dispatch-loop-v6` (step `dl_spawn`): its WorkerRun rows show `model_used` and no `aef.worker_run.` prefix, and Technical details holds `aef.worker_run.model_used`; it fails on the old code; legs a-h stay green
+- [x] The AEF dogfood shots re-taken (T-1945) show the short names
+- [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +294,9 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+node tools/_t1249-v11-io-cdp.mjs > /tmp/.t1947.out 2>&1 && grep -q '"errs": \[\]' /tmp/.t1947.out
+grep -q '"shortShown": true' /tmp/.t1947.out
+test "$(python3 -c "import json;print(len(json.load(open('docs/reports/T-1945-evidence/index.json'))))")" -eq 41
 
 ## RCA
 
@@ -273,6 +313,13 @@ date_finished: null
      The completion gate (T-1550, G-019) blocks --status work-completed when
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
+**Symptom:** on AEF's maps every field row repeated the object (`aef.worker_run.model_used` under "WRITES WorkerRun") and broke mid-word in the 96 px column.
+
+**Root cause:** slice A shortened a key only when it was a fieldRef starting with the typeRef's local name in the same case. AEF writes paths, with the object in snake case (`worker_run` for `WorkerRun`). The column allowed breaks anywhere.
+
+**Why structurally allowed:** slice A was shaped and checked on our own fixture, whose paths are short (`Status`, `LineItems[]`). No map from another producer was in the population until T-1945.
+
+**Prevention:** `_t1249` leg i runs on AEF's dispatch-loop map on every core and browser run, and fails on a repeated prefix, a missing full path, or clipping. AEF's seven maps stay committed fixtures, so the next producer-specific shape shows up the same way.
 
 ## Evolution
 
@@ -354,3 +401,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1947-io-panel-a-field-path-that-repeats-its-o.md
 - **Context:** Initial task creation
+
+### 2026-12-26T22:21:02Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work

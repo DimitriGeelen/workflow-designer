@@ -1421,7 +1421,7 @@ font-family: 'Outfit';
   .io-v11-sys { font-size: 10.5px; color: var(--text-hint); white-space: nowrap; }   /* T-1943: moves to the next line whole, never split */
   .io-v11-op { font-family: var(--sans); font-size: 10.5px; color: var(--text-hint); margin-top: 1px; }
   .io-v11-fields { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 8px; row-gap: 2px; margin-top: 4px; }
-  .io-v11-fname { color: var(--text); overflow-wrap: anywhere; min-width: 0; }
+  .io-v11-fname { color: var(--text); overflow-wrap: normal; word-break: normal; min-width: 0; }   /* T-1947: breaks at <wbr> after . or _ */
   .io-v11-rules { min-width: 0; }
   .io-v11-rule { font-family: var(--sans); font-size: 10.5px; color: var(--text-hint); overflow-wrap: anywhere; }
   .io-v11-rule b { font-family: var(--mono); font-weight: 400; color: var(--text); }
@@ -10226,9 +10226,21 @@ function ioV11Block(item, isInput, node, editing) {   // editing (T-1301): the e
   if (op.length) box.appendChild(el('div', 'io-v11-op', op.join(' · ')));
 
   // -- one row per field key
-  const objPrefix = typeRef ? v11Local(typeRef) + '.' : '';
-  const keyOf = c => c.getAttribute('path') || (() => { const l = v11Local(c.getAttribute('fieldRef') || '');
-    return objPrefix && l.startsWith(objPrefix) ? l.slice(objPrefix.length) : l; })() || '(key not named)';
+  // T-1947 (found by the T-1945 AEF dogfood): a key whose dotted segments include the io's object shows only what follows
+  // it (aef.worker_run.model_used under WorkerRun is model_used), since the head already names the object; the object is
+  // matched without case and separators. The full key goes to Technical details.
+  const objNorm = typeRef ? v11Local(typeRef).toLowerCase().replace(/[_-]/g, '') : '';
+  const shortened = new Map();   // shown key -> full key, for Technical details
+  const keyOf = c => {
+    const full = c.getAttribute('path') || v11Local(c.getAttribute('fieldRef') || '') || '(key not named)';
+    if (!objNorm) return full;
+    const segs = full.split('.');
+    const i = segs.findIndex(sg => sg.toLowerCase().replace(/[_-]/g, '') === objNorm);
+    if (i < 0 || i >= segs.length - 1) return full;
+    const shown = segs.slice(i + 1).join('.');
+    if (!shortened.has(shown)) shortened.set(shown, c.getAttribute('path') || c.getAttribute('fieldRef'));
+    return shown;
+  };
   // row per key: role and marks first, then conditions (they say WHEN the field applies), then one line of checks joined
   // by &, then notes and the example
   const rows = new Map();
@@ -10281,7 +10293,11 @@ function ioV11Block(item, isInput, node, editing) {   // editing (T-1301): the e
   if (rows.size) {
     const grid = el('div', 'io-v11-fields');
     for (const [k, r] of rows) {
-      grid.appendChild(el('div', 'io-v11-fname', k));
+      // T-1947: a long name breaks only after . or _, never inside a word
+      const fname = el('div', 'io-v11-fname');
+      k.split(/(?<=[._])/).forEach((part, j) => { if (j) fname.appendChild(document.createElement('wbr')); fname.appendChild(document.createTextNode(part)); });
+      fname.title = shortened.get(k) || k;
+      grid.appendChild(fname);
       const cell = el('div', 'io-v11-rules');
       const lines = [...r.pre, ...r.cond, ...(r.checks.length ? [rule(joined(r.checks), null, 'checks')] : []), ...r.notes, ...r.ex];
       if (!lines.length) cell.appendChild(el('div', 'io-v11-rule', '\u00b7'));
@@ -10298,7 +10314,8 @@ function ioV11Block(item, isInput, node, editing) {   // editing (T-1301): the e
   if (v1Ref !== null) techRows.push(['ref', v1Ref + ' (v1 attribute)']);
   if (v1DataType !== null) techRows.push(['dataType', v1DataType + ' (informational)']);
   if (derivedSys && !attrs.get(sysKey)) techRows.push([sysKey, derivedSys[0] + ' (derived · ' + derivedSys[1] + ')']);
-  for (const [k, r] of fullRefs) techRows.push(['field ' + k, r]);
+  for (const [k, r] of fullRefs) if (!shortened.has(k)) techRows.push(['field ' + k, r]);
+  for (const [k, r] of shortened) techRows.push(['field ' + k, '\u2192 ' + r]);
   if (techRows.length) {
     const d = el('details', 'io-v11-tech');
     d.appendChild(el('summary', null, 'Technical details'));
