@@ -1,0 +1,97 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1937: io panel as a hierarchy: object, then fields, then rules (instead of a flat keyword list)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-26T16:29:02Z
+# ============================================================================
+
+task_id: T-1937
+task_name: "io panel as a hierarchy: object, then fields, then rules (instead of a flat keyword list)"
+workflow_type: inception
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-26T13:56:39Z
+completed: 2026-12-26T16:28:48Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-26T14:57:28+01:00
+last_commit: 2026-12-26T17:28:51+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  inception io panel as a hierarchy (IW-1..IW-4 filed, EXPLORING); T-1938 rules as phrases + contrast; T-1939 io badge count check (from the independent io panel review). research artifact (starting evidence: the independent io panel review); the go/no-go criterion names its carve-out (direction). first hierarchy prototype (today's panel beside object -> fields -> rules for the same step) and its findings. prototype F2: click an io's header to open it (chevron, hover, one open at a time, rules stay visible); F1's height claim corrected. inception decision GO (via Watchtower)
+
+# Key outcomes
+outcomes:
+  - 'Problem statement validated'
+  - 'Assumptions tested'
+  - 'Recommendation written with rationale'
+  - '[REVIEW] Review exploration findings and approve go/no-go decision'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/human-ac-ticks.jsonl'
+  - '.tasks/active/T-1937-io-panel-as-a-hierarchy-object-then-fiel.md'
+  - '.tasks/active/T-1938-io-panel-rules-as-plain-phrases-readable.md'
+  - '.tasks/active/T-1939-io-badge-on-a-step-reads-1-0-while-its-p.md'
+  - '.tasks/completed/T-1937-io-panel-as-a-hierarchy-object-then-fiel.md'
+  - 'docs/reports/T-1937-io-panel-hierarchy.md'
+  - 'docs/reports/T-1937-prototype/index.html'
+  - 'docs/reports/T-1937-prototype/prototype-closed.png'
+  - 'docs/reports/T-1937-prototype/prototype-open.png'
+  - 'docs/reports/T-1937-prototype/prototype-shot.png'
+  - 'docs/reports/T-1937-prototype/today-1440-panel.png'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T14:57:28'
+    action: 'T-1937: inception io panel as a hierarchy (IW-1..IW-4 filed, EXPLORING); T-1938 rules as phrases + contrast; T-1939 io badge count check (from the independent io panel review)'
+  - time: '2026-12-26T15:10:45'
+    action: 'T-1937: research artifact (starting evidence: the independent io panel review); the go/no-go criterion names its carve-out (direction)'
+  - time: '2026-12-26T15:49:47'
+    action: 'T-1937: first hierarchy prototype (today''s panel beside object -> fields -> rules for the same step) and its findings'
+  - time: '2026-12-26T16:20:40'
+    action: 'T-1937: prototype F2: click an io''s header to open it (chevron, hover, one open at a time, rules stay visible); F1''s height claim corrected'
+  - time: '2026-12-26T17:28:51'
+    action: 'T-1937: inception decision GO (via Watchtower)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 5 commit(s), 152 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 152
+  commits: 6
+  files_changed: 13
+  lines_added: 1465
+  lines_removed: 65
+  footprint_refreshed_at: '2026-12-26T16:29:07Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1937-io-panel-as-a-hierarchy-object-then-fiel.md
+generated_by: context-agent-hybrid
