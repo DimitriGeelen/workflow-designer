@@ -107,8 +107,8 @@ bvp_scores_proposed:
 - [x] The refusal mapping lists both codes (mapped like E-XML-IO-EXPECT-CONTRADICTS, inferred; AEF agreed, msg b7b68dc6); the pin in `tools/_t1425-shared-contracts.py` is 6f26465a; `_t1425 --mapping` is green
 - [x] The designer shows `null` on an `aef:expect` line under the io field, as it shows `absent` (`IO_V11_KEYWORDS`), with a CDP leg asserting it
 - [x] `bash tools/person-sees-gate.sh` exits 0 with the change
-- [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
-- [ ] AEF told the final mapping sha256 (6f26465a…) to pin
+- [x] Core and browser tiers green (`bash tools/pool/round.sh`; round at 665f8b2e4, pushed e193f3471..665f8b2e4)
+- [x] AEF told the final mapping sha256 (6f26465a…) to pin (msg 3dc118a9; AEF recorded it in their T-5911, msg c36cf29b)
 
 ### Human
 - [ ] [REVIEWER] The `null` keyword reads clearly on the io panel's expect line

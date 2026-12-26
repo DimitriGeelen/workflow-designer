@@ -9,11 +9,11 @@ description: >
   and AUTHORING 4b; the validator's --coverage (T-1929) uses it; the designer may
   show it beside the field. AEF emits it from its catalog generator.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -44,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T20:35:07Z
-last_update: 2026-12-26T11:32:33Z
-date_finished:
+last_update: 2026-12-26T13:07:46Z
+date_finished: 2026-12-26T13:07:46Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -389,3 +389,16 @@ bash tests/run-validator-tests.sh > /tmp/.t1930b.out 2>&1 && grep -q " 0 failed"
 ### 2026-12-26T11:23:36Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-26T13:07:46Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-a5f59df8
+- **Timestamp:** 2026-12-26T13:07:57Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none

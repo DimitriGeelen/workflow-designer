@@ -1,0 +1,82 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1930: Catalog contract: keyRole \"state\" marks the attribute that holds an object's state (joint addition with AEF)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-26T13:08:04Z
+# ============================================================================
+
+task_id: T-1930
+task_name: "Catalog contract: keyRole \"state\" marks the attribute that holds an object's state (joint addition with AEF)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-25T20:35:07Z
+completed: 2026-12-26T13:07:46Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-26T12:32:33+01:00
+last_commit: 2026-12-26T12:32:33+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  the catalog contract defines keyRole "state"; AUTHORING 4b asks for an aef:expect on a state field a step writes
+
+# Key outcomes
+outcomes:
+  - '`docs/reports/T-1312-field-catalog-contract.md` defines `keyRole: "state"` (one field per object holds its state; other values stay free text), says that `validate-workflow.py --coverage` reads it and the designer does not, and cites AEF msg cafe37a2'
+  - 'AUTHORING 4b says that a step changing a state field puts an `aef:expect` on it (the value before or after), and that `--coverage` counts those steps'
+  - 'The validator, its tests and the kit''s other checks are unchanged in behaviour: `tests/test_t1929_coverage.py` and `tests/run-validator-tests.sh` stay green'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/episodic/T-1933.yaml'
+  - '.context/episodic/T-1934.yaml'
+  - '.tasks/active/T-1930-catalog-contract-keyrole-state-marks-the.md'
+  - 'docs/authoring-kit/AUTHORING.md'
+  - 'docs/reports/T-1312-field-catalog-contract.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T12:32:33'
+    action: 'T-1930: the catalog contract defines keyRole "state"; AUTHORING 4b asks for an aef:expect on a state field a step writes'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 992 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 992
+  commits: 2
+  files_changed: 9
+  lines_added: 193
+  lines_removed: 31
+  footprint_refreshed_at: '2026-12-26T13:08:12Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1930-catalog-contract-keyrole-state-marks-the.md
+generated_by: context-agent-hybrid
