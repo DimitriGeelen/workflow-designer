@@ -7,6 +7,11 @@ once the field has verified every fix. These notes grow with each cut and become
 **First cut: `0.56.0-be.1`.** One drawing fix found by AEF-ontology-agent's field test, the kit's exemplar corrected
 after AEF's, and AUTHORING section 2 made exact about which ids a save keeps.
 
+**Second cut: `0.56.0-be.2`.** The validator learns what AEF asked for in its map-data work (their T-5912 to T-5917):
+a completeness figure, the `null` state, two self-contradiction errors and an unknown-object warning. The kit's
+exemplar shows a status transition, and a step's io badge counts unnamed io. It is the first release since GitHub
+became the designer's origin (T-1928), with OneDev as ring20's pull mirror.
+
 ## Changes
 
 ### In `0.56.0-be.1`
@@ -30,18 +35,50 @@ after AEF's, and AUTHORING section 2 made exact about which ids a save keeps.
   at all (`flow_<n>` in file order). A save gives every node and flow an `aef:uid` made from the names, which later
   saves keep: anything that must keep pointing at a step names its `aef:uid`. The designer itself is unchanged here.
 
+### In `0.56.0-be.2`
+
+- **`validate-workflow.py --coverage` (T-1929; AEF's T-5914).** Three figures after the report, and a `coverage`
+  object in `--json`: steps in a system's lane with io; decision branches with a condition or as the default; steps
+  touching a state field with an `aef:expect` on it. A figure with nothing to count says "not measurable" and why,
+  never 0/0. It never changes findings or the exit code.
+- **`keyRole: "state"` in the field catalog (T-1930).** The contract (docs/reports/T-1312-field-catalog-contract.md)
+  names the one field per object that holds its state; `--coverage` reads it, the designer does not.
+- **`null="true"`, and expectations that contradict themselves (T-1931; AEF's T-5912).** `<aef:expect … null="true"/>`
+  means the key is present and its value is null (what AEF's archive step writes); mapping v1.1 counts a null member as
+  present, so it is not `absent="true"` (the key is missing) and not `const=""` (the empty text). New ERRORs:
+  `E-XML-IO-EXPECT-ABSENT-CONFLICT` (absent with a value or `present="true"`) and `E-XML-IO-EXPECT-NULL-CONFLICT`
+  (null with absent or a value), read across all the `aef:expect` on one field of one io (v1.1 joins them with AND).
+  The io panel shows `null` beside `absent`.
+- **`W-XML-IO-TYPE-UNKNOWN` (T-1932; AEF's T-5917).** With `--field-catalog`: an io whose `typeRef` is not an
+  object of the catalog, on a system the catalog covers. Other systems' objects stay silent.
+- **The kit's exemplar shows a status transition (T-1925).** "Approve claim" expects the claim to be `Approved`, and
+  "Pay claim" reads only approved claims; AUTHORING 4b points at it and states eight io rules settled with AEF (an
+  io's name is its role, composite keys, many-cardinality io, `present`, unchanged-status branches, branch-dependent
+  results, objects no step reads, one field in two roles).
+- **A step's io badge counts unnamed io (T-1939).** The badge counted only named io rows, so a step whose v1.1 io
+  carried no name read `→0`. It now counts every row that carries a name, an attribute or a child; a blank new row
+  still does not count. Drawing only.
+- **Test fixes:** `_t1447` no longer lets the 0.44.0 page's autosave reach the page under test (T-1934); `_t629`
+  checks its message without `printf | grep -q`, which a busy host read as missing (T-1936).
+
 ## What changes in stored maps
 
-- **Nothing changes in what a save writes.** The designer changes in this cut are drawing only, and the byte-identity
-  goldens are unchanged. A map saved from the kit's exemplar has four different positions (above).
+- **Nothing changes in what a save writes.** The designer changes in both cuts are drawing only, and the
+  byte-identity goldens are unchanged. A map saved from the kit's exemplar has four different positions (be.1) and two
+  `aef:expect` plus one input more (be.2).
 
 ## For AEF
 
-**The channel:** `0.56.0-be.1` is a bleeding-edge cut: `dist/MANIFEST.yaml` says `channel: "be"` and
-`kit_calibrated: false`; the layout is as before (the artifact, `dist/aef-authoring-kit-0.56.0-be.1/` with
-`SHA256SUMS`, pull at the tag).
+**The channel:** `0.56.0-be.1` and `0.56.0-be.2` are bleeding-edge cuts: `dist/MANIFEST.yaml` says `channel: "be"` and
+`kit_calibrated: false`; the layout is as before (the artifact, `dist/aef-authoring-kit-0.56.0-be.N/` with
+`SHA256SUMS`, pull at the tag). From be.2 the tag is pushed to GitHub, the origin; OneDev gets it from ring20's pull
+mirror within 15 minutes.
 
-**What changes in Check (`POST /api/validate`):** nothing (the validator is unchanged since 0.55.0-be.3).
+**What changes in Check (`POST /api/validate`):** in be.1 nothing. In be.2, three codes:
+`E-XML-IO-EXPECT-ABSENT-CONFLICT` and `E-XML-IO-EXPECT-NULL-CONFLICT` (ERROR, no catalog needed) and
+`W-XML-IO-TYPE-UNKNOWN` (WARN, with a catalog only). The validator–refusal mapping (T-5189) maps all three; its sha256
+is `1a74e147a488aac64a7eb77665da128ac5b87265694f5c325982019c16f5e249` (your T-5911 pins it). `--coverage` is new and
+leaves findings and exit codes alone.
 
 **The endpoints:** unchanged since 0.44.0.
 
