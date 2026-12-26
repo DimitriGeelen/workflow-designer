@@ -4196,3 +4196,21 @@ concerns:
     census: composite-region clips (_t1366, _t1369, _t1381, _t601) and one node inside an iframe (_t258) need a region
     or frame-aware form of the guard.'
   related_tasks: ['T-1429', 'T-1427', 'T-893', 'T-884']
+- id: G-096
+  type: gap
+  status: watching
+  severity: medium
+  title: The pre-push core cache passes a push whose only changes are files some core legs read but the cache key leaves out
+  detected: '2026-12-26'
+  origin_task: T-1935
+  context: 'tools/_t1288-prepush-gate.sh keys a green core run on src, tools, tests, docs/authoring-kit and
+    .agentic-framework. A commit touching only task files or docs/releases/ then pushes with no run, although core
+    legs read them (_t1066-why-you-check reads the active tasks, _t1425-shared-contracts reads docs/releases). T-1928
+    reached GitHub with an invalid Why you line; both legs went red only on the next full run (2026-12-26, pool and
+    local agreeing).'
+  decision_trigger: 'Close when a cache hit cannot skip a core leg whose input changed since the green run (a test
+    proves it with a task-file-only change).'
+  containment: 'Both reds fixed (T-1928 Why you names act-in-the-world; the 0.56.0 shared-contracts row says the
+    validator moved).'
+  prevention: 'none yet: T-1935.'
+  related_tasks: ['T-1935', 'T-1288', 'T-1066', 'T-1425']
