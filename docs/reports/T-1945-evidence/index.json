@@ -1,0 +1,289 @@
+[
+ {
+  "map": "aef-dispatch-loop-v6.bpmn",
+  "step": "dl_resolve",
+  "name": "fw resolver dispatch — match workflow, assemble envelope, telemetry to dispatches.jsonl",
+  "inputs": 2,
+  "outputs": 1
+ },
+ {
+  "map": "aef-dispatch-loop-v6.bpmn",
+  "step": "dl_spawn",
+  "name": "spawn isolated worker — fw termlink dispatch (task-tagged, kill watchdog T-577)",
+  "inputs": 1,
+  "outputs": 3
+ },
+ {
+  "map": "aef-dispatch-loop-v6.bpmn",
+  "step": "dl_retry",
+  "name": "re-dispatch retry envelope — linked via retry_of_dispatch_id",
+  "inputs": 2,
+  "outputs": 1
+ },
+ {
+  "map": "aef-dispatch-loop-v6.bpmn",
+  "step": "dl_outcome",
+  "name": "fw outcome evaluate + backprop — outcome rows joined to dispatch rows (dispatch-outcomes.jsonl)",
+  "inputs": 2,
+  "outputs": 1
+ },
+ {
+  "map": "aef-dispatch-loop-v6.bpmn",
+  "step": "dl_pause_resolve",
+  "name": "operator resolves pause — fw pause resolve <dispatch_id> --answer",
+  "inputs": 1,
+  "outputs": 0
+ },
+ {
+  "map": "aef-inception-flow-v4.bpmn",
+  "step": "if_file",
+  "name": "file inception — fw work-on --type inception (T-2204: recommendation + rationale required at filing)",
+  "inputs": 0,
+  "outputs": 3
+ },
+ {
+  "map": "aef-inception-flow-v4.bpmn",
+  "step": "if_artifact",
+  "name": "create research artifact FIRST (C-001) — docs/reports/T-XXX, dialogue log, incremental commits",
+  "inputs": 2,
+  "outputs": 3
+ },
+ {
+  "map": "aef-inception-flow-v4.bpmn",
+  "step": "if_inception",
+  "name": "explore the question — go/no-go",
+  "inputs": 3,
+  "outputs": 5
+ },
+ {
+  "map": "aef-inception-flow-v4.bpmn",
+  "step": "if_children",
+  "name": "file build children (GO-scope traceability: inception_decisions / unlocks_inception_decision, T-1984)",
+  "inputs": 3,
+  "outputs": 1
+ },
+ {
+  "map": "aef-inception-flow-v4.bpmn",
+  "step": "if_archive",
+  "name": "archive: completed/ + episodic; on DEFER set revisit_at + revisit_evidence_needed (T-1451)",
+  "inputs": 2,
+  "outputs": 4
+ },
+ {
+  "map": "aef-inception-lifecycle-v4.bpmn",
+  "step": "il_wait_agent",
+  "name": "exploring — waiting on the agent",
+  "inputs": 3,
+  "outputs": 5
+ },
+ {
+  "map": "aef-inception-lifecycle-v4.bpmn",
+  "step": "il_wait_peer",
+  "name": "exploring — waiting on a peer",
+  "inputs": 2,
+  "outputs": 2
+ },
+ {
+  "map": "aef-inception-lifecycle-v4.bpmn",
+  "step": "il_wait_operator",
+  "name": "exploring — waiting on the operator",
+  "inputs": 2,
+  "outputs": 2
+ },
+ {
+  "map": "aef-inception-lifecycle-v4.bpmn",
+  "step": "il_ready",
+  "name": "ready for a recommendation",
+  "inputs": 2,
+  "outputs": 1
+ },
+ {
+  "map": "aef-inception-lifecycle-v4.bpmn",
+  "step": "il_awaiting_decision",
+  "name": "awaiting the operator's decision",
+  "inputs": 3,
+  "outputs": 2
+ },
+ {
+  "map": "aef-inception-lifecycle-v4.bpmn",
+  "step": "il_go_building",
+  "name": "decided GO — build tasks open",
+  "inputs": 6,
+  "outputs": 1
+ },
+ {
+  "map": "aef-inception-lifecycle-v4.bpmn",
+  "step": "il_decided",
+  "name": "decided NO-GO or DEFER",
+  "inputs": 3,
+  "outputs": 2
+ },
+ {
+  "map": "aef-inception-lifecycle-v4.bpmn",
+  "step": "il_closed",
+  "name": "closed",
+  "inputs": 4,
+  "outputs": 3
+ },
+ {
+  "map": "aef-session-lifecycle-v4.bpmn",
+  "step": "sl_init",
+  "name": "session init — fw context init, read LATEST.md handover, set focus (Session Start Protocol)",
+  "inputs": 2,
+  "outputs": 3
+ },
+ {
+  "map": "aef-session-lifecycle-v4.bpmn",
+  "step": "sl_work",
+  "name": "work loop — task-gated work, commit cadence P-009 (commit every meaningful unit, 15-20 min)",
+  "inputs": 2,
+  "outputs": 2
+ },
+ {
+  "map": "aef-session-lifecycle-v4.bpmn",
+  "step": "sl_capture",
+  "name": "session capture — uncaptured work → tasks, decisions/learnings recorded (agents/session-capture)",
+  "inputs": 2,
+  "outputs": 4
+ },
+ {
+  "map": "aef-session-lifecycle-v4.bpmn",
+  "step": "sl_handover",
+  "name": "fw handover --commit — generate + auto-commit + push to origin; mirrors follow (T-1144, T-1255)",
+  "inputs": 3,
+  "outputs": 2
+ },
+ {
+  "map": "aef-session-lifecycle-v4.bpmn",
+  "step": "sl_verify",
+  "name": "push-verify — a push killed by its timeout is checked against the remote (git ls-remote)",
+  "inputs": 1,
+  "outputs": 1
+ },
+ {
+  "map": "aef-session-lifecycle-v4.bpmn",
+  "step": "sl_review",
+  "name": "operator processes review queue — fw task review URLs from the handover",
+  "inputs": 2,
+  "outputs": 2
+ },
+ {
+  "map": "aef-task-lifecycle-v7.bpmn",
+  "step": "tl_create",
+  "name": "create the task",
+  "inputs": 0,
+  "outputs": 1
+ },
+ {
+  "map": "aef-task-lifecycle-v7.bpmn",
+  "step": "tl_parked",
+  "name": "parked in the backlog",
+  "inputs": 1,
+  "outputs": 1
+ },
+ {
+  "map": "aef-task-lifecycle-v7.bpmn",
+  "step": "tl_start",
+  "name": "start work",
+  "inputs": 1,
+  "outputs": 3
+ },
+ {
+  "map": "aef-task-lifecycle-v7.bpmn",
+  "step": "tl_work",
+  "name": "do the work; mark each criterion met as it is reached",
+  "inputs": 2,
+  "outputs": 1
+ },
+ {
+  "map": "aef-task-lifecycle-v7.bpmn",
+  "step": "tl_heal",
+  "name": "fix the problem (diagnose → resolve)",
+  "inputs": 1,
+  "outputs": 3
+ },
+ {
+  "map": "aef-task-lifecycle-v7.bpmn",
+  "step": "tl_verify",
+  "name": "completion checks: criteria met and checks pass",
+  "inputs": 2,
+  "outputs": 1
+ },
+ {
+  "map": "aef-task-lifecycle-v7.bpmn",
+  "step": "tl_archive",
+  "name": "archive the task and record what was learned",
+  "inputs": 1,
+  "outputs": 4
+ },
+ {
+  "map": "aef-task-lifecycle-v7.bpmn",
+  "step": "tl_human_review",
+  "name": "operator reviews the remaining checks and completes the task",
+  "inputs": 1,
+  "outputs": 1
+ },
+ {
+  "map": "aef-tier0-escalation-v4.bpmn",
+  "step": "te_scan",
+  "name": "scan command — keyword pre-filter + detailed pattern match",
+  "inputs": 1,
+  "outputs": 0
+ },
+ {
+  "map": "aef-tier0-escalation-v4.bpmn",
+  "step": "te_dedupe",
+  "name": "dedupe + pre-auth check — idempotency sentinel, prior approval/resolved-file hash+TTL match",
+  "inputs": 4,
+  "outputs": 2
+ },
+ {
+  "map": "aef-tier0-escalation-v4.bpmn",
+  "step": "te_consume",
+  "name": "consume approval token",
+  "inputs": 3,
+  "outputs": 3
+ },
+ {
+  "map": "aef-tier0-escalation-v4.bpmn",
+  "step": "te_audit",
+  "name": "write bypass-log.yaml entry — audit trail",
+  "inputs": 1,
+  "outputs": 1
+ },
+ {
+  "map": "aef-tier0-escalation-v4.bpmn",
+  "step": "te_halt",
+  "name": "HALT — block tool call (exit 2), write pending approval",
+  "inputs": 2,
+  "outputs": 2
+ },
+ {
+  "map": "aef-tier0-escalation-v4.bpmn",
+  "step": "te_notify",
+  "name": "human notification — push + Watchtower surface",
+  "inputs": 1,
+  "outputs": 1
+ },
+ {
+  "map": "aef-tier0-escalation-v4.bpmn",
+  "step": "te_hum_review",
+  "name": "review pending Tier 0 request",
+  "inputs": 2,
+  "outputs": 3
+ },
+ {
+  "map": "aef-tier0-escalation-v4.bpmn",
+  "step": "te_reject",
+  "name": "write resolved(rejected) + feedback",
+  "inputs": 1,
+  "outputs": 1
+ },
+ {
+  "map": "aef-tier0-escalation-v4.bpmn",
+  "step": "te_retry",
+  "name": "retry same command",
+  "inputs": 3,
+  "outputs": 1
+ }
+]

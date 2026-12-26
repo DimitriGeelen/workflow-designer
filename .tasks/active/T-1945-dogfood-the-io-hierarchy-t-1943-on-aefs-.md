@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T19:02:55Z
-last_update: 2026-12-26T19:20:50Z
+last_update: 2026-12-26T19:24:09Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -99,9 +99,18 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] The seven maps fetched read-only from DimitriGeelen/agentic-engineering-framework at one pinned commit (`.context/designer/projects/<name>/vN.bpmn`), each matching the sha256 AEF gave, stored under `tests/fixtures/aef/` with a README naming the commit, the sha256s and AEF's consent (msg 88d7a2ef)
-- [ ] A census of the io they carry (per map: steps with io, v1 vs v1.1, typeRef, aef:field, aef:expect, aef:when, aef:example), recorded in the task
-- [ ] A shots tool opens each map in the designer, selects every step with io and screenshots its properties panel at 1024/1440/1920 (with Technical details open as a second shot); shots under `docs/reports/T-1945-evidence/`
+- [x] The seven maps fetched read-only from DimitriGeelen/agentic-engineering-framework at one pinned commit (`.context/designer/projects/<name>/vN.bpmn`), each matching the sha256 AEF gave, stored under `tests/fixtures/aef/` with a README naming the commit, the sha256s and AEF's consent (msg 88d7a2ef)
+      (commit 97c0c32edcb262789bb7aa769bd83745ae1b8f37; all seven sha256 match)
+- [x] A census of the io they carry (per map: steps with io, v1 vs v1.1, typeRef, aef:field, aef:expect, aef:when, aef:example), recorded in the task
+      (task-lifecycle v7: 8 steps, 24 io, 94 fields, 17 expect; session-lifecycle v4: 6 / 26 / 129 / 10; inception-flow
+      v4: 5 / 26 / 108 / 20; dispatch-loop v6: 5 / 14 / 114 / 9; tier0-escalation v4: 9 / 32 / 102 / 6;
+      inception-lifecycle v4: 8 / 43 / 153 / 26; audit-cron v2: no io. Totals: 41 steps, 165 io, all v1.1, 700 fields,
+      88 expect, no aef:when or aef:example, longest typeRef 20 characters)
+- [x] A shots tool opens each map in the designer, selects every step with io and screenshots its properties panel at 1024/1440/1920 (with Technical details open as a second shot); shots under `docs/reports/T-1945-evidence/`
+      (`tools/_t1945-aef-io-shots.mjs`: one width, since the panel is 320 px at every width (T-1937 F3); the window is
+      made tall enough to show each step's whole I/O section; 41 steps, 82 shots plus index.json)
+      First finding, by the agent's own read: AEF writes every field as `aef.<object>.<field>`, so the field column
+      repeats the object and nearly every name breaks mid-word; filed as T-1947 (one bug, one task)
 - [ ] The [REVIEWER] criterion below judged, and its verdict and the shots sent to AEF; each defect it finds filed as its own build task
 
 ### Human
