@@ -365,6 +365,10 @@ RULE_CARRIERS = {
     "W-XML-IO-FIELD-ENTITY":       (("aef:io v1.1",), CONSTRAINS),
     "E-XML-IO-EXPECT-CONTRADICTS": (("aef:io v1.1",), CONSTRAINS),
     "W-XML-IO-EXPECT-REDUNDANT":   (("aef:io v1.1",), CONSTRAINS),
+    # T-1931: an aef:expect that is PRESENT and contradicts itself (absent or null with a value, null with absent);
+    # a map without such an expect draws none. CONSTRAINS like C3.
+    "E-XML-IO-EXPECT-ABSENT-CONFLICT": (("aef:io v1.1",), CONSTRAINS),
+    "E-XML-IO-EXPECT-NULL-CONFLICT":   (("aef:io v1.1",), CONSTRAINS),
     # T-1377: the general map rules. IO-INCOMPLETE, DOC-PREFIX and POSITION-DI fire on a carrier that is PRESENT and
     # incomplete or disagreeing (CONSTRAINS). IO-MISSING and BRANCH-UNCONDITIONED demand an optional carrier (an io on
     # a step, a condition on a branch): REQUIRES, so DIALECT-RELATIVE, house convention stated as such, like
