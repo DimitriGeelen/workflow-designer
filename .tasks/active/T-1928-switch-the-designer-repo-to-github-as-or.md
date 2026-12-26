@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:49:17Z
-last_update: 2026-12-26T09:39:27Z
+last_update: 2026-12-26T09:44:48Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -110,7 +110,7 @@ hold on the first release after.
       name it), retired; job 239 committed 93cc824c7 naming T-016, pushed to GitHub, read back: bleeding-edge
       93cc824c7 on GitHub, OneDev 46582bb92 until the pull mirror; tags 70/70. Done 2026-12-26 09:16Z.
       ring20 switch notice sent: msg cca46eb4)
-- [ ] After the job: ring20 told to make project 45 a pull mirror (read-only token, freshness check, designer-v* tags
+- [x] After the job: ring20 told to make project 45 a pull mirror (read-only token, freshness check, designer-v* tags
       checked) and delete the `github-push-token` secret; `bash tools/_t1552-mirror-lag.sh` reads the OneDev copy
 - [ ] The first release after the switch shows T-1924's three named states (tag on GitHub in its push step; OneDev in
       parity within 15 minutes; AEF's `fw designer sync --from-tag` finds it), recorded here
@@ -416,3 +416,6 @@ hold on the first release after.
 - `bash tools/_t1552-mirror-lag.sh`: "MIRROR: CURRENT: OneDev has all 71 refs origin has (designer tags, bleeding-edge, master)".
 - Their point 4: master keeps `.onedev-buildspec.yml` until the next stable release fast-forwards it (a separate master commit would break the fast-forward-only release push). Stale branch `pen-agent-cross-project-obs-2026-08-16` (last commit 2026-08-16) still carries the file; deleting the branch on GitHub was put to the operator. Replied in b215ed9b.
 - AC3 stays open until ring20 confirms the secret is deleted.
+
+### 2026-12-26T09:46Z — github-push-token deleted [agent]
+- ring20 (msg d9794473): `github-push-token` deleted from OneDev project 45 at 09:44Z on the operator's go. Only `onedev-mirror-token` (the pull job) remains, and a mirror run after the deletion succeeded. AC3 ticked. Revoking the GitHub-side token remains the operator's step (AC [REVIEW]).
