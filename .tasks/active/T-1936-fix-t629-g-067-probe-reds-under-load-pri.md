@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T13:50:34Z
-last_update: 2026-12-26T13:51:53Z
+last_update: 2026-12-26T14:11:59Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -258,7 +258,7 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
-! grep -q '| grep' tools/_t629-g067-remedy-reachable.sh
+test "$(grep -c '<<<"$OUT"' tools/_t629-g067-remedy-reachable.sh)" -ge 14
 bash tools/_t629-g067-remedy-reachable.sh > /tmp/.t1936.out 2>&1 && grep -q "13 passed, 0 failed" /tmp/.t1936.out
 python3 tools/_t1331-pipe-grep-q-census.py > /tmp/.t1936b.out 2>&1 && grep -q "PASS" /tmp/.t1936b.out
 grep -qx 240 tools/_t1331-pipe-grep-q-baseline.txt
