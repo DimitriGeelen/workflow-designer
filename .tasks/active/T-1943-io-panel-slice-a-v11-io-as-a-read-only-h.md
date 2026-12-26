@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T16:29:41Z
-last_update: 2026-12-26T19:06:15Z
+last_update: 2026-12-26T19:10:00Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -99,7 +99,7 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [x] A v1.1 io's block opens with a one-line head: a coloured verb (READS on an input, WRITES on an output), the object, and always the system's direction ("from X" / "to X", or "— system not named"; a derived system's origin in its tooltip and Technical details, so the head stays one line: review round 1 and the operator, 2026-12-26); then a line in words for cardinality, operation and the io's own role (T-1937 IW-2 table)
+- [x] A v1.1 io's block opens with a head: a coloured verb (READS on an input, WRITES on an output), the object, and always the system's direction ("from X" / "to X", or "— system not named"; a derived system's origin in its tooltip and Technical details: review round 1 and the operator, 2026-12-26). The head is one line where it fits; a long object (style A's `ref`, which T-1304 keeps visible) pushes the system phrase whole onto the next line, never split, and the verb never sits alone (review round 3); then a line in words for cardinality, operation and the io's own role (T-1937 IW-2 table)
 - [x] The object is the typeRef's local name, else the fieldRef's, else a ref read as fieldRef, else `ref` as written (T-1304: a producer's ontology link stays visible), else the io's name
 - [x] One row per field key (path, or the fieldRef's local name less the object), in a fixed left column; its role words (key / written / set when created / read), list and required marks, conditions with a `condition` pill ("when K = V"), its checks on one line as operators joined by `&` (= ≥ ≤ > <, `|` between values, `matches`, is_missing / is_null / is_present; the operator's choice, 2026-12-26) and example ("e.g. V") stacked on the right. A rule, condition, key or example is never behind the toggle
 - [x] Every phrased rule carries its raw XML as a tooltip; "Technical details" (closed by default) lists typeRef, schemaRef, conceptRef, ref, dataType, operation, cardinality, the raw systems with where a derived one came from, and each field's full fieldRef
@@ -112,7 +112,7 @@ bvp_scores_proposed:
 - [ ] [REVIEWER] The io panel reads as object → fields → rules, and nothing it showed before is lost
   **Steps:**
   1. Open `docs/reports/T-1943-evidence/` (after shots per width, with today's shots `docs/reports/T-1931-evidence/v11-step-*-panel.png` for comparison)
-  2. For each io check: the first line names the verb, the object and the system's direction ("from X" on an input, "to X" on an output, or "— system not named" when the map names none, as the operator chose on 2026-12-26) on one line; each field's checks sit under that field as operators (`=`, `≥`, `≤`, `>`, `<`, values joined by `|`, checks joined by `&`, `matches` for a pattern, `is_missing` / `is_null` / `is_present` for states; the operator's choice), conditions marked with a `condition` pill; nothing overlaps or is clipped; "Technical details" is closed and its text is complete when opened (the `-tech` and `-tech-end` shots)
+  2. For each io check: the head names the verb, the object and the system's direction ("from X" on an input, "to X" on an output, or "— system not named" when the map names none, as the operator chose on 2026-12-26), on one line where it fits; where a long object leaves no room (style A's long `ref`), the "from/to …" phrase moves whole to the next line, unsplit, and the verb stays with the object; each field's checks sit under that field as operators (`=`, `≥`, `≤`, `>`, `<`, values joined by `|`, checks joined by `&`, `matches` for a pattern, `is_missing` / `is_null` / `is_present` for states; the operator's choice), conditions marked with a `condition` pill; nothing overlaps or is clipped; "Technical details" is closed and its text is complete when opened (the `-tech` and `-tech-end` shots)
   **Expected:** each of the step's io is scannable on its first line; every check and condition is visible and means what the before shot's keyword meant; no information from the before shot is missing (it is either visible or in Technical details)
   **If not:** name the image, the io and what is wrong
   Judged by the independent reviewer: fw reviewer judge T-1943 --criterion 1

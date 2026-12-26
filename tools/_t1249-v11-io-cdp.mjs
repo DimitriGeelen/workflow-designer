@@ -210,10 +210,15 @@ const PAGE = `(function(){
     var clipped = Array.from(p.querySelectorAll('.io-v11 *')).filter(function(x){ return x.clientWidth > 0 && x.scrollWidth > x.clientWidth + 1; })
       .map(function(x){ return x.className + ': ' + (x.textContent || '').slice(0, 40); });
     dsOpen.forEach(function(x){ x.open = false; });
-    // T-1943 review: each head line (verb, object, system) stays on ONE line: no taller than its tallest child plus slack
+    // T-1943 review: a head stays on one line where it fits; when a long object pushes the system phrase on, it moves WHOLE
+    // to the next line (round 3, style A): the verb never sits alone, and neither the object nor the system phrase splits.
+    // Fails: a system phrase taller than one line, or a verb on a line of its own.
     var tallHeads = Array.from(p.querySelectorAll('.io-v11-head')).filter(function(h){
-      var tallest = Math.max.apply(null, Array.from(h.children).map(function(c){ return c.getBoundingClientRect().height; }));
-      return h.getBoundingClientRect().height > tallest + 4; }).map(function(h){ return h.innerText.replace(/\\s+/g, ' ').trim(); });
+      var sp = h.querySelector('.io-v11-sys'), vb = h.querySelector('.io-v11-verb'), ob = h.querySelector('.io-v11-obj');
+      var lh = sp ? parseFloat(getComputedStyle(sp).lineHeight) || 16 : 16;
+      var spSplit = sp && sp.getClientRects().length > 1;
+      var verbAlone = vb && ob && Math.abs(vb.getBoundingClientRect().top - ob.getBoundingClientRect().top) > lh / 2;
+      return spSplit || verbAlone; }).map(function(h){ return h.innerText.replace(/\\s+/g, ' ').trim(); });
     var r = { tallHeads: tallHeads, clipped: clipped, titles: Array.from(p.querySelectorAll('.io-v11 [title]')).map(function(e){ return e.title; }),
               heads: Array.from(p.querySelectorAll('.io-v11-head')).map(function(e){ return e.innerText.replace(/\\s+/g, ' ').trim(); }),
               techText: Array.from(p.querySelectorAll('.io-v11-tech')).map(function(e){ return e.textContent; }).join('\\n'),
@@ -312,7 +317,7 @@ async function main() {
       'sys:salesforce (derived \u00b7 from its prefix sfdc)', 'schemaRef', 'https://example.org/s.json', 'sys:erp', 'upsert'];
     const techMiss = techWant.filter(w => (d.techText || '').indexOf(w) < 0);
     if (techMiss.length) errs.push('d: Technical details lacks ' + techMiss.join(' | '));
-    if ((d.tallHeads || []).length) errs.push('d: a head line wraps onto a second line: ' + d.tallHeads.join(' | '));
+    if ((d.tallHeads || []).length) errs.push('d: a head line splits its system phrase or leaves the verb alone: ' + d.tallHeads.join(' | '));
     if ((d.clipped || []).length) errs.push('d: clipped inside an io block (details open): ' + d.clipped.slice(0, 5).join(' | '));
     if (d.techOpen || d.tech !== d.v11) errs.push('d: Technical details should be one per block (' + d.v11 + '), all closed; saw ' + d.tech + ', ' + d.techOpen + ' open');
     const tWant = ['minimum="10000"', 'exclusiveMaximum="1e9"', 'pattern="^[0-9]+$"', 'present="true"', 'null="true"',

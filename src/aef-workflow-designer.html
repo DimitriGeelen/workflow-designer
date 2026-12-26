@@ -1418,7 +1418,7 @@ font-family: 'Outfit';
   .io-v11-verb.reads { color: var(--blue); background: var(--blue-soft); }
   .io-v11-verb.writes { color: var(--accent); background: var(--accent-soft); }
   .io-v11-obj { font-size: 12px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-  .io-v11-sys { font-size: 10.5px; color: var(--text-hint); }
+  .io-v11-sys { font-size: 10.5px; color: var(--text-hint); white-space: nowrap; }   /* T-1943: moves to the next line whole, never split */
   .io-v11-op { font-family: var(--sans); font-size: 10.5px; color: var(--text-hint); margin-top: 1px; }
   .io-v11-fields { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 8px; row-gap: 2px; margin-top: 4px; }
   .io-v11-fname { color: var(--text); overflow-wrap: anywhere; min-width: 0; }
