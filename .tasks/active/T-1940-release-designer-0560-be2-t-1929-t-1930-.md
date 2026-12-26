@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T15:21:22Z
-last_update: 2026-12-26T17:02:31Z
+last_update: 2026-12-26T17:05:17Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -76,7 +76,8 @@ date_finished: null
       rc=0, all 8 steps: release commit 7c8d683f3, browser green on the pool, core green, pushed c091801bf..e7f4893ec)
 - [ ] T-1924's three checks recorded: the tag on GitHub from the job's push; on OneDev within 15 minutes (`tools/_t1552-mirror-lag.sh`, ring20 confirms); AEF's sync finds it
       (1: met, step 7 pushed designer-v0.56.0-be.2 to GitHub at 16:54Z. 2: met, step 8 saw it on OneDev after about
-      320 s; mirror check CURRENT, 72 refs; ring20 asked to confirm, msg cf2bf093. 3: AEF asked, msg 8f652137)
+      320 s; mirror check CURRENT, 72 refs; ring20 asked to confirm, msg cf2bf093. 3: met, AEF msg 0756d818: their
+      intake origin, resolved as `fw designer sync --from-tag` does, lists the tag d6b5c3d3, peeled 7c8d683f3)
 - [x] AEF, ring20, Greenfield and AEF-ontology-agent told (version, tag, sha256, bytes, what it brings)
       (AEF 493d3969, Greenfield 55070be3, AEF-ontology-agent 536c3693, ring20 cf2bf093; artifact sha256 905da71d…,
       1566277 bytes; kit SHA256SUMS b009006e…)
