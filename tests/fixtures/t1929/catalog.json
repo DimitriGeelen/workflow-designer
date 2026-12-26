@@ -1,0 +1,5 @@
+{"version": 1, "attributes": [
+  {"ref": "ex:attr-order-status", "entity": "ex:entity-order", "notation": "Order.status", "keyRole": "state", "in": ["Open", "Shipped"]},
+  {"ref": "ex:attr-order-id", "entity": "ex:entity-order", "notation": "Order.id", "keyRole": "id"},
+  {"ref": "ex:attr-order-amount", "entity": "ex:entity-order", "notation": "Order.amount"}
+]}

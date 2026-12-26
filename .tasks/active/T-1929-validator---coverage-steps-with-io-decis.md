@@ -1,13 +1,22 @@
 ---
 id: T-1929
-name: "Validator --coverage: steps with io, decision branches conditioned, state transitions expected (agreed with AEF, their T-5914)"
+name: "Validator --coverage: steps with io, decision branches conditioned, state transitions
+  expected (agreed with AEF, their T-5914)"
 description: >
-  AEF msg cafe37a2: they will use our coverage figure and drop their own count. Definitions (agreed, adjust only with AEF): (a) steps with io / steps that need io = performer-table steps in authority lanes (W-XML-IO-MISSING's scope); (b) decision branches with a conditionExpression or as the gateway's default / all outgoing flows of diverging exclusive gateways (2+ outgoing; converging gateways excluded); (c) steps with an aef:expect on a state field / steps whose io touches a state field, a state field being a catalog row with keyRole "state" (T-1930). Output in text and --json; a map without a catalog reports (c) as not measurable, never 0/0 as full.
+  AEF msg cafe37a2: they will use our coverage figure and drop their own count. Definitions
+  (agreed, adjust only with AEF): (a) steps with io / steps that need io = performer-table
+  steps in authority lanes (W-XML-IO-MISSING's scope); (b) decision branches with
+  a conditionExpression or as the gateway's default / all outgoing flows of diverging
+  exclusive gateways (2+ outgoing; converging gateways excluded); (c) steps with an
+  aef:expect on a state field / steps whose io touches a state field, a state field
+  being a catalog row with keyRole "state" (T-1930). Output in text and --json; a
+  map without a catalog reports (c) as not measurable, never 0/0 as full.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +47,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T20:35:07Z
-last_update: 2026-12-25T20:35:07Z
-date_finished: null
+last_update: 2026-12-26T09:34:54Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +59,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-26T09:31:31Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=lane); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1929: Validator --coverage: steps with io, decision branches conditioned, state transitions expected (agreed with AEF, their T-5914)
@@ -57,20 +86,25 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF (msg cafe37a2, their T-5914) agreed to use 832's coverage figure for a map and drop their own count, with the three definitions in the description.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the validator reports findings one by one, but nobody can read how complete a map is as a whole. AEF counted it in a script of their own, which can drift from the validator's rule scopes.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** `validate-workflow.py --coverage` reports the three figures, each computed over the same scope as the rule it mirrors (W-XML-IO-MISSING, W-XML-GW-BRANCH-UNCONDITIONED, catalog keyRole "state").
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** text and JSON output carry the three figures. A figure with nothing to measure says "not measurable" and why, never 0/0 read as full. Without `--coverage` the output is byte-identical to before.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] `--coverage` (XML form) adds the three figures: (a) io = performer steps in authority lanes with any io / such steps; (b) branches = outgoing flows of diverging exclusive gateways (2+ outgoing) that have a conditionExpression or are the gateway's default / all such flows; (c) state = steps with an aef:expect on a state field / steps whose io (aef:field or aef:expect) touches a state field, a state field being a catalog row with `keyRole: "state"`
+- [x] A figure whose denominator is 0, or (c) with no catalog or a catalog marking no state field, reports `measurable: false` with a reason; text prints "not measurable (<reason>)"
+- [x] JSON gets a `coverage` object (`io`, `branches`, `state`, each `{measurable, covered, total, reason?}`); the text report gets a COVERAGE block after the summary line; the exit code is unchanged by the flag
+- [x] Without `--coverage`, text and JSON output are unchanged (no `coverage` key)
+- [x] `--coverage` on a YAML file is refused with a usage error (exit 2)
+- [x] Tests `tests/test_t1929_coverage.py` cover each figure, each not-measurable case, the no-flag output and YAML refusal, and run in the core tier
+- [x] AUTHORING (validator section) names the flag and the three definitions
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +291,11 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t1929_coverage.py > /tmp/.t1929.out 2>&1 && grep -q "all legs pass" /tmp/.t1929.out
+python3 tests/test_t1377_general_map_checks.py > /tmp/.t1929b.out 2>&1 && grep -q "all legs passed" /tmp/.t1929b.out
+bash tests/run-validator-tests.sh > /tmp/.t1929c.out 2>&1 && grep -q " 0 failed" /tmp/.t1929c.out
+bash tests/run-bridge-tests.sh --list-legs > /tmp/.t1929d.out 2>&1 && grep -q "test_t1929_coverage.py" /tmp/.t1929d.out
+grep -q -- "--coverage" docs/authoring-kit/AUTHORING.md
 
 ## RCA
 
@@ -354,3 +393,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1929-validator---coverage-steps-with-io-decis.md
 - **Context:** Initial task creation
+
+### 2026-12-26T09:31:28Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

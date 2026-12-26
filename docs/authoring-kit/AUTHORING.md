@@ -20,12 +20,19 @@ never instead of these.
 2. **Validate it:** `python3 validate-workflow.py candidate.bpmn` (Python 3, standard library
    only; add `--json` for machine-readable findings). Exit **0** = clean, **1** = warnings only,
    **2** = errors. A wrong command line also exits 2, so if you see 2 with no ERROR line, check
-   your invocation before your map. Two options:
+   your invocation before your map. Three options:
    - `--field-catalog <catalog.json>`, when your project has a field catalog: it checks each io field
      against it (section 4b).
    - `--strict`, when your project refuses on the general map rules: it turns the section 4b
      warnings (and `W-XML-GW-AMBIGUOUS`) into errors, and makes a map with steps but no io at all
      an error. It raises nothing else.
+   - `--coverage`, to see how complete the map is: three figures after the report (and a `coverage`
+     object in `--json`). **io**: steps in a system's lane (`authority="authority"`) that have any io, out
+     of all such steps. **branches**: outgoing flows of a deciding exclusive gateway (two or more outgoing)
+     that have a `conditionExpression` or are its default, out of all such flows. **state**: steps with an
+     `aef:expect` on a state field, out of the steps whose io touches one; a state field is a catalog row
+     with `keyRole: "state"`, so this figure needs `--field-catalog`. A figure with nothing to count says
+     "not measurable" and why; it is never 0/0 read as complete. It does not change the exit code.
 
    **A gate that refuses a map refuses on exit 2, never on any non-zero exit.** Exit 1 is the honest
    state of a map whose source leaves something open (section 5). For example, a key that exists but is

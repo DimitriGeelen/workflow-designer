@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- T-1929: made-up map for the three coverage figures. Expected: io 2/3, branches 2/3, state 1/2 (with catalog.json). -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:aef="http://anchorpoint.framework/aef/extensions" id="Defs_1929" targetNamespace="http://example.com/t1929">
+  <bpmn:process id="Proc_1929" isExecutable="true">
+    <bpmn:extensionElements>
+      <aef:meta mappingVersion="1.1"><aef:prefixes><aef:prefix name="ex" iri="https://example.com/catalog/" system="ex:app-crm"/></aef:prefixes></aef:meta>
+      <aef:workflowMeta id="t1929-coverage" title="T-1929 coverage (synthetic)"/>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LS">
+      <bpmn:lane id="L_sys" name="CRM">
+        <bpmn:extensionElements><aef:laneMeta authority="authority"/></bpmn:extensionElements>
+        <bpmn:flowNodeRef>T1</bpmn:flowNodeRef><bpmn:flowNodeRef>T2</bpmn:flowNodeRef><bpmn:flowNodeRef>T3</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_hum" name="Clerk">
+        <bpmn:flowNodeRef>S</bpmn:flowNodeRef><bpmn:flowNodeRef>H1</bpmn:flowNodeRef><bpmn:flowNodeRef>G1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G2</bpmn:flowNodeRef><bpmn:flowNodeRef>T4</bpmn:flowNodeRef><bpmn:flowNodeRef>E</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="S" name="Start"/>
+    <bpmn:task id="H1" name="Clerk checks the order"/>
+    <bpmn:task id="T1" name="Open the order">
+      <bpmn:extensionElements><aef:io>
+        <aef:output name="Order" typeRef="ex:entity-order" operation="create">
+          <aef:field fieldRef="ex:attr-order-status" role="write"/>
+          <aef:expect fieldRef="ex:attr-order-status" const="Open"/>
+        </aef:output>
+      </aef:io></bpmn:extensionElements>
+    </bpmn:task>
+    <bpmn:task id="T2" name="Ship the order">
+      <bpmn:extensionElements><aef:io>
+        <aef:output name="Order" typeRef="ex:entity-order" operation="update">
+          <aef:field fieldRef="ex:attr-order-id" role="match"/>
+          <aef:field fieldRef="ex:attr-order-status" role="write"/>
+        </aef:output>
+      </aef:io></bpmn:extensionElements>
+    </bpmn:task>
+    <bpmn:task id="T3" name="Archive the order"/>
+    <bpmn:task id="T4" name="Note the amount">
+      <bpmn:extensionElements><aef:io>
+        <aef:input name="Order" typeRef="ex:entity-order" operation="read">
+          <aef:field fieldRef="ex:attr-order-amount" role="read"/>
+        </aef:input>
+      </aef:io></bpmn:extensionElements>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G1" name="Order valid?" default="F_def"/>
+    <bpmn:exclusiveGateway id="G2" name="Join"/>
+    <bpmn:endEvent id="E" name="Done"/>
+    <bpmn:sequenceFlow id="F0" sourceRef="S" targetRef="H1"/>
+    <bpmn:sequenceFlow id="F1" sourceRef="H1" targetRef="G1"/>
+    <bpmn:sequenceFlow id="F_yes" name="valid" sourceRef="G1" targetRef="T1"><bpmn:conditionExpression>valid</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_def" name="otherwise" sourceRef="G1" targetRef="T3"/>
+    <bpmn:sequenceFlow id="F_bare" name="later" sourceRef="G1" targetRef="T4"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="T1" targetRef="T2"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="T2" targetRef="G2"/>
+    <bpmn:sequenceFlow id="F4" sourceRef="T3" targetRef="G2"/>
+    <bpmn:sequenceFlow id="F5" sourceRef="T4" targetRef="G2"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="G2" targetRef="E"/>
+  </bpmn:process>
+</bpmn:definitions>
