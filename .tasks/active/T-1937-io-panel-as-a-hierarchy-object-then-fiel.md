@@ -17,7 +17,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2027-01-02
 created: 2026-12-26T13:56:39Z
-last_update: 2026-12-26T13:57:27Z
+last_update: 2026-12-26T14:10:45Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -186,6 +186,7 @@ We will know that we are successful when we see <measurable signal>.
   3. Record decision via the Watchtower form or the command shown alongside the QR code
   **Expected:** Decision recorded, task completed
   **If not:** Ask agent for clarification on specific findings
+  **Why you:** direction — how every map's io reads to its authors is the operator's call, and `fw inception decide` is the operator's
 
 ## Go/No-Go Criteria
 
