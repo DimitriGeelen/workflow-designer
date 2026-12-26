@@ -1,23 +1,15 @@
 ---
-id: T-1929
-name: "Validator --coverage: steps with io, decision branches conditioned, state transitions
-  expected (agreed with AEF, their T-5914)"
+id: T-1934
+name: "Fix: _t1447 N5 fails when the 0.44.0 page's autosave lands before the harness navigates (shared localStorage)"
 description: >
-  AEF msg cafe37a2: they will use our coverage figure and drop their own count. Definitions
-  (agreed, adjust only with AEF): (a) steps with io / steps that need io = performer-table
-  steps in authority lanes (W-XML-IO-MISSING's scope); (b) decision branches with
-  a conditionExpression or as the gateway's default / all outgoing flows of diverging
-  exclusive gateways (2+ outgoing; converging gateways excluded); (c) steps with an
-  aef:expect on a state field / steps whose io touches a state field, a state field
-  being a catalog row with keyRole "state" (T-1930). Output in text and --json; a
-  map without a catalog reports (c) as not measurable, never 0/0 as full.
+  Browser gate 2026-12-26 (round at 198860003): pool green, local red on _t1447 N5 (save id process_nooteboom_v2). Cause, proven: baseline.html and designer.html share one origin and profile, so localStorage is shared. The designer autosaves 700 ms after a change; the harness waits 300 ms after importing on the baseline page. When the machine is slow, the 0.44.0 autosave lands first, the page under test restores it, and the harness's import collides and is renamed _v2. Reproduced with a 1.5 s pause: fails every time; no pause: passes.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
-tags: []
+horizon: null
+tags: [bug]
 components: []
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
@@ -46,9 +38,9 @@ related_tasks: []
 #                                 # FW_I_AM_DEMO_ORCHESTRATOR=1 (env) is passed. Prevents the parent
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
-created: 2026-12-25T20:35:07Z
-last_update: 2026-12-26T09:55:29Z
-date_finished:
+created: 2026-12-26T10:50:06Z
+last_update: 2026-12-26T11:30:44Z
+date_finished: 2026-12-26T11:30:44Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -59,52 +51,32 @@ date_finished:
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
-bvp_scores_proposed:
-  - ts: '2026-12-26T09:31:31Z'
-    estimator: bvp-estimator-v1-heuristic
-    scores:
-      D1: 0
-      D2: 0
-      D3: 0
-      D4: 0
-      F-RECALL: 0
-      F2: 0
-      F4: 1
-      F3: 0
-      F1: 0
-    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
-      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
-      so this score has no claim to be wrong about,L1:keyword=lane); F3=0 (basis:
-      task body — no hypothesis, so this score has no claim to be wrong about,L0:
-      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
-      to be wrong about,L0: no signal)'
-    rubric_sha: e4a00f38e801
 ---
 
-# T-1929: Validator --coverage: steps with io, decision branches conditioned, state transitions expected (agreed with AEF, their T-5914)
+# T-1934: Fix: _t1447 N5 fails when the 0.44.0 page's autosave lands before the harness navigates (shared localStorage)
 
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** AEF (msg cafe37a2, their T-5914) agreed to use 832's coverage figure for a map and drop their own count, with the three definitions in the description.
+**Background / trigger:** the browser gate for T-1929 (round at 198860003, 2026-12-26) was green on the pool and red locally on `_t1447-notes-cdp.mjs` N5: the save wrote `workflowMeta id="process_nooteboom_v2"`, where 0.44.0 wrote `process_nooteboom` (log `build/tiergate/tier-browser.red-20261226T101713Z.log`).
 
-**Problem / hypothesis:** the validator reports findings one by one, but nobody can read how complete a map is as a whole. AEF counted it in a script of their own, which can drift from the validator's rule scopes.
+**Problem / hypothesis (proven):**
+- The harness opens `baseline.html` (0.44.0) and then `designer.html` on one origin with one Chrome profile, so the two share `localStorage`.
+- The designer autosaves 700 ms after a change (`_autosaveTimer`, key `aefAutosaveDoc`), but the harness waits only 300 ms after importing on the baseline page.
+- On a slow machine the 0.44.0 autosave lands first. The page under test restores it, the harness's import collides in the library, and it is renamed `_v2`.
+- A copy of the harness with a 1.5 s pause before opening `designer.html` fails N5 the same way; with no pause it passes.
 
-**Goal:** `validate-workflow.py --coverage` reports the three figures, each computed over the same scope as the rule it mirrors (W-XML-IO-MISSING, W-XML-GW-BRANCH-UNCONDITIONED, catalog keyRole "state").
+**Goal:** the page under test starts with no storage from the baseline page, whatever the timing.
 
-**Expected outcome:** text and JSON output carry the three figures. A figure with nothing to measure says "not measurable" and why, never 0/0 read as full. Without `--coverage` the output is byte-identical to before.
+**Expected outcome:** N5 compares the two saves, never a timing race; the pool and local runs agree.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [x] `--coverage` (XML form) adds the three figures: (a) io = performer steps in authority lanes with any io / such steps; (b) branches = outgoing flows of diverging exclusive gateways (2+ outgoing) that have a conditionExpression or are the gateway's default / all such flows; (c) state = steps with an aef:expect on a state field / steps whose io (aef:field or aef:expect) touches a state field, a state field being a catalog row with `keyRole: "state"`
-- [x] A figure whose denominator is 0, or (c) with no catalog or a catalog marking no state field, reports `measurable: false` with a reason; text prints "not measurable (<reason>)"
-- [x] JSON gets a `coverage` object (`io`, `branches`, `state`, each `{measurable, covered, total, reason?}`); the text report gets a COVERAGE block after the summary line; the exit code is unchanged by the flag
-- [x] Without `--coverage`, text and JSON output are unchanged (no `coverage` key)
-- [x] `--coverage` on a YAML file is refused with a usage error (exit 2)
-- [x] Tests `tests/test_t1929_coverage.py` cover each figure, each not-measurable case, the no-flag output and YAML refusal, and run in the core tier
-- [x] AUTHORING (validator section) names the flag and the three definitions
+- [x] Between the two pages the harness navigates to `about:blank` and clears the origin's storage (CDP `Storage.clearDataForOrigin`), so no baseline autosave can reach `designer.html`
+- [x] With the 1.5 s pause that reproduced the failure, every leg passes (the fix holds under the timing that broke it)
+- [x] Without the pause, every leg passes
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -291,11 +263,8 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
-python3 tests/test_t1929_coverage.py > /tmp/.t1929.out 2>&1 && grep -q "all legs pass" /tmp/.t1929.out
-python3 tests/test_t1377_general_map_checks.py > /tmp/.t1929b.out 2>&1 && grep -q "all legs passed" /tmp/.t1929b.out
-bash tests/run-validator-tests.sh > /tmp/.t1929c.out 2>&1 && grep -q " 0 failed" /tmp/.t1929c.out
-bash tests/run-bridge-tests.sh --list-legs > /tmp/.t1929d.out 2>&1 && grep -q "test_t1929_coverage.py" /tmp/.t1929d.out
-grep -q -- "--coverage" docs/authoring-kit/AUTHORING.md
+grep -q "Storage.clearDataForOrigin" tools/_t1447-notes-cdp.mjs
+node tools/_t1447-notes-cdp.mjs > /tmp/.t1934.out 2>&1 && grep -q "all legs passed" /tmp/.t1934.out
 
 ## RCA
 
@@ -312,6 +281,13 @@ grep -q -- "--coverage" docs/authoring-kit/AUTHORING.md
      The completion gate (T-1550, G-019) blocks --status work-completed when
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
+**Symptom:** `_t1447` N5 red on this host, green on the pool, for the same commit. The save id was `process_nooteboom_v2`.
+
+**Root cause:** the harness's two pages (0.44.0 baseline, then the page under test) share one origin and profile, so `localStorage` too. The baseline's autosave (700 ms debounce) reaches the page under test whenever more than 700 ms pass between the import and leaving the page. The harness waits only 300 ms and assumed the rest was fast.
+
+**Why structurally allowed:** a fresh profile per run (`makeProfileDir`) isolates runs from each other, not the pages within one run. The race only fires on a slow host, and the pool's quiet machines never hit it, so it looked like a pass.
+
+**Prevention:** the harness clears the origin's storage between the pages, and the fix was checked under the 1.5 s pause that forced the failure. The other baseline-page harnesses: `_t1129` already clears storage, and `_t589` opens its pages with `?load=` links, which the designer prefers over an autosave of another map.
 
 ## Evolution
 
@@ -389,11 +365,20 @@ grep -q -- "--coverage" docs/authoring-kit/AUTHORING.md
 
 ## Updates
 
-### 2026-12-25T20:35:07Z — task-created [task-create-agent]
+### 2026-12-26T10:50:06Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
-- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1929-validator---coverage-steps-with-io-decis.md
+- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1934-fix-t1447-n5-fails-when-the-0440-pages-a.md
 - **Context:** Initial task creation
 
-### 2026-12-26T09:31:28Z — status-update [task-update-agent]
-- **Change:** status: captured → started-work
-- **Change:** horizon: next → now (auto-sync)
+### 2026-12-26T11:30:44Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-2f79d49b
+- **Timestamp:** 2026-12-26T11:30:49Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none

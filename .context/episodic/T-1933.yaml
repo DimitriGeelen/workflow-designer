@@ -1,0 +1,85 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1933: GitHub rulesets for master, bleeding-edge and designer-v tags (operator job)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-26T11:30:27Z
+# ============================================================================
+
+task_id: T-1933
+task_name: "GitHub rulesets for master, bleeding-edge and designer-v tags (operator job)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-26T09:50:21Z
+completed: 2026-12-26T11:30:15Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-26T10:51:38+01:00
+last_commit: 2026-12-26T12:06:51+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  runme job 240 creates GitHub rulesets (branches: no deletion/force push; designer-v* tags: no update/deletion); settles T-1928's branch-protection point. job 240 done: both GitHub rulesets active, nobody bypasses, exactly the intended rules
+
+# Key outcomes
+outcomes:
+  - 'An operator runme job (dry-run passed) creates both rulesets with `gh api`, skips one whose name already exists, and reads both back'
+  - 'After the run, `gh api repos/DimitriGeelen/workflow-designer/rulesets` lists both, active, with an empty bypass list. The branch ruleset holds exactly `deletion` and `non_fast_forward` on `refs/heads/master` and `refs/heads/bleeding-edge`; the tag ruleset holds exactly `update` and `deletion` on `refs/tags/designer-v*`'
+  - 'The first normal push to bleeding-edge after the run goes through (9df25b31a..e193f3471, 2026-12-26)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/240-github-rulesets/done'
+  - '.context/runme/240-github-rulesets/dryrun.ok'
+  - '.context/runme/240-github-rulesets/job.sh'
+  - '.context/runme/240-github-rulesets/run-20261226T114750.log'
+  - '.context/runme/240-github-rulesets/run-20261226T114750.log.pid'
+  - '.tasks/active/T-1933-github-rulesets-for-master-bleeding-edge.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T10:51:38'
+    action: 'T-1933: runme job 240 creates GitHub rulesets (branches: no deletion/force push; designer-v* tags: no update/deletion); settles T-1928''s branch-protection point'
+  - time: '2026-12-26T12:06:51'
+    action: 'T-1933: job 240 done: both GitHub rulesets active, nobody bypasses, exactly the intended rules'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 99 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 99
+  commits: 3
+  files_changed: 13
+  lines_added: 898
+  lines_removed: 19
+  footprint_refreshed_at: '2026-12-26T11:32:12Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1933-github-rulesets-for-master-bleeding-edge.md
+generated_by: context-agent-hybrid

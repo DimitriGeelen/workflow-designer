@@ -1,0 +1,92 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1929: Validator --coverage: steps with io, decision branches conditioned, state transitions expected (agreed with AEF, their T-5914)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-26T11:31:57Z
+# ============================================================================
+
+task_id: T-1929
+task_name: "Validator --coverage: steps with io, decision branches conditioned, state transitions expected (agreed with AEF, their T-5914)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-25T20:35:07Z
+completed: 2026-12-26T11:31:34Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-26T10:34:54+01:00
+last_commit: 2026-12-26T10:55:29+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  validate-workflow.py --coverage: io, branches and state figures as agreed with AEF (their T-5914); not measurable when nothing to count. 0.56.0 notes: the validator moved (--coverage); T-1928's [REVIEW] names its carve-out (act-in-the-world)
+
+# Key outcomes
+outcomes:
+  - '`--coverage` (XML form) adds the three figures: (a) io = performer steps in authority lanes with any io / such steps; (b) branches = outgoing flows of diverging exclusive gateways (2+ outgoing) that have a conditionExpression or are the gateway''s default / all such flows; (c) state = steps with an aef:expect on a state field / steps whose io (aef:field or aef:expect) touches a state field, a state field being a catalog row with `keyRole: "state"`'
+  - 'A figure whose denominator is 0, or (c) with no catalog or a catalog marking no state field, reports `measurable: false` with a reason; text prints "not measurable (<reason>)"'
+  - 'JSON gets a `coverage` object (`io`, `branches`, `state`, each `{measurable, covered, total, reason?}`); the text report gets a COVERAGE block after the summary line; the exit code is unchanged by the flag'
+  - 'Without `--coverage`, text and JSON output are unchanged (no `coverage` key)'
+  - '`--coverage` on a YAML file is refused with a usage error (exit 2)'
+  - 'Tests `tests/test_t1929_coverage.py` cover each figure, each not-measurable case, the no-flag output and YAML refusal, and run in the core tier'
+  - 'AUTHORING (validator section) names the flag and the three definitions'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1928-switch-the-designer-repo-to-github-as-or.md'
+  - '.tasks/active/T-1929-validator---coverage-steps-with-io-decis.md'
+  - 'docs/authoring-kit/AUTHORING.md'
+  - 'docs/releases/RELEASE-NOTES-0.56.0.md'
+  - 'tests/fixtures/t1929/catalog.json'
+  - 'tests/fixtures/t1929/coverage.bpmn'
+  - 'tests/run-bridge-tests.sh'
+  - 'tests/test_t1929_coverage.py'
+  - 'tools/validate-workflow.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T10:34:54'
+    action: 'T-1929: validate-workflow.py --coverage: io, branches and state figures as agreed with AEF (their T-5914); not measurable when nothing to count'
+  - time: '2026-12-26T10:55:29'
+    action: 'T-1929: 0.56.0 notes: the validator moved (--coverage); T-1928''s [REVIEW] names its carve-out (act-in-the-world)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 896 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 896
+  commits: 3
+  files_changed: 16
+  lines_added: 765
+  lines_removed: 53
+  footprint_refreshed_at: '2026-12-26T11:32:12Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1929-validator---coverage-steps-with-io-decis.md
+generated_by: context-agent-hybrid
