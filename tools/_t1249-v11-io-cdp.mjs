@@ -117,6 +117,8 @@ const FIXTURES = Object.entries(EX).map(([k, v]) => ({ key: k, xml: v11Map(k, v)
 // leg d: a step with a step default (sourceSystem on the step's aef:meta) and an io whose system comes from a prefix
 const DISPLAY = v11Map('display', [...EX.full, ...EX.h042, ...EX.styleB, ...EX.account.slice(0, 2), '</aef:output>',
   '<aef:input name="acct" fieldRef="sfdc:Account.Id" role="match"/>'], { stepMeta: '<aef:meta sourceSystem="sys:crm-default"/>' });
+// T-1939: a v1 step with one named row and one blank row (a freshly added, still empty io): the badge counts only the first
+const V1_BLANK = v11Map('v1blank', ['<aef:input name="owner" type="string" required="true"/>', '<aef:input name="" type="string"/>'], { noMeta: true });
 const V1 = v11Map('v1', ['<aef:input name="owner" type="string" required="true"/>', '<aef:output name="assignment" type="ref"/>'], { noMeta: true });
 // T-1304: greenfield's style A as VZN-T1 writes it (synthetic values): v1 attributes, no mappingVersion, no prefixes
 const STYLE_A_IO = ['<aef:input name="sfdc:Opportunity.Id" type="object" ref="nid:attr-opportunity-id" role="read" dataType="id"/>',
@@ -188,6 +190,13 @@ const PAGE = `(function(){
     state = parseBpmnXml(out); refreshDisplayIds();
     r.second = strip(buildBpmnXml(state)) === strip(out);
     return r;
+  };
+  // T-1939: the step's io badge as drawn on the canvas, beside the io rows the model holds for it
+  window.__badge = function(xml, uid){
+    state = parseBpmnXml(xml); refreshDisplayIds(); renderAll();
+    var n = state.nodes.filter(function(x){ return x.uid === uid; })[0];
+    var t = document.querySelector('text.node-io-badge[data-iob="' + uid + '"]');
+    return { badge: t ? t.textContent : '', ins: ((n.io || {}).inputs || []).length, outs: ((n.io || {}).outputs || []).length };
   };
   window.__show = function(xml, uid){
     state = parseBpmnXml(xml); refreshDisplayIds();
@@ -287,6 +296,14 @@ async function main() {
     legs.e = { v11Blocks: e.v11, rows: e.rows, wfV11: e.wfV11 };
     if (e.v11 || e.wfV11) errs.push('e: a v1 map shows a v1.1 section');
     if (JSON.stringify(e.rows) !== JSON.stringify([3, 2])) errs.push('e: v1 io rows changed shape ' + JSON.stringify(e.rows));
+
+    // h. T-1939: the io badge counts every io row that carries something (a name, a v1.1 attribute, or a child), as the
+    //    panel lists them; a blank row is not counted. Before, it counted named rows only, so unnamed v1.1 io showed as 0.
+    const hd = await ev(cmd, `window.__badge(${JSON.stringify(DISPLAY)}, 't1249_display')`);
+    const hb = await ev(cmd, `window.__badge(${JSON.stringify(V1_BLANK)}, 't1249_v1blank')`);
+    legs.h = { display: hd, v1blank: hb };
+    if (hd.badge !== hd.ins + '\u2192' + hd.outs) errs.push('h: the v1.1 step badge reads "' + hd.badge + '", its panel holds ' + hd.ins + ' input(s) and ' + hd.outs + ' output(s)');
+    if (hb.badge !== '1\u21920') errs.push('h: a named row plus a blank row should read 1\u21920, read "' + hb.badge + '"');
 
     // f. T-1304: style A shows ref, dataType and role (one block per io), derives no fieldRef, stays read-only, and is kept
     const f = await ev(cmd, `window.__show(${JSON.stringify(STYLE_A)}, 't1249_stylea')`);

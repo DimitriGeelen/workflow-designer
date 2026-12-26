@@ -1,13 +1,19 @@
 ---
 id: T-1939
-name: "io badge on a step reads 1->0 while its panel lists 2 inputs and 3 outputs: check what the badge counts"
+name: "io badge on a step reads 1->0 while its panel lists 2 inputs and 3 outputs:
+  check what the badge counts"
 description: >
-  The independent io panel review (docs/reports/T-1931-io-panel-readability-review.md) noticed the selected step's badge reads 1->0 in the T-1931 shots (docs/reports/T-1931-evidence/v11-step-*.png), while the panel lists 2 inputs and 3 outputs. It may count only named io (several rows have no name), or miscount mapping v1.1 io. Find what it counts and whether that is intended; fix it, or say on the badge what it counts.
+  The independent io panel review (docs/reports/T-1931-io-panel-readability-review.md)
+  noticed the selected step's badge reads 1->0 in the T-1931 shots (docs/reports/T-1931-evidence/v11-step-*.png),
+  while the panel lists 2 inputs and 3 outputs. It may count only named io (several
+  rows have no name), or miscount mapping v1.1 io. Find what it counts and whether
+  that is intended; fix it, or say on the badge what it counts.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [bug]
 components: []
 related_tasks: []
@@ -38,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T13:56:51Z
-last_update: 2026-12-26T13:56:51Z
-date_finished: null
+last_update: 2026-12-26T14:10:02Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +56,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-26T13:58:20Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
+      D4=0 (no-signal); F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1939: io badge on a step reads 1->0 while its panel lists 2 inputs and 3 outputs: check what the badge counts
@@ -57,22 +83,31 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** the independent io panel review (docs/reports/T-1931-io-panel-readability-review.md) saw a step's badge read `1→0` in the T-1931 shots, while its panel lists 2 inputs and 3 outputs.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis (confirmed in the code):** the badge counts only io rows with a `name` (`src/aef-workflow-designer.html:4773-4774`, `filter(i => i.name)`, from T-001). Before mapping v1.1 an unnamed row was a blank one. In v1.1 the name is optional, and an object io is identified by its typeRef, fields and expectations. So every unnamed v1.1 io is left out, and a step that writes three objects shows `→0`.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** the badge counts every io row that carries something: a name, any v1.1 attribute, or any child (field, expect, example). A freshly added blank row is still not counted.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** the badge agrees with the panel; on the T-1931 step it reads `2→3`.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] The badge counts an io row when it has a name, any attribute in `extra`, or any child; a row with none of these (a blank new row) is not counted
+- [x] A CDP leg asserts the badge text on a v1.1 step with unnamed io (the panel's count), and that a v1 step with one named and one blank row still reads `1→0`; it fails on the old code
+- [x] `bash tools/person-sees-gate.sh` exits 0, and the io-badge harness `_t1469-io-badge-clear-cdp.mjs` stays green
+- [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
 
 ### Human
+- [ ] [REVIEWER] The io badge on a step agrees with its panel and stays readable
+  **Steps:**
+  1. Open `docs/reports/T-1939-evidence/v11-step-{1024,1440,1920}-node.png` (the step "Sync opportunity", magnified 4x) and `v11-step-{1024,1440,1920}.png` (the full window, its panel on the right)
+  2. Compare the badge in the step's top-right corner with the inputs and outputs listed in the panel; check `v1-step-*-node.png` ("Assign owner") still shows its badge
+  **Expected:** "Sync opportunity" reads `2→3`, which matches its panel (2 inputs, 3 outputs); the badge is inside the step, unclipped, and does not touch the name
+  **If not:** name the image and what is wrong
+  Judged by the independent reviewer: fw reviewer judge T-1939 --criterion 1
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -257,6 +292,19 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q "const ioCarries" src/aef-workflow-designer.html
+node tools/_t1249-v11-io-cdp.mjs > /tmp/.t1939.out 2>&1 && grep -q '"errs": \[\]' /tmp/.t1939.out
+node tools/_t1469-io-badge-clear-cdp.mjs > /tmp/.t1939b.out 2>&1 && grep -q "all legs passed" /tmp/.t1939b.out
+
+## Visual Verification
+
+`bash tools/person-sees-gate.sh` exit 0 (404 s, 2026-12-26) before the shots; `_t1469` B3: 24 corpus maps, 18 io badges, no name line meets its badge. Shots by `node tools/_t1249-v11-io-shots.mjs`, which now also writes a 4x clip of the selected step (`-node.png`).
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| v1.1 step "Sync opportunity" | io badge | ok | ok | ok | reads `2→3` (was `1→0`), matching the panel's 2 inputs and 3 outputs; inside the step, clear of the name |
+| v1 step "Assign owner" | io badge | ok | ok | ok | reads `2→1`, as before |
+| full window | toolbar, canvas, panel | ok | ok | ok | `v11-step-{1024,1440,1920}.png`; nothing else changed |
 
 ## RCA
 
@@ -273,6 +321,13 @@ date_finished: null
      The completion gate (T-1550, G-019) blocks --status work-completed when
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
+**Symptom:** a step's io badge read `1→0` while its panel listed 2 inputs and 3 outputs (found by the independent io panel review, not by a test).
+
+**Root cause:** the badge counted io rows with a `name` (`filter(i => i.name)`, from T-001). When mapping v1.1 made the name optional (T-1249, the v1.1 io display), nothing revisited the badge, so unnamed object io was counted as none.
+
+**Why structurally allowed:** no harness asserted the badge's number against the io it summarises. `_t1469` checks only where the badge sits, and `_t1249` checked the panel's text, not the canvas.
+
+**Prevention:** `_t1249` leg h asserts the badge equals the step's io count on a v1.1 step with unnamed io, and that a blank row is not counted. It failed on the old code (`2→0` against 3 inputs and 4 outputs).
 
 ## Evolution
 
@@ -354,3 +409,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1939-io-badge-on-a-step-reads-1-0-while-its-p.md
 - **Context:** Initial task creation
+
+### 2026-12-26T13:58:18Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

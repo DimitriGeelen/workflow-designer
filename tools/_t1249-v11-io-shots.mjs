@@ -201,6 +201,19 @@ async function main() {
         await sleep(200);
         const shot = async (file, clip) => { const r = await cmd('Page.captureScreenshot', { format: 'png', ...(clip ? { clip: { ...clip, scale: 1 } } : {}) }); writeFileSync(join(OUT, file), Buffer.from(r.data, 'base64')); written.push(file); };
         await shot(`${name}-${w}.png`);
+        // T-1939: the selected step on the canvas, magnified 4x, so its io badge (inputs→outputs) can be read
+        const nodeBox = await ev(cmd, `(function(){
+          if (!selection || selection.kind !== 'node') return null;
+          var n = state.nodes.filter(function(x){ return x.id === selection.id; })[0]; if (!n) return null;
+          var els = Array.from(document.querySelectorAll('[data-iob="' + n.uid + '"], [data-fitn="' + n.uid + '"]'));
+          if (!els.length) return null;
+          var bs = els.map(function(e){ return e.getBoundingClientRect(); });
+          var x0 = Math.min.apply(null, bs.map(function(b){ return b.left; })) - 40, y0 = Math.min.apply(null, bs.map(function(b){ return b.top; })) - 20;
+          var x1 = Math.max.apply(null, bs.map(function(b){ return b.right; })) + 20, y1 = Math.max.apply(null, bs.map(function(b){ return b.bottom; })) + 30;
+          return { x: Math.max(0, x0), y: Math.max(0, y0), w: x1 - Math.max(0, x0), h: y1 - Math.max(0, y0) };
+        })()`);
+        if (nodeBox) { const r = await cmd('Page.captureScreenshot', { format: 'png', clip: { x: nodeBox.x, y: nodeBox.y, width: nodeBox.w, height: nodeBox.h, scale: 4 } });
+          writeFileSync(join(OUT, `${name}-${w}-node.png`), Buffer.from(r.data, 'base64')); written.push(`${name}-${w}-node.png`); }
         await shot(`${name}-${w}-panel.png`, { x: rect.x, y: rect.y, width: rect.w, height: rect.h });
         if (rect.more) {
           await ev(cmd, `(function(){ var p = document.getElementById('properties'); p.scrollTop = p.scrollHeight; })()`); await sleep(150);

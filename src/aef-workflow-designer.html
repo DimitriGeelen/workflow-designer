@@ -4770,8 +4770,12 @@ function renderNodes() {
       });
       // I/O badge in top-right of task rect
       const io = n.io || {};
-      const inN = (io.inputs || []).filter(i => i.name).length;
-      const outN = (io.outputs || []).filter(i => i.name).length;
+      // T-1939: a row counts when it carries something: a name, a v1.1 attribute (extra) or a child (field, expect,
+      // example). Mapping v1.1 makes the name optional, so counting named rows only showed unnamed object io as 0;
+      // a freshly added blank row still does not count.
+      const ioCarries = i => !!(i && (i.name || (i.extra && i.extra.length) || (i.children && i.children.length)));
+      const inN = (io.inputs || []).filter(ioCarries).length;
+      const outN = (io.outputs || []).filter(ioCarries).length;
       if ((inN || outN) && lensDeco('io')) {
         const badge = `${inN}→${outN}`;
         const bw = badge.length * 5.4 + 8;
