@@ -1,0 +1,1 @@
+Stopped at step 3 (2026-12-26 09:07Z): the commit guard (T-4528) refused deleting .onedev-buildspec.yml, last committed by T-016, because the message did not name T-016. Steps 1-2 done (tags on GitHub; origin = GitHub, onedev = OneDev); the deletion is staged. Resumed by job 239.

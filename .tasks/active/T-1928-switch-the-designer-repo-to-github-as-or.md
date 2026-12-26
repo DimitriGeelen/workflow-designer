@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:49:17Z
-last_update: '2026-12-25T21:24:35Z'
+last_update: 2026-12-25T21:28:51Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -101,10 +101,15 @@ hold on the first release after.
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] AEF told it can repoint designer-pin `source_origin` to GitHub now (every release it needs is there)
-- [ ] An operator runme job (dry-run passed): preflight proves the two sides equal but for the three tags; steps push
+- [x] AEF told it can repoint designer-pin `source_origin` to GitHub now (every release it needs is there)
+      (msg 51907f24; AEF T-5928, after their be.122; until then OneDev must keep getting designer-v* tags)
+- [x] An operator runme job (dry-run passed): preflight proves the two sides equal but for the three tags; steps push
       those tags to GitHub, set origin to the GitHub HTTPS URL with the old OneDev URL as remote `onedev`, remove
       `.onedev-buildspec.yml` (the push-mirror job) in a commit pushed to GitHub only, and read both sides back
+      (job 238 did steps 1-2, stopped at step 3 on the commit guard T-4528 (the buildspec was T-016's; message did not
+      name it), retired; job 239 committed 93cc824c7 naming T-016, pushed to GitHub, read back: bleeding-edge
+      93cc824c7 on GitHub, OneDev 46582bb92 until the pull mirror; tags 70/70. Done 2026-12-26 09:16Z.
+      ring20 switch notice sent: msg cca46eb4)
 - [ ] After the job: ring20 told to make project 45 a pull mirror (read-only token, freshness check, designer-v* tags
       checked) and delete the `github-push-token` secret; `bash tools/_t1552-mirror-lag.sh` reads the OneDev copy
 - [ ] The first release after the switch shows T-1924's three named states (tag on GitHub in its push step; OneDev in
