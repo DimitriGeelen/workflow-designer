@@ -369,6 +369,8 @@ RULE_CARRIERS = {
     # a map without such an expect draws none. CONSTRAINS like C3.
     "E-XML-IO-EXPECT-ABSENT-CONFLICT": (("aef:io v1.1",), CONSTRAINS),
     "E-XML-IO-EXPECT-NULL-CONFLICT":   (("aef:io v1.1",), CONSTRAINS),
+    # T-1932: fires on a typeRef that is PRESENT and not an entity of the catalog; a map without one draws none.
+    "W-XML-IO-TYPE-UNKNOWN":           (("aef:io v1.1",), CONSTRAINS),
     # T-1377: the general map rules. IO-INCOMPLETE, DOC-PREFIX and POSITION-DI fire on a carrier that is PRESENT and
     # incomplete or disagreeing (CONSTRAINS). IO-MISSING and BRANCH-UNCONDITIONED demand an optional carrier (an io on
     # a step, a condition on a branch): REQUIRES, so DIALECT-RELATIVE, house convention stated as such, like

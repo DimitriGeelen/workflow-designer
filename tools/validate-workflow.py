@@ -1749,10 +1749,13 @@ class XmlValidator:
         curie = re.compile(r"^([A-Za-z_][\w.-]*):(?!//)")
         declared = set()
         pext = process.find("{%s}extensionElements" % BPMN_NS)
+        prefix_system = {}   # T-1932: mapping v1.1, a declared prefix may name its system (as G1 reads it)
         if pext is not None:
             for p in pext.iter("{%s}prefix" % AEF_NS):
                 if p.get("name"):
                     declared.add(p.get("name"))
+                    if p.get("system"):
+                        prefix_system[p.get("name")] = p.get("system")
 
         def undeclared(value):
             m = curie.match(value or "")
@@ -1821,6 +1824,7 @@ class XmlValidator:
                                      "keep the one the step means" % (key, ", ".join(wants)))
                 if self.catalog is not None:
                     self._check_io_catalog(io, fields, loc)
+                    self._check_io_type(io, kind, ext.find("{%s}meta" % AEF_NS), prefix_system, loc)
 
     # T-1377: the documentation-line prefixes of a step (832's rule C to its consumers; the authoring kit lists them).
     # `Notes` opens the free part: from that line on, the text is the author's own and is not checked.
@@ -2117,6 +2121,25 @@ class XmlValidator:
                 self.warn("W-XML-POSITION-DI", "node '%s'" % nid,
                           "position_di: aef:position (%g, %g) and the DI bounds (%g, %g) disagree: the designer draws "
                           "the first, other BPMN tools the second" % (px, py, dx, dy))
+
+    def _check_io_type(self, io, kind, meta, prefix_system, loc):
+        """T-1932 (AEF T-5917, msgs 800761d1 and fa60667e), with --field-catalog only. W-XML-IO-TYPE-UNKNOWN, WARN: an
+        io whose typeRef is not one of the catalog's entities, on a system the catalog has rows for. The system is read
+        as G1 (W-XML-IO-INCOMPLETE) reads it: sourceSystem on an input / targetSystem on an output, else the step's
+        aef:meta default, else the system the typeRef's prefix declares. An io on another system's object, or with no
+        system at all (G1 reports that), is exempt: the catalog cannot say what that system's objects are."""
+        cat = self.catalog
+        typeref = io.get("typeRef") or ""
+        if not typeref or not cat["entities"] or typeref in cat["entities"]:
+            return
+        side = "sourceSystem" if kind == "input" else "targetSystem"
+        pfx = typeref.split(":", 1)[0] if ":" in typeref else ""
+        system = io.get(side) or (meta.get(side) if meta is not None else None) or prefix_system.get(pfx)
+        if not system or system not in cat.get("systems", ()):
+            return
+        self.warn("W-XML-IO-TYPE-UNKNOWN", loc,
+                  "typeRef \"%s\" is not an object (entity) of the project's field catalog, which has rows for %s: "
+                  "a mistyped or unmapped object (fix the name, or add the object to the catalog)" % (typeref, system))
 
     def _check_io_catalog(self, io, fields, loc):
         """T-1370 (T-1363 GO, build B2): an io's fields and expectations against the project's field catalog (contract
@@ -2796,7 +2819,7 @@ def run_yaml(text):
 
 def load_field_catalog(path):
     """Read a field catalog file: {"version": 1, "attributes": [{"ref": ..., "entity": ..., value-rule keys}]}.
-    Returns {"rows": {ref: row}, "entities": {entity, ...}}. Raises ValueError, naming what is wrong, for a file that is
+    Returns {"rows": {ref: row}, "entities": {entity, ...}, "systems": {system, ...}}. Raises ValueError, naming what is wrong, for a file that is
     not a T-1312 catalog: the checks must not run against half a catalog (the contract refuses it whole, too)."""
     try:
         with open(path, "r", encoding="utf-8") as fh:
@@ -2810,7 +2833,10 @@ def load_field_catalog(path):
         if not isinstance(r, dict) or not isinstance(r.get("ref"), str) or not r["ref"].strip():
             raise ValueError("field catalog %s has a row without a text ref" % path)
         rows[r["ref"]] = r
-    return {"rows": rows, "entities": {r.get("entity") for r in rows.values() if isinstance(r.get("entity"), str) and r.get("entity")}}
+    # T-1932: "systems", the systems the catalog has rows for (its rows' `system`), scopes W-XML-IO-TYPE-UNKNOWN.
+    return {"rows": rows,
+            "entities": {r.get("entity") for r in rows.values() if isinstance(r.get("entity"), str) and r.get("entity")},
+            "systems": {r.get("system") for r in rows.values() if isinstance(r.get("system"), str) and r.get("system")}}
 
 
 def _cat_name(row, ref):

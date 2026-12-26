@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- T-1932 W-XML-IO-TYPE-UNKNOWN fixture: a step writes a "Pattern" object to the framework's own system, which the catalog covers but has no Pattern entity for; a second step's io on the mail system (not in the catalog) stays silent. Run with its catalog tests/fixtures/catalogs/W-XML-IO-TYPE-UNKNOWN.json (made-up rows). -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:aef="http://anchorpoint.framework/aef/extensions">
+  <bpmn:process id="Pool_t" name="t"><bpmn:extensionElements><aef:meta mappingVersion="1.1"><aef:prefixes><aef:prefix name="ex" iri="https://example.org/catalog#" kind="field"/></aef:prefixes></aef:meta></bpmn:extensionElements>
+    <bpmn:laneSet id="LS"><bpmn:lane id="agent" name="Agent">
+      <bpmn:flowNodeRef>s</bpmn:flowNodeRef><bpmn:flowNodeRef>T1</bpmn:flowNodeRef><bpmn:flowNodeRef>T2</bpmn:flowNodeRef><bpmn:flowNodeRef>e</bpmn:flowNodeRef>
+    </bpmn:lane></bpmn:laneSet>
+    <bpmn:startEvent id="s"/>
+    <bpmn:task id="T1" name="Record the pattern"><bpmn:extensionElements><aef:io><aef:output name="pattern" typeRef="ex:entity-pattern" targetSystem="ex:app-aef" operation="create"><aef:field path="Pattern.name" role="write"/></aef:output></aef:io></bpmn:extensionElements></bpmn:task>
+    <bpmn:task id="T2" name="Notify the operator"><bpmn:extensionElements><aef:io><aef:output name="note" typeRef="ex:entity-notification" targetSystem="ex:app-mail" operation="create"><aef:field path="Notification.text" role="write"/></aef:output></aef:io></bpmn:extensionElements></bpmn:task>
+    <bpmn:endEvent id="e"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="s" targetRef="T1"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="T1" targetRef="T2"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="T2" targetRef="e"/>
+  </bpmn:process>
+</bpmn:definitions>

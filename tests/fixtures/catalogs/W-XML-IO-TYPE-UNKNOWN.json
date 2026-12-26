@@ -1,0 +1,4 @@
+{"version": 1, "generatedBy": "T-1932 fixture (made up)", "attributes": [
+  {"ref": "ex:attr-task-id", "notation": "Task.id", "system": "ex:app-aef", "entity": "ex:entity-task", "keyRole": "keyPrimary"},
+  {"ref": "ex:attr-task-status", "notation": "Task.status", "system": "ex:app-aef", "entity": "ex:entity-task", "keyRole": "state"}
+]}

@@ -283,7 +283,10 @@ the record (`E-XML-IO-MATCH-MISSING`).
 **Fields.** Each `<aef:field>` names one attribute, by `fieldRef` (an id from the project's field catalog) or, when
 the catalog has none yet, by `path`. Its `role` is `read`, `write`, `match` (the key) or `create` (set only when
 the record is made). With `--field-catalog`, the validator checks that the fieldRef exists (`W-XML-IO-FIELD-UNKNOWN`)
-and that it belongs to the io's object (`W-XML-IO-FIELD-ENTITY`).
+and that it belongs to the io's object (`W-XML-IO-FIELD-ENTITY`). It also checks the io's own `typeRef`: an object the
+catalog has no entity for, on a system the catalog has rows for, is `W-XML-IO-TYPE-UNKNOWN` (a mistyped or unmapped
+object). The system is the io's `sourceSystem`/`targetSystem`, else the step's `aef:meta` default, else the system
+its prefix declares. An io on another system's object, one the catalog does not cover, stays silent.
 
 **Every step in a system's lane has io** (a lane with `authority="authority"`), once your map gives io at all:
 `W-XML-IO-MISSING`. A system does nothing worth a step without reading or writing something. If the source does not

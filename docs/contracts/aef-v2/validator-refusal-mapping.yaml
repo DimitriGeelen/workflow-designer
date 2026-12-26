@@ -75,6 +75,7 @@ reason_codes:
     - W-IO-INPUT
     - W-XML-IO-FIELD-ENTITY
     - W-XML-IO-INCOMPLETE
+    - W-XML-IO-TYPE-UNKNOWN
     runtime_only: false
     why: '§13 #5 (architecture-c9070637.md:915). W-IO-INPUT finds a required input with no upstream producer; the io findings find inputs that are untyped, sourceless, of another object or unsatisfiable.
       A worker that simply fails to produce a declared output is runtime-only.'
@@ -467,6 +468,13 @@ validator_codes:
     - missing_typed_input
     design_only: false
     inferred: false
+  W-XML-IO-TYPE-UNKNOWN:
+    rule: an io typeRef is not an object of the catalog, on a system the catalog covers
+    prevents:
+    - missing_typed_input
+    design_only: false
+    inferred: true
+    note: 'T-1932 (AEF T-5917): an object the catalog does not know, mapped like W-XML-IO-FIELD-ENTITY; 832 inferred.'
   E-XML-IO-EXPECT-ABSENT-CONFLICT:
     rule: an aef:expect says absent="true" (the key is missing) and also requires a value
     prevents:

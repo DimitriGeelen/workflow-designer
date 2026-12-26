@@ -1,13 +1,23 @@
 ---
 id: T-1932
-name: "Validator W-XML-IO-TYPE-UNKNOWN: an io typeRef that is no object in the field catalog (agreed with AEF, their T-5915)"
+name: "Validator W-XML-IO-TYPE-UNKNOWN: an io typeRef that is no object in the field
+  catalog (agreed with AEF, their T-5915)"
 description: >
-  AEF msg 800761d1: with a catalog, a typeRef whose entity is not in it passes silently (Pattern, Learning, Episodic, Decision on aef-task-lifecycle v6), so a mistyped object name goes unnoticed. Add W-XML-IO-TYPE-UNKNOWN (WARN), only with --field-catalog and only when the catalog has entities; fixture, test leg, AUTHORING 4b and the finding classes list. Scope (AEF msg fa60667e, their T-5917): only for an io whose system (sourceSystem/targetSystem, else the step's aef:meta, else the prefix map, as W-XML-IO-INCOMPLETE resolves it) is one the catalog has rows for (its rows' `system`); an io on another system's object (AEF's ToolCall, Notification) is exempt, unless the catalog lists that system.
+  AEF msg 800761d1: with a catalog, a typeRef whose entity is not in it passes silently
+  (Pattern, Learning, Episodic, Decision on aef-task-lifecycle v6), so a mistyped
+  object name goes unnoticed. Add W-XML-IO-TYPE-UNKNOWN (WARN), only with --field-catalog
+  and only when the catalog has entities; fixture, test leg, AUTHORING 4b and the
+  finding classes list. Scope (AEF msg fa60667e, their T-5917): only for an io whose
+  system (sourceSystem/targetSystem, else the step's aef:meta, else the prefix map,
+  as W-XML-IO-INCOMPLETE resolves it) is one the catalog has rows for (its rows' `system`);
+  an io on another system's object (AEF's ToolCall, Notification) is exempt, unless
+  the catalog lists that system.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +48,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T21:21:11Z
-last_update: 2026-12-25T21:21:11Z
-date_finished: null
+last_update: 2026-12-26T13:20:14Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +60,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-26T13:16:31Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1932: Validator W-XML-IO-TYPE-UNKNOWN: an io typeRef that is no object in the field catalog (agreed with AEF, their T-5915)
@@ -57,20 +87,24 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF (msg 800761d1, their T-5917): on aef-task-lifecycle v6, the typeRefs Pattern, Learning, Episodic and Decision have no entity in their catalog, and `--field-catalog` says nothing. Scope agreed in msg fa60667e.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the catalog checks only read fields (`W-XML-IO-FIELD-UNKNOWN`, `W-XML-IO-FIELD-ENTITY`). An io's own `typeRef` is never checked against the catalog's entities, so a mistyped or unmapped object name passes.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** a warning for an io whose typeRef is not an entity of the catalog, limited to ios on a system the catalog covers, so objects of other systems (AEF's ToolCall, Notification) stay silent.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** AEF sees the four unmapped objects on v6 and nothing on other systems' objects.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] New WARN `W-XML-IO-TYPE-UNKNOWN`, only with `--field-catalog`, and only when the catalog has entities and the io has a typeRef. It fires when the typeRef is not one of the catalog's entities and the io's system is one the catalog has rows for (its rows' `system`). The system is resolved as W-XML-IO-INCOMPLETE does: sourceSystem/targetSystem, else the step's aef:meta, else the prefix map
+- [x] Silent when: there is no catalog; the catalog has no entities; the io has no typeRef; its system is unresolved or not in the catalog; the typeRef is an entity
+- [x] Fixture `tests/fixtures/warn/W-XML-IO-TYPE-UNKNOWN.bpmn` with catalog `tests/fixtures/catalogs/W-XML-IO-TYPE-UNKNOWN.json` fires it (`tests/run-validator-tests.sh`), and `tests/test_t1932_type_unknown.py` covers each silent case and each system source, in the core tier
+- [x] The code is classified everywhere a rule must be: the refusal mapping (like W-XML-IO-FIELD-ENTITY, prevents missing_typed_input, re-pinned in `_t1425`), the rule-form parity, the anchorability and dialect-axis tables; `_t1425 --mapping`, `test_t974_authoring_kit.py` and those three tests are green
+- [x] AUTHORING 4b names the warning and its scope
+- [ ] Core and browser tiers green (`bash tools/pool/round.sh`), and AEF is sent the new mapping sha256
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +291,14 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tests/test_t1932_type_unknown.py > /tmp/.t1932.out 2>&1 && grep -q "all legs pass" /tmp/.t1932.out
+bash tests/run-validator-tests.sh > /tmp/.t1932b.out 2>&1 && grep -q " 0 failed" /tmp/.t1932b.out
+python3 tools/_t1425-shared-contracts.py --mapping > /tmp/.t1932c.out 2>&1 && grep -q "all mapped" /tmp/.t1932c.out
+python3 tests/test_rule_form_parity.py > /tmp/.t1932d.out 2>&1 && grep -q "parity: OK" /tmp/.t1932d.out
+python3 tests/test_finding_anchorability.py > /tmp/.t1932e.out 2>&1 && grep -q "^OK" /tmp/.t1932e.out
+python3 tests/test_rule_dialect_axis.py > /tmp/.t1932f.out 2>&1 && grep -q "rule dialect axis" /tmp/.t1932f.out
+python3 tests/test_t974_authoring_kit.py > /tmp/.t1932g.out 2>&1 && ! grep -q "^FAIL" /tmp/.t1932g.out
+grep -q "W-XML-IO-TYPE-UNKNOWN" docs/authoring-kit/AUTHORING.md
 
 ## RCA
 
@@ -354,3 +396,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1932-validator-w-xml-io-type-unknown-an-io-ty.md
 - **Context:** Initial task creation
+
+### 2026-12-26T13:16:29Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
