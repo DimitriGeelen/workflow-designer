@@ -47,6 +47,7 @@ UNGUARDED = {
     "_t1365-shots.mjs": CHROME,
     "_t1128-field-defaults-settings-cdp.mjs": CHROME,
     "_t1249-v11-io-shots.mjs": CHROME,
+    "_t1945-aef-io-shots.mjs": CHROME,   # T-1945: clips the properties panel's I/O section, not a map node
     "_t255-visual-shots.mjs": CHROME,
     "_t251-visual-shots.mjs": CHROME,
     "_t1345-message-shots.mjs": CHROME,
