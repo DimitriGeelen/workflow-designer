@@ -1717,6 +1717,8 @@ class XmlValidator:
     # Attributes that take a CURIE (mapping v1.1). `ref` is v1 and has its own read rule, so it is not read here.
     IO_CURIE_ATTRS = ("fieldRef", "typeRef", "conceptRef")
     IO_KEYLESS_OPERATIONS = ("update", "upsert", "delete")
+    # T-1931: the aef:expect keywords (mapping v1.1 section 8) that require a value, which absent="true" excludes.
+    EXPECT_VALUE_KEYWORDS = ("const", "pattern", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum")
 
     def _check_io_v11(self, process):
         """Mapping v1.1 lint decidable from the map alone (T-1303; AEF spec T-4415, vendored under
@@ -1729,6 +1731,9 @@ class XmlValidator:
            prefixes; a value without a prefix is not a CURIE. Same test as the designer's hint (ioUndeclaredPrefix).
         R3 W-XML-IO-MATCH-UNRESOLVED, WARN: a role="match" field with neither fieldRef nor path: a key exists, but
            which one is not yet determined.
+        R4 E-XML-IO-EXPECT-ABSENT-CONFLICT, ERROR (T-1931, agreed with AEF, their T-5912): an aef:expect with
+           absent="true" (the field has no value after the step: its key is missing or null) that also requires a value
+           (const, an aef:value, a pattern or a bound, or present="true"). No state satisfies both.
         XML-only: the YAML form cannot write any of these constructs (its bridge writes an io's name, type and
         required), which tests/test_rule_form_parity.py re-measures.
 
@@ -1781,6 +1786,19 @@ class XmlValidator:
                         self.warn("W-XML-IO-MATCH-UNRESOLVED", loc,
                                   "a match field with neither fieldRef nor path: a key exists, but which "
                                   "field it is is not yet determined")
+                for e in [c for c in io if c.tag == "{%s}expect" % AEF_NS]:
+                    if e.get("absent") != "true":
+                        continue
+                    wants = [k for k in self.EXPECT_VALUE_KEYWORDS if e.get(k) is not None]
+                    if e.get("present") == "true":
+                        wants.append('present="true"')
+                    if any(c.tag == "{%s}value" % AEF_NS for c in e):
+                        wants.append("aef:value")
+                    if wants:
+                        self.err("E-XML-IO-EXPECT-ABSENT-CONFLICT", loc,
+                                 "aef:expect on %s says absent=\"true\" (no value: the key is missing or null) and "
+                                 "also requires a value (%s): no state satisfies both; keep the one the step means"
+                                 % (e.get("fieldRef") or e.get("path") or "(key not named)", ", ".join(wants)))
                 if self.catalog is not None:
                     self._check_io_catalog(io, fields, loc)
 

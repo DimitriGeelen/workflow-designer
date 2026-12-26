@@ -294,6 +294,12 @@ How a value is built in general (its type, length, pattern, allowed values) belo
 project's field catalog or ontology, not in every step that touches it. An expectation the attribute's rule forbids
 is an error (`E-XML-IO-EXPECT-CONTRADICTS`); one that only repeats it is a warning (`W-XML-IO-EXPECT-REDUNDANT`).
 
+**A field the step clears gets `absent="true"`.** `<aef:expect fieldRef="…" absent="true"/>` says the field has no
+value after the step: its key is missing, or present with the value null. Both count as absent. `const=""` is
+something else: the empty value, which is a value. An expectation that says `absent="true"` and also asks for a value
+(`const`, an `aef:value`, a `pattern` or a bound, or `present="true"`) is an error
+(`E-XML-IO-EXPECT-ABSENT-CONFLICT`).
+
 **A step that changes a state field says the state it leaves.** A state field is the one attribute per object that
 holds where the object is in the process; your field catalog marks it with `keyRole: "state"` (a task's status, a
 decision's outcome). Each step that writes it puts an `aef:expect` on it: the value after the step (or before, when

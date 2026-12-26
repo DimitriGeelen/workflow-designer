@@ -272,6 +272,8 @@ PARITY = {
                                                   "bridge writes no aef:expect"),
     "W-XML-IO-EXPECT-REDUNDANT":   (OUT_OF_SCOPE, "T-1370 C4: aef:expect repeating the attribute's rule; the YAML "
                                                   "bridge writes no aef:expect"),
+    "E-XML-IO-EXPECT-ABSENT-CONFLICT": (OUT_OF_SCOPE, "T-1931: an aef:expect saying absent and a value at once; the "
+                                                      "YAML bridge writes no aef:expect"),
     # T-1377: the general map rules. Four read a construct the YAML bridge never writes; the branch rule reads edge
     # conditions, which the bridge does write, so it is a counted GAP (EXPECTED_GAPS).
     "W-XML-IO-INCOMPLETE":         (OUT_OF_SCOPE, "T-1377 G1: an object io's typeRef/system/operation; the YAML bridge "
@@ -403,6 +405,7 @@ OUT_OF_SCOPE_PROBES = {
     "W-XML-IO-FIELD-ENTITY":       ("an aef:field or io typeRef on the YAML form", _yaml_bridge_emits_io_v11),
     "E-XML-IO-EXPECT-CONTRADICTS": ("an aef:expect on the YAML form", _yaml_bridge_emits_io_v11),
     "W-XML-IO-EXPECT-REDUNDANT":   ("an aef:expect on the YAML form", _yaml_bridge_emits_io_v11),
+    "E-XML-IO-EXPECT-ABSENT-CONFLICT": ("an aef:expect on the YAML form", _yaml_bridge_emits_io_v11),   # T-1931
     # T-1377
     "W-XML-IO-INCOMPLETE":         ("an io typeRef or operation on the YAML form", _yaml_bridge_emits_io_v11),
     "W-XML-IO-MISSING":            ("an object io (typeRef or aef:field) on the YAML form", _yaml_bridge_emits_io_v11),
