@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T19:02:55Z
-last_update: 2026-12-26T22:41:53Z
+last_update: 2026-12-26T23:02:03Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -114,9 +114,9 @@ bvp_scores_proposed:
 - [ ] The [REVIEWER] criterion below judged, and its verdict and the shots sent to AEF; each defect it finds filed as its own build task
 
 ### Human
-- [ ] [REVIEWER] On AEF's maps, the io panel reads as object → fields → checks for every step, with nothing visible lost
+- [ ] [REVIEWER] On AEF's maps (tests/fixtures/aef/; the properties panel is 320 px at every window width, so shot at 1440 px; tall sections split into -pN parts, all listed in index.json), the io panel reads as object → fields → checks for every step, closed and with Technical details open (-tech), with nothing visible lost
   **Steps:**
-  1. Open `docs/reports/T-1945-evidence/` (one shot per step with io, per width; `-tech` with Technical details open)
+  1. Open `docs/reports/T-1945-evidence/` (one shot per step with io, split into -pN parts when tall; every file named per step in `index.json`; `-tech` with Technical details open)
   2. For each io check: the head names the verb, the object and "from/to <system>" (or "— system not named"), the system phrase never split; each field's row shows its role, conditions (pill) and checks (operators); nothing overlaps or is clipped; Technical details holds the raw attributes
   **Expected:** every io in AEF's maps reads correctly; no check, condition or key is missing or garbled
   **If not:** name the map, the step, the image and what is wrong

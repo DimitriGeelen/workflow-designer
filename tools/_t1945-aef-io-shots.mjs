@@ -88,7 +88,8 @@ async function main() {
           const PART = 1400, OVER = 60, stem = `${base}-${String(k + 1).padStart(2, '0')}-${s.id}${tech ? '-tech' : ''}`;
           const h = Math.max(40, r.h), parts = h <= PART + OVER ? 1 : Math.ceil((h - OVER) / (PART - OVER));
           for (let pi = 0; pi < parts; pi++) {
-            const y0 = r.y + pi * (PART - OVER), ph = Math.min(PART, r.y + h - y0);
+            // a single part keeps its full height (review round 2: one section of 1400-1460 px lost its last line)
+            const y0 = r.y + pi * (PART - OVER), ph = parts === 1 ? h : Math.min(PART, r.y + h - y0);
             const file = parts === 1 ? `${stem}.png` : `${stem}-p${pi + 1}.png`;
             const shot = await cmd('Page.captureScreenshot', { format: 'png', clip: { x: r.x, y: y0, width: r.w, height: ph, scale: 1 } });
             writeFileSync(join(OUT, file), Buffer.from(shot.data, 'base64')); written.push(file);
