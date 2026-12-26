@@ -6,19 +6,19 @@ description: >
   Inception: io panel as a hierarchy: object, then fields, then rules (instead of
   a flat keyword list)
 
-status: started-work
+status: work-completed
 workflow_type: inception
-current_node: frw_1_start
+current_node: frw_end_task
 owner: human
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
 waiting_on: agent
 revisit_at: 2027-01-02
 created: 2026-12-26T13:56:39Z
-last_update: 2026-12-26T15:20:40Z
-date_finished:
+last_update: 2026-12-26T16:28:48Z
+date_finished: 2026-12-26T16:28:48Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── Inception scoring exception (T-2186 Slice 2 / T-2188). See 050-Inceptions.md §Scoring Exception. ──
@@ -109,9 +109,9 @@ bvp_scores_proposed:
      correction is sticky — set `hypothesis_source: human` in the frontmatter and no
      automatic pass will ever overwrite it. -->
 
-We believe that <change>,
-we will achieve <outcome>.
-We will know that we are successful when we see <measurable signal>.
+We believe that showing each v1.1 io as object → fields → rules (a coloured READS/WRITES verb, one row per field with its rules in plain words, technical attributes behind a disclosure),
+we will achieve an io panel an author can scan, instead of the flat keyword list the operator found clunky and hard to interpret.
+We will know that we are successful when the independent reviewer, shown the v1.1 test step at 1024, 1440 and 1920, judges green that each of its 5 io names its verb, object and system on its first line and lists every rule under its field, with 0 rules hidden behind a disclosure, and the operator confirms it reads better than today's panel.
 
 ## Assumptions
 
@@ -135,21 +135,21 @@ We will know that we are successful when we see <measurable signal>.
      FW_SKIP_DISPOSITION_GATE=1 (env-var, T-1890 producer/consumer parity).
 -->
 - **IW-1: Is object → fields → rules the right shape for every io the corpus carries (v1 name/type/required io, v1.1 object io with fields, expectations, conditions, examples, many-cardinality lists), or does one shape not fit all?**
-  confidence: 0
-  disposition:
-  rationale:
+  confidence: 4
+  disposition: answered
+  rationale: Census of our 24 maps (2026-12-26, F3): 43 io, all plain v1 (name, type, required), none with typeRef, fields, expect, when or example. A v1 io already shows only its editable row, with no read-only block, and keeps exactly that. The hierarchy is for io carrying v1.1 attributes, which come from consumer maps (AEF's lifecycle maps, Greenfield's, the kit exemplar) and our v1.1 test fixtures. Prototype F1 renders every v1.1 kind on one step (object io with fields, expects, a condition, an example; a field-only io; upsert/update/create outputs). One shape fits them. A step mixing v1 rows and v1.1 blocks simply shows both.
 - **IW-2: Which plain phrases replace the keywords (const, enum, minimum, pattern, absent, null, present, cardinality, role match/create) without changing their mapping v1.1 meaning, and how stays the raw form reachable?**
-  confidence: 0
-  disposition:
-  rationale:
+  confidence: 4
+  disposition: answered
+  rationale: Checked against mapping v1.1's expectation table (vendored T-4415, lines 380-400). const → is (const="" → is "" (empty text)); enum → is one of; minimum/maximum → at least/at most; exclusiveMinimum/exclusiveMaximum → more than/less than; pattern → matches; present/absent/null true → is present / is missing / is null (null is not "empty", which const="" is). Roles: match → key (finds the record); write → written; create → set when created; read → read. Operations: read/create/update/delete → reads/creates/updates/deletes; upsert → update, or create if missing. cardinality many → list. The raw form stays reachable twice: each rule's tooltip shows its XML (e.g. exclusiveMaximum="1e9"), and Technical details lists the raw attributes. Words built and shown in prototype F1/F2; T-1938's trial of phrases alone (parked) showed phrases do not help without the structure.
 - **IW-3: What goes behind "Technical details" and what must never be hidden (rules, conditions, required fields), and does the 320 px panel hold the two-column layout at 1024 / 1440 / 1920?**
-  confidence: 0
-  disposition:
-  rationale:
+  confidence: 3
+  disposition: answered
+  rationale: Behind Technical details: typeRef, conceptRef, ref, dataType, schemaRef, the raw sourceSystem/targetSystem and where a derived one came from, operation, cardinality one, the full fieldRef CURIE. Never hidden: the verb and object, the system, every rule and condition, a key, a required field, an example. Width: the properties panel measures 320 px at 1024, 1440 and 1920 alike (T-1931 shots), so the layout does not vary with the screen. The field column is 96 px (about 14 monospace characters). The field shows its local name, the CURIE's part after the object (tacton:Opportunity.crmOppExtId → crmOppExtId, since the header already names the object), and a longer name wraps inside its column (F1). The open question of how visible the chevron is at rest is for the operator's look, not a blocker.
 - **IW-4: What does the change cost: src size, the harnesses that assert the current text (_t1249 leg d and others), screenshots, and the review round, and does it ship as one build or in slices?**
-  confidence: 0
-  disposition:
-  rationale:
+  confidence: 3
+  disposition: answered
+  rationale: Display only: nothing saved changes, the byte-identity goldens stay. Today's read-only block is ioV11Block, 77 lines, plus about 18 io-v11 CSS rules. The rewrite is estimated at 150-250 lines of JS and 40-60 of CSS. Only _t1249 reads the block (leg d's text assertions; T-1938 checked no other harness does); its shots tool gives the evidence. Our 24 maps carry no v1.1 io (IW-1), so the dogfood pass cannot exercise it: the v1.1 fixtures, the exemplar and Greenfield's fixture must. Two slices: (A) the hierarchy, read-only, with phrases and a per-io Technical details toggle; (B) click to open (focus, action line, one open at a time, keyboard, and the open io kept across the panel's re-render, the main trap). Each slice: person-sees gate, shots at three widths, the independent reviewer, both gate tiers.
 
 ## Exploration Plan
 
@@ -171,15 +171,15 @@ We will know that we are successful when we see <measurable signal>.
 
 ### Agent
 <!-- @auto-tick-on-decide -->
-- [ ] Problem statement validated
+- [x] Problem statement validated
 <!-- @auto-tick-on-decide -->
-- [ ] Assumptions tested
+- [x] Assumptions tested
 <!-- @auto-tick-on-decide -->
-- [ ] Recommendation written with rationale
+- [x] Recommendation written with rationale
 
 ### Human
 <!-- @auto-tick-on-decide -->
-- [ ] [REVIEW] Review exploration findings and approve go/no-go decision
+- [x] [REVIEW] Review exploration findings and approve go/no-go decision
   **Steps:**
   1. Run: `fw task review T-XXX` (opens Watchtower with recommendation, assumptions, research artifacts)
   2. Review the Agent Recommendation section and go/no-go criteria evaluation
@@ -212,17 +212,18 @@ We will know that we are successful when we see <measurable signal>.
 
 ## Recommendation
 
-**Recommendation:** EXPLORING
+**Recommendation:** GO, in two slices
 
-**Rationale:**
-
-Operator (2026-12-26) finds the read-only io block clunky, hard to scan and hard to interpret. An independent review (docs/reports/T-1931-io-panel-readability-review.md) recommends object -> fields -> rules, conditions nested, technical attributes behind a disclosure, with a mock-up. It changes how every map's io reads, so the layout is settled with the operator before a build.
+**Rationale:** The flat keyword list is a structure problem. T-1938's cosmetic trial (phrases, contrast, no accent) made the block flatter, by the operator's judgement, and was parked. The prototype shows the structure fixes what the review found: each io opens with a coloured verb (READS/WRITES), then object and system; one row per field with its rules, condition and example together; plain words with the raw XML one hover away; technical attributes behind a disclosure. The operator added the click-to-open interaction and chose to keep rules visible (F2). One shape fits every v1.1 io kind (IW-1). It is display only (IW-4), so no consumer's stored map changes. Slice A, the read-only hierarchy, gives most of the scanning gain on its own. Slice B, click to open, adds focus and the shorter panel.
 
 **Evidence:**
+- Independent review: docs/reports/T-1931-io-panel-readability-review.md (ranked changes; mock-up).
+- Prototype: docs/reports/T-1937-prototype/index.html with prototype-closed.png and prototype-open.png (F1, F2 in docs/reports/T-1937-io-panel-hierarchy.md).
+- T-1938, parked: cosmetic changes alone made it worse (operator, 2026-12-26).
+- Census (F3): our 24 maps carry 43 io, all plain v1, so they keep today's rows; the change shows on consumer maps (AEF, Greenfield, the kit exemplar).
+- Costs and limits: IW-4. Our dogfood corpus cannot exercise it, so the v1.1 fixtures, the exemplar and Greenfield's fixture carry the evidence.
 
-<!-- Add evidence bullets as exploration progresses (file paths,
-     commit hashes, test results). The filing-time recommendation
-     can be revised before fw inception decide. -->
+**Open for the operator's look:** whether the chevron is visible enough at rest.
 
 ## Decisions
 
@@ -237,7 +238,11 @@ Operator (2026-12-26) finds the read-only io block clunky, hard to scan and hard
 
 ## Decision
 
-<!-- Filled at completion via: fw inception decide T-XXX go|no-go --rationale "..." -->
+**Decision**: GO
+
+**Rationale**: The flat keyword list is a structure problem. T-1938's cosmetic trial (phrases, contrast, no accent) made the block flatter, by the operator's judgement, and was parked. The prototype shows the structure fixes what the review found: each io opens with a coloured verb (READS/WRITES), then object and system; one row per field with its rules, condition and example together; plain words with the raw XML one hover away; technical attributes behind a disclosure. The operator added the click-to-open interaction and chose to keep rules visible (F2). One shape fits every v1.1 io kind (IW-1). It is display only (IW-4), so no consumer's stored map changes. Slice A, the read-only hierarchy, gives most of the scanning gain on its own. Slice B, click to open, adds focus and the shorter panel.
+
+**Date**: 2026-12-26T16:28:47Z
 
 ## Updates
 
@@ -246,3 +251,39 @@ Operator (2026-12-26) finds the read-only io block clunky, hard to scan and hard
 
 ### 2026-12-26T13:57:08Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-26T16:28:47Z — inception-decision [inception-workflow]
+- **Action:** Recorded inception decision
+- **Decision:** GO
+- **Rationale:** The flat keyword list is a structure problem. T-1938's cosmetic trial (phrases, contrast, no accent) made the block flatter, by the operator's judgement, and was parked. The prototype shows the structure fixes what the review found: each io opens with a coloured verb (READS/WRITES), then object and system; one row per field with its rules, condition and example together; plain words with the raw XML one hover away; technical attributes behind a disclosure. The operator added the click-to-open interaction and chose to keep rules visible (F2). One shape fits every v1.1 io kind (IW-1). It is display only (IW-4), so no consumer's stored map changes. Slice A, the read-only hierarchy, gives most of the scanning gain on its own. Slice B, click to open, adds focus and the shorter panel.
+
+### 2026-12-26T16:28:48Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+- **Reason:** Inception decision: GO
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-40070ede
+- **Timestamp:** 2026-12-26T16:28:50Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Verification-level findings:**
+
+  1. **disposition-incomplete** (partial, heuristic) @ ## Open Questions: IW-1
+     - evidence: `IW-1 disposition='answered' but rationale has no evidence citation (T-NNNN, file:line, docs/reports/, G-/L-/D-id, dialogue-log, or commit hash)`
+
+## Recommendation Verdict (v1.0)
+
+- **Scan ID:** RC-8e32bcab
+- **Timestamp:** 2026-12-26T16:28:50Z
+- **Overall:** CONFIRMED
+- **Claims:** 2
+
+| Claim | Type | Status |
+|-------|------|--------|
+| `T-1938` | task | ✓ pass |
+| `T-1931` | task | ✓ pass |
