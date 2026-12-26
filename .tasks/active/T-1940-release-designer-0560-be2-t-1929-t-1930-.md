@@ -57,20 +57,23 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** operator, 2026-12-26: "2 yes prepare be.2". Since 0.56.0-be.1 the validator gained what AEF asked for in its map-data work (T-1929, T-1930, T-1931, T-1932), the kit an expect example (T-1925), and the canvas a correct io badge (T-1939). All are pushed (bleeding-edge c091801bf).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** AEF waits for a tag to adopt the three new codes and the mapping pin 1a74e147 (their T-5911, after their be.122). It is also the first release since T-1928 made GitHub the origin, so T-1924's three checks are still unmeasured: the tag reaches GitHub from the job's push, OneDev has it within 15 minutes, and AEF's sync finds it.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** cut `designer-v0.56.0-be.2` through the release job, and record the three checks.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** the tag on GitHub and OneDev; AEF, ring20, Greenfield and AEF-ontology-agent told; T-1928's last check met.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] docs/releases/RELEASE-NOTES-0.56.0.md carries the be.2 section (changes, stored maps, Check, for AEF); the shared-contract table agrees
+- [x] The dogfood gate passes for 0.56.0-be.2 (record from T-1941, reviewer green V-20261226-6ec26c48)
+- [ ] The release job (`tools/release-job.py be`) dry-run passes and is committed; the operator's run is done
+- [ ] T-1924's three checks recorded: the tag on GitHub from the job's push; on OneDev within 15 minutes (`tools/_t1552-mirror-lag.sh`, ring20 confirms); AEF's sync finds it
+- [ ] AEF, ring20, Greenfield and AEF-ontology-agent told (version, tag, sha256, bytes, what it brings)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.

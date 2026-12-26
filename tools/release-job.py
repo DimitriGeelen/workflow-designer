@@ -71,7 +71,7 @@ BE_STEPS = '''steps() {
     step_outward "Browser tier on the pool, split (about 7-12 min): stops here if red or no result, nothing pushed" 'do_browser'
     step_outward "Core tier (about 20 minutes, or cached), so the push finds it green" 'do_core'
     step_outward "Push bleeding-edge and $TAG to origin (no GitHub Release for a be cut)" 'do_push'
-    step_outward "Wait for $TAG on the copy (GitHub while origin is OneDev; OneDev, which AEF reads, once origin is GitHub; up to 10 min)" 'do_mirror'
+    step_outward "Wait for $TAG on the copy (GitHub while origin is OneDev; OneDev, which AEF reads, once origin is GitHub; up to 10 min for GitHub, 18 for OneDev)" 'do_mirror'
 }
 '''
 
@@ -89,7 +89,7 @@ steps() {
     step_outward "Browser tier on the pool, split (about 7-12 min): stops here if red or no result, nothing pushed" 'do_browser'
     step_outward "Core tier (about 20 minutes, or cached), so the push finds it green" 'do_core'
     step_outward "Push bleeding-edge and $TAG to origin" 'do_push'
-    step_outward "Wait for $TAG on the copy (GitHub while origin is OneDev, where the GitHub Release needs it; OneDev, which AEF reads, once origin is GitHub; up to 10 min)" 'do_mirror'
+    step_outward "Wait for $TAG on the copy (GitHub while origin is OneDev, where the GitHub Release needs it; OneDev, which AEF reads, once origin is GitHub; up to 10 min for GitHub, 18 for OneDev)" 'do_mirror'
     step_outward "Fast-forward origin master to $TAG (a plain push: refused if it is not a fast-forward)" 'do_master'
     step_outward "GitHub Release $TAG: notes, the HTML, the kit tar.gz and SHA256SUMS; read back" 'do_gh_release'
 }
@@ -151,12 +151,17 @@ do_push() {
 # read by AEF's designer intake) once origin is GitHub; tools/_t1552-mirror-lag.sh --copy says which, at run time
 # (a job runs nothing at load). T1552_MIRROR overrides the url (then the copy is called GitHub, or T1552_COPY_NAME).
 do_mirror() {
-    local want got="" i tries="${T1552_MIRROR_TRIES:-60}" wait="${T1552_MIRROR_WAIT:-10}" url="$MIRROR" copy info
+    local want got="" i tries wait="${T1552_MIRROR_WAIT:-10}" url="$MIRROR" copy info
     if [ -n "$url" ]; then copy="${T1552_COPY_NAME:-GitHub}"
     else
         info=$(bash tools/_t1552-mirror-lag.sh --copy 2>&1) || { echo "cannot tell which copy to wait for: $info — the agent brings it to you"; return 1; }
         copy="${info%%$'\t'*}"; url="${info#*$'\t'}"
     fi
+    # T-1942: OneDev is ring20's pull mirror, which pulls every 15 minutes, so wait one full cycle plus margin (18 min);
+    # GitHub (fed by a push) keeps 10 min. An explicit T1552_MIRROR_TRIES wins.
+    if [ -n "${T1552_MIRROR_TRIES:-}" ]; then tries="$T1552_MIRROR_TRIES"
+    elif [ "$copy" = "GitHub" ]; then tries=60
+    else tries=108; fi
     want=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}") || { echo "no local tag $TAG to compare with"; return 1; }
     for i in $(seq 1 "$tries"); do
         got=$(git ls-remote "$url" "refs/tags/$TAG" "refs/tags/$TAG^{}" 2>/dev/null | tail -1 | cut -f1)
