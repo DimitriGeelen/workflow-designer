@@ -1,20 +1,33 @@
 ---
 id: T-1925
-name: "Kit exemplar: add an aef:expect example, one status transition (required status on the input, resulting status on the output)"
+name: "Kit exemplar: add an aef:expect example, one status transition (required status
+  on the input, resulting status on the output)"
 description: >
-  AEF msg 1785e5fb (their T-5912): docs/authoring-kit/exemplar.bpmn has io and conditioned branches but no aef:expect. Add one status transition the exemplar's source supports (e.g. the claim's status before and after a step), with the field in the exemplar's catalog/prefix, validating clean; AUTHORING section 4b points at it. Kit change: next release.
-  Also into AUTHORING 4b, settled with AEF (msgs 9d1a3e6e, 582d5dda, 341145fd, 9b49d72f): an io's name is its role
-  (pair status changes by io name, not typeRef); several role="match" fields are a composite key (all together); on a
-  cardinality="many" io match on the owner only, the full key belongs on a single-record io; an aef:expect on a
-  "many" io holds for each instance; `present` is not read (use pattern="\S" for "not empty"); a branch whose next
-  step's input expect accepts the old value leaves the status unchanged; branch-dependent or alternative results go in
-  a Rule: line or into the map (a gateway, a step per branch); an object made and read by no step on the map stays
-  that step's output with its targetSystem; one field in two roles is listed twice (role match, role write).
+  AEF msg 1785e5fb (their T-5912): docs/authoring-kit/exemplar.bpmn has io and conditioned
+  branches but no aef:expect. Add one status transition the exemplar's source supports
+  (e.g. the claim's status before and after a step), with the field in the exemplar's
+  catalog/prefix, validating clean; AUTHORING section 4b points at it. Kit change:
+  next release.
+  Also into AUTHORING 4b, settled with AEF (msgs 9d1a3e6e, 582d5dda, 341145fd, 9b49d72f):
+  an io's name is its role
+  (pair status changes by io name, not typeRef); several role="match" fields are a
+  composite key (all together); on a
+  cardinality="many" io match on the owner only, the full key belongs on a single-record
+  io; an aef:expect on a
+  "many" io holds for each instance; `present` is not read (use pattern="\S" for "not
+  empty"); a branch whose next
+  step's input expect accepts the old value leaves the status unchanged; branch-dependent
+  or alternative results go in
+  a Rule: line or into the map (a gateway, a step per branch); an object made and
+  read by no step on the map stays
+  that step's output with its targetSystem; one field in two roles is listed twice
+  (role match, role write).
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -45,8 +58,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:32:58Z
-last_update: 2026-12-25T19:32:58Z
-date_finished: null
+last_update: 2026-12-26T13:29:13Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -57,6 +70,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-26T13:23:19Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 1
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=1 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L1:keyword=gateway); F3=0 (basis:
+      task body — no hypothesis, so this score has no claim to be wrong about,L0:
+      no signal); F1=0 (basis: task body — no hypothesis, so this score has no claim
+      to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1925: Kit exemplar: add an aef:expect example, one status transition (required status on the input, resulting status on the output)
@@ -64,20 +97,22 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** AEF (msg 1785e5fb, their T-5912): the kit exemplar shows io and conditioned branches but no `aef:expect`, so an author has no worked example of a status transition. Eight modelling points were settled with AEF in msgs 9d1a3e6e, 582d5dda, 341145fd and 9b49d72f (listed in the description).
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the kit teaches by example, and the example has no expectation. The settled points live only in messages.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** the exemplar carries one status transition its own source states. AUTHORING 4b carries the eight points.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** an author copies a correct `aef:expect` pattern from the exemplar, and AEF's modelling questions have written answers in the kit.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] The exemplar's `approve-claim` output carries `<aef:expect fieldRef="exp:Claim.Status" const="Approved"/>` (source: "the expense system approves the claim"), and `pay-claim` gains an input `claim` from `sys:expense` that reads `exp:Claim.Status` and expects `Approved` (source: "pays every approved claim"); the two io share the name `claim`, so they pair. No cleared-field example: the source states none
+- [x] The exemplar validates with no warning or error, `--strict` included
+- [x] AUTHORING 4b points at the exemplar's two steps and states the eight settled points: an io's name is its role (pair status changes by name); several match fields are one composite key; on a `cardinality="many"` io match on the owner only; an expect on a many io holds for each instance; `present` alone is not checked (use `pattern="\S"` for "not empty"); a branch whose next step accepts the old value leaves the status unchanged; branch-dependent results go in a `Rule:` line or into the map; an object no step on the map reads stays its maker's output with its targetSystem; one field in two roles is listed twice
+- [ ] `tests/test_t974_authoring_kit.py` green, and the core and browser tiers green (`bash tools/pool/round.sh`)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -264,6 +299,10 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tools/validate-workflow.py --strict docs/authoring-kit/exemplar.bpmn > /tmp/.t1925.out 2>&1 && grep -q "no findings" /tmp/.t1925.out
+grep -q 'fieldRef="exp:Claim.Status" const="Approved"' docs/authoring-kit/exemplar.bpmn
+grep -q "Worked example: a status transition" docs/authoring-kit/AUTHORING.md
+python3 tests/test_t974_authoring_kit.py > /tmp/.t1925b.out 2>&1 && ! grep -q "^FAIL" /tmp/.t1925b.out
 
 ## RCA
 
@@ -361,3 +400,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1925-kit-exemplar-add-an-aefexpect-example-on.md
 - **Context:** Initial task creation
+
+### 2026-12-26T13:23:17Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

@@ -314,6 +314,27 @@ the step only acts on objects in one state). `--coverage` counts these steps: th
 field, and how many of them carry the expectation. Do not invent a state the source does not name; leave the step
 without one and the figure says so.
 
+**Worked example: a status transition.** In `exemplar.bpmn`, `approve-claim` writes the claim's status and expects
+it to be `Approved` afterwards (`<aef:expect fieldRef="exp:Claim.Status" const="Approved"/>` on its output), and
+`pay-claim` reads only approved claims: an input `claim` with the same expectation. Both say only what their source
+line says ("the expense system approves the claim", "pays every approved claim").
+
+**Rules for io and expectations** (settled with AEF, its T-5912):
+- **An io's name is its role.** Two io that carry the same object through a status change share a name (`claim` on
+  both steps above); pair them by name, not by `typeRef`, since one step may carry two objects of the same type.
+- **Several `role="match"` fields are one composite key**: the record is the one that matches all of them together.
+- **On a `cardinality="many"` io, match on the owner only** (the order a list of lines belongs to). The full key of
+  one line belongs on an io that names a single record.
+- **An `aef:expect` on a `cardinality="many"` io holds for each instance.**
+- **`present="true"` alone is not checked.** To say "not empty", use `pattern="\S"`.
+- **A branch whose next step still accepts the old value leaves the status unchanged.** Do not invent a status
+  write for that branch.
+- **A result that depends on the branch** goes in a `Rule:` line, or into the map itself (a gateway with a step per
+  branch), not into one expectation that covers both.
+- **An object that no step on the map reads** stays the output of the step that makes it, with its `targetSystem`.
+  Do not add a reader the source does not name.
+- **One field in two roles is listed twice**: once `role="match"`, once `role="write"`.
+
 **A value written to another system gets a Mapping line.** When a step reads from one system and writes to another,
 each field it writes says where its value comes from, in the step's documentation:
 `Mapping: <mapping id> (source field -> target field): <the rule>`. The validator does not check these yet (section 8).

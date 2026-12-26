@@ -93,7 +93,7 @@ Instruction: compare the claim with the travel policy</bpmn:documentation>
       <bpmn:documentation>source: "If it does not break the policy, the expense system approves the claim."</bpmn:documentation>
       <bpmn:extensionElements>
         <aef:uid value="approve-claim"/>
-        <aef:io><aef:output name="claim" typeRef="exp:Claim" targetSystem="sys:expense" operation="update"><aef:field fieldRef="exp:Claim.Number" role="match"/><aef:field fieldRef="exp:Claim.Status" role="write"/></aef:output></aef:io>
+        <aef:io><aef:output name="claim" typeRef="exp:Claim" targetSystem="sys:expense" operation="update"><aef:field fieldRef="exp:Claim.Number" role="match"/><aef:field fieldRef="exp:Claim.Status" role="write"/><aef:expect fieldRef="exp:Claim.Status" const="Approved"/></aef:output></aef:io>
         <aef:position x="740.0" y="220.0"/>
       </bpmn:extensionElements>
     </bpmn:serviceTask>
@@ -123,7 +123,7 @@ Decision: approve the claim despite the policy, or reject it</bpmn:documentation
       <bpmn:documentation>source: "The payroll system pays every approved claim."</bpmn:documentation>
       <bpmn:extensionElements>
         <aef:uid value="pay-claim"/>
-        <aef:io><aef:output name="payment" typeRef="pay:Payment" targetSystem="sys:payroll" operation="create"><aef:field fieldRef="pay:Payment.Amount" role="write"/></aef:output></aef:io>
+        <aef:io><aef:input name="claim" typeRef="exp:Claim" sourceSystem="sys:expense" operation="read"><aef:field fieldRef="exp:Claim.Status" role="read"/><aef:expect fieldRef="exp:Claim.Status" const="Approved"/></aef:input><aef:output name="payment" typeRef="pay:Payment" targetSystem="sys:payroll" operation="create"><aef:field fieldRef="pay:Payment.Amount" role="write"/></aef:output></aef:io>
         <aef:position x="1140.0" y="460.0"/>
       </bpmn:extensionElements>
     </bpmn:serviceTask>
