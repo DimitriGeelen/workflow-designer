@@ -1,13 +1,21 @@
 ---
 id: T-1938
-name: "io panel: rules as plain phrases, readable keyword contrast, field names emphasised (review changes 1 and 3)"
+name: "io panel: rules as plain phrases, readable keyword contrast, field names emphasised
+  (review changes 1 and 3)"
 description: >
-  From the independent review of the read-only io block (docs/reports/T-1931-io-panel-readability-review.md, ranked changes 1 and 3), the small slice before T-1937's layout decision: (1) write expectations as phrases ('is one of: Won, Closed Won', 'at least 10,000', 'must not be present', 'is empty (null)') with the raw keyword still reachable; meanings checked against mapping v1.1 first. (3) raise the dim keyword grey from 2.84:1 to at least 4.5:1 and emphasise the field name over the keywords field/expect. Designer render change: person-sees gate, screenshots at three widths, independent review.
+  From the independent review of the read-only io block (docs/reports/T-1931-io-panel-readability-review.md,
+  ranked changes 1 and 3), the small slice before T-1937's layout decision: (1) write
+  expectations as phrases ('is one of: Won, Closed Won', 'at least 10,000', 'must
+  not be present', 'is empty (null)') with the raw keyword still reachable; meanings
+  checked against mapping v1.1 first. (3) raise the dim keyword grey from 2.84:1 to
+  at least 4.5:1 and emphasise the field name over the keywords field/expect. Designer
+  render change: person-sees gate, screenshots at three widths, independent review.
 
 status: captured
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: later
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +46,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T13:56:51Z
-last_update: 2026-12-26T13:56:51Z
-date_finished: null
+last_update: 2026-12-26T14:46:54Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +58,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-26T14:32:35Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1938: io panel: rules as plain phrases, readable keyword contrast, field names emphasised (review changes 1 and 3)
@@ -57,20 +85,36 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** the operator found the read-only io block hard to scan and to interpret (2026-12-26). The independent review (docs/reports/T-1931-io-panel-readability-review.md) ranked "rules as phrases" first and "contrast and field-name emphasis" third. Both hold whatever layout T-1937 decides.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:**
+- An expectation reads as schema keywords (`const`, `exclusiveMaximum 1e9`, `absent true`, `null true`).
+- The keyword colour `--text-faint` (#5a6173) is 2.84:1 on the dark panel, under the 4.5:1 minimum.
+- The line's weight sits on the tag (`field`, `expect`, accent colour), not on the field name it is about.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** an expectation or condition reads as a phrase with the same meaning as mapping v1.1 (T-4415 expectation table); keywords reach 4.5:1; the field name carries the line.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** an author reads "Amount at least 10000, less than 1e9" instead of "Amount minimum 10000 exclusiveMaximum 1e9". The raw keyword is still one hover away for anyone matching the panel to the XML.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] On `aef:expect` and `aef:when` lines, the keywords show as phrases: const → "is" (`const=""` → 'is "" (empty text)'), enum → "is one of:", minimum/maximum → "at least"/"at most", exclusiveMinimum/exclusiveMaximum → "more than"/"less than", pattern → "matches", present/absent/null `true` → "is present"/"is missing"/"is null". Any other keyword or value shows raw as before
+- [ ] Each phrased pair carries its raw form as a tooltip (`title`, e.g. `exclusiveMaximum="1e9"`), so the XML stays readable from the panel
+- [ ] Keyword text in the io and workflow v1.1 blocks, and the italic notes, use `--text-dim` instead of `--text-faint` (dark theme 2.84:1 → at least 4.5:1); the field or key name on a field/expect/when line is the emphasised part (weight), the tag no longer in accent colour
+- [ ] `_t1249` leg d asserts the phrases (and that the raw keyword is in the tooltip); it fails on the old code
+- [ ] `bash tools/person-sees-gate.sh` exits 0; screenshots of the v1.1 step panel at 1024/1440/1920 read per control
+- [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
+
+### Human
+- [ ] [REVIEWER] The io block's expectations read as plain phrases with the same meaning, and the field names stand out
+  **Steps:**
+  1. Open `docs/reports/T-1938-evidence/v11-step-{1024,1440,1920}-panel.png` and compare with the before shots `docs/reports/T-1931-evidence/v11-step-{1024,1440,1920}-panel.png`
+  2. Check each expect and when line: the phrase says what the keyword meant (table in this task's Context), the field name is the most prominent word on the line, and the grey text is readable
+  **Expected:** every rule line reads as a phrase; no line is clipped or overlaps; nothing else on the panel changed
+  **If not:** name the image, the line and what is wrong
+  Judged by the independent reviewer: fw reviewer judge T-1938 --criterion 1
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -354,3 +398,17 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1938-io-panel-rules-as-plain-phrases-readable.md
 - **Context:** Initial task creation
+
+### 2026-12-26T14:32:33Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-26T14:46:29Z — status-update [task-update-agent]
+- **Change:** horizon: now → later
+- **Change:** status: started-work → captured (auto-sync)
+
+### 2026-12-26T14:47Z — parked on the operator's judgement; nothing committed [agent]
+- Built and shot (uncommitted): phrases on expect/when lines with the raw keyword in a tooltip, keywords and notes moved from `--text-faint` to `--text-dim`, field names bold, tags moved from accent to grey.
+- Operator, on the before/after shots: "It's gotten worse instead of better": taking the accent off the tags removed the cue the eye uses to find each line, and the hierarchy is the same. The lighter keyword grey also narrows the keyword/value separation.
+- Learning: in a dense block, a coloured line-start is a scanning cue, so removing it costs more than bolding the name gains. Cosmetic changes do not fix a structure problem.
+- Operator chose option 1: drop this slice (src and `_t1249` restored to HEAD; shots moved out of the repo) and build T-1937's hierarchy prototype. The phrases are carried into that prototype.
