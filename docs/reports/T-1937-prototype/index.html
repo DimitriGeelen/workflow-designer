@@ -52,11 +52,26 @@
   .notes { max-width:420px; font-size:13px; color:var(--text-dim); line-height:1.5; }
   .notes h3 { color:var(--text); font-size:13px; margin:14px 0 4px; } .notes ul { padding-left:18px; margin:4px 0; }
   .today img { width:320px; border:1px solid var(--border); display:block; }
+  /* T-1937 F2: open one io at a time; the header is the target, the chevron the signifier */
+  .io { position:relative; border-radius:0 4px 4px 0; transition:background .12s; }
+  .io .head { cursor:pointer; padding-right:18px; position:relative; border-radius:3px; }
+  .io .head:focus-visible { outline:1px solid var(--blue); outline-offset:2px; }
+  .chev { position:absolute; right:2px; top:0; color:var(--text-dim); font-size:14px; line-height:16px; transition:transform .12s; }
+  .io:hover { background:rgba(255,255,255,.03); } .io:hover .chev { color:var(--text); }
+  .io.open { border-left-color:var(--accent); background:rgba(196,238,84,.04); }
+  .io.open .chev { transform:rotate(90deg); color:var(--accent); }
+  .more { display:none; margin-top:6px; } .io.open .more { display:block; }
+  .actions { display:flex; gap:6px; align-items:center; font-size:11px; }
+  .act { background:none; border:none; padding:0; color:var(--blue); font:inherit; cursor:pointer; }
+  .act:hover { text-decoration:underline; } .sep { color:var(--text-dim); }
+  .more .tech { display:grid; grid-template-columns:96px 1fr; column-gap:8px; font-family:var(--mono); font-size:10px; margin-top:5px; }
+  .more .tech[hidden] { display:none; }
+  .more .tech span:nth-child(odd) { color:var(--text-dim); } .more .tech span:nth-child(even) { color:var(--text); overflow-wrap:anywhere; }
 </style></head><body>
 <header>
   <h1>T-1937 prototype: the io panel as a hierarchy</h1>
   <p>Step "Sync opportunity". Left: today's panel. Right: the same io, proposed as object → fields → rules. Hover a rule
-     for its raw XML; open "Technical details" for the attributes an author rarely needs.</p>
+     for its raw XML. Click an io's header to open it: technical details and editing appear for that io only.</p>
 </header>
 <div class="cols">
   <div class="col today"><h2>Today</h2><img src="today-1440-panel.png" alt="today's io panel"></div>
@@ -69,8 +84,8 @@
 
     <div class="row"><div class="in">opp</div><div class="sel">string ▾</div><span class="x">✕</span></div>
     <div class="io">
-      <div class="head"><span class="verb reads">READS</span><span class="obj">Opportunity</span><span class="sys">from crm</span><span class="req">required</span>
-        <span class="op">one record</span></div>
+      <div class="head" role="button" tabindex="0" aria-expanded="false" title="Click to show technical details and edit"><span class="verb reads">READS</span><span class="obj">Opportunity</span><span class="sys">from crm</span><span class="req">required</span>
+        <span class="op">one record</span><span class="chev" aria-hidden="true">›</span></div>
       <div class="fields">
         <div class="fname">Status</div><div class="rules"><div class="rule" title='aef:value: Won, Closed Won'>is one of <b>Won</b>, <b>Closed Won</b></div></div>
         <div class="fname">Amount</div><div class="rules">
@@ -83,19 +98,17 @@
         <div class="fname">LineItems[]</div><div class="rules"><div class="rule" title='cardinality="many"'><span class="pill">list</span></div>
           <div class="rule cond" title='aef:when path="Kind" const="TradeIn"'>only when <b>Kind</b> is <b>TradeIn</b></div></div>
       </div>
-      <details><summary>Technical details</summary><div class="tech">
+      <div class="more"><div class="actions"><button class="act" data-act="tech">Technical details</button><span class="sep">·</span><button class="act">Edit attributes</button></div><div class="tech" hidden>
         <span>typeRef</span><span>sf:Opportunity</span><span>conceptRef</span><span>biz:Deal</span>
         <span>sourceSystem</span><span>sys:crm</span><span>cardinality</span><span>one</span>
-        <span>dataType</span><span>id (informational)</span><span>ref</span><span>nid:x (v1 attribute)</span></div></details>
-      <div class="edit">▸ edit attributes</div>
+        <span>dataType</span><span>id (informational)</span><span>ref</span><span>nid:x (v1 attribute)</span></div></div>
     </div>
 
     <div class="row"><div class="in ph">name</div><div class="sel">ref ▾</div><span class="x">✕</span></div>
     <div class="io">
-      <div class="head"><span class="verb reads">READS</span><span class="obj">Opportunity.Id</span><span class="sys">from crm-default · step default</span></div>
-      <details><summary>Technical details</summary><div class="tech">
-        <span>fieldRef</span><span>sfdc:Opportunity.Id</span><span>role</span><span>read</span></div></details>
-      <div class="edit">▸ edit attributes</div>
+      <div class="head" role="button" tabindex="0" aria-expanded="false" title="Click to show technical details and edit"><span class="verb reads">READS</span><span class="obj">Opportunity.Id</span><span class="sys">from crm-default · step default</span><span class="chev" aria-hidden="true">›</span></div>
+      <div class="more"><div class="actions"><button class="act" data-act="tech">Technical details</button><span class="sep">·</span><button class="act">Edit attributes</button></div><div class="tech" hidden>
+        <span>fieldRef</span><span>sfdc:Opportunity.Id</span><span>role</span><span>read</span></div></div>
     </div>
     <div class="add">+ add input</div>
 
@@ -103,43 +116,40 @@
 
     <div class="row"><div class="in ph">name</div><div class="sel">string ▾</div><span class="x">✕</span></div>
     <div class="io">
-      <div class="head"><span class="verb writes">WRITES</span><span class="obj">Opportunity</span><span class="sys">in tacton</span>
-        <span class="op">update, or create if missing</span></div>
+      <div class="head" role="button" tabindex="0" aria-expanded="false" title="Click to show technical details and edit"><span class="verb writes">WRITES</span><span class="obj">Opportunity</span><span class="sys">in tacton</span>
+        <span class="op">update, or create if missing</span><span class="chev" aria-hidden="true">›</span></div>
       <div class="fields">
         <div class="fname">crmOppExtId</div><div class="rules"><div class="rule" title='role="match"'><span class="pill key">key</span> finds the record</div></div>
         <div class="fname">name</div><div class="rules"><div class="rule" title='role="write"'>written</div></div>
         <div class="fname">accountId</div><div class="rules"><div class="rule" title='role="create"'>set when created</div></div>
       </div>
-      <details><summary>Technical details</summary><div class="tech">
-        <span>typeRef</span><span>tacton:Opportunity</span><span>operation</span><span>upsert</span></div></details>
-      <div class="edit">▸ edit attributes</div>
+      <div class="more"><div class="actions"><button class="act" data-act="tech">Technical details</button><span class="sep">·</span><button class="act">Edit attributes</button></div><div class="tech" hidden>
+        <span>typeRef</span><span>tacton:Opportunity</span><span>operation</span><span>upsert</span></div></div>
     </div>
 
     <div class="row"><div class="in ph">name</div><div class="sel">string ▾</div><span class="x">✕</span></div>
     <div class="io">
-      <div class="head"><span class="verb writes">WRITES</span><span class="obj">Opportunity</span><span class="sys">in salesforce · from its prefix</span>
-        <span class="op">update</span></div>
+      <div class="head" role="button" tabindex="0" aria-expanded="false" title="Click to show technical details and edit"><span class="verb writes">WRITES</span><span class="obj">Opportunity</span><span class="sys">in salesforce · from its prefix</span>
+        <span class="op">update</span><span class="chev" aria-hidden="true">›</span></div>
       <div class="fields">
         <div class="fname">Id</div><div class="rules"><div class="rule" title='role="match"'><span class="pill key">key</span> finds the record</div></div>
         <div class="fname">StageName</div><div class="rules"><div class="rule" title='const="Closed Won"'>is <b>Closed Won</b></div></div>
       </div>
-      <details><summary>Technical details</summary><div class="tech">
-        <span>typeRef</span><span>sfdc:Opportunity</span><span>targetSystem</span><span>sys:salesforce (derived)</span></div></details>
-      <div class="edit">▸ edit attributes</div>
+      <div class="more"><div class="actions"><button class="act" data-act="tech">Technical details</button><span class="sep">·</span><button class="act">Edit attributes</button></div><div class="tech" hidden>
+        <span>typeRef</span><span>sfdc:Opportunity</span><span>targetSystem</span><span>sys:salesforce (derived)</span></div></div>
     </div>
 
     <div class="row"><div class="in ph">name</div><div class="sel">string ▾</div><span class="x">✕</span></div>
     <div class="io">
-      <div class="head"><span class="verb writes">WRITES</span><span class="obj">Account</span><span class="sys">in salesforce</span>
-        <span class="op">create</span></div>
+      <div class="head" role="button" tabindex="0" aria-expanded="false" title="Click to show technical details and edit"><span class="verb writes">WRITES</span><span class="obj">Account</span><span class="sys">in salesforce</span>
+        <span class="op">create</span><span class="chev" aria-hidden="true">›</span></div>
       <div class="fields">
         <div class="fname">Name</div><div class="rules"><div class="rule">written</div></div>
         <div class="fname">Phone</div><div class="rules"><div class="rule">written</div></div>
         <div class="fname">OwnerId</div><div class="rules"><div class="rule">written <span class="req">required</span></div></div>
       </div>
-      <details><summary>Technical details</summary><div class="tech">
-        <span>typeRef</span><span>sfdc:Account</span><span>operation</span><span>create</span></div></details>
-      <div class="edit">▸ edit attributes</div>
+      <div class="more"><div class="actions"><button class="act" data-act="tech">Technical details</button><span class="sep">·</span><button class="act">Edit attributes</button></div><div class="tech" hidden>
+        <span>typeRef</span><span>sfdc:Account</span><span>operation</span><span>create</span></div></div>
     </div>
   </div></div>
 
@@ -151,6 +161,10 @@
     <h3>Words</h3>
     <ul><li>Rules read as phrases: is one of, at least, less than, matches, is missing, is null, e.g. Hover any rule for its raw XML.</li>
       <li>Field roles read as words: <span class="pill key">key</span> finds the record, written, set when created.</li></ul>
+    <h3>Click to open (F2)</h3>
+    <ul><li>Each io header ends in a chevron <b>›</b>; hovering the block tints it. Click the header (or Tab to it and press Enter) to open that io: its border turns green, the chevron turns down, and one line appears: Technical details · Edit attributes.</li>
+      <li>One io is open at a time; opening another closes the first. It does not close when you click elsewhere.</li>
+      <li>The rules stay visible when closed: they are what you scan for.</li></ul>
     <h3>Hidden, one click away</h3>
     <ul><li>typeRef, conceptRef, ref, dataType, raw systems and operations: under "Technical details", collapsed.</li>
       <li>Never hidden: a rule, a condition, a key, a required field.</li></ul>
@@ -159,4 +173,20 @@
       <li>IW-3: the 96 px name column wraps long field names (crmOppExtId just fits); is that acceptable?</li></ul>
   </div>
 </div>
+<script>
+// T-1937 F2: click (or Enter / Space on) an io's header to open it; opening one closes the others.
+// The rules stay visible either way; only the actions and technical details wait for the click.
+document.querySelectorAll('.io .head').forEach(h => {
+  const toggle = () => {
+    const io = h.closest('.io'), opening = !io.classList.contains('open');
+    document.querySelectorAll('.io.open').forEach(o => { o.classList.remove('open'); o.querySelector('.head').setAttribute('aria-expanded', 'false'); });
+    if (opening) { io.classList.add('open'); h.setAttribute('aria-expanded', 'true'); }
+  };
+  h.addEventListener('click', toggle);
+  h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+});
+document.querySelectorAll('.act[data-act="tech"]').forEach(b => b.addEventListener('click', () => {
+  const t = b.closest('.more').querySelector('.tech'); t.hidden = !t.hidden;
+}));
+</script>
 </body></html>
