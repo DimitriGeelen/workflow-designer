@@ -204,7 +204,17 @@ const PAGE = `(function(){
     selection = { kind: 'node', id: n.id }; multiSelect = new Set([n.id]); renderProperties();
     var p = document.getElementById('properties');
     var v11 = Array.from(p.querySelectorAll('.io-v11'));
-    var r = { text: p.innerText, v11: v11.length, v11Text: v11.map(function(e){ return e.innerText; }).join('\\n'),
+    // T-1943: the hierarchy's parts: head lines, what is visible, and the closed Technical details (textContent)
+    // T-1943: with every Technical details opened, no element inside an io block may be wider than its box (clipped)
+    var dsOpen = Array.from(p.querySelectorAll('.io-v11-tech')); dsOpen.forEach(function(x){ x.open = true; });
+    var clipped = Array.from(p.querySelectorAll('.io-v11 *')).filter(function(x){ return x.clientWidth > 0 && x.scrollWidth > x.clientWidth + 1; })
+      .map(function(x){ return x.className + ': ' + (x.textContent || '').slice(0, 40); });
+    dsOpen.forEach(function(x){ x.open = false; });
+    var r = { clipped: clipped, titles: Array.from(p.querySelectorAll('.io-v11 [title]')).map(function(e){ return e.title; }),
+              heads: Array.from(p.querySelectorAll('.io-v11-head')).map(function(e){ return e.innerText.replace(/\\s+/g, ' ').trim(); }),
+              techText: Array.from(p.querySelectorAll('.io-v11-tech')).map(function(e){ return e.textContent; }).join('\\n'),
+              techOpen: p.querySelectorAll('.io-v11-tech[open]').length, tech: p.querySelectorAll('.io-v11-tech').length,
+              text: p.innerText, v11: v11.length, v11Text: v11.map(function(e){ return e.innerText; }).join('\\n'),
               v11Inputs: v11.reduce(function(s, e){ return s + e.querySelectorAll('input,select,textarea,[contenteditable="true"]').length; }, 0),
               rows: Array.from(p.querySelectorAll('.io-row')).map(function(r){ return r.querySelectorAll('input,select,textarea').length; }) };   // T-1305: the name may be a textarea
     selection = null; multiSelect = new Set(); renderProperties();
@@ -274,15 +284,31 @@ async function main() {
 
     // d. display
     const d = await ev(cmd, `window.__show(${JSON.stringify(DISPLAY)}, 't1249_display')`);
-    const want = [
-      'typeRef', 'sf:Opportunity', 'sourceSystem', 'sys:crm', 'cardinality', 'one', 'conceptRef', 'biz:Deal',
-      'fieldRef', 'sfdc:Opportunity.Id', 'role', 'read', 'schemaRef', 'https://example.org/s.json', 'operation', 'upsert',
-      'targetSystem', 'sys:erp', 'sys:salesforce', 'derived', 'sys:crm-default', 'step default',
-      'LineItems[]', 'when Kind const TradeIn', 'tacton:Opportunity.crmOppExtId', 'match', 'create',
-      'StageName', 'Status', 'enum Won, Closed Won', 'minimum 10000', 'exclusiveMaximum 1e9', 'pattern ^[0-9]+$',
-      'present true', 'ruleRef rules:notes', 'example', 'Amount', '12500', 'field', 'expect', 'Horizon', 'null true',
-      'nid:x', 'dataType'];   // T-1304: the full case carried ref and dataType from the start; nothing asked for them
-    const miss = want.filter(w => d.v11Text.indexOf(w) < 0);
+    if (process.env.T1249_DUMP) { console.log(JSON.stringify({ heads: d.heads, visible: d.v11Text, tech: d.techText, titles: d.titles, techOpen: d.techOpen, tech_n: d.tech }, null, 1)); }   // T-1943: a look at what the panel renders
+    // T-1943 (T-1937 GO, slice A): object -> fields -> rules. The head line names verb, object and system; rules read
+    // as phrases under their field; the raw XML is in each rule's tooltip; the rest sits in a CLOSED Technical details.
+    const headWant = ['READS Opportunity from crm', 'READS Opportunity.Id from crm-default \u00b7 step default',
+      'WRITES schema https://example.org/s.json in erp', 'WRITES Opportunity in salesforce \u00b7 from its prefix sfdc',
+      'WRITES Account in salesforce'];
+    const headMiss = headWant.filter(w => (d.heads || []).indexOf(w) < 0);
+    const want = ['one record', 'LineItems[]', 'list', 'only when Kind is TradeIn', 'Status', 'is one of Won, Closed Won',
+      'Amount', 'at least 10000', 'less than 1e9', 'matches ^[0-9]+$', 'e.g. 12500', 'is present', 'means: free text',
+      'rule rules:notes (shacl)', 'Horizon', 'is null', 'update, or create if missing', 'crmOppExtId', 'key finds the record',
+      'written', 'set when created', 'StageName', 'is Closed Won', 'Technical details'];
+    const miss = want.filter(w => d.v11Text.indexOf(w) < 0).concat(headMiss.map(h => 'head "' + h + '"'));
+    const rawVisible = ['minimum 10000', 'exclusiveMaximum', 'const TradeIn', 'null true', 'typeRef', 'conceptRef'].filter(w => d.v11Text.indexOf(w) >= 0);
+    if (rawVisible.length) errs.push('d: a raw keyword is still visible: ' + rawVisible.join(' | '));
+    const techWant = ['typeRef', 'sf:Opportunity', 'conceptRef', 'biz:Deal', 'sys:crm', 'nid:x (v1 attribute)', 'dataType',
+      'tacton:Opportunity.crmOppExtId', 'sys:crm-default (derived \u00b7 step default)',
+      'sys:salesforce (derived \u00b7 from its prefix sfdc)', 'schemaRef', 'sys:erp', 'upsert'];
+    const techMiss = techWant.filter(w => (d.techText || '').indexOf(w) < 0);
+    if (techMiss.length) errs.push('d: Technical details lacks ' + techMiss.join(' | '));
+    if ((d.clipped || []).length) errs.push('d: clipped inside an io block (details open): ' + d.clipped.slice(0, 5).join(' | '));
+    if (d.techOpen || d.tech !== d.v11) errs.push('d: Technical details should be one per block (' + d.v11 + '), all closed; saw ' + d.tech + ', ' + d.techOpen + ' open');
+    const tWant = ['minimum="10000"', 'exclusiveMaximum="1e9"', 'pattern="^[0-9]+$"', 'present="true"', 'null="true"',
+      'aef:value: Won, Closed Won', 'role="match"', 'aef:when const="TradeIn"', 'aef:example value="12500"'];
+    const tMiss = tWant.filter(w => (d.titles || []).indexOf(w) < 0);
+    if (tMiss.length) errs.push('d: the raw XML is not in the tooltip for ' + tMiss.join(' | '));
     const wfWant = ['mappingVersion', '1.1', 'sfdc', 'https://example.org/sfdc#', 'sys:salesforce', 'field', 'tacton', 'https://example.org/tacton#', 'type'];
     const wfMiss = wfWant.filter(w => d.wfText.indexOf(w) < 0);
     legs.d = { v11Blocks: d.v11, missing: miss, wfMissing: wfMiss, editableInV11: d.v11Inputs, wfV11: d.wfV11 };
@@ -307,11 +333,15 @@ async function main() {
 
     // f. T-1304: style A shows ref, dataType and role (one block per io), derives no fieldRef, stays read-only, and is kept
     const f = await ev(cmd, `window.__show(${JSON.stringify(STYLE_A)}, 't1249_stylea')`);
-    const fWant = ['ref', 'nid:attr-opportunity-id', 'nid:attr-account-company', 'v1', 'dataType', 'id', 'reference',
-      'informational', 'role', 'read', 'write'];
-    const fMiss = fWant.filter(w => f.v11Text.indexOf(w) < 0);
+    // T-1943: the ref (a producer's ontology link, T-1304) is the visible object of each head line; role in words;
+    // ref and dataType written out in Technical details
+    const fHeads = ['READS nid:attr-opportunity-id', 'WRITES nid:attr-account-company'];
+    const fMiss = fHeads.filter(h => (f.heads || []).indexOf(h) < 0).map(h => 'head "' + h + '"')
+      .concat(['read', 'written'].filter(w => f.v11Text.indexOf(w) < 0))
+      .concat(['nid:attr-opportunity-id (v1 attribute)', 'id (informational)', 'reference (informational)', 'role']
+        .filter(w => (f.techText || '').indexOf(w) < 0).map(w => 'details "' + w + '"'));
     const fr = await round(STYLE_A, false);
-    legs.f = { v11Blocks: f.v11, missing: fMiss, derivedFieldRef: f.v11Text.indexOf('fieldRef') >= 0, editable: f.v11Inputs, rows: f.rows,
+    legs.f = { v11Blocks: f.v11, missing: fMiss, derivedFieldRef: (f.techText || '').indexOf('fieldRef') >= 0 || f.v11Text.indexOf('fieldRef') >= 0, editable: f.v11Inputs, rows: f.rows,
                ioDiff: fr.ioDiff };
     if (f.v11 !== 2) errs.push('f: expected one read-only block per style-A io (2), saw ' + f.v11);
     if (fMiss.length) errs.push('f: style-A io panel does not show ' + fMiss.join(' | '));
@@ -321,11 +351,14 @@ async function main() {
 
     // g. T-1304: declared kind="field" -> ref read as fieldRef, shown once (no separate "ref" line)
     const g = await ev(cmd, `window.__show(${JSON.stringify(STYLE_A_FIELD)}, 't1249_styleaf')`);
-    const gTimes = g.v11Text.split('sfdc:Opportunity.Id').length - 1;
-    legs.g = { v11Blocks: g.v11, derived: g.v11Text.indexOf('derived · from ref') >= 0, valueShown: gTimes, dataType: g.v11Text.indexOf('dataType') >= 0 };
-    if (!legs.g.derived) errs.push('g: ref under a kind="field" prefix is not shown as a derived fieldRef');
-    if (gTimes !== 1) errs.push('g: the ref value is shown ' + gTimes + ' time(s), expected once');
-    if (!legs.g.dataType) errs.push('g: dataType not shown');
+    // T-1943: the field it names is the head's object, once; the derivation and dataType are in Technical details, and
+    // no separate "ref" row says the same value again
+    legs.g = { heads: g.heads, derived: (g.techText || '').indexOf('sfdc:Opportunity.Id (derived \u00b7 from ref)') >= 0,
+               refRow: (g.techText || '').indexOf('(v1 attribute)') >= 0, dataType: (g.techText || '').indexOf('id (informational)') >= 0 };
+    if (JSON.stringify(g.heads) !== JSON.stringify(['READS Opportunity.Id'])) errs.push('g: the head line should read "READS Opportunity.Id", read ' + JSON.stringify(g.heads));
+    if (!legs.g.derived) errs.push('g: ref under a kind="field" prefix is not shown as a derived fieldRef in Technical details');
+    if (legs.g.refRow) errs.push('g: the ref value is shown again as a separate ref row');
+    if (!legs.g.dataType) errs.push('g: dataType not in Technical details');
 
     const ok = errs.length === 0;
     console.log(JSON.stringify({ ok, src: SRC, bite: BITE || null, errs, legs }, null, 2));

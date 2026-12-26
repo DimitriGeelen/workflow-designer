@@ -1,13 +1,23 @@
 ---
 id: T-1943
-name: "io panel slice A: v1.1 io as a read-only hierarchy (READS/WRITES, object, system; one row per field with its rules in plain words; Technical details toggle)"
+name: "io panel slice A: v1.1 io as a read-only hierarchy (READS/WRITES, object, system;
+  one row per field with its rules in plain words; Technical details toggle)"
 description: >
-  Builds T-1937 (GO, operator 2026-12-26, commit 7fde4af03), slice A. Per io carrying v1.1 attributes: a coloured verb (READS blue, WRITES green) with object and system on the first line, the operation in words; one row per field (local name in a 96 px column) with its rules as phrases (T-1937 IW-2 table), conditions and example under the same field; each rule's raw XML as a tooltip; typeRef/conceptRef/ref/dataType/raw systems behind a per-io Technical details toggle. Plain v1 io keep today's row. Display only: nothing saved changes. Reference: docs/reports/T-1937-prototype/index.html. Evidence from the v1.1 fixtures (tools/_t1249-v11-io-shots.mjs), the kit exemplar and Greenfield's fixture (our 24 maps carry no v1.1 io).
+  Builds T-1937 (GO, operator 2026-12-26, commit 7fde4af03), slice A. Per io carrying
+  v1.1 attributes: a coloured verb (READS blue, WRITES green) with object and system
+  on the first line, the operation in words; one row per field (local name in a 96
+  px column) with its rules as phrases (T-1937 IW-2 table), conditions and example
+  under the same field; each rule's raw XML as a tooltip; typeRef/conceptRef/ref/dataType/raw
+  systems behind a per-io Technical details toggle. Plain v1 io keep today's row.
+  Display only: nothing saved changes. Reference: docs/reports/T-1937-prototype/index.html.
+  Evidence from the v1.1 fixtures (tools/_t1249-v11-io-shots.mjs), the kit exemplar
+  and Greenfield's fixture (our 24 maps carry no v1.1 io).
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: []
 components: []
 related_tasks: []
@@ -38,8 +48,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T16:29:41Z
-last_update: 2026-12-26T16:29:41Z
-date_finished: null
+last_update: 2026-12-26T18:38:51Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +60,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-26T18:25:48Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1943: io panel slice A: v1.1 io as a read-only hierarchy (READS/WRITES, object, system; one row per field with its rules in plain words; Technical details toggle)
@@ -57,20 +87,35 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** operator's GO on T-1937 (2026-12-26, commit 7fde4af03), slice A; reference prototype `docs/reports/T-1937-prototype/index.html` (F1), answers IW-1..IW-4 in `.tasks/completed/T-1937-*.md`.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** `ioV11Block` (src, about 77 lines) shows a v1.1 io as one flat list of keyword lines (`typeRef …`, `field …`, `expect … minimum 10000`), which the operator found clunky, hard to scan and hard to interpret. T-1938's cosmetic-only trial confirmed the structure is the problem.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** the same data as a hierarchy: what the io does to which object in which system, then one row per field with its rules in plain words, technical attributes behind a toggle.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** on the v1.1 test step, each io's first line reads like "READS Opportunity from crm", and each field's rules sit under it in words, with the raw XML one hover away. Nothing a save writes changes.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] A v1.1 io's block opens with a head line: a coloured verb (READS on an input, WRITES on an output), the object, and the system ("from …" / "in …", with "· step default" or "· from its prefix" when derived); then a line in words for cardinality, operation and the io's own role (T-1937 IW-2 table)
+- [x] The object is the typeRef's local name, else the fieldRef's, else a ref read as fieldRef, else `ref` as written (T-1304: a producer's ontology link stays visible), else the io's name
+- [x] One row per field key (path, or the fieldRef's local name less the object), in a fixed left column; its role words (key / written / set when created / read), list and required marks, conditions ("only when K is V"), expectations as phrases and example ("e.g. V") stacked on the right in document order. A rule, condition, key or example is never behind the toggle
+- [x] Every phrased rule carries its raw XML as a tooltip; "Technical details" (closed by default) lists typeRef, schemaRef, conceptRef, ref, dataType, operation, cardinality, the raw systems with where a derived one came from, and each field's full fieldRef
+- [x] A plain v1 io (no v1.1 attribute or child) shows no block, exactly as today; while the attributes editor is open (T-1301/T-1302) the fields stay in the editor and the block keeps expectations and examples; the T-1303 findings and the editor toggle are unchanged
+- [x] `_t1249` legs d, f and g assert the new display (head lines, phrases, field rows, tooltips; technical details present and closed; style-A ref visible once); they fail on the old code; legs a/b/c (bytes) and e (v1 rows) unchanged and green
+- [x] `bash tools/person-sees-gate.sh` exits 0; shots of the v1.1 step (closed and with Technical details open), the style-A step and the attribute editor open (`fields-edit`) at 1024/1440/1920 read per control (the kit exemplar's io use only constructs the v1.1 step already shows: typeRef, operation, a match key, written fields, a const expectation)
+- [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
+
+### Human
+- [ ] [REVIEWER] The io panel reads as object → fields → rules, and nothing it showed before is lost
+  **Steps:**
+  1. Open `docs/reports/T-1943-evidence/` (after shots per width, with today's shots `docs/reports/T-1931-evidence/v11-step-*-panel.png` for comparison)
+  2. For each io check: the first line names verb, object and system; each field's rules sit under that field in words; nothing overlaps or is clipped; "Technical details" is closed and its text is complete when opened (the `-tech` shot)
+  **Expected:** each of the step's io is scannable on its first line; every rule and condition is visible; no information from the before shot is missing (it is either visible or in Technical details)
+  **If not:** name the image, the io and what is wrong
+  Judged by the independent reviewer: fw reviewer judge T-1943 --criterion 1
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -257,6 +302,25 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+grep -q "io-v11-head" src/aef-workflow-designer.html
+node tools/_t1249-v11-io-cdp.mjs > /tmp/.t1943.out 2>&1 && grep -q '"errs": \[\]' /tmp/.t1943.out
+node tools/_t1301-io-edit-cdp.mjs > /tmp/.t1943b.out 2>&1
+node tools/_t1303-io-findings-cdp.mjs > /tmp/.t1943c.out 2>&1
+
+## Visual Verification
+
+`bash tools/person-sees-gate.sh` exit 0 (334 s, 2026-12-26) before the shots. Shots by `node tools/_t1249-v11-io-shots.mjs` (it now also writes `-panel-tech.png`, every Technical details opened). Kept in `docs/reports/T-1943-evidence/`: v11-step, stylea-step and fields-edit at 1024/1440/1920 (`-panel`, `-panel-tech`, `-panel-end`). Before: `docs/reports/T-1931-evidence/v11-step-*-panel.png`.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| v11-step | head lines (READS/WRITES, object, system) | ok | ok | ok | "READS Opportunity from crm", "WRITES Opportunity in salesforce · from its prefix sfdc" |
+| v11-step | field rows and rules | ok | ok | ok | Amount's four rules stacked under it; LineItems[] list + "only when Kind is TradeIn"; ClosedReason is missing; Horizon is null |
+| v11-step | Technical details (closed / open) | ok | ok | ok | closed by default; open, a grid of raw attributes that wraps long values (no clipping: `_t1249` leg d measures it) |
+| v11-step | edit attributes, + add input/output | ok | ok | ok | unchanged, below each block |
+| stylea-step | head lines | ok | ok | ok | the ref is the object ("READS nid:attr-opportunity-id"); role in words |
+| fields-edit | editor open | ok | ok | ok | head and op line stay; the fields are in the editor, not repeated |
+
+Read per shot: no overlap or clipping; the verb colour marks every io start; each block has two disclosure lines ("Technical details", "edit attributes"), which slice B (T-1944) merges.
 
 ## RCA
 
@@ -354,3 +418,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1943-io-panel-slice-a-v11-io-as-a-read-only-h.md
 - **Context:** Initial task creation
+
+### 2026-12-26T18:25:46Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

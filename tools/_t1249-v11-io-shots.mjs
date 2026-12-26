@@ -219,6 +219,11 @@ async function main() {
           await ev(cmd, `(function(){ var p = document.getElementById('properties'); p.scrollTop = p.scrollHeight; })()`); await sleep(150);
           await shot(`${name}-${w}-panel-end.png`, { x: rect.x, y: rect.y, width: rect.w, height: rect.h });
         }
+        // T-1943: the same panel with every io's "Technical details" opened, scrolled back to the section, so a review
+        // can check nothing the flat list showed is lost
+        const opened = await ev(cmd, `(function(){ var ds = document.querySelectorAll('#properties details.io-v11-tech'); ds.forEach(function(d){ d.open = true; });
+          var p = document.getElementById('properties'); var sec = p.querySelector('.io-block'); p.scrollTop = sec ? Math.max(0, sec.offsetTop - p.offsetTop - 8) : 0; return ds.length; })()`);
+        if (opened) { await sleep(150); await shot(`${name}-${w}-panel-tech.png`, { x: rect.x, y: rect.y, width: rect.w, height: rect.h }); }
         if (!rect.found && name !== 'empty-step') console.error(`warn: ${name}@${w}: section "${title}" not found`);
       }
     }
