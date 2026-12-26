@@ -1,0 +1,628 @@
+runme  242-release-designer-0.56.0-be.2   sha d728be8a66d6   rehearsed 2026-12-26T15:39:24Z   log: /opt/832-Workflow-designer/.context/runme/242-release-designer-0.56.0-be.2/run-20261226T164402.log
+Job:   242-release-designer-0.56.0-be.2   (T-1940)
+What:  Bleeding-edge cut designer 0.56.0-be.2 (tag only; kit uncalibrated by rule)
+       Second bleeding-edge cut of 0.56.0: --coverage (T-1929), keyRole state (T-1930), null and the expect conflict errors (T-1931), W-XML-IO-TYPE-UNKNOWN (T-1932), the exemplar's status transition and io rules (T-1925), the io badge count (T-1939). Dogfooded on our 24 maps (T-1941, reviewer green). The first release since GitHub became origin (T-1928): the tag goes to GitHub, OneDev follows via ring20's pull mirror (the last step waits up to 18 min for it, T-1942).
+Steps (each asks y/N first):
+  1. Bump VERSION and APP_VERSION to 0.56.0-be.2 and commit
+  2. Cut bleeding-edge 0.56.0-be.2: scripts/release-designer.sh (kit uncalibrated by rule; MANIFEST channel be) (outward)
+  3. Commit dist/aef-workflow-designer-0.56.0-be.2.html, dist/aef-authoring-kit-0.56.0-be.2 and dist/MANIFEST.yaml (outward)
+  4. Tag designer-v0.56.0-be.2 (annotated) on the release commit, locally only (outward)
+  5. Browser tier on the pool, split (about 7-12 min): stops here if red or no result, nothing pushed (outward)
+  6. Core tier (about 20 minutes, or cached), so the push finds it green (outward)
+  7. Push bleeding-edge and designer-v0.56.0-be.2 to origin (no GitHub Release for a be cut) (outward)
+  8. Wait for designer-v0.56.0-be.2 on the copy (GitHub while origin is OneDev; OneDev, which AEF reads, once origin is GitHub; up to 10 min for GitHub, 18 for OneDev) (outward)
+
+ok    on bleeding-edge
+ok    ./VERSION is 0.56.0-be.1 (the release before this one)
+ok    0.56.0-be.2 is newer than 0.56.0-be.1 in semver order
+ok    the work tree holds no change to VERSION or src, and nothing is staged
+ok    tag designer-v0.56.0-be.2 does not exist locally
+ok    tag designer-v0.56.0-be.2 does not exist on origin
+ok    no 0.56.0-be.2 artifact or kit in dist/ yet
+ok    0.56.0-be.2 was dogfooded on our own maps with THIS designer and reviewed green; every corpus map is at Clean layout (T-1565)
+
+Step 1/8: Bump VERSION and APP_VERSION to 0.56.0-be.2 and commit
+  runs: do_bump
+        | do_bump () 
+        | { 
+        |     printf '%s\n' "$V" > VERSION || return 1;
+        |     sed -i "s/^const APP_VERSION = '[^']*';/const APP_VERSION = '$V';/" src/aef-workflow-designer.html || return 1;
+        |     bash tools/_t808-version-parity.sh > /dev/null || { 
+        |         echo "APP_VERSION and VERSION disagree after the bump";
+        |         return 1
+        |     };
+        |     git commit -q -m "$JOB_TASK: bump designer to $V (be)" -- VERSION src/aef-workflow-designer.html || return 1;
+        |     echo "ok  VERSION and APP_VERSION are $V ($(git rev-parse --short HEAD))"
+        | }
+Run step 1/8? [y/N] 
+FABRIC: 1 component(s) modified: aef-workflow-designer
+  High connectivity (135 edges) — consider: .agentic-framework/bin/fw fabric blast-radius HEAD
+ok  VERSION and APP_VERSION are 0.56.0-be.2 (b52b58623)
+ok    step 1/8
+
+Step 2/8: Cut bleeding-edge 0.56.0-be.2: scripts/release-designer.sh (kit uncalibrated by rule; MANIFEST channel be)
+  runs: do_cut
+        | do_cut () 
+        | { 
+        |     PATH="$NODEBIN:$PATH" scripts/release-designer.sh || { 
+        |         echo "release-designer.sh failed (see above); dist/ may need a look";
+        |         return 1
+        |     };
+        |     { 
+        |         [ -f "$ART" ] && cmp -s src/aef-workflow-designer.html "$ART"
+        |     } || { 
+        |         echo "$ART missing or differs from src";
+        |         return 1
+        |     };
+        |     ( cd "$KIT" && sha256sum -c SHA256SUMS --quiet ) || { 
+        |         echo "the kit does not verify against its SHA256SUMS";
+        |         return 1
+        |     };
+        |     grep -q '^channel: "be"' dist/MANIFEST.yaml || { 
+        |         echo "MANIFEST does not say channel be";
+        |         return 1
+        |     };
+        |     echo "ok  artifact == src, kit verifies, MANIFEST channel be"
+        | }
+Run step 2/8? [y/N] ok: APP_VERSION and VERSION agree (0.56.0-be.2)
+NOTE: bleeding-edge cut 0.56.0-be.2: the kit ships uncalibrated (calibration is at stable; MANIFEST says so)
+authoring kit 0.56.0-be.2: would be created at /opt/832-Workflow-designer/dist/aef-authoring-kit-0.56.0-be.2
+Render gate: python3 tests/test_designer_render.py
+PASS: designer render-check (0.56.0-be.2) — render, T-177 markers, inspector dropdowns, and console all OK (whitelisted probes: /api/health, /favicon.ico, /api/instances)
+authoring kit 0.56.0-be.2: built at /opt/832-Workflow-designer/dist/aef-authoring-kit-0.56.0-be.2
+Released designer 0.56.0-be.2
+  artifact: dist/aef-workflow-designer-0.56.0-be.2.html
+  sha256:   905da71d0c7d63d3e0c7c9f6eb53dfc7d43311967523bd129a34d074a67c8e5e
+  bytes:    1566277
+  kit:      dist/aef-authoring-kit-0.56.0-be.2 (SHA256SUMS b009006e5e28ab357d9c94fc481766eac5221d7c551f10511aa6f23090d0b18a)
+Announced 0.56.0-be.2 to dm:0e7ee6cad65137fc:6a646ce8b1bc6560 (offset 55, cv_key=designer-release)
+
+WARNING: release 0.56.0-be.2 is NOT TAGGED — tag 'designer-v0.56.0-be.2' does not exist.
+WARNING: the release is INCOMPLETE. dist/ and the rail announcement name a
+WARNING: sha, but nothing names a REF it can be fetched at, and a branch tip
+WARNING: is not a release. AEF fetch the artifact by tag (rail 483).
+WARNING:
+WARNING: The tag must be applied AFTER the release commit exists — tagging
+WARNING: now would name the previous commit, which carries neither this
+WARNING: VERSION nor this artifact. So: commit first, then tag HEAD:
+WARNING:   cd /opt/832-Workflow-designer && git tag -a designer-v0.56.0-be.2 -m "designer 0.56.0-be.2 (sha256 905da71d0c7d63d3e0c7c9f6eb53dfc7d43311967523bd129a34d074a67c8e5e)" && git push origin designer-v0.56.0-be.2
+WARNING:
+WARNING: Verify with: cd /opt/832-Workflow-designer && python3 tools/_t382-release-lag.py
+Release 0.56.0-be.2: CUT and ANNOUNCED — NOT YET TAGGED
+ok  artifact == src, kit verifies, MANIFEST channel be
+ok    step 2/8
+
+Step 3/8: Commit dist/aef-workflow-designer-0.56.0-be.2.html, dist/aef-authoring-kit-0.56.0-be.2 and dist/MANIFEST.yaml
+  runs: do_commit
+        | do_commit () 
+        | { 
+        |     git add "$ART" "$KIT" dist/MANIFEST.yaml "$@" || return 1;
+        |     git commit -q -m "$JOB_TASK: release designer $V (be)" -- "$ART" "$KIT" dist/MANIFEST.yaml "$@" || return 1;
+        |     echo "ok  release commit $(git rev-parse --short HEAD)"
+        | }
+Run step 3/8? [y/N] 
+FABRIC: 10 new file(s) without component cards: dist/aef-authoring-kit-0.56.0-be.2/SHA256SUMS, dist/aef-authoring-kit-0.56.0-be.2/calibration/clean.bpmn, dist/aef-authoring-kit-0.56.0-be.2/calibration/planted.bpmn, dist/aef-authoring-kit-0.56.0-be.2/designer/_cdp-profile.mjs, dist/aef-authoring-kit-0.56.0-be.2/designer/designer.mjs, dist/aef-authoring-kit-0.56.0-be.2/exemplar.bpmn, dist/aef-authoring-kit-0.56.0-be.2/loop.sh, dist/aef-authoring-kit-0.56.0-be.2/validate-workflow.py, dist/aef-authoring-kit-0.56.0-be.2/verify-findings.py, dist/aef-workflow-designer-0.56.0-be.2.html
+  Register: .agentic-framework/bin/fw fabric register <path>
+ok  release commit 7c8d683f3
+ok    step 3/8
+
+Step 4/8: Tag designer-v0.56.0-be.2 (annotated) on the release commit, locally only
+  runs: do_tag
+        | do_tag () 
+        | { 
+        |     local rel sha;
+        |     rel=$(git log -1 --format=%H -- "$ART");
+        |     [ -n "$rel" ] || { 
+        |         echo "no commit carries $ART";
+        |         return 1
+        |     };
+        |     sha=$(sha256sum "$ART" | awk '{print $1}');
+        |     git tag -a "$TAG" "$rel" -m "designer $V (be; sha256 $sha) + authoring kit" || return 1;
+        |     echo "ok  tagged $TAG on $(git rev-parse --short "$rel") (local; pushed later)"
+        | }
+Run step 4/8? [y/N] ok  tagged designer-v0.56.0-be.2 on 7c8d683f3 (local; pushed later)
+ok    step 4/8
+
+Step 5/8: Browser tier on the pool, split (about 7-12 min): stops here if red or no result, nothing pushed
+  runs: do_browser
+        | do_browser () 
+        | { 
+        |     PATH="$NODEBIN:$PATH" T1467_POOL_ONLY=1 bash tools/pool/tier-gate.sh browser || { 
+        |         echo "browser tier RED or no pool result; nothing pushed, the tag is local — the agent brings it to you";
+        |         return 1
+        |     };
+        |     echo "ok  browser tier green on the pool (split)"
+        | }
+Run step 5/8? [y/N] T-1288 browser: T1467_POOL_ONLY=1: browser runs on the pool only (operator's choice for releases, 2026-11-20); high-risk change: src/aef-workflow-designer.html
+T-1288 browser: running the browser tier on ring20's POOL (tools/pool/submit.sh browser) ...
+tier browser GREEN: 201 passed, 0 failed, 0 flaky, 0 quarantined, 1947 s   [pool: pool-w2]
+T-1288 browser: pool only: green
+ok  browser tier green on the pool (split)
+ok    step 5/8
+
+Step 6/8: Core tier (about 20 minutes, or cached), so the push finds it green
+  runs: do_core
+        | do_core () 
+        | { 
+        |     PATH="$NODEBIN:$PATH" bash tools/_t1288-prepush-gate.sh || { 
+        |         echo "core tier RED; nothing pushed — the agent brings it to you";
+        |         return 1
+        |     };
+        |     echo "ok  core tier green for this tree"
+        | }
+Run step 6/8? [y/N] T-1288 core: high-risk change (src/aef-workflow-designer.html): core runs on the pool AND here, side by side; both must be green
+T-1288 core: running the core tier on ring20's POOL as 2 shards in parallel, the unsplit run as a non-gating shadow (T-1462, T-1467) ...
+T-1288 core: running the core tier HERE as 4 shards at once, each in a clean clone of 7c8d683f3f2a (plan tests/shard-plan-core-4.tsv) ...
+tier core    GREEN: 191 passed, 0 failed, 0 flaky, 0 quarantined, 502 s   [pool: pool-w2, shard 2/2]
+T-1288 core: shard-coverage: ok — 4 shard(s) ran each of the 220 core legs exactly once
+tier core    GREEN: 137 passed, 0 failed, 0 flaky, 0 quarantined, 460 s
+tier core    GREEN: 39 passed, 0 failed, 0 flaky, 0 quarantined, 501 s
+tier core    GREEN: 39 passed, 0 failed, 0 flaky, 0 quarantined, 453 s
+tier core    GREEN: 39 passed, 0 failed, 0 flaky, 0 quarantined, 361 s
+tier core    GREEN: 63 passed, 0 failed, 0 flaky, 0 quarantined, 462 s   [pool: pool-w2, shard 1/2]
+T-1288 core: shard-coverage: ok — 2 shard(s) ran each of the 220 core legs exactly once
+T-1288 core: high-risk change: pool and local both green
+ok  core tier green for this tree
+ok    step 6/8
+
+Step 7/8: Push bleeding-edge and designer-v0.56.0-be.2 to origin (no GitHub Release for a be cut)
+  runs: do_push
+        | do_push () 
+        | { 
+        |     git push origin bleeding-edge || { 
+        |         echo "push of bleeding-edge failed";
+        |         return 1
+        |     };
+        |     git push origin "$TAG" || { 
+        |         echo "push of $TAG failed";
+        |         return 1
+        |     };
+        |     echo "ok  pushed bleeding-edge and $TAG"
+        | }
+Run step 7/8? [y/N] T-1288 pre-push: core tier already GREEN for this tree (src/tools/tests/kit/framework unchanged) — no run needed
+T-1926 secret scan: clean (13 unpushed commit(s) read)
+VERSION is tracked — not stamped (fw release is its only writer, T-3821)
+
+=== Pre-Push Audit Check ===
+
+=== AUDIT REPORT ===
+Timestamp: 2026-12-26T17:47:36+01:00
+Project: /opt/832-Workflow-designer
+Sections: structure
+
+=== STRUCTURE CHECKS ===
+[PASS] Tasks directory exists
+[PASS] Tasks/active directory exists
+[PASS] Tasks/completed directory exists
+[PASS] Tasks/templates directory exists
+[PASS] Task template exists
+[PASS] No duplicate task IDs — examined 1943 task file(s) across 1 corpus view(s)
+[PASS] All project YAML files parse correctly — examined 16 project YAML file(s)
+[PASS] All arc anchor_task references resolve to existing tasks — examined 3 arc anchor_task reference(s)
+[WARN] All onboarding-seed corpus references resolve to existing maps — NOT EVALUATED: candidate set empty (0 onboarding-seed corpus reference(s))
+       Evidence: The check ran and found nothing, because there was nothing to look at. A PASS here would assert coverage the check does not have (T-3105).
+       Mitigation: No 'fw corpus explain <id>' reference was found in lib/seeds/tasks — either the seeds stopped routing to maps, or lib/seeds/tasks is absent
+[WARN] Arc 'designer-authoring-surface' has no task commits in the last 30 days (49 task(s) in arc)
+       Evidence: Arc is in-progress but its constituent tasks show no recent git activity — may have stalled
+       Mitigation: Either close/abandon the arc via 'fw arc close' or run 'fw task update T-XXX --last-update $(date -u +%FT%TZ)' on a relevant task. Configurable via FW_STALE_ARC_DAYS (default 30).
+[WARN] Arc 'process-instances' has no task commits in the last 30 days (14 task(s) in arc)
+       Evidence: Arc is in-progress but its constituent tasks show no recent git activity — may have stalled
+       Mitigation: Either close/abandon the arc via 'fw arc close' or run 'fw task update T-XXX --last-update $(date -u +%FT%TZ)' on a relevant task. Configurable via FW_STALE_ARC_DAYS (default 30).
+[WARN] Arc 'structured-io' has no task commits in the last 30 days (15 task(s) in arc)
+       Evidence: Arc is in-progress but its constituent tasks show no recent git activity — may have stalled
+       Mitigation: Either close/abandon the arc via 'fw arc close' or run 'fw task update T-XXX --last-update $(date -u +%FT%TZ)' on a relevant task. Configurable via FW_STALE_ARC_DAYS (default 30).
+[INFO] free driver F2: retire_when text present, no recognition heuristic — manual review
+[PASS] No inline arc:<slug> tag-only scans outside canonical lib (T-1881) — examined 446 source file(s) under lib/ web/ agents/ bin/ tools/
+[PASS] No Python arc-membership derivation outside canonical import (T-3516, OBS-546) — examined 232 Python file(s) under lib/ web/ agents/ bin/ tools/
+[WARN] No PROJECT_ROOT resolution of framework-owned assets (T-2648, OBS-097) — NOT EVALUATED: candidate set empty (0 Python file(s) under web/ + lib/)
+       Evidence: The check ran and found nothing, because there was nothing to look at. A PASS here would assert coverage the check does not have (T-3105).
+       Mitigation: The scan walked no .py files under web/ or lib/ — the OBS-097 rail asserted nothing this run
+[WARN] No stale-slice-references (L-417) — NOT EVALUATED: candidate set empty (0 file(s) under web/templates web/blueprints lib)
+       Evidence: The check ran and found nothing, because there was nothing to look at. A PASS here would assert coverage the check does not have (T-3105).
+       Mitigation: The scan walked no files — the L-417 rail asserted nothing this run
+[WARN] 16 GO'd inception(s) have NO declared build link — whether they were built is UNKNOWN (0 not even mentioned by a later task; 9 mentioned by an open task; 7 mentioned only by closed tasks; of 70 GO-recorded completed inception(s) examined). A mention is not a build (T-3562).
+       Evidence: T-1937, T-1924, T-1548, T-1539, T-1491 (+11 more unlinked)
+       Mitigation: For each: find the task that builds it and declare unlocks_inception_decision: [T-XXXX:<decision-id>] on it, or record that it was never built. The tiers are mentions only; the unmentioned ones are the likeliest abandoned, but a mention proves nothing either way (T-3475 was mentioned and unbuilt). Triage per tier: cat /opt/832-Workflow-designer/.context/audits/go-scope-unpropagated/LATEST.md (origin: T-2078, T-2091, T-3099; tiers T-3469/OBS-535; wording T-3562)
+[PASS] Fabric: 567 registered card(s)
+[WARN] Fabric: 229/567 cards have no edges
+       Evidence: Graph coverage below target
+       Mitigation: Run: fw fabric enrich
+[WARN] Fabric: 567 registered, 251 unregistered (of 795 watched — 71% covered, cards flat since 2026-12-25 (567))
+       Evidence: 251 file(s) matching watch-patterns.yaml have no component card; registered is unchanged while the watch set moves, so any change in the unregistered count is tree growth, not carding activity
+       Mitigation: Run: fw fabric scan
+[WARN] Fabric: 23 card(s) point at files no watch pattern covers
+       Evidence: The registry already treats these as components; drift checks cannot see them, so coverage is measured over a subset
+       Mitigation: Widen .fabric/watch-patterns.yaml, or remove the cards if they are not components
+[PASS] Cron registry in sync with /etc/cron.d/agentic-audit-832-workflow-designer
+[WARN] Reviewer-verdict ledger: non-counting rows only (acknowledged/void/provisional) — verdict ledger: 450 row(s), 0 failure(s), 3 acknowledged refusal(s), 4 void/provisional row(s), 14 not-checkable vote(s) — exit 3: warnings only (acknowledged, void or provisional rows); nothing fails
+       Evidence: WARN acknowledged: V-20261020-2c550c7f (T-1215) superseded by T-1225 — introduced by other: the commit that added this row (c2ba7be91) was made by ['Dimitri Geelen'], not by its worker 'reviewer-judge-t-1215-r3-ce5c8564a414';WARN void: V-20261020-6ba9cb1c (T-209) worker failed — the worker exited 143 — a green from a failed or killed review does not count; never counts, a later verdict on the criterion supersedes it;WARN void: V-20261020-5a4ff53f (T-209) worker failed — the worker exited 143 — a green from a failed or killed review does not count; never counts, a later verdict on the criterion supersedes it;
+       Mitigation: Inspect: python3 lib/verdict_ledger.py audit — acknowledged, void and provisional rows never count as verdicts; a later verdict on the criterion supersedes a void one
+[PASS] Codex render greens: 0, backed by a viewing peer: 0 — every counted one backed by a viewing peer (T-5341)
+[INFO] Withdrawals per submitter/day: no local dispatch records (local backend not wired) (T-5329)
+[PASS] Human-AC ticks: no unprovenanced ### Human ticks in commits since detector commit b37861b597
+[PASS] Accepted misses: accepted misses: 2 committed, all backed by .context/reviews/accepted-misses.jsonl; ledger append-only
+[PASS] Outside commits: not configured (no internal-identities.yaml); not configured (no internal-identities.yaml)
+[PASS] Security analyses: none in the pushed commits (T-5578)
+  Review evidence week 2026-W43 0.3 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W44 15.6 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W45 5.5 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W46 8.7 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W47 27.2 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W48 72.1 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W49 31.5 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W50 18.0 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W52 4.1 MB added (after baseline: 0.0 MB)
+[WARN] Review evidence: no gate baseline recorded
+       Evidence: WARN .context/reviews/evidence/T-1091/t1091-1024-off.png: image outside the store format: evidence images go through lib/evidence_store.py (.context/reviews/evidence/blobs/<sha256>.webp);WARN .context/reviews/evidence/T-1091/t1091-1024-scrolled-down.png: image outside the store format: evidence images go through lib/evidence_store.py (.context/reviews/evidence/blobs/<sha256>.webp);WARN .context/reviews/evidence/T-1091/t1091-1024-scrolled.png: image outside the store format: evidence images go through lib/evidence_store.py (.context/reviews/evidence/blobs/<sha256>.webp);
+       Mitigation: Run: python3 lib/evidence_gate.py audit (no baseline: python3 lib/evidence_gate.py arm, then commit it)
+[PASS] No oversized file under .context/working/
+[PASS] Watchtower decisions: 0 Watchtower decision(s) no longer at HEAD (last 60 days)
+[PASS] Index reconcile: no armed stale index entries
+[WARN] Reviewer green-degraded closes: 3 criterion close(s) on a panel with unavailable seats (per ISO week: 2026-W44 1;2026-W46 1;2026-W48 1;)
+       Evidence: WARN green-degraded: T-1303 AC#1 V-20261027-cb560298: run run-t-1303-05571671cb closed on 2 green seat(s) of distinct vendors (claude-code [anthropic], codex [openai]); unavailable: opencode (exit 0, no verdict (dispatch judge-t-1303-r5-opencode-554edd6226fa));WARN green-degraded: T-358 AC#1 V-20261109-d853c93c: run run-t-358-b673b38a2a closed on 2 green seat(s) of distinct vendors (claude-code [anthropic], codex [openai]); unavailable: opencode (exit 137, no verdict (dispatch judge-t-358-r5-opencode-928435695d92));WARN green-degraded: T-1528 AC#1 V-20261127-34174541: run run-t-1528-160e02a548 closed on 2 green seat(s) of distinct vendors (codex [openai], antigravity [google]); unavailable: claude-code (exit 1, no verdict (dispatch judge-t-1528-r5-claude-code-8f87f4d8bd43));
+       Mitigation: Fix the unavailable seat kinds (fw reviewer judge names each reason); opt out per project: fw config set REVIEW_GREEN_DEGRADED 0
+[PASS] CLAUDE.md: no pending governance-rewrite review — examined 1 CLAUDE.md, no CLAUDE.md.bak alongside it
+[WARN] Reviewer-closed act-in-the-world criterion under an operator widening: T-676 AC#1 V-20261119-a0071b67: widened by RL-87476ffe (ruling a): "[REVIEW] **Should P-002 exempt read-only Bash when focus is absent, captured, or"
+       Evidence: 
+       Mitigation: Inspect: python3 lib/human_ac_ticks.py delegation list — revoke the widening there if the ruling no longer holds
+[WARN] Watchtower serving stale code: pid 2221474 predates 14 file(s) under web/
+       Evidence: bvp.py designer.py fabric.py — every web/ change since the process started is inert, including operator review/decision surfaces (G-104)
+       Mitigation: Run: .agentic-framework/bin/fw watchtower restart
+[PASS] Temp filesystem /tmp is 67% full (under TMP_USE_WARN_PCT=85)
+[PASS] Process placement: no long-lived agent process in a non-lingering session scope
+[PASS] Exec-bit parity: every 100755-indexed script is executable on disk — examined 389 indexed-100755 script(s) (*.sh + bin/fw)
+[WARN] Cron exec-bit: every script cron execs directly is executable — NOT EVALUATED: candidate set empty (0 directly-invoked script(s) in the deployed crontab)
+       Evidence: The check ran and found nothing, because there was nothing to look at. A PASS here would assert coverage the check does not have (T-3105).
+       Mitigation: Confirm that 0 directly-invoked script(s) in the deployed crontab is the real corpus state and not a mis-scoped enumeration or a predicate that matches nothing
+[WARN] Branch hygiene: 1 finding(s) — stale branches, worktrees or remote refs
+       Evidence: remote-unlanded origin/pen-agent-cross-project-obs-2026-08-16 ahead=1
+       Mitigation: Cleanup: git branch -d <name> (merged); fw integrate run bleeding-edge (overdue merge-back). Full list: bash -c 'source "/opt/832-Workflow-designer/.agentic-framework/lib/branch-hygiene.sh"; fw_branch_hygiene "/opt/832-Workflow-designer"'
+[WARN] Hook threshold: 3 hook(s) failing over threshold (T-1626)
+       Evidence: FAIL|block-cross-session-messages|74|23|0.3108
+FAIL|block-plan-mode|121|70|0.5785
+FAIL|block-task-tools|123|70|0.5691
+       Mitigation: Run: python3 /opt/832-Workflow-designer/.agentic-framework/lib/hook-threshold.py --register (or fw upgrade if witness pattern)
+[WARN] Stray root files: 1 zero-byte untracked file(s) in repo root (T-651)
+       Evidence: ...
+       Mitigation: Shell-redirect debris from unquoted markdown. Verify none collide with a tracked path, then remove by explicit name (never a glob — such names can contain *)
+[PASS] Large-file gate: tracked tree clean
+[INFO] Invariant suite (tests/lint) skipped — framework-repo property; PROJECT_ROOT is not the framework repo
+[INFO] Dead-negation lint (tests/) skipped — framework-repo property; PROJECT_ROOT is not the framework repo
+[INFO] Range unit tests: no suite directory at /opt/832-Workflow-designer/tests/unit (T-5342)
+[INFO] Unit suite (tests/unit) skipped — no suite at /opt/832-Workflow-designer/.agentic-framework/tests/unit to run (832 T-934)
+[INFO] Integration suite not graded at pre-push — graded by the */30 and daily audits (T-4634)
+[PASS] Designer ghost registry: ghost↔task joins clean
+[PASS] Cron outputs: every declared output is committed by its job or untracked
+[PASS] Silent-zero store greps: none (no fixed-indent or zero-fallback store greps in this project's lib/ agents/ bin/)
+[WARN] Sidecar: 3 consult(s) recorded UNKNOWN — sent, never confirmed delivered
+       Evidence: fw sidecar status: UNKNOWN=3 of 355 message(s) (0 of them dead-lettered); a peer never saw these
+       Mitigation: Run: .agentic-framework/bin/fw sidecar status — the retry ladder (T-3434, D-600) re-posts and escalates these automatically; an UNKNOWN that is NOT a dead-letter was recorded some other way and is worth reading
+[PASS] Sidecar watcher live: seq 232488, last tick 0.8s ago, self-probe 19.5ms
+[PASS] No peer mail held unsurfaced past 24h
+[WARN] 158 orphan inbox(es) on this hub: unread posts no known agent reads
+       Evidence: inbox:cacc73ea32b121dd/aef-greenfield-test 28;inbox:cacc73ea32b121dd/agentic-engineering-framework 12;inbox:cacc73ea32b121dd/claude-shared-toolkit 12;
+       Mitigation: Mail sent to a nickname? Tell the senders the real circuit. Run: .agentic-framework/bin/fw sidecar orphan-inboxes (T-4418)
+[PASS] BVP drivers: every active free and arc-scoped driver is scorable (handler or scoring: spec)
+[WARN] BVP ranking: 339 of 376 ranked tasks have no cost (45 never-scored, 284 blast-radius-unmeasured, 10 other), so they have no quadrant position
+       Evidence: unmeasured is never scored as zero (T-3068); fw bvp --include-proposed lists them under UNMEASURED
+       Mitigation: Fix: never-scored: run the cost sweep (fw bvp estimate-cost sweep); if doctor warns that the sweep skips dirty task files (T-5490), commit those first; blast-radius-unmeasured: name the repo files the task changes in its body (paths with fabric cards) or declare write_set:/components:, then fw bvp estimate-cost T-XXX; other: fw bvp T-XXX shows which cost field is missing (T-5492)
+[PASS] Delegation surface: reviewer-closeable 0, reviewer-judges 41, agent-self 2, operator-only 17 across 55 active task(s) with open Human criteria
+[WARN] Fabric: 236 under-populated card(s)
+       Evidence: TODO purpose: 13, unknown subsystem: 1, no edges: 229 — e.g. .context/inbox.yaml, .context/project/concerns.yaml, docs/authoring-kit/loop.sh
+       Mitigation: Run: .agentic-framework/bin/fw fabric enrich --describe-only (fills purpose/subsystem from each file's own header; names what it refuses). Zero-edge cards want a look, not a re-run: .agentic-framework/bin/fw fabric drift
+[PASS] Fabric: every card edge is a {target, type} mapping
+[PASS] Fabric: every edge kind and node type is declared; depended_by matches the forward edges
+[PASS] Design-conformance register: every row has a live or finished-and-built owner
+[PASS] Stale keystones: none captured >3 days
+[PASS] Issue-ledger lag: every linked task's GitHub issue has the stage its state implies
+
+=== SUMMARY ===
+Pass: 44
+Warn: 23
+Fail: 0
+
+=== PRIORITY ACTIONS ===
+     1	Cleanup: git branch -d <name> (merged); fw integrate run bleeding-edge (overdue merge-back). Full list: bash -c 'source "/opt/832-Workflow-designer/.agentic-framework/lib/branch-hygiene.sh"; fw_branch_hygiene "/opt/832-Workflow-designer"'
+     2	Confirm that 0 directly-invoked script(s) in the deployed crontab is the real corpus state and not a mis-scoped enumeration or a predicate that matches nothing
+     3	Either close/abandon the arc via 'fw arc close' or run 'fw task update T-XXX --last-update $(date -u +%FT%TZ)' on a relevant task. Configurable via FW_STALE_ARC_DAYS (default 30).
+     4	Fix the unavailable seat kinds (fw reviewer judge names each reason); opt out per project: fw config set REVIEW_GREEN_DEGRADED 0
+     5	Fix: never-scored: run the cost sweep (fw bvp estimate-cost sweep); if doctor warns that the sweep skips dirty task files (T-5490), commit those first; blast-radius-unmeasured: name the repo files the task changes in its body (paths with fabric cards) or declare write_set:/components:, then fw bvp estimate-cost T-XXX; other: fw bvp T-XXX shows which cost field is missing (T-5492)
+
+=== TREND ANALYSIS ===
+Repeated issues detected in last 14 days (candidates for practice):
+  - BVP ranking: 337 of 374 ranked tasks have no cost (43 never-scored, 284 blast-radius-unmeasured, 10 other), so they have no quadrant position (16 times)
+  - Reviewer-verdict ledger: non-counting rows only (acknowledged/void/provisional) — verdict ledger: 445 row(s), 0 failure(s), 3 acknowledged refusal(s), 4 void/provisional row(s), 13 not-checkable vote(s) — exit 3: warnings only (acknowledged, void or provisional rows); nothing fails (12 times)
+  - Fabric: 567 registered, 245 unregistered (of 789 watched — 71% covered, cards flat since earlier today (567)) (8 times)
+  - 155 orphan inbox(es) on this hub: unread posts no known agent reads (7 times)
+  - 15 GO'd inception(s) have NO declared build link — whether they were built is UNKNOWN (0 not even mentioned by a later task; 7 mentioned by an open task; 8 mentioned only by closed tasks; of 69 GO-recorded completed inception(s) examined). A mention is not a build (T-3562). (6 times)
+  - All onboarding-seed corpus references resolve to existing maps — NOT EVALUATED: candidate set empty (0 onboarding-seed corpus reference(s)) (5 times)
+  - Arc 'structured-io' has no task commits in the last 30 days (15 task(s) in arc) (5 times)
+  - Cron exec-bit: every script cron execs directly is executable — NOT EVALUATED: candidate set empty (0 directly-invoked script(s) in the deployed crontab) (5 times)
+  - Fabric: 23 card(s) point at files no watch pattern covers (5 times)
+  - Fabric: 567 registered, 242 unregistered (of 786 watched — 72% covered, cards flat since 2026-12-24 (567)) (5 times)
+  - Fabric: 236 under-populated card(s) (5 times)
+  - Fabric: 229/567 cards have no edges (5 times)
+  - Hook threshold: 3 hook(s) failing over threshold (T-1626) (5 times)
+  - No PROJECT_ROOT resolution of framework-owned assets (T-2648, OBS-097) — NOT EVALUATED: candidate set empty (0 Python file(s) under web/ + lib/) (5 times)
+  - No stale-slice-references (L-417) — NOT EVALUATED: candidate set empty (0 file(s) under web/templates web/blueprints lib) (5 times)
+  - Review evidence: no gate baseline recorded (5 times)
+  - Reviewer green-degraded closes: 3 criterion close(s) on a panel with unavailable seats (per ISO week: 2026-W44 1;2026-W46 1;2026-W48 1;) (5 times)
+  - Reviewer-closed act-in-the-world criterion under an operator widening: T-676 AC#1 V-20261119-a0071b67: widened by RL-87476ffe (ruling a): \"[REVIEW] **Should P-002 exempt read-only Bash when focus is absent, captured, or\" (5 times)
+  - Sidecar: 3 consult(s) recorded UNKNOWN — sent, never confirmed delivered (5 times)
+  - Stray root files: 1 zero-byte untracked file(s) in repo root (T-651) (5 times)
+  - Silent-zero store greps: 16 grep(s) can read a reshaped store as empty (4 times)
+  - Watchtower serving stale code: pid 2221474 predates 14 file(s) under web/ (4 times)
+  - Arc 'designer-authoring-surface' has no task commits in the last 30 days (49 task(s) in arc) (3 times)
+  - Arc 'process-instances' has no task commits in the last 30 days (14 task(s) in arc) (3 times)
+
+Consider creating a practice to address these recurring issues.
+Run: cd /opt/832-Workflow-designer && .agentic-framework/bin/fw context add-learning "description" --task T-XXX
+
+Audit history: 62 audit(s) across 5 day(s) in last 14 days + today
+  Coverage: 0 full, 62 partial (section-scoped). Trends can only
+  surface a check that was actually RUN in the records above (T-677).
+
+Audit saved to: /opt/832-Workflow-designer/.context/audits/2026-12-26.yaml
+
+AUDIT-SCOPE: fails=0 ref=0 worktree=0
+=== END AUDIT ===
+
+WARNING: Audit has warnings (push allowed)
+Consider addressing the issues above.
+
+To https://github.com/DimitriGeelen/workflow-designer.git
+   c091801bf..e7f4893ec  bleeding-edge -> bleeding-edge
+T-1288 pre-push: core tier already GREEN for this tree (src/tools/tests/kit/framework unchanged) — no run needed
+T-1926 secret scan: clean (0 unpushed commit(s) read)
+VERSION is tracked — not stamped (fw release is its only writer, T-3821)
+
+=== Pre-Push Audit Check ===
+
+=== AUDIT REPORT ===
+Timestamp: 2026-12-26T17:49:05+01:00
+Project: /opt/832-Workflow-designer
+Sections: structure
+
+=== STRUCTURE CHECKS ===
+[PASS] Tasks directory exists
+[PASS] Tasks/active directory exists
+[PASS] Tasks/completed directory exists
+[PASS] Tasks/templates directory exists
+[PASS] Task template exists
+[PASS] No duplicate task IDs — examined 1943 task file(s) across 1 corpus view(s)
+[PASS] All project YAML files parse correctly — examined 16 project YAML file(s)
+[PASS] All arc anchor_task references resolve to existing tasks — examined 3 arc anchor_task reference(s)
+[WARN] All onboarding-seed corpus references resolve to existing maps — NOT EVALUATED: candidate set empty (0 onboarding-seed corpus reference(s))
+       Evidence: The check ran and found nothing, because there was nothing to look at. A PASS here would assert coverage the check does not have (T-3105).
+       Mitigation: No 'fw corpus explain <id>' reference was found in lib/seeds/tasks — either the seeds stopped routing to maps, or lib/seeds/tasks is absent
+[WARN] Arc 'designer-authoring-surface' has no task commits in the last 30 days (49 task(s) in arc)
+       Evidence: Arc is in-progress but its constituent tasks show no recent git activity — may have stalled
+       Mitigation: Either close/abandon the arc via 'fw arc close' or run 'fw task update T-XXX --last-update $(date -u +%FT%TZ)' on a relevant task. Configurable via FW_STALE_ARC_DAYS (default 30).
+[WARN] Arc 'process-instances' has no task commits in the last 30 days (14 task(s) in arc)
+       Evidence: Arc is in-progress but its constituent tasks show no recent git activity — may have stalled
+       Mitigation: Either close/abandon the arc via 'fw arc close' or run 'fw task update T-XXX --last-update $(date -u +%FT%TZ)' on a relevant task. Configurable via FW_STALE_ARC_DAYS (default 30).
+[WARN] Arc 'structured-io' has no task commits in the last 30 days (15 task(s) in arc)
+       Evidence: Arc is in-progress but its constituent tasks show no recent git activity — may have stalled
+       Mitigation: Either close/abandon the arc via 'fw arc close' or run 'fw task update T-XXX --last-update $(date -u +%FT%TZ)' on a relevant task. Configurable via FW_STALE_ARC_DAYS (default 30).
+[INFO] free driver F2: retire_when text present, no recognition heuristic — manual review
+[PASS] No inline arc:<slug> tag-only scans outside canonical lib (T-1881) — examined 446 source file(s) under lib/ web/ agents/ bin/ tools/
+[PASS] No Python arc-membership derivation outside canonical import (T-3516, OBS-546) — examined 232 Python file(s) under lib/ web/ agents/ bin/ tools/
+[WARN] No PROJECT_ROOT resolution of framework-owned assets (T-2648, OBS-097) — NOT EVALUATED: candidate set empty (0 Python file(s) under web/ + lib/)
+       Evidence: The check ran and found nothing, because there was nothing to look at. A PASS here would assert coverage the check does not have (T-3105).
+       Mitigation: The scan walked no .py files under web/ or lib/ — the OBS-097 rail asserted nothing this run
+[WARN] No stale-slice-references (L-417) — NOT EVALUATED: candidate set empty (0 file(s) under web/templates web/blueprints lib)
+       Evidence: The check ran and found nothing, because there was nothing to look at. A PASS here would assert coverage the check does not have (T-3105).
+       Mitigation: The scan walked no files — the L-417 rail asserted nothing this run
+[WARN] 16 GO'd inception(s) have NO declared build link — whether they were built is UNKNOWN (0 not even mentioned by a later task; 9 mentioned by an open task; 7 mentioned only by closed tasks; of 70 GO-recorded completed inception(s) examined). A mention is not a build (T-3562).
+       Evidence: T-1937, T-1924, T-1548, T-1539, T-1491 (+11 more unlinked)
+       Mitigation: For each: find the task that builds it and declare unlocks_inception_decision: [T-XXXX:<decision-id>] on it, or record that it was never built. The tiers are mentions only; the unmentioned ones are the likeliest abandoned, but a mention proves nothing either way (T-3475 was mentioned and unbuilt). Triage per tier: cat /opt/832-Workflow-designer/.context/audits/go-scope-unpropagated/LATEST.md (origin: T-2078, T-2091, T-3099; tiers T-3469/OBS-535; wording T-3562)
+[PASS] Fabric: 567 registered card(s)
+[WARN] Fabric: 229/567 cards have no edges
+       Evidence: Graph coverage below target
+       Mitigation: Run: fw fabric enrich
+[WARN] Fabric: 567 registered, 251 unregistered (of 795 watched — 71% covered, cards flat since earlier today (567))
+       Evidence: 251 file(s) matching watch-patterns.yaml have no component card; registered is unchanged while the watch set moves, so any change in the unregistered count is tree growth, not carding activity
+       Mitigation: Run: fw fabric scan
+[WARN] Fabric: 23 card(s) point at files no watch pattern covers
+       Evidence: The registry already treats these as components; drift checks cannot see them, so coverage is measured over a subset
+       Mitigation: Widen .fabric/watch-patterns.yaml, or remove the cards if they are not components
+[PASS] Cron registry in sync with /etc/cron.d/agentic-audit-832-workflow-designer
+[WARN] Reviewer-verdict ledger: non-counting rows only (acknowledged/void/provisional) — verdict ledger: 450 row(s), 0 failure(s), 3 acknowledged refusal(s), 4 void/provisional row(s), 14 not-checkable vote(s) — exit 3: warnings only (acknowledged, void or provisional rows); nothing fails
+       Evidence: WARN acknowledged: V-20261020-2c550c7f (T-1215) superseded by T-1225 — introduced by other: the commit that added this row (c2ba7be91) was made by ['Dimitri Geelen'], not by its worker 'reviewer-judge-t-1215-r3-ce5c8564a414';WARN void: V-20261020-6ba9cb1c (T-209) worker failed — the worker exited 143 — a green from a failed or killed review does not count; never counts, a later verdict on the criterion supersedes it;WARN void: V-20261020-5a4ff53f (T-209) worker failed — the worker exited 143 — a green from a failed or killed review does not count; never counts, a later verdict on the criterion supersedes it;
+       Mitigation: Inspect: python3 lib/verdict_ledger.py audit — acknowledged, void and provisional rows never count as verdicts; a later verdict on the criterion supersedes a void one
+[PASS] Codex render greens: 0, backed by a viewing peer: 0 — every counted one backed by a viewing peer (T-5341)
+[INFO] Withdrawals per submitter/day: no local dispatch records (local backend not wired) (T-5329)
+[PASS] Human-AC ticks: no unprovenanced ### Human ticks in commits since detector commit b37861b597
+[PASS] Accepted misses: accepted misses: 2 committed, all backed by .context/reviews/accepted-misses.jsonl; ledger append-only
+[PASS] Outside commits: not configured (no internal-identities.yaml)
+[PASS] Security analyses: none in the tracked tree (T-5578)
+  Review evidence week 2026-W43 0.3 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W44 15.6 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W45 5.5 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W46 8.7 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W47 27.2 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W48 72.1 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W49 31.5 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W50 18.0 MB added (after baseline: 0.0 MB)
+  Review evidence week 2026-W52 4.1 MB added (after baseline: 0.0 MB)
+[WARN] Review evidence: no gate baseline recorded
+       Evidence: WARN .context/reviews/evidence/T-1091/t1091-1024-off.png: image outside the store format: evidence images go through lib/evidence_store.py (.context/reviews/evidence/blobs/<sha256>.webp);WARN .context/reviews/evidence/T-1091/t1091-1024-scrolled-down.png: image outside the store format: evidence images go through lib/evidence_store.py (.context/reviews/evidence/blobs/<sha256>.webp);WARN .context/reviews/evidence/T-1091/t1091-1024-scrolled.png: image outside the store format: evidence images go through lib/evidence_store.py (.context/reviews/evidence/blobs/<sha256>.webp);
+       Mitigation: Run: python3 lib/evidence_gate.py audit (no baseline: python3 lib/evidence_gate.py arm, then commit it)
+[PASS] No oversized file under .context/working/
+[PASS] Watchtower decisions: 0 Watchtower decision(s) no longer at HEAD (last 60 days)
+[PASS] Index reconcile: no armed stale index entries
+[WARN] Reviewer green-degraded closes: 3 criterion close(s) on a panel with unavailable seats (per ISO week: 2026-W44 1;2026-W46 1;2026-W48 1;)
+       Evidence: WARN green-degraded: T-1303 AC#1 V-20261027-cb560298: run run-t-1303-05571671cb closed on 2 green seat(s) of distinct vendors (claude-code [anthropic], codex [openai]); unavailable: opencode (exit 0, no verdict (dispatch judge-t-1303-r5-opencode-554edd6226fa));WARN green-degraded: T-358 AC#1 V-20261109-d853c93c: run run-t-358-b673b38a2a closed on 2 green seat(s) of distinct vendors (claude-code [anthropic], codex [openai]); unavailable: opencode (exit 137, no verdict (dispatch judge-t-358-r5-opencode-928435695d92));WARN green-degraded: T-1528 AC#1 V-20261127-34174541: run run-t-1528-160e02a548 closed on 2 green seat(s) of distinct vendors (codex [openai], antigravity [google]); unavailable: claude-code (exit 1, no verdict (dispatch judge-t-1528-r5-claude-code-8f87f4d8bd43));
+       Mitigation: Fix the unavailable seat kinds (fw reviewer judge names each reason); opt out per project: fw config set REVIEW_GREEN_DEGRADED 0
+[PASS] CLAUDE.md: no pending governance-rewrite review — examined 1 CLAUDE.md, no CLAUDE.md.bak alongside it
+[WARN] Reviewer-closed act-in-the-world criterion under an operator widening: T-676 AC#1 V-20261119-a0071b67: widened by RL-87476ffe (ruling a): "[REVIEW] **Should P-002 exempt read-only Bash when focus is absent, captured, or"
+       Evidence: 
+       Mitigation: Inspect: python3 lib/human_ac_ticks.py delegation list — revoke the widening there if the ruling no longer holds
+[WARN] Watchtower serving stale code: pid 2221474 predates 14 file(s) under web/
+       Evidence: bvp.py designer.py fabric.py — every web/ change since the process started is inert, including operator review/decision surfaces (G-104)
+       Mitigation: Run: .agentic-framework/bin/fw watchtower restart
+[PASS] Temp filesystem /tmp is 67% full (under TMP_USE_WARN_PCT=85)
+[PASS] Process placement: no long-lived agent process in a non-lingering session scope
+[PASS] Exec-bit parity: every 100755-indexed script is executable on disk — examined 389 indexed-100755 script(s) (*.sh + bin/fw)
+[WARN] Cron exec-bit: every script cron execs directly is executable — NOT EVALUATED: candidate set empty (0 directly-invoked script(s) in the deployed crontab)
+       Evidence: The check ran and found nothing, because there was nothing to look at. A PASS here would assert coverage the check does not have (T-3105).
+       Mitigation: Confirm that 0 directly-invoked script(s) in the deployed crontab is the real corpus state and not a mis-scoped enumeration or a predicate that matches nothing
+[WARN] Branch hygiene: 1 finding(s) — stale branches, worktrees or remote refs
+       Evidence: remote-unlanded origin/pen-agent-cross-project-obs-2026-08-16 ahead=1
+       Mitigation: Cleanup: git branch -d <name> (merged); fw integrate run bleeding-edge (overdue merge-back). Full list: bash -c 'source "/opt/832-Workflow-designer/.agentic-framework/lib/branch-hygiene.sh"; fw_branch_hygiene "/opt/832-Workflow-designer"'
+[WARN] Hook threshold: 3 hook(s) failing over threshold (T-1626)
+       Evidence: FAIL|block-cross-session-messages|74|23|0.3108
+FAIL|block-plan-mode|121|70|0.5785
+FAIL|block-task-tools|123|70|0.5691
+       Mitigation: Run: python3 /opt/832-Workflow-designer/.agentic-framework/lib/hook-threshold.py --register (or fw upgrade if witness pattern)
+[WARN] Stray root files: 1 zero-byte untracked file(s) in repo root (T-651)
+       Evidence: ...
+       Mitigation: Shell-redirect debris from unquoted markdown. Verify none collide with a tracked path, then remove by explicit name (never a glob — such names can contain *)
+[PASS] Large-file gate: tracked tree clean
+[INFO] Invariant suite (tests/lint) skipped — framework-repo property; PROJECT_ROOT is not the framework repo
+[INFO] Dead-negation lint (tests/) skipped — framework-repo property; PROJECT_ROOT is not the framework repo
+[INFO] Range unit tests: no suite directory at /opt/832-Workflow-designer/tests/unit (T-5342)
+[INFO] Unit suite (tests/unit) skipped — no suite at /opt/832-Workflow-designer/.agentic-framework/tests/unit to run (832 T-934)
+[INFO] Integration suite not graded at pre-push — graded by the */30 and daily audits (T-4634)
+[PASS] Designer ghost registry: ghost↔task joins clean
+[PASS] Cron outputs: every declared output is committed by its job or untracked
+[PASS] Silent-zero store greps: none (no fixed-indent or zero-fallback store greps in this project's lib/ agents/ bin/)
+[WARN] Sidecar: 3 consult(s) recorded UNKNOWN — sent, never confirmed delivered
+       Evidence: fw sidecar status: UNKNOWN=3 of 355 message(s) (0 of them dead-lettered); a peer never saw these
+       Mitigation: Run: .agentic-framework/bin/fw sidecar status — the retry ladder (T-3434, D-600) re-posts and escalates these automatically; an UNKNOWN that is NOT a dead-letter was recorded some other way and is worth reading
+[PASS] Sidecar watcher live: seq 232490, last tick 19.1s ago, self-probe 23.6ms
+[PASS] No peer mail held unsurfaced past 24h
+[WARN] 158 orphan inbox(es) on this hub: unread posts no known agent reads
+       Evidence: inbox:cacc73ea32b121dd/aef-greenfield-test 28;inbox:cacc73ea32b121dd/agentic-engineering-framework 12;inbox:cacc73ea32b121dd/claude-shared-toolkit 12;
+       Mitigation: Mail sent to a nickname? Tell the senders the real circuit. Run: .agentic-framework/bin/fw sidecar orphan-inboxes (T-4418)
+[PASS] BVP drivers: every active free and arc-scoped driver is scorable (handler or scoring: spec)
+[WARN] BVP ranking: 339 of 376 ranked tasks have no cost (45 never-scored, 284 blast-radius-unmeasured, 10 other), so they have no quadrant position
+       Evidence: unmeasured is never scored as zero (T-3068); fw bvp --include-proposed lists them under UNMEASURED
+       Mitigation: Fix: never-scored: run the cost sweep (fw bvp estimate-cost sweep); if doctor warns that the sweep skips dirty task files (T-5490), commit those first; blast-radius-unmeasured: name the repo files the task changes in its body (paths with fabric cards) or declare write_set:/components:, then fw bvp estimate-cost T-XXX; other: fw bvp T-XXX shows which cost field is missing (T-5492)
+[PASS] Delegation surface: reviewer-closeable 0, reviewer-judges 41, agent-self 2, operator-only 17 across 55 active task(s) with open Human criteria
+[WARN] Fabric: 236 under-populated card(s)
+       Evidence: TODO purpose: 13, unknown subsystem: 1, no edges: 229 — e.g. .context/inbox.yaml, .context/project/concerns.yaml, docs/authoring-kit/loop.sh
+       Mitigation: Run: .agentic-framework/bin/fw fabric enrich --describe-only (fills purpose/subsystem from each file's own header; names what it refuses). Zero-edge cards want a look, not a re-run: .agentic-framework/bin/fw fabric drift
+[PASS] Fabric: every card edge is a {target, type} mapping
+[PASS] Fabric: every edge kind and node type is declared; depended_by matches the forward edges
+[PASS] Design-conformance register: every row has a live or finished-and-built owner
+[PASS] Stale keystones: none captured >3 days
+[PASS] Issue-ledger lag: every linked task's GitHub issue has the stage its state implies
+
+=== SUMMARY ===
+Pass: 44
+Warn: 23
+Fail: 0
+
+=== PRIORITY ACTIONS ===
+     1	Cleanup: git branch -d <name> (merged); fw integrate run bleeding-edge (overdue merge-back). Full list: bash -c 'source "/opt/832-Workflow-designer/.agentic-framework/lib/branch-hygiene.sh"; fw_branch_hygiene "/opt/832-Workflow-designer"'
+     2	Confirm that 0 directly-invoked script(s) in the deployed crontab is the real corpus state and not a mis-scoped enumeration or a predicate that matches nothing
+     3	Either close/abandon the arc via 'fw arc close' or run 'fw task update T-XXX --last-update $(date -u +%FT%TZ)' on a relevant task. Configurable via FW_STALE_ARC_DAYS (default 30).
+     4	Fix the unavailable seat kinds (fw reviewer judge names each reason); opt out per project: fw config set REVIEW_GREEN_DEGRADED 0
+     5	Fix: never-scored: run the cost sweep (fw bvp estimate-cost sweep); if doctor warns that the sweep skips dirty task files (T-5490), commit those first; blast-radius-unmeasured: name the repo files the task changes in its body (paths with fabric cards) or declare write_set:/components:, then fw bvp estimate-cost T-XXX; other: fw bvp T-XXX shows which cost field is missing (T-5492)
+
+=== TREND ANALYSIS ===
+Repeated issues detected in last 14 days (candidates for practice):
+  - BVP ranking: 337 of 374 ranked tasks have no cost (43 never-scored, 284 blast-radius-unmeasured, 10 other), so they have no quadrant position (16 times)
+  - Reviewer-verdict ledger: non-counting rows only (acknowledged/void/provisional) — verdict ledger: 445 row(s), 0 failure(s), 3 acknowledged refusal(s), 4 void/provisional row(s), 13 not-checkable vote(s) — exit 3: warnings only (acknowledged, void or provisional rows); nothing fails (12 times)
+  - Fabric: 567 registered, 245 unregistered (of 789 watched — 71% covered, cards flat since earlier today (567)) (8 times)
+  - 155 orphan inbox(es) on this hub: unread posts no known agent reads (7 times)
+  - 15 GO'd inception(s) have NO declared build link — whether they were built is UNKNOWN (0 not even mentioned by a later task; 7 mentioned by an open task; 8 mentioned only by closed tasks; of 69 GO-recorded completed inception(s) examined). A mention is not a build (T-3562). (6 times)
+  - All onboarding-seed corpus references resolve to existing maps — NOT EVALUATED: candidate set empty (0 onboarding-seed corpus reference(s)) (5 times)
+  - Arc 'structured-io' has no task commits in the last 30 days (15 task(s) in arc) (5 times)
+  - Cron exec-bit: every script cron execs directly is executable — NOT EVALUATED: candidate set empty (0 directly-invoked script(s) in the deployed crontab) (5 times)
+  - Fabric: 23 card(s) point at files no watch pattern covers (5 times)
+  - Fabric: 567 registered, 242 unregistered (of 786 watched — 72% covered, cards flat since 2026-12-24 (567)) (5 times)
+  - Fabric: 236 under-populated card(s) (5 times)
+  - Fabric: 229/567 cards have no edges (5 times)
+  - Hook threshold: 3 hook(s) failing over threshold (T-1626) (5 times)
+  - No PROJECT_ROOT resolution of framework-owned assets (T-2648, OBS-097) — NOT EVALUATED: candidate set empty (0 Python file(s) under web/ + lib/) (5 times)
+  - No stale-slice-references (L-417) — NOT EVALUATED: candidate set empty (0 file(s) under web/templates web/blueprints lib) (5 times)
+  - Review evidence: no gate baseline recorded (5 times)
+  - Reviewer green-degraded closes: 3 criterion close(s) on a panel with unavailable seats (per ISO week: 2026-W44 1;2026-W46 1;2026-W48 1;) (5 times)
+  - Reviewer-closed act-in-the-world criterion under an operator widening: T-676 AC#1 V-20261119-a0071b67: widened by RL-87476ffe (ruling a): \"[REVIEW] **Should P-002 exempt read-only Bash when focus is absent, captured, or\" (5 times)
+  - Sidecar: 3 consult(s) recorded UNKNOWN — sent, never confirmed delivered (5 times)
+  - Stray root files: 1 zero-byte untracked file(s) in repo root (T-651) (5 times)
+  - Silent-zero store greps: 16 grep(s) can read a reshaped store as empty (4 times)
+  - Watchtower serving stale code: pid 2221474 predates 14 file(s) under web/ (4 times)
+  - Arc 'designer-authoring-surface' has no task commits in the last 30 days (49 task(s) in arc) (3 times)
+  - Arc 'process-instances' has no task commits in the last 30 days (14 task(s) in arc) (3 times)
+
+Consider creating a practice to address these recurring issues.
+Run: cd /opt/832-Workflow-designer && .agentic-framework/bin/fw context add-learning "description" --task T-XXX
+
+Audit history: 62 audit(s) across 5 day(s) in last 14 days + today
+  Coverage: 0 full, 62 partial (section-scoped). Trends can only
+  surface a check that was actually RUN in the records above (T-677).
+
+Audit saved to: /opt/832-Workflow-designer/.context/audits/2026-12-26.yaml
+
+AUDIT-SCOPE: fails=0 ref=0 worktree=0
+=== END AUDIT ===
+
+WARNING: Audit has warnings (push allowed)
+Consider addressing the issues above.
+
+To https://github.com/DimitriGeelen/workflow-designer.git
+ * [new tag]             designer-v0.56.0-be.2 -> designer-v0.56.0-be.2
+ok  pushed bleeding-edge and designer-v0.56.0-be.2
+ok    step 7/8
+
+Step 8/8: Wait for designer-v0.56.0-be.2 on the copy (GitHub while origin is OneDev; OneDev, which AEF reads, once origin is GitHub; up to 10 min for GitHub, 18 for OneDev)
+  runs: do_mirror
+        | do_mirror () 
+        | { 
+        |     local want got="" i tries wait="${T1552_MIRROR_WAIT:-10}" url="$MIRROR" copy info;
+        |     if [ -n "$url" ]; then
+        |         copy="${T1552_COPY_NAME:-GitHub}";
+        |     else
+        |         info=$(bash tools/_t1552-mirror-lag.sh --copy 2>&1) || { 
+        |             echo "cannot tell which copy to wait for: $info — the agent brings it to you";
+        |             return 1
+        |         };
+        |         copy="${info%%'	'*}";
+        |         url="${info#*'	'}";
+        |     fi;
+        |     if [ -n "${T1552_MIRROR_TRIES:-}" ]; then
+        |         tries="$T1552_MIRROR_TRIES";
+        |     else
+        |         if [ "$copy" = "GitHub" ]; then
+        |             tries=60;
+        |         else
+        |             tries=108;
+        |         fi;
+        |     fi;
+        |     want=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}") || { 
+        |         echo "no local tag $TAG to compare with";
+        |         return 1
+        |     };
+        |     for i in $(seq 1 "$tries");
+        |     do
+        |         got=$(git ls-remote "$url" "refs/tags/$TAG" "refs/tags/$TAG^{}" 2> /dev/null | tail -1 | cut -f1);
+        |         [ "$got" = "$want" ] && { 
+        |             echo "ok  $TAG is on $copy at commit $want (after about $(( (i - 1) * wait )) s)";
+        |             return 0
+        |         };
+        |         [ "$i" = "$tries" ] || sleep "$wait";
+        |     done;
+        |     if [ "$copy" = "GitHub" ]; then
+        |         if [ -n "$got" ]; then
+        |             echo "$TAG on GitHub names commit $got, not $want (origin's): the mirror holds another commit under this tag";
+        |         else
+        |             echo "$TAG is not on GitHub after $(( tries * wait )) s: OneDev's mirror has not carried it";
+        |         fi;
+        |         echo "Nothing after this step ran. In OneDev (project workflow-designer) look at the 'Push to GitHub Mirror' run for $TAG and re-run it; never push GitHub directly (T-823) — the agent brings it to you";
+        |     else
+        |         if [ -n "$got" ]; then
+        |             echo "$TAG on $copy names commit $got, not $want (origin's): the copy holds another commit under this tag";
+        |         else
+        |             echo "$TAG is not on $copy after $(( tries * wait )) s: ring20's pull mirror has not carried it";
+        |         fi;
+        |         echo "Nothing after this step ran. The tag is on origin (GitHub); ask ring20 (proxmox-ring20-management) to check the pull mirror on OneDev project 45 — AEF's designer intake reads OneDev; never push OneDev by hand — the agent brings it to you";
+        |     fi;
+        |     return 1
+        | }
+Run step 8/8? [y/N] ok  designer-v0.56.0-be.2 is on OneDev at commit 7c8d683f3f2a0fd35ee2f65056defb2376da33d7 (after about 320 s)
+ok    step 8/8
+
+DONE: 242-release-designer-0.56.0-be.2 — all 8 step(s) ran. rc=0  (log: /opt/832-Workflow-designer/.context/runme/242-release-designer-0.56.0-be.2/run-20261226T164402.log)
