@@ -1,0 +1,82 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1936: Fix: _t629 G-067 probe reds under load: printf | grep -q SIGPIPE (pool green, local red at b1b809d08)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-26T15:18:22Z
+# ============================================================================
+
+task_id: T-1936
+task_name: "Fix: _t629 G-067 probe reds under load: printf | grep -q SIGPIPE (pool green, local red at b1b809d08)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-26T13:50:34Z
+completed: 2026-12-26T15:18:02Z
+duration_days: 0
+updates_count: 2
+first_commit: 2026-12-26T14:51:53+01:00
+last_commit: 2026-12-26T15:11:59+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  _t629 checks the G-067 message with here-strings, not printf | grep -q (a SIGPIPE under load read a match as missing; pool green, local red); census baseline 254 -> 240. verification asserts the positive fact (14 here-strings) instead of an uncontrolled absence (T-560 census back to 74)
+
+# Key outcomes
+outcomes:
+  - 'Every `printf ''%s'' "$OUT" | grep -q` in `tools/_t629-g067-remedy-reachable.sh` reads `grep -q … <<<"$OUT"` instead (no pipe)'
+  - 'The script still passes 13/13, and its teeth legs still go red on the mutant'
+  - '`tools/_t1331-pipe-grep-q-baseline.txt` is lowered by the sites removed, and `python3 tools/_t1331-pipe-grep-q-census.py` passes'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1936-fix-t629-g-067-probe-reds-under-load-pri.md'
+  - 'tools/_t1331-pipe-grep-q-baseline.txt'
+  - 'tools/_t629-g067-remedy-reachable.sh'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T14:51:53'
+    action: 'T-1936: _t629 checks the G-067 message with here-strings, not printf | grep -q (a SIGPIPE under load read a match as missing; pool green, local red); census baseline 254 -> 240'
+  - time: '2026-12-26T15:11:59'
+    action: 'T-1936: verification asserts the positive fact (14 here-strings) instead of an uncontrolled absence (T-560 census back to 74)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 87 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [bug]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 87
+  commits: 3
+  files_changed: 12
+  lines_added: 921
+  lines_removed: 42
+  footprint_refreshed_at: '2026-12-26T15:18:52Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1936-fix-t629-g-067-probe-reds-under-load-pri.md
+generated_by: context-agent-hybrid

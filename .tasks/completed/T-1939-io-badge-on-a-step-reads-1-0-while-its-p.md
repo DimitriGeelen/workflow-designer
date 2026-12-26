@@ -9,13 +9,13 @@ description: >
   rows have no name), or miscount mapping v1.1 io. Find what it counts and whether
   that is intended; fix it, or say on the badge what it counts.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [bug]
-components: []
+components: [src/aef-workflow-designer.html]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -44,8 +44,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T13:56:51Z
-last_update: 2026-12-26T14:13:39Z
-date_finished:
+last_update: 2026-12-26T15:18:25Z
+date_finished: 2026-12-26T15:18:25Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -98,7 +98,7 @@ bvp_scores_proposed:
 - [x] The badge counts an io row when it has a name, any attribute in `extra`, or any child; a row with none of these (a blank new row) is not counted
 - [x] A CDP leg asserts the badge text on a v1.1 step with unnamed io (the panel's count), and that a v1 step with one named and one blank row still reads `1→0`; it fails on the old code
 - [x] `bash tools/person-sees-gate.sh` exits 0, and the io-badge harness `_t1469-io-badge-clear-cdp.mjs` stays green
-- [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
+- [x] Core and browser tiers green (`bash tools/pool/round.sh`)
 
 ### Human
 - [x] [REVIEWER] The io badge on a step agrees with its panel and stays readable
@@ -414,3 +414,25 @@ node tools/_t1469-io-badge-clear-cdp.mjs > /tmp/.t1939b.out 2>&1 && grep -q "all
 ### 2026-12-26T13:58:18Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-26T15:18:25Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-d20dc91d
+- **Timestamp:** 2026-12-26T15:18:38Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 3
+
+**Per-AC findings:**
+
+- **AC#3 (Agent)** — `bash tools/person-sees-gate.sh` exits 0, and the io-badge harness `_t1469-io-badge-clear-cdp.mjs` stays green
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/person-sees-gate.sh in: `bash tools/person-sees-gate.sh` exits 0, and the io-badge harness `_t1469-io-badge-clear-cdp.mjs` stays green`
+- **AC#4 (Agent)** — Core and browser tiers green (`bash tools/pool/round.sh`)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: Core and browser tiers green (`bash tools/pool/round.sh`)`
+- **AC#1 (Human)** — [REVIEWER] The io badge on a step agrees with its panel and stays readable
+  - **reviewer-prose-mismatch** (partial, heuristic) — `matched='reads' in: "Sync opportunity" reads `2→3`, which matches its panel (2 inputs, 3 outputs); the badge is inside the step, unclipped, and does not touch t`

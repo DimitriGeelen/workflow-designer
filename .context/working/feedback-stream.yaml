@@ -26631,3 +26631,75 @@ scan_id: R-a5f59df8
 task_id: T-1930
 payload:
   task_file: .tasks/active/T-1930-catalog-contract-keyrole-state-marks-the.md
+---
+kind: scan_emitted
+timestamp: '2026-12-26T15:17:32Z'
+scan_id: R-17f25f70
+task_id: T-1932
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-26T15:17:32Z'
+scan_id: R-17f25f70
+task_id: T-1932
+payload:
+  task_file: .tasks/active/T-1932-validator-w-xml-io-type-unknown-an-io-ty.md
+---
+kind: scan_emitted
+timestamp: '2026-12-26T15:17:48Z'
+scan_id: R-94f39458
+task_id: T-1925
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-26T15:17:48Z'
+scan_id: R-94f39458
+task_id: T-1925
+payload:
+  task_file: .tasks/active/T-1925-kit-exemplar-add-an-aefexpect-example-on.md
+---
+kind: scan_emitted
+timestamp: '2026-12-26T15:18:11Z'
+scan_id: R-2c73db68
+task_id: T-1936
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-26T15:18:11Z'
+scan_id: R-2c73db68
+task_id: T-1936
+payload:
+  task_file: .tasks/active/T-1936-fix-t629-g-067-probe-reds-under-load-pri.md
+---
+kind: scan_emitted
+timestamp: '2026-12-26T15:18:38Z'
+scan_id: R-d20dc91d
+task_id: T-1939
+payload:
+  overall: CONCERN
+  finding_count: 3
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-26T15:18:38Z'
+scan_id: R-d20dc91d
+task_id: T-1939
+payload:
+  task_file: .tasks/active/T-1939-io-badge-on-a-step-reads-1-0-while-its-p.md

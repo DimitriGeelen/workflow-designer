@@ -23,11 +23,11 @@ description: >
   that step's output with its targetSystem; one field in two roles is listed twice
   (role match, role write).
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -58,8 +58,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:32:58Z
-last_update: 2026-12-26T13:29:13Z
-date_finished:
+last_update: 2026-12-26T15:17:44Z
+date_finished: 2026-12-26T15:17:44Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -112,7 +112,7 @@ bvp_scores_proposed:
 - [x] The exemplar's `approve-claim` output carries `<aef:expect fieldRef="exp:Claim.Status" const="Approved"/>` (source: "the expense system approves the claim"), and `pay-claim` gains an input `claim` from `sys:expense` that reads `exp:Claim.Status` and expects `Approved` (source: "pays every approved claim"); the two io share the name `claim`, so they pair. No cleared-field example: the source states none
 - [x] The exemplar validates with no warning or error, `--strict` included
 - [x] AUTHORING 4b points at the exemplar's two steps and states the eight settled points: an io's name is its role (pair status changes by name); several match fields are one composite key; on a `cardinality="many"` io match on the owner only; an expect on a many io holds for each instance; `present` alone is not checked (use `pattern="\S"` for "not empty"); a branch whose next step accepts the old value leaves the status unchanged; branch-dependent results go in a `Rule:` line or into the map; an object no step on the map reads stays its maker's output with its targetSystem; one field in two roles is listed twice
-- [ ] `tests/test_t974_authoring_kit.py` green, and the core and browser tiers green (`bash tools/pool/round.sh`)
+- [x] `tests/test_t974_authoring_kit.py` green, and the core and browser tiers green (`bash tools/pool/round.sh`)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -404,3 +404,21 @@ python3 tests/test_t974_authoring_kit.py > /tmp/.t1925b.out 2>&1 && ! grep -q "^
 ### 2026-12-26T13:23:17Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-26T15:17:44Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-94f39458
+- **Timestamp:** 2026-12-26T15:17:48Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#4 (Agent)** — `tests/test_t974_authoring_kit.py` green, and the core and browser tiers green (`bash tools/pool/round.sh`)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: `tests/test_t974_authoring_kit.py` green, and the core and browser tiers green (`bash tools/pool/round.sh`)`

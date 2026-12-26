@@ -1,0 +1,108 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1939: io badge on a step reads 1->0 while its panel lists 2 inputs and 3 outputs: check what the badge counts
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-26T15:18:44Z
+# ============================================================================
+
+task_id: T-1939
+task_name: "io badge on a step reads 1->0 while its panel lists 2 inputs and 3 outputs: check what the badge counts"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-26T13:56:51Z
+completed: 2026-12-26T15:18:25Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-26T15:10:02+01:00
+last_commit: 2026-12-26T15:13:39+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  the io badge counts every io row that carries something (name, v1.1 attribute or child), not only named rows; _t1249 leg h; 4x node clip in the shots tool; evidence at 3 widths. reviewer verdict. reviewer green on the badge screenshots (V-20261226-0f46cdc8), applied
+
+# Key outcomes
+outcomes:
+  - 'The badge counts an io row when it has a name, any attribute in `extra`, or any child; a row with none of these (a blank new row) is not counted'
+  - 'A CDP leg asserts the badge text on a v1.1 step with unnamed io (the panel''s count), and that a v1 step with one named and one blank row still reads `1→0`; it fails on the old code'
+  - '`bash tools/person-sees-gate.sh` exits 0, and the io-badge harness `_t1469-io-badge-clear-cdp.mjs` stays green'
+  - 'Core and browser tiers green (`bash tools/pool/round.sh`)'
+  - '[REVIEWER] The io badge on a step agrees with its panel and stays readable'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1939/AC1-judge-t-1939-r3-60df8637e248.md'
+  - '.context/reviews/evidence/blobs/035e5eb39d2e4d969c345aaef468f78441c8164a89263d1ef7cd3ac6ab88a44c.webp'
+  - '.context/reviews/evidence/blobs/04cd91118ee4deed3b546f4406076edb4f28e48da24bb0eb93cf9dad2ef2c839.webp'
+  - '.context/reviews/evidence/blobs/310fb54e4f1a55a9438a6e466e05e7ca83cd5156a16f1b72cc478a259a05d52f.webp'
+  - '.context/reviews/evidence/blobs/4982931fbe6aa530d124412c85e11cdb48559614a75a3137e4e1f4620f5ab518.webp'
+  - '.context/reviews/evidence/blobs/9429b3526b21a21c0a6e100cc340e63d079dae36fa22170c5df426e1e56acf6f.webp'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1939-io-badge-on-a-step-reads-1-0-while-its-p.md'
+  - 'docs/reports/T-1939-evidence/v1-step-1024-node.png'
+  - 'docs/reports/T-1939-evidence/v1-step-1440-node.png'
+  - 'docs/reports/T-1939-evidence/v1-step-1920-node.png'
+  - 'docs/reports/T-1939-evidence/v11-step-1024-node.png'
+  - 'docs/reports/T-1939-evidence/v11-step-1024.png'
+  - 'docs/reports/T-1939-evidence/v11-step-1440-node.png'
+  - 'docs/reports/T-1939-evidence/v11-step-1440.png'
+  - 'docs/reports/T-1939-evidence/v11-step-1920-node.png'
+  - 'docs/reports/T-1939-evidence/v11-step-1920.png'
+  - 'src/aef-workflow-designer.html'
+  - 'tools/_t1249-v11-io-cdp.mjs'
+  - 'tools/_t1249-v11-io-shots.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T15:10:02'
+    action: 'T-1939: the io badge counts every io row that carries something (name, v1.1 attribute or child), not only named rows; _t1249 leg h; 4x node clip in the shots tool; evidence at 3 widths'
+  - time: '2026-12-26T15:12:10'
+    action: 'T-1939: reviewer verdict'
+  - time: '2026-12-26T15:13:39'
+    action: 'T-1939: reviewer green on the badge screenshots (V-20261226-0f46cdc8), applied'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 3 commit(s), 81 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [bug]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 81
+  commits: 4
+  files_changed: 34
+  lines_added: 691
+  lines_removed: 41
+  footprint_refreshed_at: '2026-12-26T15:18:52Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1939-io-badge-on-a-step-reads-1-0-while-its-p.md
+generated_by: context-agent-hybrid

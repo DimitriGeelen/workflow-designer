@@ -1,25 +1,16 @@
 ---
-id: T-1932
-name: "Validator W-XML-IO-TYPE-UNKNOWN: an io typeRef that is no object in the field
-  catalog (agreed with AEF, their T-5915)"
+id: T-1936
+name: "Fix: _t629 G-067 probe reds under load: printf | grep -q SIGPIPE (pool green, local red at b1b809d08)"
 description: >
-  AEF msg 800761d1: with a catalog, a typeRef whose entity is not in it passes silently
-  (Pattern, Learning, Episodic, Decision on aef-task-lifecycle v6), so a mistyped
-  object name goes unnoticed. Add W-XML-IO-TYPE-UNKNOWN (WARN), only with --field-catalog
-  and only when the catalog has entities; fixture, test leg, AUTHORING 4b and the
-  finding classes list. Scope (AEF msg fa60667e, their T-5917): only for an io whose
-  system (sourceSystem/targetSystem, else the step's aef:meta, else the prefix map,
-  as W-XML-IO-INCOMPLETE resolves it) is one the catalog has rows for (its rows' `system`);
-  an io on another system's object (AEF's ToolCall, Notification) is exempt, unless
-  the catalog lists that system.
+  Gate round at b1b809d08 (2026-12-26): core green on the pool, red locally on tools/_t629-g067-remedy-reachable.sh, leg 'the message no longer names: remedy-2'; 13/13 green when run alone. The script runs under pipefail and checks the message with 14 printf '%s' "$OUT" | grep -q lines: when grep -q matches and exits before printf finishes, printf takes SIGPIPE, the pipeline returns 141 and the leg reads a match as missing. Same class as T-1918 (_t396). Fix: here-strings; lower tools/_t1331-pipe-grep-q-baseline.txt by the sites removed.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
-tags: []
-components: []
+horizon: null
+tags: [bug]
+components: [tools/_t629-g067-remedy-reachable.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -47,9 +38,9 @@ related_tasks: []
 #                                 # FW_I_AM_DEMO_ORCHESTRATOR=1 (env) is passed. Prevents the parent
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
-created: 2026-12-25T21:21:11Z
-last_update: 2026-12-26T13:20:14Z
-date_finished:
+created: 2026-12-26T13:50:34Z
+last_update: 2026-12-26T15:18:02Z
+date_finished: 2026-12-26T15:18:02Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -60,51 +51,28 @@ date_finished:
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
-bvp_scores_proposed:
-  - ts: '2026-12-26T13:16:31Z'
-    estimator: bvp-estimator-v1-heuristic
-    scores:
-      D1: 0
-      D2: 0
-      D3: 0
-      D4: 0
-      F-RECALL: 0
-      F2: 0
-      F4: 0
-      F3: 0
-      F1: 0
-    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
-      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
-      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
-      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
-      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
-      about,L0: no signal)'
-    rubric_sha: e4a00f38e801
 ---
 
-# T-1932: Validator W-XML-IO-TYPE-UNKNOWN: an io typeRef that is no object in the field catalog (agreed with AEF, their T-5915)
+# T-1936: Fix: _t629 G-067 probe reds under load: printf | grep -q SIGPIPE (pool green, local red at b1b809d08)
 
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** AEF (msg 800761d1, their T-5917): on aef-task-lifecycle v6, the typeRefs Pattern, Learning, Episodic and Decision have no entity in their catalog, and `--field-catalog` says nothing. Scope agreed in msg fa60667e.
+**Background / trigger:** gate round at b1b809d08 (2026-12-26, T-1932 + T-1925): core green on the pool, red on this host on `tools/_t629-g067-remedy-reachable.sh`, leg "the message no longer names: remedy-2" (log `.context/working/prepush-core.red-20261226T134222Z.log`). It passes 13/13 when run alone.
 
-**Problem / hypothesis:** the catalog checks only read fields (`W-XML-IO-FIELD-UNKNOWN`, `W-XML-IO-FIELD-ENTITY`). An io's own `typeRef` is never checked against the catalog's entities, so a mistyped or unmapped object name passes.
+**Problem / hypothesis:** the script runs under `set -uo pipefail` and checks the gate's message with 14 `printf '%s' "$OUT" | grep -q …` lines. When `grep -q` matches and exits before `printf` has written all of `$OUT`, `printf` takes SIGPIPE and the pipeline returns 141, so a present phrase reads as missing. It is timing-dependent: it shows on a loaded host, not on a quiet pool worker. Same class as T-1918 (`_t396`), and counted by the T-1331 census.
 
-**Goal:** a warning for an io whose typeRef is not an entity of the catalog, limited to ios on a system the catalog covers, so objects of other systems (AEF's ToolCall, Notification) stay silent.
+**Goal:** no pipe into `grep -q` in this script.
 
-**Expected outcome:** AEF sees the four unmapped objects on v6 and nothing on other systems' objects.
+**Expected outcome:** the leg's answer no longer depends on load; the pool and this host agree.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [x] New WARN `W-XML-IO-TYPE-UNKNOWN`, only with `--field-catalog`, and only when the catalog has entities and the io has a typeRef. It fires when the typeRef is not one of the catalog's entities and the io's system is one the catalog has rows for (its rows' `system`). The system is resolved as W-XML-IO-INCOMPLETE does: sourceSystem/targetSystem, else the step's aef:meta, else the prefix map
-- [x] Silent when: there is no catalog; the catalog has no entities; the io has no typeRef; its system is unresolved or not in the catalog; the typeRef is an entity
-- [x] Fixture `tests/fixtures/warn/W-XML-IO-TYPE-UNKNOWN.bpmn` with catalog `tests/fixtures/catalogs/W-XML-IO-TYPE-UNKNOWN.json` fires it (`tests/run-validator-tests.sh`), and `tests/test_t1932_type_unknown.py` covers each silent case and each system source, in the core tier
-- [x] The code is classified everywhere a rule must be: the refusal mapping (like W-XML-IO-FIELD-ENTITY, prevents missing_typed_input, re-pinned in `_t1425`), the rule-form parity, the anchorability and dialect-axis tables; `_t1425 --mapping`, `test_t974_authoring_kit.py` and those three tests are green
-- [x] AUTHORING 4b names the warning and its scope
-- [ ] Core and browser tiers green (`bash tools/pool/round.sh`), and AEF is sent the new mapping sha256
+- [x] Every `printf '%s' "$OUT" | grep -q` in `tools/_t629-g067-remedy-reachable.sh` reads `grep -q … <<<"$OUT"` instead (no pipe)
+- [x] The script still passes 13/13, and its teeth legs still go red on the mutant
+- [x] `tools/_t1331-pipe-grep-q-baseline.txt` is lowered by the sites removed, and `python3 tools/_t1331-pipe-grep-q-census.py` passes
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -291,14 +259,10 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
-python3 tests/test_t1932_type_unknown.py > /tmp/.t1932.out 2>&1 && grep -q "all legs pass" /tmp/.t1932.out
-bash tests/run-validator-tests.sh > /tmp/.t1932b.out 2>&1 && grep -q " 0 failed" /tmp/.t1932b.out
-python3 tools/_t1425-shared-contracts.py --mapping > /tmp/.t1932c.out 2>&1 && grep -q "all mapped" /tmp/.t1932c.out
-python3 tests/test_rule_form_parity.py > /tmp/.t1932d.out 2>&1 && grep -q "parity: OK" /tmp/.t1932d.out
-python3 tests/test_finding_anchorability.py > /tmp/.t1932e.out 2>&1 && grep -q "^OK" /tmp/.t1932e.out
-python3 tests/test_rule_dialect_axis.py > /tmp/.t1932f.out 2>&1 && grep -q "rule dialect axis" /tmp/.t1932f.out
-python3 tests/test_t974_authoring_kit.py > /tmp/.t1932g.out 2>&1 && ! grep -q "^FAIL" /tmp/.t1932g.out
-grep -q "W-XML-IO-TYPE-UNKNOWN" docs/authoring-kit/AUTHORING.md
+test "$(grep -c '<<<"$OUT"' tools/_t629-g067-remedy-reachable.sh)" -ge 14
+bash tools/_t629-g067-remedy-reachable.sh > /tmp/.t1936.out 2>&1 && grep -q "13 passed, 0 failed" /tmp/.t1936.out
+python3 tools/_t1331-pipe-grep-q-census.py > /tmp/.t1936b.out 2>&1 && grep -q "PASS" /tmp/.t1936b.out
+grep -qx 240 tools/_t1331-pipe-grep-q-baseline.txt
 
 ## RCA
 
@@ -315,6 +279,13 @@ grep -q "W-XML-IO-TYPE-UNKNOWN" docs/authoring-kit/AUTHORING.md
      The completion gate (T-1550, G-019) blocks --status work-completed when
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
+**Symptom:** the core gate refused a push because the pool (green) and this host (red) disagreed, on `_t629` leg "the message no longer names: remedy-2"; the script passes alone.
+
+**Root cause:** under `pipefail`, `printf '%s' "$OUT" | grep -q PAT` returns 141 when grep matches and exits before printf has written everything. The leg then reads a present phrase as missing. Whether it fires depends on scheduling, so a loaded desktop hits it and a quiet pool worker does not. Line 204 had the negated form (`! printf | grep -q`), where the same race passes wrongly instead of failing.
+
+**Why structurally allowed:** the T-1331 census counts every such site (254 before this fix), but the ratchet only stops new ones; the existing ones are fixed when they fire. T-1918 fixed `_t396` the same way.
+
+**Prevention:** the 14 sites are gone (`grep -q … <<<"$OUT"`), and the census baseline drops from 254 to 240, so they cannot come back. The remaining 240 stay on the ratchet; each is the same bug waiting for a busy host.
 
 ## Evolution
 
@@ -392,11 +363,20 @@ grep -q "W-XML-IO-TYPE-UNKNOWN" docs/authoring-kit/AUTHORING.md
 
 ## Updates
 
-### 2026-12-25T21:21:11Z — task-created [task-create-agent]
+### 2026-12-26T13:50:34Z — task-created [task-create-agent]
 - **Action:** Created task via task-create agent
-- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1932-validator-w-xml-io-type-unknown-an-io-ty.md
+- **Output:** /opt/832-Workflow-designer/.tasks/active/T-1936-fix-t629-g-067-probe-reds-under-load-pri.md
 - **Context:** Initial task creation
 
-### 2026-12-26T13:16:29Z — status-update [task-update-agent]
-- **Change:** status: captured → started-work
-- **Change:** horizon: next → now (auto-sync)
+### 2026-12-26T15:18:02Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-2c73db68
+- **Timestamp:** 2026-12-26T15:18:11Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none

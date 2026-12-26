@@ -1,0 +1,81 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1925: Kit exemplar: add an aef:expect example, one status transition (required status on the input, resulting status on the output)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-26T15:17:59Z
+# ============================================================================
+
+task_id: T-1925
+task_name: "Kit exemplar: add an aef:expect example, one status transition (required status on the input, resulting status on the output)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-25T19:32:58Z
+completed: 2026-12-26T15:17:44Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-26T14:29:13+01:00
+last_commit: 2026-12-26T14:29:13+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  the kit exemplar shows a status transition (approve-claim expects Approved, pay-claim reads only approved claims); AUTHORING 4b gets the eight io rules settled with AEF
+
+# Key outcomes
+outcomes:
+  - 'The exemplar''s `approve-claim` output carries `<aef:expect fieldRef="exp:Claim.Status" const="Approved"/>` (source: "the expense system approves the claim"), and `pay-claim` gains an input `claim` from `sys:expense` that reads `exp:Claim.Status` and expects `Approved` (source: "pays every approved claim"); the two io share the name `claim`, so they pair. No cleared-field example: the source states none'
+  - 'The exemplar validates with no warning or error, `--strict` included'
+  - 'AUTHORING 4b points at the exemplar''s two steps and states the eight settled points: an io''s name is its role (pair status changes by name); several match fields are one composite key; on a `cardinality="many"` io match on the owner only; an expect on a many io holds for each instance; `present` alone is not checked (use `pattern="\S"` for "not empty"); a branch whose next step accepts the old value leaves the status unchanged; branch-dependent results go in a `Rule:` line or into the map; an object no step on the map reads stays its maker''s output with its targetSystem; one field in two roles is listed twice'
+  - '`tests/test_t974_authoring_kit.py` green, and the core and browser tiers green (`bash tools/pool/round.sh`)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1925-kit-exemplar-add-an-aefexpect-example-on.md'
+  - 'docs/authoring-kit/AUTHORING.md'
+  - 'docs/authoring-kit/exemplar.bpmn'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T14:29:13'
+    action: 'T-1925: the kit exemplar shows a status transition (approve-claim expects Approved, pay-claim reads only approved claims); AUTHORING 4b gets the eight io rules settled with AEF'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 1184 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1184
+  commits: 2
+  files_changed: 12
+  lines_added: 622
+  lines_removed: 47
+  footprint_refreshed_at: '2026-12-26T15:18:52Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1925-kit-exemplar-add-an-aefexpect-example-on.md
+generated_by: context-agent-hybrid

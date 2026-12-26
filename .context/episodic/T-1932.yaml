@@ -1,0 +1,94 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1932: Validator W-XML-IO-TYPE-UNKNOWN: an io typeRef that is no object in the field catalog (agreed with AEF, their T-5915)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-26T15:17:41Z
+# ============================================================================
+
+task_id: T-1932
+task_name: "Validator W-XML-IO-TYPE-UNKNOWN: an io typeRef that is no object in the field catalog (agreed with AEF, their T-5915)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-25T21:21:11Z
+completed: 2026-12-26T15:17:10Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-25T22:51:40+01:00
+last_commit: 2026-12-26T14:20:15+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  scope — an io on a system the catalog has no rows for is exempt (AEF msg fa60667e). W-XML-IO-TYPE-UNKNOWN (an io typeRef the catalog has no entity for, on a system it covers); mapping re-pinned 1a74e147 (AEF T-5917)
+
+# Key outcomes
+outcomes:
+  - 'New WARN `W-XML-IO-TYPE-UNKNOWN`, only with `--field-catalog`, and only when the catalog has entities and the io has a typeRef. It fires when the typeRef is not one of the catalog''s entities and the io''s system is one the catalog has rows for (its rows'' `system`). The system is resolved as W-XML-IO-INCOMPLETE does: sourceSystem/targetSystem, else the step''s aef:meta, else the prefix map'
+  - 'Silent when: there is no catalog; the catalog has no entities; the io has no typeRef; its system is unresolved or not in the catalog; the typeRef is an entity'
+  - 'Fixture `tests/fixtures/warn/W-XML-IO-TYPE-UNKNOWN.bpmn` with catalog `tests/fixtures/catalogs/W-XML-IO-TYPE-UNKNOWN.json` fires it (`tests/run-validator-tests.sh`), and `tests/test_t1932_type_unknown.py` covers each silent case and each system source, in the core tier'
+  - 'The code is classified everywhere a rule must be: the refusal mapping (like W-XML-IO-FIELD-ENTITY, prevents missing_typed_input, re-pinned in `_t1425`), the rule-form parity, the anchorability and dialect-axis tables; `_t1425 --mapping`, `test_t974_authoring_kit.py` and those three tests are green'
+  - 'AUTHORING 4b names the warning and its scope'
+  - 'Core and browser tiers green (`bash tools/pool/round.sh`), and AEF is sent the new mapping sha256'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1932-validator-w-xml-io-type-unknown-an-io-ty.md'
+  - 'docs/authoring-kit/AUTHORING.md'
+  - 'docs/contracts/aef-v2/validator-refusal-mapping.yaml'
+  - 'tests/fixtures/catalogs/W-XML-IO-TYPE-UNKNOWN.json'
+  - 'tests/fixtures/warn/W-XML-IO-TYPE-UNKNOWN.bpmn'
+  - 'tests/run-bridge-tests.sh'
+  - 'tests/test_finding_anchorability.py'
+  - 'tests/test_rule_dialect_axis.py'
+  - 'tests/test_rule_form_parity.py'
+  - 'tests/test_t1932_type_unknown.py'
+  - 'tools/_t1425-shared-contracts.py'
+  - 'tools/validate-workflow.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-25T22:51:40'
+    action: 'T-1932: scope — an io on a system the catalog has no rows for is exempt (AEF msg fa60667e)'
+  - time: '2026-12-26T14:20:15'
+    action: 'T-1932: W-XML-IO-TYPE-UNKNOWN (an io typeRef the catalog has no entity for, on a system it covers); mapping re-pinned 1a74e147 (AEF T-5917)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 1075 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1075
+  commits: 3
+  files_changed: 21
+  lines_added: 768
+  lines_removed: 43
+  footprint_refreshed_at: '2026-12-26T15:18:52Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1932-validator-w-xml-io-type-unknown-an-io-ty.md
+generated_by: context-agent-hybrid
