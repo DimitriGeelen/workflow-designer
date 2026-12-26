@@ -46,7 +46,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-25T19:49:17Z
-last_update: 2026-12-26T09:56:19Z
+last_update: 2026-12-26T17:09:02Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -112,8 +112,11 @@ hold on the first release after.
       ring20 switch notice sent: msg cca46eb4)
 - [x] After the job: ring20 told to make project 45 a pull mirror (read-only token, freshness check, designer-v* tags
       checked) and delete the `github-push-token` secret; `bash tools/_t1552-mirror-lag.sh` reads the OneDev copy
-- [ ] The first release after the switch shows T-1924's three named states (tag on GitHub in its push step; OneDev in
+- [x] The first release after the switch shows T-1924's three named states (tag on GitHub in its push step; OneDev in
       parity within 15 minutes; AEF's `fw designer sync --from-tag` finds it), recorded here
+      (0.56.0-be.2, T-1940, job 242: (1) pushed to GitHub at 16:54Z in step 7; (2) on OneDev about 320 s later, ring20's
+      "Pull from GitHub" run 16:59:25Z SUCCESSFUL, mirror CURRENT, ring20 msg 4b92f357; (3) AEF's intake, resolved as
+      `fw designer sync --from-tag` does, lists the tag peeled to 7c8d683f3, AEF msg 0756d818)
 
 ### Human
 - [ ] [REVIEW] The standing rule "never push to GitHub directly" (T-823) is retired, and GitHub branch protection decided
@@ -124,6 +127,7 @@ hold on the first release after.
   **Expected:** the rule is retired; a protection decision is recorded here; the old token is revoked or kept on purpose.
   **If not:** tell the agent which part to hold.
   **Why you:** act-in-the-world — a GitHub repository setting and revoking a credential act outside the repo, and retiring a standing operator rule is the operator's.
+  **State for the operator's look (2026-12-26):** (1) retired: jobs 238/239 made GitHub origin, and every push since went there. (2) Protection: decided and set, T-1933 / job 240 (master and bleeding-edge: no deletion, no force push; designer-v* tags: no update, no deletion; nobody bypasses). (3) The old token is kept on purpose for now: it is ring20's estate-wide GITHUB_TOKEN, still used by ring20's own scripts (ring20 msg dfebd6e4), and removed from OneDev; narrowing or replacing it is a separate decision with ring20.
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
