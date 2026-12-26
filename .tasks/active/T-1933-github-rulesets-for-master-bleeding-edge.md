@@ -38,7 +38,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T09:50:21Z
-last_update: 2026-12-26T09:51:38Z
+last_update: 2026-12-26T11:06:50Z
 date_finished: null
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -69,8 +69,8 @@ date_finished: null
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] An operator runme job (dry-run passed) creates both rulesets with `gh api`, skips one whose name already exists, and reads both back
-- [ ] After the run, `gh api repos/DimitriGeelen/workflow-designer/rulesets` lists both, active, with an empty bypass list. The branch ruleset holds exactly `deletion` and `non_fast_forward` on `refs/heads/master` and `refs/heads/bleeding-edge`; the tag ruleset holds exactly `update` and `deletion` on `refs/tags/designer-v*`
+- [x] An operator runme job (dry-run passed) creates both rulesets with `gh api`, skips one whose name already exists, and reads both back
+- [x] After the run, `gh api repos/DimitriGeelen/workflow-designer/rulesets` lists both, active, with an empty bypass list. The branch ruleset holds exactly `deletion` and `non_fast_forward` on `refs/heads/master` and `refs/heads/bleeding-edge`; the tag ruleset holds exactly `update` and `deletion` on `refs/tags/designer-v*`
 - [ ] The first normal push to bleeding-edge after the run goes through
 
 ### Human
@@ -355,3 +355,8 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1933-github-rulesets-for-master-bleeding-edge.md
 - **Context:** Initial task creation
+
+### 2026-12-26T11:06Z — job 240 done rc=0 [agent]
+- The operator ran job 240 (log `.context/runme/240-github-rulesets/run-20261226T114750.log`). It created ruleset "master and bleeding-edge" (id 30553788) and "designer release tags" (id 30553793).
+- Read back: `active|0|refs/heads/bleeding-edge,refs/heads/master|deletion,non_fast_forward` and `active|0|refs/tags/designer-v*|deletion,update`.
+- AC3 (a normal push goes through) waits for the T-1929/T-1934 push.

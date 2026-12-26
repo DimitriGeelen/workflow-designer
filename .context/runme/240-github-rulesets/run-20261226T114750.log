@@ -1,0 +1,99 @@
+runme  240-github-rulesets   sha e264665a7374   rehearsed 2026-12-26T09:51:24Z   log: /opt/832-Workflow-designer/.context/runme/240-github-rulesets/run-20261226T114750.log
+Job:   240-github-rulesets   (T-1933)
+What:  GitHub rulesets: master and bleeding-edge cannot be deleted or force-pushed; designer-v* tags cannot be moved or deleted
+       GitHub is origin since T-1928, and nothing protects the repo there. This creates two rulesets with an empty
+       bypass list, so they bind you and the agent alike. (1) Branches master and bleeding-edge: no deletion, no force push.
+       (2) Tags designer-v*: no update (a released tag cannot move), no deletion; creating new tags stays allowed. Nothing
+       else is required (no pull requests, no status checks): the agent pushes directly and the pre-push gate is the quality
+       gate, so normal pushes and the release job's fast-forward of master work as before. A ruleset whose name already
+       exists is left alone. Undo: GitHub repo Settings, Rules, Rulesets, delete the ruleset.
+Steps (each asks y/N first):
+  1. Create ruleset "master and bleeding-edge" (no deletion, no force push) (outward)
+  2. Create ruleset "designer release tags" (designer-v*: no update, no deletion) (outward)
+  3. Read both rulesets back from GitHub and check them (outward)
+
+ok    gh is logged in to github.com
+ok    you are admin on DimitriGeelen/workflow-designer (rulesets need admin)
+
+Step 1/3: Create ruleset "master and bleeding-edge" (no deletion, no force push)
+  runs: do_branch
+        | do_branch () 
+        | { 
+        |     rs_create "$RS_BRANCH" '{"name":"master and bleeding-edge","target":"branch","enforcement":"active","bypass_actors":[],
+        |       "conditions":{"ref_name":{"include":["refs/heads/master","refs/heads/bleeding-edge"],"exclude":[]}},
+        |       "rules":[{"type":"deletion"},{"type":"non_fast_forward"}]}'
+        | }
+        | rs_create () 
+        | { 
+        |     if rs_exists "$1"; then
+        |         echo "ok  ruleset \"$1\" already exists: left as it is";
+        |         return 0;
+        |     fi;
+        |     printf '%s' "$2" | gh api --method POST "repos/$REPO/rulesets" --input - --jq '"ok  created ruleset \(.name) (id \(.id))"'
+        | }
+        | rs_exists () 
+        | { 
+        |     gh api "repos/$REPO/rulesets" --jq '.[].name' | grep -qxF "$1"
+        | }
+Run step 1/3? [y/N] ok  created ruleset master and bleeding-edge (id 30553788)
+ok    step 1/3
+
+Step 2/3: Create ruleset "designer release tags" (designer-v*: no update, no deletion)
+  runs: do_tag
+        | do_tag () 
+        | { 
+        |     rs_create "$RS_TAG" '{"name":"designer release tags","target":"tag","enforcement":"active","bypass_actors":[],
+        |       "conditions":{"ref_name":{"include":["refs/tags/designer-v*"],"exclude":[]}},
+        |       "rules":[{"type":"update","parameters":{"update_allows_fetch_and_merge":false}},{"type":"deletion"}]}'
+        | }
+        | rs_create () 
+        | { 
+        |     if rs_exists "$1"; then
+        |         echo "ok  ruleset \"$1\" already exists: left as it is";
+        |         return 0;
+        |     fi;
+        |     printf '%s' "$2" | gh api --method POST "repos/$REPO/rulesets" --input - --jq '"ok  created ruleset \(.name) (id \(.id))"'
+        | }
+        | rs_exists () 
+        | { 
+        |     gh api "repos/$REPO/rulesets" --jq '.[].name' | grep -qxF "$1"
+        | }
+Run step 2/3? [y/N] ok  created ruleset designer release tags (id 30553793)
+ok    step 2/3
+
+Step 3/3: Read both rulesets back from GitHub and check them
+  runs: do_verify
+        | do_verify () 
+        | { 
+        |     local b t ok=0;
+        |     b=$(rs_show "$RS_BRANCH") || return 1;
+        |     t=$(rs_show "$RS_TAG") || return 1;
+        |     echo "  $RS_BRANCH: $b";
+        |     echo "  $RS_TAG: $t";
+        |     [ "$b" = "active|0|refs/heads/bleeding-edge,refs/heads/master|deletion,non_fast_forward" ] || { 
+        |         echo "the branch ruleset is not as intended";
+        |         ok=1
+        |     };
+        |     [ "$t" = "active|0|refs/tags/designer-v*|deletion,update" ] || { 
+        |         echo "the tag ruleset is not as intended";
+        |         ok=1
+        |     };
+        |     [ "$ok" = 0 ] && echo "ok  both rulesets are active, nobody bypasses them, and they hold exactly the intended rules";
+        |     return $ok
+        | }
+        | rs_show () 
+        | { 
+        |     local id;
+        |     id=$(gh api "repos/$REPO/rulesets" --jq ".[] | select(.name == \"$1\") | .id") || return 1;
+        |     [ -n "$id" ] || { 
+        |         echo "MISSING";
+        |         return 0
+        |     };
+        |     gh api "repos/$REPO/rulesets/$id" --jq '"\(.enforcement)|\(.bypass_actors | length)|\(.conditions.ref_name.include | sort | join(","))|\([.rules[].type] | sort | join(","))"'
+        | }
+Run step 3/3? [y/N]   master and bleeding-edge: active|0|refs/heads/bleeding-edge,refs/heads/master|deletion,non_fast_forward
+  designer release tags: active|0|refs/tags/designer-v*|deletion,update
+ok  both rulesets are active, nobody bypasses them, and they hold exactly the intended rules
+ok    step 3/3
+
+DONE: 240-github-rulesets — all 3 step(s) ran. rc=0  (log: /opt/832-Workflow-designer/.context/runme/240-github-rulesets/run-20261226T114750.log)
