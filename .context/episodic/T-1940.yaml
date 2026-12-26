@@ -1,0 +1,127 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1940: Release designer 0.56.0-be.2 (T-1929, T-1930, T-1931, T-1932, T-1925, T-1936, T-1939); first release since GitHub became origin
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-26T17:07:45Z
+# ============================================================================
+
+task_id: T-1940
+task_name: "Release designer 0.56.0-be.2 (T-1929, T-1930, T-1931, T-1932, T-1925, T-1936, T-1939); first release since GitHub became origin"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-26T15:21:22Z
+completed: 2026-12-26T17:07:15Z
+duration_days: 0
+updates_count: 2
+first_commit: 2026-12-26T16:23:21+01:00
+last_commit: 2026-12-26T18:05:17+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  release notes for 0.56.0-be.2 (T-1929, T-1930, T-1931, T-1932, T-1925, T-1939; test fixes T-1934, T-1936); shared-contract table agrees. dogfood record for 0.56.0-be.2 (T-1941, reviewer green V-20261226-6ec26c48; src 517a54ce…). release job 242 for 0.56.0-be.2 (dry-run passed); job 241 retired before hand-over (T-1942). bump designer to 0.56.0-be.2 (be). release designer 0.56.0-be.2 (be). 0.56.0-be.2 released (designer-v0.56.0-be.2, 7c8d683f3; on OneDev after ~320 s) and announced; AEF and ring20 asked to confirm. T-1924 check 3 met (AEF's intake finds designer-v0.56.0-be.2, msg 0756d818); ring20's confirmation of check 2 pending
+
+# Key outcomes
+outcomes:
+  - 'docs/releases/RELEASE-NOTES-0.56.0.md carries the be.2 section (changes, stored maps, Check, for AEF); the shared-contract table agrees'
+  - 'The dogfood gate passes for 0.56.0-be.2 (record from T-1941, reviewer green V-20261226-6ec26c48)'
+  - 'The release job (`tools/release-job.py be`) dry-run passes and is committed; the operator''s run is done'
+  - 'T-1924''s three checks recorded: the tag on GitHub from the job''s push; on OneDev within 15 minutes (`tools/_t1552-mirror-lag.sh`, ring20 confirms); AEF''s sync finds it'
+  - 'AEF, ring20, Greenfield and AEF-ontology-agent told (version, tag, sha256, bytes, what it brings)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'release notes for 0.56.0-be.2 (T-1929, T-1930, T-1931, T-1932, T-1925, T-1939; test fixes T-1934, T-1936); shared-contract table agrees'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/241-release-designer-0.56.0-be.2/dryrun.ok'
+  - '.context/runme/241-release-designer-0.56.0-be.2/job.sh'
+  - '.context/runme/241-release-designer-0.56.0-be.2/retired'
+  - '.context/runme/242-release-designer-0.56.0-be.2/done'
+  - '.context/runme/242-release-designer-0.56.0-be.2/dryrun.ok'
+  - '.context/runme/242-release-designer-0.56.0-be.2/job.sh'
+  - '.context/runme/242-release-designer-0.56.0-be.2/run-20261226T164402.log'
+  - '.context/runme/242-release-designer-0.56.0-be.2/run-20261226T164402.log.pid'
+  - '.tasks/active/T-1940-release-designer-0560-be2-t-1929-t-1930-.md'
+  - '.tasks/active/T-1941-dogfood-pass-of-the-0560-be2-candidate-o.md'
+  - 'VERSION'
+  - 'dist/MANIFEST.yaml'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/AUTHORING.md'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/CONFORMANCE.md'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/CORRECT.md'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/GENERATE.md'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/REVIEW.md'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/RUBRIC.md'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/SHA256SUMS'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/SKILL.md'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/calibration/SOURCE.md'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/calibration/clean.bpmn'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/calibration/expected.json'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/calibration/planted.bpmn'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/designer/SKILL.md'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/designer/_cdp-profile.mjs'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/designer/designer.mjs'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/exemplar.bpmn'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/loop.sh'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/validate-workflow.py'
+  - 'dist/aef-authoring-kit-0.56.0-be.2/verify-findings.py'
+  - 'dist/aef-workflow-designer-0.56.0-be.2.html'
+  - 'docs/releases/RELEASE-NOTES-0.56.0.md'
+  - 'docs/reports/dogfood/0.56.0-be.2.yaml'
+  - 'src/aef-workflow-designer.html'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T16:23:21'
+    action: 'T-1940: release notes for 0.56.0-be.2 (T-1929, T-1930, T-1931, T-1932, T-1925, T-1939; test fixes T-1934, T-1936); shared-contract table agrees'
+  - time: '2026-12-26T16:32:16'
+    action: 'T-1940: dogfood record for 0.56.0-be.2 (T-1941, reviewer green V-20261226-6ec26c48; src 517a54ce…)'
+  - time: '2026-12-26T16:39:31'
+    action: 'T-1940: release job 242 for 0.56.0-be.2 (dry-run passed); job 241 retired before hand-over (T-1942)'
+  - time: '2026-12-26T16:45:19'
+    action: 'T-1940: bump designer to 0.56.0-be.2 (be)'
+  - time: '2026-12-26T16:45:28'
+    action: 'T-1940: release designer 0.56.0-be.2 (be)'
+  - time: '2026-12-26T18:02:31'
+    action: 'T-1940: 0.56.0-be.2 released (designer-v0.56.0-be.2, 7c8d683f3; on OneDev after ~320 s) and announced; AEF and ring20 asked to confirm'
+  - time: '2026-12-26T18:05:17'
+    action: 'T-1940: T-1924 check 3 met (AEF''s intake finds designer-v0.56.0-be.2, msg 0756d818); ring20''s confirmation of check 2 pending'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 7 commit(s), 105 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 105
+  commits: 8
+  files_changed: 38
+  lines_added: 27048
+  lines_removed: 33
+  footprint_refreshed_at: '2026-12-26T17:08:39Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1940-release-designer-0560-be2-t-1929-t-1930-.md
+generated_by: context-agent-hybrid

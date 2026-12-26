@@ -4,12 +4,13 @@ name: "Release designer 0.56.0-be.2 (T-1929, T-1930, T-1931, T-1932, T-1925, T-1
 description: >
   Bleeding-edge cut of 0.56.0 with: --coverage (T-1929), keyRole state (T-1930), null and the expect conflict errors (T-1931), W-XML-IO-TYPE-UNKNOWN (T-1932), the exemplar's status transition and the io rules in AUTHORING (T-1925), the _t629 SIGPIPE fix (T-1936), the io badge count (T-1939). Dogfood pass T-1941. As the first release since T-1928 made GitHub origin, it records T-1924's three checks: the tag reaches GitHub from the job's push, OneDev has it within 15 minutes (ring20's pull mirror), AEF's sync finds it; ring20 and AEF are told the tag.
 
-status: started-work
+status: work-completed
 workflow_type: build
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [src/aef-workflow-designer.html]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T15:21:22Z
-last_update: 2026-12-26T17:05:17Z
-date_finished: null
+last_update: 2026-12-26T17:07:15Z
+date_finished: 2026-12-26T17:07:15Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -74,9 +75,10 @@ date_finished: null
 - [x] The release job (`tools/release-job.py be`) dry-run passes and is committed; the operator's run is done
       (job 242, dry-run sha d728be8a66d6; job 241 retired before hand-over, T-1942; run 2026-12-26 15:44-16:59Z, done
       rc=0, all 8 steps: release commit 7c8d683f3, browser green on the pool, core green, pushed c091801bf..e7f4893ec)
-- [ ] T-1924's three checks recorded: the tag on GitHub from the job's push; on OneDev within 15 minutes (`tools/_t1552-mirror-lag.sh`, ring20 confirms); AEF's sync finds it
+- [x] T-1924's three checks recorded: the tag on GitHub from the job's push; on OneDev within 15 minutes (`tools/_t1552-mirror-lag.sh`, ring20 confirms); AEF's sync finds it
       (1: met, step 7 pushed designer-v0.56.0-be.2 to GitHub at 16:54Z. 2: met, step 8 saw it on OneDev after about
-      320 s; mirror check CURRENT, 72 refs; ring20 asked to confirm, msg cf2bf093. 3: met, AEF msg 0756d818: their
+      320 s; mirror check CURRENT, 72 refs; ring20 confirmed, msg 4b92f357: their "Pull from GitHub" run 16:59:25Z
+      SUCCESSFUL, bleeding-edge equal e7f4893ec, designer-v* 70/70. 3: met, AEF msg 0756d818: their
       intake origin, resolved as `fw designer sync --from-tag` does, lists the tag d6b5c3d3, peeled 7c8d683f3)
 - [x] AEF, ring20, Greenfield and AEF-ontology-agent told (version, tag, sha256, bytes, what it brings)
       (AEF 493d3969, Greenfield 55070be3, AEF-ontology-agent 536c3693, ring20 cf2bf093; artifact sha256 905da71d…,
@@ -267,7 +269,9 @@ date_finished: null
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
-
+git ls-remote origin refs/tags/designer-v0.56.0-be.2 > /tmp/.t1940.out 2>&1 && grep -q "^d6b5c3d3" /tmp/.t1940.out
+git ls-remote onedev refs/tags/designer-v0.56.0-be.2 > /tmp/.t1940b.out 2>&1 && grep -q "^d6b5c3d3" /tmp/.t1940b.out
+test "$(sha256sum dist/aef-workflow-designer-0.56.0-be.2.html | cut -c1-64)" = 905da71d0c7d63d3e0c7c9f6eb53dfc7d43311967523bd129a34d074a67c8e5e
 ## RCA
 
 <!-- REQUIRED for bug-class tasks (workflow_type=build with bug-tag, OR title matches
@@ -364,3 +368,23 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1940-release-designer-0560-be2-t-1929-t-1930-.md
 - **Context:** Initial task creation
+
+### 2026-12-26T17:07:15Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-93e4f752
+- **Timestamp:** 2026-12-26T17:07:19Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#3 (Agent)** — The release job (`tools/release-job.py be`) dry-run passes and is committed; the operator's run is done
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/release-job.py in: The release job (`tools/release-job.py be`) dry-run passes and is committed; the operator's run is done`
+- **AC#4 (Agent)** — T-1924's three checks recorded: the tag on GitHub from the job's push; on OneDev within 15 minutes (`tools/_t1552-mirror-lag.sh`, ring20 confirms); AEF's sync finds it
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1552-mirror-lag.sh in: T-1924's three checks recorded: the tag on GitHub from the job's push; on OneDev within 15 minutes (`tools/_t1552-mirror-lag.sh`, ring20 confirms); AE`
