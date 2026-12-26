@@ -1,0 +1,1 @@
+Superseded by job 242 before hand-over: its last step waited only 10 min for the tag on OneDev, which ring20 pulls every 15 min (T-1942). Never run.
