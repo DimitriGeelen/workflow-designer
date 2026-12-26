@@ -210,7 +210,11 @@ const PAGE = `(function(){
     var clipped = Array.from(p.querySelectorAll('.io-v11 *')).filter(function(x){ return x.clientWidth > 0 && x.scrollWidth > x.clientWidth + 1; })
       .map(function(x){ return x.className + ': ' + (x.textContent || '').slice(0, 40); });
     dsOpen.forEach(function(x){ x.open = false; });
-    var r = { clipped: clipped, titles: Array.from(p.querySelectorAll('.io-v11 [title]')).map(function(e){ return e.title; }),
+    // T-1943 review: each head line (verb, object, system) stays on ONE line: no taller than its tallest child plus slack
+    var tallHeads = Array.from(p.querySelectorAll('.io-v11-head')).filter(function(h){
+      var tallest = Math.max.apply(null, Array.from(h.children).map(function(c){ return c.getBoundingClientRect().height; }));
+      return h.getBoundingClientRect().height > tallest + 4; }).map(function(h){ return h.innerText.replace(/\\s+/g, ' ').trim(); });
+    var r = { tallHeads: tallHeads, clipped: clipped, titles: Array.from(p.querySelectorAll('.io-v11 [title]')).map(function(e){ return e.title; }),
               heads: Array.from(p.querySelectorAll('.io-v11-head')).map(function(e){ return e.innerText.replace(/\\s+/g, ' ').trim(); }),
               techText: Array.from(p.querySelectorAll('.io-v11-tech')).map(function(e){ return e.textContent; }).join('\\n'),
               techOpen: p.querySelectorAll('.io-v11-tech[open]').length, tech: p.querySelectorAll('.io-v11-tech').length,
@@ -287,22 +291,28 @@ async function main() {
     if (process.env.T1249_DUMP) { console.log(JSON.stringify({ heads: d.heads, visible: d.v11Text, tech: d.techText, titles: d.titles, techOpen: d.techOpen, tech_n: d.tech }, null, 1)); }   // T-1943: a look at what the panel renders
     // T-1943 (T-1937 GO, slice A): object -> fields -> rules. The head line names verb, object and system; rules read
     // as phrases under their field; the raw XML is in each rule's tooltip; the rest sits in a CLOSED Technical details.
-    const headWant = ['READS Opportunity from crm', 'READS Opportunity.Id from crm-default \u00b7 step default',
-      'WRITES schema https://example.org/s.json in erp', 'WRITES Opportunity in salesforce \u00b7 from its prefix sfdc',
-      'WRITES Account in salesforce'];
+    // the head names the short system only (T-1943 review: the derivation note pushed it to a second line); where a
+    // derived system came from is the system's tooltip and a Technical details row (techWant below)
+    // operator, 2026-12-26: always the direction and the system: "from X" / "to X", or "system not named"
+    const headWant = ['READS Opportunity from crm', 'READS Opportunity.Id from crm-default',
+      'WRITES schema s.json to erp', 'WRITES Opportunity to \u2014 system not named', 'WRITES Opportunity to salesforce',
+      'WRITES Account to salesforce'];
     const headMiss = headWant.filter(w => (d.heads || []).indexOf(w) < 0);
-    const want = ['one record', 'LineItems[]', 'list', 'only when Kind is TradeIn', 'Status', 'is one of Won, Closed Won',
-      'Amount', 'at least 10000', 'less than 1e9', 'matches ^[0-9]+$', 'e.g. 12500', 'is present', 'means: free text',
-      'rule rules:notes (shacl)', 'Horizon', 'is null', 'update, or create if missing', 'crmOppExtId', 'key finds the record',
-      'written', 'set when created', 'StageName', 'is Closed Won', 'Technical details'];
+    // operator, 2026-12-26: operators (= ≥ ≤ > <, | between values, & between one field's checks), states as tokens,
+    // and a condition labelled "condition"
+    const want = ['one record', 'LineItems[]', 'list', 'condition when Kind = TradeIn', 'Status', '= Won | Closed Won',
+      'Amount', '\u2265 10000 & < 1e9 & matches ^[0-9]+$', 'e.g. 12500', 'is_present', 'means: free text',
+      'rule rules:notes (shacl)', 'Horizon', 'is_null', 'update, or create if missing', 'crmOppExtId', 'key finds the record',
+      'written', 'set when created', 'StageName', '= Closed Won', 'Technical details'];
     const miss = want.filter(w => d.v11Text.indexOf(w) < 0).concat(headMiss.map(h => 'head "' + h + '"'));
-    const rawVisible = ['minimum 10000', 'exclusiveMaximum', 'const TradeIn', 'null true', 'typeRef', 'conceptRef'].filter(w => d.v11Text.indexOf(w) >= 0);
+    const rawVisible = ['minimum 10000', 'exclusiveMaximum', 'const TradeIn', 'null true', 'typeRef', 'conceptRef', 'at least', 'less than', 'is one of'].filter(w => d.v11Text.indexOf(w) >= 0);
     if (rawVisible.length) errs.push('d: a raw keyword is still visible: ' + rawVisible.join(' | '));
     const techWant = ['typeRef', 'sf:Opportunity', 'conceptRef', 'biz:Deal', 'sys:crm', 'nid:x (v1 attribute)', 'dataType',
       'tacton:Opportunity.crmOppExtId', 'sys:crm-default (derived \u00b7 step default)',
-      'sys:salesforce (derived \u00b7 from its prefix sfdc)', 'schemaRef', 'sys:erp', 'upsert'];
+      'sys:salesforce (derived \u00b7 from its prefix sfdc)', 'schemaRef', 'https://example.org/s.json', 'sys:erp', 'upsert'];
     const techMiss = techWant.filter(w => (d.techText || '').indexOf(w) < 0);
     if (techMiss.length) errs.push('d: Technical details lacks ' + techMiss.join(' | '));
+    if ((d.tallHeads || []).length) errs.push('d: a head line wraps onto a second line: ' + d.tallHeads.join(' | '));
     if ((d.clipped || []).length) errs.push('d: clipped inside an io block (details open): ' + d.clipped.slice(0, 5).join(' | '));
     if (d.techOpen || d.tech !== d.v11) errs.push('d: Technical details should be one per block (' + d.v11 + '), all closed; saw ' + d.tech + ', ' + d.techOpen + ' open');
     const tWant = ['minimum="10000"', 'exclusiveMaximum="1e9"', 'pattern="^[0-9]+$"', 'present="true"', 'null="true"',
@@ -335,7 +345,7 @@ async function main() {
     const f = await ev(cmd, `window.__show(${JSON.stringify(STYLE_A)}, 't1249_stylea')`);
     // T-1943: the ref (a producer's ontology link, T-1304) is the visible object of each head line; role in words;
     // ref and dataType written out in Technical details
-    const fHeads = ['READS nid:attr-opportunity-id', 'WRITES nid:attr-account-company'];
+    const fHeads = ['READS nid:attr-opportunity-id from \u2014 system not named', 'WRITES nid:attr-account-company to \u2014 system not named'];
     const fMiss = fHeads.filter(h => (f.heads || []).indexOf(h) < 0).map(h => 'head "' + h + '"')
       .concat(['read', 'written'].filter(w => f.v11Text.indexOf(w) < 0))
       .concat(['nid:attr-opportunity-id (v1 attribute)', 'id (informational)', 'reference (informational)', 'role']
@@ -355,7 +365,7 @@ async function main() {
     // no separate "ref" row says the same value again
     legs.g = { heads: g.heads, derived: (g.techText || '').indexOf('sfdc:Opportunity.Id (derived \u00b7 from ref)') >= 0,
                refRow: (g.techText || '').indexOf('(v1 attribute)') >= 0, dataType: (g.techText || '').indexOf('id (informational)') >= 0 };
-    if (JSON.stringify(g.heads) !== JSON.stringify(['READS Opportunity.Id'])) errs.push('g: the head line should read "READS Opportunity.Id", read ' + JSON.stringify(g.heads));
+    if (JSON.stringify(g.heads) !== JSON.stringify(['READS Opportunity.Id from \u2014 system not named'])) errs.push('g: the head line should read "READS Opportunity.Id from \u2014 system not named", read ' + JSON.stringify(g.heads));
     if (!legs.g.derived) errs.push('g: ref under a kind="field" prefix is not shown as a derived fieldRef in Technical details');
     if (legs.g.refRow) errs.push('g: the ref value is shown again as a separate ref row');
     if (!legs.g.dataType) errs.push('g: dataType not in Technical details');

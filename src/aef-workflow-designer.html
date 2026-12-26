@@ -1425,7 +1425,11 @@ font-family: 'Outfit';
   .io-v11-rules { min-width: 0; }
   .io-v11-rule { font-family: var(--sans); font-size: 10.5px; color: var(--text-hint); overflow-wrap: anywhere; }
   .io-v11-rule b { font-family: var(--mono); font-weight: 400; color: var(--text); }
-  .io-v11-rule.cond { font-style: italic; }
+  .io-v11-rule.cond { font-style: normal; }
+  .io-v11-pill.cond { color: var(--orange); }
+  .io-v11-and { color: var(--text-dim); }
+  .io-v11-check { display: inline-block; white-space: nowrap; max-width: 100%; overflow-wrap: anywhere; }   /* a check never breaks inside; lines break at & */
+  .io-v11-sys.none { font-style: italic; color: var(--text-dim); }
   .io-v11-pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; padding: 0 4px; border-radius: 3px; background: var(--surface-3); color: var(--text-dim); font-style: normal; }
   .io-v11-pill.key { color: var(--blue); } .io-v11-pill.req { color: var(--orange); }
   .io-v11-tech { margin-top: 3px; font-family: var(--sans); font-size: 10.5px; color: var(--text-dim); }
@@ -10150,9 +10154,12 @@ function v11Span(parent, k, v, derived) {
 // words, each phrased rule carrying its raw XML as a tooltip; attributes an author rarely needs sit behind a closed
 // "Technical details". Phrases follow mapping v1.1's expectation table (T-4415). Display only: it reads item.extra,
 // item.children and the kept process aef:meta, and writes nothing back. A plain v1 io still shows no block.
-const V11_PHRASE = { const: 'is', enum: 'is one of', minimum: 'at least', maximum: 'at most',
-  exclusiveMinimum: 'more than', exclusiveMaximum: 'less than', pattern: 'matches' };
-const V11_STATE = { present: 'is present', absent: 'is missing', null: 'is null' };
+// Operators, as the operator asked (2026-12-26): = for const and enum (values joined by |), ≥ ≤ for inclusive and > <
+// for exclusive bounds; a pattern reads "matches"; a state reads as a token (is_missing, is_null, is_present). One
+// field's checks are joined by & (mapping v1.1 joins every aef:expect on an io with AND).
+const V11_PHRASE = { const: '=', enum: '=', minimum: '\u2265', maximum: '\u2264',
+  exclusiveMinimum: '>', exclusiveMaximum: '<', pattern: 'matches' };
+const V11_STATE = { present: 'is_present', absent: 'is_missing', null: 'is_null' };
 const V11_ROLE = { match: 'finds the record', write: 'written', create: 'set when created', read: 'read' };
 const V11_OPERATION = { read: 'reads', create: 'creates', update: 'updates', upsert: 'update, or create if missing',
   delete: 'deletes' };
@@ -10193,16 +10200,21 @@ function ioV11Block(item, isInput, node, editing) {   // editing (T-1301): the e
   // -- head: verb, object, system
   const typeRef = attrs.get('typeRef') || '';
   const objectName = typeRef ? v11Local(typeRef)
-    : attrs.has('schemaRef') ? 'schema ' + attrs.get('schemaRef')
+    : attrs.has('schemaRef') ? 'schema ' + (String(attrs.get('schemaRef')).replace(/[?#].*$/, '').split('/').filter(Boolean).pop() || attrs.get('schemaRef'))
     : attrs.has('fieldRef') ? v11Local(attrs.get('fieldRef'))
     : refAsField ? v11Local(refAsField)
     : v1Ref !== null ? v1Ref
     : (item.name || '');
   const head = el('div', 'io-v11-head');
   head.appendChild(el('span', 'io-v11-verb ' + (isInput ? 'reads' : 'writes'), isInput ? 'READS' : 'WRITES'));
-  if (objectName) { const o = el('span', 'io-v11-obj', objectName); o.title = typeRef || attrs.get('fieldRef') || refAsField || v1Ref || ''; head.appendChild(o); }
+  if (objectName) { const o = el('span', 'io-v11-obj', objectName); o.title = typeRef || attrs.get('schemaRef') || attrs.get('fieldRef') || refAsField || v1Ref || ''; head.appendChild(o); }
   const sys = attrs.get(sysKey) || (derivedSys && derivedSys[0]);
-  if (sys) head.appendChild(el('span', 'io-v11-sys', (isInput ? 'from ' : 'in ') + v11Local(sys) + (derivedSys && !attrs.get(sysKey) ? ' · ' + derivedSys[1] : '')));
+  // always the direction and the system (operator, 2026-12-26): "from X" on an input, "to X" on an output, or "system not
+  // named" when the map names none. The short name only, so the head stays one line (T-1943 review); where a derived one
+  // came from is its tooltip and a Technical details row.
+  { const sp = el('span', 'io-v11-sys' + (sys ? '' : ' none'), (isInput ? 'from ' : 'to ') + (sys ? v11Local(sys) : '\u2014 system not named'));
+    sp.title = !sys ? 'the map names no ' + sysKey + ' for this io' : derivedSys && !attrs.get(sysKey) ? `${sys} (derived · ${derivedSys[1]})` : sys;
+    head.appendChild(sp); }
   box.appendChild(head);
 
   // -- what it does, in words
@@ -10217,52 +10229,63 @@ function ioV11Block(item, isInput, node, editing) {   // editing (T-1301): the e
   const objPrefix = typeRef ? v11Local(typeRef) + '.' : '';
   const keyOf = c => c.getAttribute('path') || (() => { const l = v11Local(c.getAttribute('fieldRef') || '');
     return objPrefix && l.startsWith(objPrefix) ? l.slice(objPrefix.length) : l; })() || '(key not named)';
-  const rows = new Map();   // key -> [rule nodes], in document order of first appearance
+  // row per key: role and marks first, then conditions (they say WHEN the field applies), then one line of checks joined
+  // by &, then notes and the example
+  const rows = new Map();
   const fullRefs = [];
-  const rowOf = k => { if (!rows.has(k)) rows.set(k, []); return rows.get(k); };
+  const rowOf = k => { if (!rows.has(k)) rows.set(k, { pre: [], cond: [], checks: [], notes: [], ex: [] }); return rows.get(k); };
   const rule = (text, raw, cls) => { const r = el('div', 'io-v11-rule' + (cls ? ' ' + cls : '')); r.append(...text); if (raw) r.title = raw; return r; };
   const val = v => el('b', null, v);
-  const phrases = (e, isWhen) => {   // [rule node] for an aef:expect / aef:when
-    const out = [];
+  const seg = (parts, raw) => { const sp = el('span', 'io-v11-check'); sp.append(...parts); sp.title = raw; return sp; };
+  const checksOf = e => {   // { checks: [segment], notes: [rule node] } for an aef:expect / aef:when
+    const checks = [], notes = [];
     for (const k of IO_V11_KEYWORDS) {
       if (!e.hasAttribute(k)) continue;
       const v = e.getAttribute(k), raw = `${k}="${v}"`;
-      if (V11_STATE[k] && v === 'true') out.push(rule([V11_STATE[k]], raw));
-      else if (V11_PHRASE[k]) out.push(rule([V11_PHRASE[k] + ' ', val(k === 'const' && v === '' ? '"" (empty text)' : v)], raw));
-      else if (k === 'description') out.push(rule(['means: ', val(v)], raw));
-      else out.push(rule([k + ' ', val(v)], raw));
+      if (V11_STATE[k] && v === 'true') checks.push(seg([val(V11_STATE[k])], raw));
+      else if (V11_PHRASE[k]) checks.push(seg([V11_PHRASE[k] + ' ', val(k === 'const' && v === '' ? '"" (empty text)' : v)], raw));
+      else if (k === 'description') notes.push(rule(['means: ', val(v)], raw));
+      else checks.push(seg([k + ' ', val(v)], raw));
     }
     const vals = Array.from(e.children).filter(c => c.localName === 'value').map(c => c.textContent);
-    if (vals.length) out.push(rule([V11_PHRASE.enum + ' ', val(vals.join(', '))], 'aef:value: ' + vals.join(', ')));
-    if (e.hasAttribute('ruleRef')) out.push(rule(['rule ', val(e.getAttribute('ruleRef') + (e.hasAttribute('ruleLanguage') ? ` (${e.getAttribute('ruleLanguage')})` : ''))],
+    if (vals.length) checks.push(seg([V11_PHRASE.enum + ' ', val(vals.join(' | '))], 'aef:value: ' + vals.join(', ')));
+    if (e.hasAttribute('ruleRef')) notes.push(rule(['rule ', val(e.getAttribute('ruleRef') + (e.hasAttribute('ruleLanguage') ? ` (${e.getAttribute('ruleLanguage')})` : ''))],
       `ruleRef="${e.getAttribute('ruleRef')}"`));
-    return out;
+    return { checks, notes };
   };
+  const joined = segs => { const out = []; segs.forEach((g, i) => { if (i) out.push(el('span', 'io-v11-and', ' & ')); out.push(g); }); return out; };
   for (const c of kids) {
     if (c.localName === 'field') {
       const k = keyOf(c), row = rowOf(k);
       if (c.hasAttribute('fieldRef')) fullRefs.push([k, c.getAttribute('fieldRef')]);
       const role = c.getAttribute('role');
-      if (role === 'match') row.push(rule([el('span', 'io-v11-pill key', 'key'), ' ' + V11_ROLE.match], 'role="match"'));
-      else if (role) row.push(rule([V11_ROLE[role] || role], `role="${role}"`));
-      if (c.getAttribute('cardinality') === 'many') row.push(rule([el('span', 'io-v11-pill', 'list')], 'cardinality="many"'));
-      if (c.getAttribute('required') === 'true') row.push(rule([el('span', 'io-v11-pill req', 'required')], 'required="true"'));
+      if (role === 'match') row.pre.push(rule([el('span', 'io-v11-pill key', 'key'), ' ' + V11_ROLE.match], 'role="match"'));
+      else if (role) row.pre.push(rule([V11_ROLE[role] || role], `role="${role}"`));
+      if (c.getAttribute('cardinality') === 'many') row.pre.push(rule([el('span', 'io-v11-pill', 'list')], 'cardinality="many"'));
+      if (c.getAttribute('required') === 'true') row.pre.push(rule([el('span', 'io-v11-pill req', 'required')], 'required="true"'));
       for (const w of Array.from(c.children).filter(x => x.localName === 'when')) {
-        for (const p of phrases(w, true)) { p.classList.add('cond'); p.prepend('only when ', val(w.getAttribute('path') || w.getAttribute('fieldRef') || '(key not named)'), ' '); p.title = 'aef:when ' + p.title; row.push(p); }
+        const { checks, notes } = checksOf(w);
+        const what = el('span', 'io-v11-check');   // "Kind = TradeIn" stays together on one line
+        what.append(val(w.getAttribute('path') || w.getAttribute('fieldRef') || '(key not named)'), ' ', ...joined(checks));
+        const r = rule([el('span', 'io-v11-pill cond', 'condition'), ' when ', what], null, 'cond');
+        r.title = 'aef:when ' + checks.map(g => g.title).join(' ');
+        row.cond.push(r, ...notes);
       }
     } else if (c.localName === 'expect') {
-      rowOf(keyOf(c)).push(...phrases(c, false));
+      const { checks, notes } = checksOf(c), row = rowOf(keyOf(c));
+      row.checks.push(...checks); row.notes.push(...notes);
     } else {
-      rowOf(keyOf(c)).push(rule(['e.g. ', val(c.getAttribute('value') || '')], `aef:example value="${c.getAttribute('value') || ''}"`));
+      rowOf(keyOf(c)).ex.push(rule(['e.g. ', val(c.getAttribute('value') || '')], `aef:example value="${c.getAttribute('value') || ''}"`));
     }
   }
   if (rows.size) {
     const grid = el('div', 'io-v11-fields');
-    for (const [k, rs] of rows) {
+    for (const [k, r] of rows) {
       grid.appendChild(el('div', 'io-v11-fname', k));
       const cell = el('div', 'io-v11-rules');
-      if (!rs.length) cell.appendChild(el('div', 'io-v11-rule', '·'));
-      rs.forEach(r => cell.appendChild(r));
+      const lines = [...r.pre, ...r.cond, ...(r.checks.length ? [rule(joined(r.checks), null, 'checks')] : []), ...r.notes, ...r.ex];
+      if (!lines.length) cell.appendChild(el('div', 'io-v11-rule', '\u00b7'));
+      lines.forEach(x => cell.appendChild(x));
       grid.appendChild(cell);
     }
     box.appendChild(grid);

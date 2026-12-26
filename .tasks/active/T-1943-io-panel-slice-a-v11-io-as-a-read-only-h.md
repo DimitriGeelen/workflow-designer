@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T16:29:41Z
-last_update: 2026-12-26T18:38:51Z
+last_update: 2026-12-26T19:02:25Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -313,14 +313,16 @@ node tools/_t1303-io-findings-cdp.mjs > /tmp/.t1943c.out 2>&1
 
 | state | control | 1024 | 1440 | 1920 | note |
 |-------|---------|------|------|------|------|
-| v11-step | head lines (READS/WRITES, object, system) | ok | ok | ok | "READS Opportunity from crm", "WRITES Opportunity in salesforce · from its prefix sfdc" |
-| v11-step | field rows and rules | ok | ok | ok | Amount's four rules stacked under it; LineItems[] list + "only when Kind is TradeIn"; ClosedReason is missing; Horizon is null |
+| v11-step | head lines (READS/WRITES, object, system) | ok | ok | ok | one line each (checked by `_t1249`); always the system: "READS Opportunity from crm", "WRITES Account to salesforce", "WRITES Opportunity to — system not named" |
+| v11-step | field rows and rules | ok | ok | ok | operators (operator, 2026-12-26): Amount "≥ 10000 & < 1e9 & matches ^[0-9]+$" breaking only at &; Status "= Won \| Closed Won"; LineItems[] list + [condition] "when Kind = TradeIn"; ClosedReason is_missing; Horizon is_null |
 | v11-step | Technical details (closed / open) | ok | ok | ok | closed by default; open, a grid of raw attributes that wraps long values (no clipping: `_t1249` leg d measures it) |
 | v11-step | edit attributes, + add input/output | ok | ok | ok | unchanged, below each block |
 | stylea-step | head lines | ok | ok | ok | the ref is the object ("READS nid:attr-opportunity-id"); role in words |
 | fields-edit | editor open | ok | ok | ok | head and op line stay; the fields are in the editor, not repeated |
 
-Read per shot: no overlap or clipping; the verb colour marks every io start; each block has two disclosure lines ("Technical details", "edit attributes"), which slice B (T-1944) merges.
+Read per shot: no overlap or clipping; the verb colour marks every io start; each block has two disclosure lines ("Technical details", "edit attributes"), which slice B (T-1944) merges. `-panel-tech-end` shows the last outputs' open details (reviewer round 1 asked for it).
+
+Round 1 of the review (amber, V on 2026-12-26) found two head lines wrapping and the open-details evidence incomplete; fixed: the head carries the short system only (derivation in tooltip and Technical details), the schema object is its file name, and `_t1249` now fails a wrapping head line. The operator then asked for: the system always shown with from/to ("system not named" when absent), conditions labelled, and operators (= ≥ ≤ > <, | and &, is_missing/is_null/is_present), all built and shown to the operator before the commit ("Yes, this is great").
 
 ## RCA
 
