@@ -26747,3 +26747,39 @@ scan_id: R-93e4f752
 task_id: T-1940
 payload:
   task_file: .tasks/active/T-1940-release-designer-0560-be2-t-1929-t-1930-.md
+---
+kind: scan_emitted
+timestamp: '2026-12-26T18:06:09Z'
+scan_id: R-1fdeb8b6
+task_id: T-1935
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-26T18:06:09Z'
+scan_id: R-1fdeb8b6
+task_id: T-1935
+payload:
+  task_file: .tasks/active/T-1935-push-gate-core-legs-that-read-files-outs.md
+---
+kind: scan_emitted
+timestamp: '2026-12-26T18:06:39Z'
+scan_id: R-b0109b43
+task_id: T-1942
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-26T18:06:39Z'
+scan_id: R-b0109b43
+task_id: T-1942
+payload:
+  task_file: .tasks/active/T-1942-release-job-wait-up-to-18-min-for-the-ta.md

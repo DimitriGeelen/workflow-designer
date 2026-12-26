@@ -1,0 +1,80 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1942: Release job: wait up to 18 min for the tag on OneDev (ring20 pulls every 15 min; the 10-min wait can stop a good release red)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-26T18:06:49Z
+# ============================================================================
+
+task_id: T-1942
+task_name: "Release job: wait up to 18 min for the tag on OneDev (ring20 pulls every 15 min; the 10-min wait can stop a good release red)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-26T15:36:13Z
+completed: 2026-12-26T18:06:34Z
+duration_days: 0
+updates_count: 2
+first_commit: 2026-12-26T16:37:36+01:00
+last_commit: 2026-12-26T16:37:36+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  the release job waits up to 18 min for the tag on OneDev (ring20 pulls every 15 min), 10 on GitHub; T-1940 criteria written
+
+# Key outcomes
+outcomes:
+  - 'In `tools/release-job.py`''s `do_mirror`, with `T1552_MIRROR_TRIES` unset, the tries are 108 (18 min at 10 s) when the copy is not GitHub, 60 when it is; an explicit `T1552_MIRROR_TRIES` still wins'
+  - 'Both step labels say "up to 10 min for GitHub, 18 for OneDev"'
+  - '`tests/test_t1552_mirror_lag.py` and `tests/test_t1542_release_channels.py` stay green'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1940-release-designer-0560-be2-t-1929-t-1930-.md'
+  - '.tasks/active/T-1942-release-job-wait-up-to-18-min-for-the-ta.md'
+  - 'tools/release-job.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T16:37:36'
+    action: 'T-1942: the release job waits up to 18 min for the tag on OneDev (ring20 pulls every 15 min), 10 on GitHub; T-1940 criteria written'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 150 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [bug]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 150
+  commits: 2
+  files_changed: 8
+  lines_added: 645
+  lines_removed: 20
+  footprint_refreshed_at: '2026-12-26T18:06:58Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1942-release-job-wait-up-to-18-min-for-the-ta.md
+generated_by: context-agent-hybrid

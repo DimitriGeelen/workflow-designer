@@ -4,10 +4,11 @@ name: "Release job: wait up to 18 min for the tag on OneDev (ring20 pulls every 
 description: >
   tools/release-job.py's do_mirror waits 60 x 10 s for the tag on the copy. Since T-1928 the copy is OneDev, fed by ring20's pull mirror every 15 minutes (ring20 msg ec8b8870), so the last step can time out on a release that is fine. Found while preparing job 241 (0.56.0-be.2) before hand-over. Fix: 108 tries (18 min) when the copy is OneDev and T1552_MIRROR_TRIES is unset; GitHub keeps 10 min; step labels say so.
 
-status: started-work
+status: work-completed
 workflow_type: build
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [bug]
 components: []
 related_tasks: []
@@ -38,8 +39,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T15:36:13Z
-last_update: 2026-12-26T15:37:35Z
-date_finished: null
+last_update: 2026-12-26T18:06:34Z
+date_finished: 2026-12-26T18:06:34Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -366,3 +367,16 @@ python3 tests/test_t1542_release_channels.py > /tmp/.t1942b.out 2>&1 && grep -q 
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1942-release-job-wait-up-to-18-min-for-the-ta.md
 - **Context:** Initial task creation
+
+### 2026-12-26T18:06:34Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-b0109b43
+- **Timestamp:** 2026-12-26T18:06:39Z
+- **Catalogue:** v1.3-seed
+- **Overall:** PASS
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** none

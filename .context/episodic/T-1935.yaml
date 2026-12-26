@@ -1,0 +1,96 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1935: Push gate: core legs that read files outside the cache key (.tasks, docs/releases) are skipped on a cache hit
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-26T18:06:17Z
+# ============================================================================
+
+task_id: T-1935
+task_name: "Push gate: core legs that read files outside the cache key (.tasks, docs/releases) are skipped on a cache hit"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-26T11:12:01Z
+completed: 2026-12-26T18:06:06Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-26T12:12:38+01:00
+last_commit: 2026-12-26T18:18:15+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  register G-096 (push-gate cache skips core legs whose inputs lie outside its key) and open the task. on a cache hit the push gate runs the core legs that read outside its key (8 listed, ~11 s); census + ratchet (baseline 60) keep the list complete; G-096 prevention-in-place. the gate's scratch-repo tests (test_t1288_tiers leg 40, _t1405, _t1408) get the cache-hit runner; without it the gate failed closed on a missing file
+
+# Key outcomes
+outcomes:
+  - 'A census (`tools/_t1935-outside-key-census.py`) lists every core leg in `tests/run-bridge-tests.sh` whose script reads a path outside the cache key (`.tasks/`, `docs/releases`, `docs/contracts`, `docs/reports`, `.context/…`, `.fabric/`); each is either in the fast list `tools/_t1935-outside-key-legs.txt` (one command per line) or exempted there with a reason; the census exits 1 on an unlisted one'
+  - 'On a cache hit, `tools/_t1288-prepush-gate.sh` runs every command in that list; any red one refuses the push and names it; the output says how many ran and how long they took'
+  - 'A test proves it: on a cache hit, a broken outside-key leg refuses the push and a green one lets it through; and the census flags a planted unlisted leg (teeth). In the core tier'
+  - 'The cache-hit path stays under 60 s on this host (measured 2026-12-26: the gate''s whole cache-hit run 11 s, 8 legs green; measured and recorded)'
+  - 'G-096 updated to prevention-in-place with this task'
+  - 'The edit to `tools/_t1288-prepush-gate.sh` lands only after release job 242 has pushed (its push runs the hook from the working tree); core and browser tiers green (`bash tools/pool/round.sh`; a high-risk change, pool and local)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/project/concerns.yaml'
+  - '.tasks/active/T-1935-push-gate-core-legs-that-read-files-outs.md'
+  - 'tests/run-bridge-tests.sh'
+  - 'tests/test_t1288_tiers.py'
+  - 'tests/test_t1935_outside_key.py'
+  - 'tools/_t1288-prepush-gate.sh'
+  - 'tools/_t1405-red-log-teeth.sh'
+  - 'tools/_t1408-pool-gate-teeth.sh'
+  - 'tools/_t1935-cache-hit-legs.sh'
+  - 'tools/_t1935-outside-key-baseline.txt'
+  - 'tools/_t1935-outside-key-census.py'
+  - 'tools/_t1935-outside-key-legs.txt'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T12:12:38'
+    action: 'T-1935: register G-096 (push-gate cache skips core legs whose inputs lie outside its key) and open the task'
+  - time: '2026-12-26T17:57:02'
+    action: 'T-1935: on a cache hit the push gate runs the core legs that read outside its key (8 listed, ~11 s); census + ratchet (baseline 60) keep the list complete; G-096 prevention-in-place'
+  - time: '2026-12-26T18:18:15'
+    action: 'T-1935: the gate''s scratch-repo tests (test_t1288_tiers leg 40, _t1405, _t1408) get the cache-hit runner; without it the gate failed closed on a missing file'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 3 commit(s), 414 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [bug]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 414
+  commits: 4
+  files_changed: 17
+  lines_added: 991
+  lines_removed: 27
+  footprint_refreshed_at: '2026-12-26T18:06:58Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1935-push-gate-core-legs-that-read-files-outs.md
+generated_by: context-agent-hybrid

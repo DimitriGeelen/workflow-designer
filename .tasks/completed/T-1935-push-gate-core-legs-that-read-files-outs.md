@@ -13,13 +13,13 @@ description: >
   the key (they take seconds), or put those inputs in the key; keep the cheap handover
   push.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [bug]
-components: []
+components: [tests/run-bridge-tests.sh, tools/_t1405-red-log-teeth.sh, tools/_t1408-pool-gate-teeth.sh]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -48,8 +48,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T11:12:01Z
-last_update: 2026-12-26T17:18:15Z
-date_finished:
+last_update: 2026-12-26T18:06:06Z
+date_finished: 2026-12-26T18:06:06Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -106,7 +106,10 @@ bvp_scores_proposed:
 - [x] A test proves it: on a cache hit, a broken outside-key leg refuses the push and a green one lets it through; and the census flags a planted unlisted leg (teeth). In the core tier
 - [x] The cache-hit path stays under 60 s on this host (measured 2026-12-26: the gate's whole cache-hit run 11 s, 8 legs green; measured and recorded)
 - [x] G-096 updated to prevention-in-place with this task
-- [ ] The edit to `tools/_t1288-prepush-gate.sh` lands only after release job 242 has pushed (its push runs the hook from the working tree); core and browser tiers green (`bash tools/pool/round.sh`; a high-risk change, pool and local)
+- [x] The edit to `tools/_t1288-prepush-gate.sh` lands only after release job 242 has pushed (its push runs the hook from the working tree); core and browser tiers green (`bash tools/pool/round.sh`; a high-risk change, pool and local)
+      (job 242 pushed at 16:54Z; the gate edit was made after it. First round red: test_t1288_tiers leg 40's scratch
+      repo lacked the runner, fixed. Second round at d70a5f756: core and browser green. Pushed e7f4893ec..d70a5f756, and
+      that push ran the new path live: "T-1935 cache hit: 8 outside-key leg(s) green in 8s")
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -405,3 +408,23 @@ grep -q "status: prevention-in-place" <(grep -A3 "id: G-096" .context/project/co
 ### 2026-12-26T16:04:34Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-26T18:06:06Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-1fdeb8b6
+- **Timestamp:** 2026-12-26T18:06:09Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — A census (`tools/_t1935-outside-key-census.py`) lists every core leg in `tests/run-bridge-tests.sh` whose script reads a path outside the cache key (`.tasks/`, `docs/releases`, `docs/contracts`, `docs
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tests/run-bridge-tests.sh in: A census (`tools/_t1935-outside-key-census.py`) lists every core leg in `tests/run-bridge-tests.sh` whose script reads a path outside the cache key (``
+- **AC#6 (Agent)** — The edit to `tools/_t1288-prepush-gate.sh` lands only after release job 242 has pushed (its push runs the hook from the working tree); core and browser tiers green (`bash tools/pool/round.sh`; a high-
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: The edit to `tools/_t1288-prepush-gate.sh` lands only after release job 242 has pushed (its push runs the hook from the working tree); core and browse`
