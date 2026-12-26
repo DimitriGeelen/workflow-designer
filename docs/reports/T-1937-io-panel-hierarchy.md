@@ -68,6 +68,23 @@ For a build: the designer rebuilds the panel on every change, so the open io mus
 or editing an attribute would snap it shut. The chevron is small and dim at rest; whether it is visible enough is
 for the operator's look.
 
+### F3. Who sees it: a census of io kinds (2026-12-26)
+
+Our 24 corpus maps (`examples/aef-processes/rendered/`) carry 43 io in 10 maps, every one plain v1 (name, type,
+required): no typeRef, no aef:field, no aef:expect, aef:when or aef:example. A v1 io already shows only its editable row
+and keeps it. In this repo, v1.1 io lives only in the kit's exemplar and test fixtures; the real users are consumer maps
+(AEF's lifecycle maps, Greenfield's, authors following the kit). So the change is felt on their maps. Our dogfood pass
+cannot exercise it, and a build's evidence must come from the v1.1 fixtures (`tools/_t1249-v11-io-shots.mjs`), the
+exemplar and Greenfield's fixture.
+
+The properties panel is 320 px wide at 1024, 1440 and 1920 alike (T-1931 panel shots), so the two-column layout does
+not depend on the screen width.
+
+## Recommendation (2026-12-26)
+
+GO in two slices: (A) the read-only hierarchy with phrases and a per-io Technical details toggle; (B) click to open one
+io. Reasoning and evidence: the task's Recommendation section; questions IW-1..IW-4 answered there.
+
 ## Dialogue Log
 
 - 2026-12-26, operator: "I find it a little bit clunky, difficult to scan, difficult to interpret … could you do a
