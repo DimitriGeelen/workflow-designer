@@ -108,6 +108,13 @@ bvp_scores_proposed:
 - [x] `_t1249` leg b passes on every tracked map, AEF's seven included; a new leg (or case) round-trips an io child with a single-quoted attribute holding double quotes byte for byte, and fails on the old code
 - [x] An edited io (the editor changes a field) is still written by the canonical writer (T-1301 harness `_t1301-io-edit-cdp.mjs` green); the byte-identity goldens (`_t358`) unchanged
 - [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
+- [ ] A raw slice is used only when self-contained (every prefix in it is `aef`, `xml`, or declared inside the slice); otherwise the serializer stands in. REGRESSION found by the round at HEAD 2026-12-26 23:4xZ (pool AND local agree): `tools/_t1243-io-children-cdp.mjs` fails with "Element x:schema prefix is unbound": an io child in a foreign namespace whose prefix the source declares on its root (x:schema) was written from the raw slice without its xmlns binding, so the saved file no longer parses.
+
+**NEXT SESSION, start here (context ran out mid-fix, 2026-12-27):**
+1. In `src/aef-workflow-designer.html`, `ioSourceTexts()` (added by this task, just above `ioKeptXml`): replace the final `els.forEach((e, i) => out.set(e, found[i]));` with a self-contained check. Collect the prefixes the slice uses (element names `<p:` and `</p:`, attribute names ` p:name=`). Skip `aef`, `xml` and `xmlns`. Require an `xmlns:p=` declaration inside the slice for every other prefix, and only then `out.set(e, found[i])`. The drafted code was blocked by the budget gate before it ran; nothing of it is in the file.
+2. Run `node tools/_t1243-io-children-cdp.mjs` (must pass) and `node tools/_t1249-v11-io-cdp.mjs` (must stay errs [], leg b AEF maps byte-identical, leg j 0 clipped).
+3. Commit under T-1948. Run `bash tools/pool/round.sh`. When green, push. That push carries slice A (T-1943, reviewer green), T-1947, T-1948, T-1949 and T-1945 (reviewer green).
+4. Then send AEF the T-1945 results (verdict V-20261226-02b66dd9 green, shots at docs/reports/T-1945-evidence/ on GitHub, defects T-1947/T-1948/T-1949 found and fixed, aef-audit-cron v2 carries no io), and close T-1943, T-1945, T-1947, T-1948, T-1949.
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
