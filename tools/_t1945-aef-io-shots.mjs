@@ -56,27 +56,31 @@ async function main() {
       const steps = await ev(cmd, `state.nodes.filter(function(n){ var io = n.io || {}; return ((io.inputs || []).length + (io.outputs || []).length) > 0; })
         .map(function(n){ return { id: n.id, name: n.name || n.id, ins: (n.io.inputs || []).length, outs: (n.io.outputs || []).length }; })`);
       for (const [k, s] of steps.entries()) {
-        // tall enough that the panel holds the whole I/O section; then clip to that section
-        await cmd('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-        const need = await ev(cmd, `(function(){
-          selection = { kind: 'node', id: ${JSON.stringify(s.id)} }; multiSelect = new Set([${JSON.stringify(s.id)}]);
-          if (typeof findingsView !== 'undefined' && findingsView.state !== 'unchecked') { var c = document.getElementById('findings-close'); if (c) c.click(); }
-          renderAll(); renderProperties();
-          var p = document.getElementById('properties'), sec = p.querySelector('.io-block') && p.querySelector('.io-block').closest('.props-section');
-          return sec ? Math.ceil(sec.scrollHeight + 400) : 0; })()`);
-        if (!need) { console.error(`warn: ${base} ${s.id}: no I/O section`); continue; }
-        await cmd('Emulation.setDeviceMetricsOverride', { width: 1440, height: Math.max(900, Math.min(need + 900, 16000)), deviceScaleFactor: 1, mobile: false });
-        await sleep(250);
+        // tall enough that the panel holds the whole I/O section; then clip to that section. Sized for EACH state, after
+        // its details are opened or closed (T-1945 review: sizing once, before opening them, cut the bottom off).
         const files = { closed: [], tech: [] };
+        let none = false;
         for (const tech of [false, true]) {
+          await cmd('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+          const need = await ev(cmd, `(function(){
+            selection = { kind: 'node', id: ${JSON.stringify(s.id)} }; multiSelect = new Set([${JSON.stringify(s.id)}]);
+            if (typeof findingsView !== 'undefined' && findingsView.state !== 'unchecked') { var c = document.getElementById('findings-close'); if (c) c.click(); }
+            renderAll(); renderProperties();
+            var p = document.getElementById('properties');
+            p.querySelectorAll('details.io-v11-tech').forEach(function(d){ d.open = ${tech}; });
+            var blk = p.querySelector('.io-block'), sec = blk && blk.closest('.props-section');
+            return sec ? Math.ceil(sec.scrollHeight + 400) : 0; })()`);
+          if (!need) { none = true; break; }
+          await cmd('Emulation.setDeviceMetricsOverride', { width: 1440, height: Math.max(900, Math.min(need + 900, 30000)), deviceScaleFactor: 1, mobile: false });
+          await sleep(250);
           const r = await ev(cmd, `(function(){
-            renderProperties();
             var p = document.getElementById('properties');
             p.querySelectorAll('details.io-v11-tech').forEach(function(d){ d.open = ${tech}; });
             var sec = p.querySelector('.io-block').closest('.props-section');
             p.scrollTop = Math.max(0, sec.offsetTop - p.offsetTop - 4);
             var b = sec.getBoundingClientRect(), pr = p.getBoundingClientRect();
-            return { x: pr.x, y: Math.max(pr.y, b.y), w: pr.width, h: Math.min(b.bottom, pr.bottom) - Math.max(pr.y, b.y) }; })()`);
+            return { x: pr.x, y: Math.max(pr.y, b.y), w: pr.width, h: Math.min(b.bottom, pr.bottom) - Math.max(pr.y, b.y), cut: b.bottom > pr.bottom + 1 }; })()`);
+          if (r.cut) console.error(`warn: ${base} ${s.id}${tech ? ' (details open)' : ''}: the section still runs past the panel`);
           await sleep(150);
           // T-1945 review: a reviewer seat cannot open a very tall image, so a section taller than PART px is cut into
           // overlapping parts (-p1, -p2, ...), each listed by name in index.json (a seat that cannot list a folder can
@@ -91,6 +95,7 @@ async function main() {
             files[tech ? 'tech' : 'closed'].push(file);
           }
         }
+        if (none) { console.error(`warn: ${base} ${s.id}: no I/O section`); continue; }
         index.push({ map: m, step: s.id, name: s.name, inputs: s.ins, outputs: s.outs, files });
       }
     }
