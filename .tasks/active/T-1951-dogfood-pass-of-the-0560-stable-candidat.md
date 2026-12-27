@@ -2,10 +2,13 @@
 id: T-1951
 name: "Dogfood pass of the 0.56.0 stable candidate on our 24 maps"
 description: >
-  T-1565 dogfood pass for stable 0.56.0: 24 maps at Clean positions, 96 shots compared with be.2's, contact sheets, independent reviewer, record docs/reports/dogfood/0.56.0.yaml with the candidate's src sha256.
+  T-1565 dogfood pass for stable 0.56.0: 24 maps at Clean positions, 96 shots compared
+  with be.2's, contact sheets, independent reviewer, record docs/reports/dogfood/0.56.0.yaml
+  with the candidate's src sha256.
 
-status: captured
+status: started-work
 workflow_type: test
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: []
@@ -38,8 +41,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T00:20:51Z
-last_update: 2026-12-27T00:20:51Z
-date_finished: null
+last_update: 2026-12-27T01:06:33Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +53,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-27T01:02:24Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 2
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 2
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=2 (body:lightly-promoted); F2=0 (no-signal); F4=0 (basis: task body
+      — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=2 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L2:path=src/*~src/)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1951: Dogfood pass of the 0.56.0 stable candidate on our 24 maps
@@ -57,22 +80,32 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** the operator chose (2026-12-27) to cut stable 0.56.0 now (T-1950). The release job's preflight refuses without a T-1565 dogfood record for 0.56.0 made on exactly the candidate designer.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** since be.2, `src/` changed in the io panel (T-1943, T-1947, T-1949: panel only, not in map shots), in what a save writes for unedited io (T-1948: not drawn), and in the version badge. Our 24 maps carry no v1.1 io, so the map shots should differ from be.2's only in the toolbar's version badge.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** the 24 maps read well in the candidate, judged by the independent reviewer, and the record committed.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** `tools/_t1565-dogfood-gate.py check --version 0.56.0` passes.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [x] `tools/_t1556-corpus-positions.py --check` reports all 24 maps at Clean's positions (24/24 "already at Clean's positions", 2026-12-27)
+- [x] 96 shots of the candidate in `docs/reports/dogfood/0.56.0-stable/` (24 maps × 1024/1440/1920/Fit), compared pixel by pixel with be.2's (`docs/reports/dogfood/0.56.0-be.2/`); every differing region is named and explained. **Result:** all 96 differ only in the toolbar's version badge (x 311..318: `v0.56.0-be.1` in be.2's pass, `v0.56.0-be.2` in this one; each pass shoots the designer before its job's bump). Four Fit shots (fabric-blast-radius, release-pipeline, revisit-due-scan, task-gate) also differ in 9 toolbar pixels at x 1547..1719 by 1 level of 255 (anti-aliasing). No map pixel changed: T-1943/T-1947/T-1949 change the io panel only and our maps carry no v1.1 io; T-1948 changes what a save writes, not the drawing. Candidate src sha256 f82c09ad52421cb734d03dda2a2d290459de74779f266e060b52ded943a6134a.
+- [x] Contact sheets by `tools/_t1604-dogfood-sheets.py` in `.context/working/judge-evidence/T-1951/` (15 sheets; read by the author: fit-07 and open1024-1 checked against be.2's, nothing new)
+- [ ] The [REVIEWER] criterion below judged green and applied; the record `docs/reports/dogfood/0.56.0.yaml` committed under T-1950 with the candidate's src sha256
 
 ### Human
+- [ ] [REVIEWER] All 24 of our maps read well in the 0.56.0 stable candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+  **Steps:**
+  1. Open the contact sheets in `.context/working/judge-evidence/T-1951/`
+  2. For each map, check names, flows, labels and badges read cleanly
+  **Expected:** no new defect
+  **If not:** name the map, the width and the defect
+  Judged by the independent reviewer: fw reviewer judge T-1951 --criterion 1
+
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -354,3 +387,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1951-dogfood-pass-of-the-0560-stable-candidat.md
 - **Context:** Initial task creation
+
+### 2026-12-27T01:02:22Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
