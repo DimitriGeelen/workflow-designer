@@ -41,7 +41,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T18:41:50Z
-last_update: 2026-12-27T18:46:08Z
+last_update: 2026-12-27T18:58:21Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -100,7 +100,7 @@ bvp_scores_proposed:
 ### Human
 - [ ] [REVIEWER] All 24 of our maps read well in the 0.57.0-be.1 candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
   **Steps:**
-  1. Open the contact sheets in `.context/working/judge-evidence/T-1969/`
+  1. Open the 15 contact sheets (each named, so every seat gets them): `.context/working/judge-evidence/T-1969/fit-01-arc-lifecycle+assumption-validation.png`, `.context/working/judge-evidence/T-1969/fit-02-audit-process+context-memory.png`, `.context/working/judge-evidence/T-1969/fit-03-cross-host-dispatch+error-escalation-ladder.png`, `.context/working/judge-evidence/T-1969/fit-04-fabric-blast-radius+git-commit-flow.png`, `.context/working/judge-evidence/T-1969/fit-05-harvest-pipeline+healing-loop.png`, `.context/working/judge-evidence/T-1969/fit-06-inception-lifecycle+inception-review.png`, `.context/working/judge-evidence/T-1969/fit-07-promotion-pipeline+release-pipeline.png`, `.context/working/judge-evidence/T-1969/fit-08-resume-status+review-emission.png`, `.context/working/judge-evidence/T-1969/fit-09-revisit-due-scan+session-capture.png`, `.context/working/judge-evidence/T-1969/fit-10-session-handover+task-gate.png`, `.context/working/judge-evidence/T-1969/fit-11-task-lifecycle+escalation-map.png`, `.context/working/judge-evidence/T-1969/fit-12-upgrade-process+verification-gate.png`, `.context/working/judge-evidence/T-1969/open1024-1-arc-lifecycle..git-commit-flow.png`, `.context/working/judge-evidence/T-1969/open1024-2-harvest-pipeline..review-emission.png`, `.context/working/judge-evidence/T-1969/open1024-3-revisit-due-scan..verification-gate.png`
   2. For each map, check names, flows, labels and badges read cleanly
   **Expected:** no new defect
   **If not:** name the map, the width and the defect
