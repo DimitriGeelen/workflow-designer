@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T17:42:47Z
-last_update: 2026-12-27T17:46:12Z
+last_update: 2026-12-27T18:35:04Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -99,9 +99,9 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] `startBrowser()` keeps Chrome's stderr tail, stops waiting when Chrome exits, relaunches once with a fresh profile, and throws an error naming the exit code and stderr when both launches fail; never calls `pageWsUrl` with no port
-- [ ] Teeth: with a Chrome path that exits at once (`T1465_CHROME=/bin/false`) the harness fails fast (well under the budget) with a message naming the launch failure, not "127.0.0.1:undefined"
-- [ ] `_t1465` still passes normally; core and browser tiers green, pool and local agreeing (`bash tools/pool/round.sh`)
+- [x] `startBrowser()` keeps Chrome's stderr tail, stops waiting when Chrome exits, relaunches once with a fresh profile, and throws an error naming the exit code and stderr when both launches fail; never calls `pageWsUrl` with no port
+- [x] Teeth: with a Chrome path that exits at once (`T1465_CHROME=/bin/false`) the harness fails fast (well under the budget) with a message naming the launch failure, not "127.0.0.1:undefined" (6 s: "CHROME LAUNCH FAILED twice at width 1024 ... Chrome exited (1)")
+- [x] `_t1465` still passes normally; core and browser tiers green, pool and local agreeing (`bash tools/pool/round.sh`) (round at d44b95654: browser green on the pool and all 4 local shards)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -288,6 +288,8 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+T1465_CHROME=/bin/false PATH="$HOME/.nvm/versions/node/v22.22.1/bin:$PATH" node tools/_t1465-label-strip-cdp.mjs > /tmp/.t1966.out 2>&1; grep -q 'CHROME LAUNCH FAILED twice' /tmp/.t1966.out
+bash tools/_t1211-cdp-ready-budget-guard.sh
 
 ## RCA
 
