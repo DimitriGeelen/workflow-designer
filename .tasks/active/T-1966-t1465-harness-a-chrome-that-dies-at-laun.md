@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T17:42:47Z
-last_update: 2026-12-27T18:35:16Z
+last_update: 2026-12-27T18:36:04Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -306,6 +306,13 @@ bash tools/_t1211-cdp-ready-budget-guard.sh
      The completion gate (T-1550, G-019) blocks --status work-completed when
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
+**Symptom:** on a pool worker the leg failed "CDP ATTACH FAILED: no page target on 127.0.0.1:undefined" while the same commit passed locally (job 235; T-1958's round), and the pool/local disagreement refused a push.
+
+**Root cause:** `startBrowser()` launches Chrome once per width with `stdio: 'ignore'`, polls the port file for the whole budget regardless of whether Chrome still runs, and passes an undefined port on; a Chrome that dies at launch on a busy worker is neither retried nor described.
+
+**Why structurally allowed:** the harness was written for a quiet host where a launch failure is rare; T-1576 made every port wait read the shared budget (more waiting) but nothing made a dead Chrome visible, and the shared launch helpers are not used by this harness.
+
+**Prevention:** the teeth (`T1465_CHROME=/bin/false` must fail fast with "CHROME LAUNCH FAILED twice") are in this task's Verification; a launch failure now names Chrome's exit code and stderr, so a recurrence reads as the browser, never as a product verdict. If another harness shows the same pattern, the launch loop belongs in a shared helper.
 
 ## Evolution
 
