@@ -8586,8 +8586,9 @@ function fieldMetaFor(k) {
   const a = _fieldProfile && _fieldProfile.fields && _fieldProfile.fields[k];
   return { label: a ? a.label : k,
     hint: ((a && a.hint) ? a.hint + ' · ' : '') + 'approved field' + (a && a.approved_by ? ' (' + a.approved_by + ')' : ''),
-    // T-1960 (project 100): a profile field marked multiline is edited as a text area (a long key=value list fits)
-    textarea: !!(a && a.multiline === true) };
+    // T-1960 (project 100): a profile field marked multiline is edited as a text area that grows to its content (as the
+    // Note does, up to its cap), so a long key=value list is shown whole rather than in two rows that scroll
+    textarea: !!(a && a.multiline === true), grow: !!(a && a.multiline === true) };
 }
 // The merge itself, shared by the panel and Settings (which previews unsaved drafts through it) so the
 // two can never disagree about what a profile does.
@@ -9571,7 +9572,7 @@ function _renderPropsInto(props, details) {
             if (parsed) n.aef[f] = parsed; else delete n.aef[f];
           }, { mono: true, textarea: meta.textarea, hint: meta.hint }));
         } else {
-        sAef.appendChild(field(meta.label, n.aef[f] || '', v => { n.aef[f] = v; }, { mono: true, textarea: meta.textarea, hint: meta.hint, grow: f === 'note' }));
+        sAef.appendChild(field(meta.label, n.aef[f] || '', v => { n.aef[f] = v; }, { mono: true, textarea: meta.textarea, hint: meta.hint, grow: f === 'note' || !!meta.grow }));
         }
       }
       if (profileHidden || hiddenInPanel) {   // drawn although the profile hides it — say why

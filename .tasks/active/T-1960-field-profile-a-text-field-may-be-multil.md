@@ -42,7 +42,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T14:10:00Z
-last_update: 2026-12-27T17:46:50Z
+last_update: 2026-12-27T17:53:31Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -98,8 +98,16 @@ bvp_scores_proposed:
 - [ ] The Field settings editor keeps `multiline` when it saves a profile (no key dropped on a round trip)
 - [ ] A browser leg drives the real editor with a served profile: the field is a textarea, a typed multi-line value is saved and read back byte-identical; a field without the key stays an input; fails on the code before
 - [ ] Core and browser tiers green (`bash tools/pool/round.sh`), pushed
+- [ ] The person-sees gate exits 0; the panel with the multiline field shot at 1024/1440/1920; the [REVIEWER] criterion below judged green
 
 ### Human
+- [ ] [REVIEWER] A multiline profile field reads as a text area that shows its whole value, beside the other fields, at every width
+  **Steps:**
+  1. Open `docs/reports/T-1960-evidence/multiline-1024.png`, `multiline-1440.png`, `multiline-1920.png` (a service task selected; its approved fields Mode, a one-line input, and Settings, a multiline field holding three lines)
+  2. Read the Extensions section of the properties panel
+  **Expected:** Settings is a text area showing all three lines, not cut off and not needing a scroll; its label and hint ("approved field (operator)") read as for Mode; nothing in the panel overlaps or is clipped
+  **If not:** name the width and what is wrong
+  Judged by the independent reviewer: fw reviewer judge T-1960 --criterion 1
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -284,6 +292,22 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+PATH="$HOME/.nvm/versions/node/v22.22.1/bin:$PATH" node tools/_t1960-multiline-field-cdp.mjs
+grep -q 'leg browser "test_t1960_multiline_field"' tests/run-bridge-tests.sh
+grep -q '"multiline": true' docs/reports/T-1300-designer-data-api-contract.md
+
+## Visual Verification
+
+Shots: `docs/reports/T-1960-evidence/multiline-{1024,1440,1920}.png` by `node tools/_t1960-multiline-field-cdp.mjs --shots docs/reports/T-1960-evidence` (a service task selected; approved fields Mode, one line, and Settings, multiline, three lines). The person-sees gate exit 0 (283 s).
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| step selected | Settings (multiline) | ok | ok | ok | a text area showing all three lines; first shots showed two rows that scrolled (scrollHeight 58 > 48): it now grows to its content as the Note does (leg 4 measures it) |
+| step selected | Mode (one line) | ok | ok | ok | an input, as before |
+| step selected | labels and hints | ok | ok | ok | "approved field (operator)" on both |
+| step selected | rest of the panel | ok | ok | ok | Owner, "+ 13 empty fields", I/O contract below, unmoved and unclipped |
+
+Read by the author at each width (2026-12-27).
 
 ## RCA
 

@@ -21,6 +21,10 @@ const REPO = join(HERE, '..');
 const SERVER = join(HERE, 'gallery-serve.py');
 const argi = process.argv.indexOf('--src');
 const EDITOR = argi > -1 ? process.argv[argi + 1] : join(REPO, 'src', 'aef-workflow-designer.html');
+// --shots <dir>: after the legs, the whole window with the step selected and its multi-line Settings in the text area,
+// at 1024, 1440 and 1920 wide (review evidence for T-1960). Whole-window captures, no clip.
+const shi = process.argv.indexOf('--shots');
+const SHOTS = shi > -1 ? process.argv[shi + 1] : null;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function findChrome() { const cache = join(homedir(), '.cache', 'ms-playwright'); const c = []; if (existsSync(cache)) for (const d of readdirSync(cache)) if (d.startsWith('chromium-')) c.push(join(cache, d, 'chrome-linux64', 'chrome')); c.sort().reverse(); for (const x of c) if (existsSync(x)) return x; for (const x of ['/usr/bin/chromium', '/usr/bin/google-chrome']) if (existsSync(x)) return x; throw new Error('no chromium'); }
 function freePort() { return new Promise((res, rej) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); s.on('error', rej); }); }
@@ -103,6 +107,30 @@ async function main() {
       return { inState: inState, readBack: m && m.aef ? m.aef.s_settings : null, mode: m && m.aef ? m.aef.s_mode : null }; })()`);
     leg(back.inState === typed && back.readBack === typed && back.mode === 'keep-all',
       '3 a multi-line value typed into it is saved and read back byte-identical (the other field untouched)', JSON.stringify(back));
+
+    // leg 4 — the text area shows the whole value (it grows to its content), not two rows that scroll
+    await ev(cmd, `(function(){ var n = state.nodes.find(function(x){ return x.uid === 'u-t1960'; }); selection = { kind: 'node', id: n.uid }; renderProperties(); return true; })()`);
+    await sleep(200);
+    const fit = await ev(cmd, `(function(){ var f = Array.prototype.slice.call(document.querySelectorAll('#properties .field')).filter(function(x){ var l = x.querySelector('.field-label'); return l && /^Settings/.test(l.textContent.trim()); })[0];
+      var ta = f && f.querySelector('textarea'); return ta ? { scrollH: ta.scrollHeight, clientH: ta.clientHeight, lines: ta.value.split('\\n').length } : null; })()`);
+    leg(fit && fit.lines === 3 && fit.scrollH <= fit.clientH + 2,
+      '4 the text area grows to show all three lines without scrolling', JSON.stringify(fit));
+
+    if (SHOTS) {
+      mkdirSync(SHOTS, { recursive: true });
+      for (const w of [1024, 1440, 1920]) {
+        await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: false });
+        const r = await ev(cmd, `(function(){ var n = state.nodes.find(function(x){ return x.uid === 'u-t1960'; }); selection = { kind: 'node', id: n.uid }; renderAll(); renderProperties();
+          var f = Array.prototype.slice.call(document.querySelectorAll('#properties .field')).filter(function(x){ var l = x.querySelector('.field-label'); return l && /^Settings/.test(l.textContent.trim()); })[0];
+          if (f) f.scrollIntoView({ block: 'center' });
+          var ta = f && f.querySelector('textarea'); var b = ta && ta.getBoundingClientRect();
+          return ta ? { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), rows: ta.rows, scrollH: ta.scrollHeight, clientH: ta.clientHeight } : null; })()`);
+        await sleep(300);
+        const png = await cmd('Page.captureScreenshot', { format: 'png' });
+        writeFileSync(join(SHOTS, `multiline-${w}.png`), Buffer.from(png.data, 'base64'));
+        console.log(`shot multiline-${w}.png textarea=${JSON.stringify(r)}`);
+      }
+    }
   } catch (e) { console.log('CANNOT RUN: ' + e.message); return 2; }
   finally { try { cl && cl.close(); } catch (_) {} br.kill(); py.kill();
     await new Promise(r => { if (br.exitCode !== null) return r(); br.once('exit', r); setTimeout(r, 3000); });
