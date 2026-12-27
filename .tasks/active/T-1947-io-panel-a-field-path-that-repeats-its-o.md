@@ -49,7 +49,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T19:23:36Z
-last_update: 2026-12-26T22:24:01Z
+last_update: 2026-12-27T16:05:51Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -107,7 +107,7 @@ bvp_scores_proposed:
 - [x] A long name breaks only after a `.` or `_` (word-break opportunities), never inside a word
 - [x] `_t1249` gains a leg on AEF's `aef-dispatch-loop-v6` (step `dl_spawn`): its WorkerRun rows show `model_used` and no `aef.worker_run.` prefix, and Technical details holds `aef.worker_run.model_used`; it fails on the old code; legs a-h stay green
 - [x] The AEF dogfood shots re-taken (T-1945) show the short names
-- [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
+- [x] Core and browser tiers green (`bash tools/pool/round.sh`) (round at 902d0178e, 2026-12-27, pool AND local, both tiers; shipped in stable 0.56.0)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
