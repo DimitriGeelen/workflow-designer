@@ -72,6 +72,35 @@ nearly free later: generated from the same table, shelling to the CLI as AEF's d
 2. After GO on the CLI: build in the kit, release be then stable, dogfood in our own authoring.
 3. MCP only on a consumer's request or the operator's choice of the live-session bridge; then generated, read-only first.
 
+## The module framing (operator, 2026-12-27 afternoon)
+
+Operator: the designer is a plug-in module of AEF, like TermLink and AEF-ontology; skills on how to use it were
+discussed before; should CLI commands, exposed via MCP, ship together with the skills? And align with AEF's agent.
+
+What exists for a module today:
+- **Skills (knowledge):** the kit already ships two, `SKILL.md` (`workflow-map-authoring`: the order of work for
+  drafting, updating or checking a map) and `designer/SKILL.md` (`workflow-designer`: working with the browser app, by
+  hand or from a script).
+- **AEF's host surface:** `fw designer` (status, path, sync --from-tag: vendor and serve the pinned build) and the
+  `fw` MCP, whose 27 tools are rows in `.agentic-framework/policy/capability-overlay/tool-set.yaml` mapping a tool
+  name to an `fw_command` (read-only, agent-authority; sovereignty-bound never registered).
+- **The other modules:** TermLink is a peer system with its own binary, its own MCP server (about 400 tools) and
+  skill wrappers (/agent-handoff, /check-arc, /peers ...); AEF-ontology is building a module CLI (their T-238) and
+  answered our survey with "CLI first, pinned contract, MCP generated later, not HTTP".
+
+The proposal this adds: **one module contract, three layers from one source, surfaced through AEF:**
+1. **Skills** say when and how (already in the kit). They name CLI verbs; a pinning test fails when a skill names a
+   verb the CLI lacks, or the CLI gains a consumer verb no skill mentions.
+2. **CLI** does the work: one stable command name in the kit (`designer <verb>`; the version lives in the pin, not in
+   the file name), JSON in and out, stable exit codes, one command table, a pinned contract document.
+3. **MCP** carries it to agents: not a server of ours but rows in AEF's tool-set (`designer_validate` ->
+   `fw designer validate`, which forwards to the vendored kit CLI at the pinned sha), read-only first. Gates hold
+   (it shells to fw), the version follows the pin, no new process.
+
+So AEF hosts modules one way: a module ships artifact + kit (skills, CLI, contract) + a pin; `fw <module> <verb>`
+forwards to the pinned CLI; tool-set rows expose the read-only verbs; skills are installed beside it. TermLink is the
+exception (a running service), not the template.
+
 ## Dialogue Log
 
 - 2026-12-27: operator asked for the reflection (quoted above); agent answered as above (CLI first, MCP adapter later
