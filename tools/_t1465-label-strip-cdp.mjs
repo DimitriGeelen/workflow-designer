@@ -35,7 +35,8 @@ copyFileSync(FIXTURE, join(doc, 'rendered', 'greenfield.bpmn'));
 const port = await new Promise(r => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
 const py = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', doc], { stdio: 'ignore' });
 const cache = join(homedir(), '.cache', 'ms-playwright');
-const chrome = readdirSync(cache).filter(d => d.startsWith('chromium-')).sort().reverse().map(d => join(cache, d, 'chrome-linux64', 'chrome')).find(existsSync);
+// T-1966: T1465_CHROME overrides the browser (the teeth use a binary that exits at once).
+const chrome = process.env.T1465_CHROME || readdirSync(cache).filter(d => d.startsWith('chromium-')).sort().reverse().map(d => join(cache, d, 'chrome-linux64', 'chrome')).find(existsSync);
 // T-1456: one browser per map load. On the pool, the third large page loaded in ONE tab stopped answering at
 // 1920 (twice, both workers) and did not even answer Debugger.pause, which interrupts any running script (proven
 // here on a deliberate hang): the page process itself was gone or blocked, not our code looping. A fresh browser per
@@ -89,9 +90,26 @@ const stopBrowser = async () => {
 };
 const startBrowser = async W => {
   await stopBrowser();
-  udd = makeProfileDir('t1465-'); profiles.push(udd);   // a fresh profile: no storage carried over either
-  br = spawn(chrome, ['--headless=new', '--disable-dev-shm-usage', '--no-sandbox', '--disable-gpu', `--window-size=${W},900`, '--remote-debugging-port=0', `--user-data-dir=${udd}`, 'about:blank'], { stdio: 'ignore' });
-  let dp; for (let i = 0; i < (+process.env.CDP_READY_MS || 15000) / 100 && !dp; i++) { try { dp = parseInt(readFileSync(join(udd, 'DevToolsActivePort'), 'utf8').split('\n')[0], 10); } catch (_) { await sleep(100); } }
+  // T-1966: twice on a pool worker (job 235; T-1958's round) a Chrome launch never produced a DevTools port and the leg
+  // failed as "127.0.0.1:undefined", waiting out the whole budget with Chrome's own words thrown away. Now each launch
+  // keeps Chrome's stderr, stops waiting the moment Chrome exits, and one failed launch is retried with a fresh profile.
+  let dp, why = '';
+  for (let attempt = 1; attempt <= 2 && !dp; attempt++) {
+    if (attempt > 1) await stopBrowser();
+    udd = makeProfileDir('t1465-'); profiles.push(udd);   // a fresh profile: no storage carried over either
+    let errTail = '', exited = null;
+    br = spawn(chrome, ['--headless=new', '--disable-dev-shm-usage', '--no-sandbox', '--disable-gpu', `--window-size=${W},900`, '--remote-debugging-port=0', `--user-data-dir=${udd}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    br.stderr.on('data', d => { errTail = (errTail + d.toString()).slice(-600); });
+    br.once('exit', (code, sig) => { exited = sig || code; });
+    br.once('error', e => { exited = 'spawn error: ' + e.message; });
+    const t0 = Date.now();
+    while (!dp && exited === null && Date.now() - t0 < (+process.env.CDP_READY_MS || 15000)) {
+      try { const p = parseInt(readFileSync(join(udd, 'DevToolsActivePort'), 'utf8').split('\n')[0], 10); if (p > 0) dp = p; } catch (_) { /* not written yet */ }
+      if (!dp) await sleep(100);
+    }
+    if (!dp) why += `launch ${attempt}: ${exited !== null ? 'Chrome exited (' + exited + ')' : 'no DevTools port after ' + (Date.now() - t0) + ' ms'}${errTail.trim() ? '; stderr: ' + errTail.trim().split('\n').slice(-3).join(' | ') : ''}. `;
+  }
+  if (!dp) throw new Error(`CHROME LAUNCH FAILED twice at width ${W} (${chrome}): ${why}This is the browser, not the code under test.`);
   // T-1395's rule: a JavaScript dialog blocks every Runtime.evaluate until answered: accept it at once, and NAME it.
   const c = cdp(await pageWsUrl(dp), { cmdMs: 60000, onEvent: m => {
     if (m.method === 'Page.javascriptDialogOpening') { dialogs.push(`${m.params.type}: ${String(m.params.message).slice(0, 160)}`); c.cmd('Page.handleJavaScriptDialog', { accept: true }).catch(() => {}); }
