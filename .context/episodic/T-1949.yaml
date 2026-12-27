@@ -1,0 +1,84 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1949: io block text overflows its column on AEF's maps: multi-value checks clip at the panel edge, long Technical details keys overlap the value column (found by the T-1945 review)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T16:07:07Z
+# ============================================================================
+
+task_id: T-1949
+task_name: "io block text overflows its column on AEF's maps: multi-value checks clip at the panel edge, long Technical details keys overlap the value column (found by the T-1945 review)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-26T22:37:47Z
+completed: 2026-12-27T16:06:48Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-26T23:41:43+01:00
+last_commit: 2026-12-27T17:06:47+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  multi-value checks wrap between values (operator glued to its value), Technical details keys break after . or _; _t1249 leg j checks every step of every AEF map for text out of its column (58 on the old code, 0 now). tiers green (round at 902d0178e), shipped in stable 0.56.0
+
+# Key outcomes
+outcomes:
+  - 'A check keeps its operator with its value (no break between `=` and the value) but wraps between values at ` | ` and between checks at ` & `; no value breaks inside'
+  - 'Technical details keys break after `.` or `_` and stay inside their 96 px column'
+  - '`_t1249` gains a leg that opens every step with io in every AEF map (`tests/fixtures/aef/`), opens Technical details, and fails on any element wider than its box; it fails on the old code (the four multi-value steps, the long keys) and passes on the new'
+  - 'The AEF dogfood shots re-taken (T-1945, with the shots tool''s bottom-clipping fixed) show none of the reviewer''s cases clipped or overlapping'
+  - 'Core and browser tiers green (`bash tools/pool/round.sh`) (round at 902d0178e, 2026-12-27, pool AND local, both tiers; shipped in stable 0.56.0)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1949-io-block-text-overflows-its-column-on-ae.md'
+  - 'src/aef-workflow-designer.html'
+  - 'tools/_t1249-v11-io-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T23:41:43'
+    action: 'T-1949: multi-value checks wrap between values (operator glued to its value), Technical details keys break after . or _; _t1249 leg j checks every step of every AEF map for text out of its column (58 on the old code, 0 now)'
+  - time: '2026-12-27T17:06:47'
+    action: 'T-1949: tiers green (round at 902d0178e), shipped in stable 0.56.0'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 1049 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [bug]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1049
+  commits: 3
+  files_changed: 6
+  lines_added: 574
+  lines_removed: 15
+  footprint_refreshed_at: '2026-12-27T16:07:09Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1949-io-block-text-overflows-its-column-on-ae.md
+generated_by: context-agent-hybrid

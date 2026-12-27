@@ -26927,3 +26927,21 @@ scan_id: R-ab770e91
 task_id: T-1948
 payload:
   task_file: .tasks/active/T-1948-a-save-rewrites-an-unedited-io-childs-at.md
+---
+kind: scan_emitted
+timestamp: '2026-12-27T16:06:55Z'
+scan_id: R-71e2682f
+task_id: T-1949
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-27T16:06:55Z'
+scan_id: R-71e2682f
+task_id: T-1949
+payload:
+  task_file: .tasks/active/T-1949-io-block-text-overflows-its-column-on-ae.md
