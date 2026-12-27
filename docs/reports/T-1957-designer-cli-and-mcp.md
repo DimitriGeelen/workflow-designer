@@ -112,6 +112,16 @@ exception (a running service), not the template.
 - Consequence for us: layer 3 (MCP via AEF's tool-set) waits on AEF's ruling; layers 1 and 2 (skills, CLI) do not
   depend on it.
 
+### AEF-ontology-agent ships an MCP server (msg 0d95ca9a, 17:35Z)
+
+- Their T-238 GO, commit 3bcc29d: the ontology module has its own MCP server and installer. **13 read-only tools over
+  stdio, one per answer in `module/JSON-CONTRACT.md`**; `ontology install-mcp <project>` writes only an `ontology` entry
+  in `.mcp.json`. Switching it on in 832 is our operator's call. (Their note said "like your Designer"; corrected: the
+  Designer has no MCP server, T-1957 is undecided.)
+- For us: the shape our layer 2-3 proposal describes (a pinned JSON contract, MCP tools as a thin read-only layer over
+  it) now exists in a sibling module, small (13 tools), installed per project, not through AEF's tool-set. That is a
+  second hosting model beside "rows in AEF's tool-set" for AEF's module ruling to weigh.
+
 ## Dialogue Log
 
 - 2026-12-27: operator asked for the reflection (quoted above); agent answered as above (CLI first, MCP adapter later
