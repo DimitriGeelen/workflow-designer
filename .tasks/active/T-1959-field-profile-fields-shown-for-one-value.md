@@ -1,11 +1,14 @@
 ---
 id: T-1959
-name: "Field profile: fields shown for one value of another field (dependent fields, project 100's Module box)"
+name: "Field profile: fields shown for one value of another field (dependent fields,
+  project 100's Module box)"
 description: >
-  Inception: Field profile: fields shown for one value of another field (dependent fields, project 100's Module box)
+  Inception: Field profile: fields shown for one value of another field (dependent
+  fields, project 100's Module box)
 
 status: captured
 workflow_type: inception
+current_node: frw_1_start
 owner: human
 horizon: next
 tags: []
@@ -14,8 +17,8 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2027-01-03
 created: 2026-12-27T14:09:58Z
-last_update: 2026-12-27T14:10:16Z
-date_finished: null
+last_update: 2026-12-27T14:23:27Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── Inception scoring exception (T-2186 Slice 2 / T-2188). See 050-Inceptions.md §Scoring Exception. ──
@@ -35,6 +38,29 @@ target_blast_radius: 3            # int 0..9. Anticipated component count of the
                                   # Guide: 0=docs only, 1=single file, 3=small subsystem (S), 5=cross-subsystem (M), 7=multi-arc (L), 9=framework-wide (XL).
 voi_score: 0.5                    # float 0..1. Value of Information — expected value of resolving this question,
                                   # independent of build cost. Higher when answer affects many tasks or unblocks a strategic decision. Required.
+bvp_scores_proposed:
+  - ts: '2026-12-27T14:23:04Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 1
+      D3: 1
+      D4: 1
+      F-RECALL: 1
+      F2: 1
+      F4: 1
+      F3: 1
+      F1: 1
+    rationale: D1=1 (voi:no-leverage-signal (measured low, not unassessed)); 
+      D2=1 (voi:no-leverage-signal (measured low, not unassessed)); D3=1 
+      (voi:no-leverage-signal (measured low, not unassessed)); D4=1 
+      (voi:no-leverage-signal (measured low, not unassessed)); F-RECALL=1 
+      (voi:no-leverage-signal (measured low, not unassessed)); F2=1 
+      (voi:no-leverage-signal (measured low, not unassessed)); F4=1 
+      (voi:no-leverage-signal (measured low, not unassessed)); F3=1 
+      (voi:no-leverage-signal (measured low, not unassessed)); F1=1 
+      (voi:no-leverage-signal (measured low, not unassessed))
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1959: Field profile: fields shown for one value of another field (dependent fields, project 100's Module box)
@@ -109,6 +135,15 @@ We will know that we are successful when we see <measurable signal>.
      FW_SKIP_DISPOSITION_GATE=1 (env-var, T-1890 producer/consumer parity).
 -->
 
+- **IW-1: What is one coherent field-profile shape for options (T-1954), the palette (T-1955) and dependent fields (this task)?**
+  confidence: 1
+  disposition: open
+  rationale: project 100's proposal (msg 2c4980ad) gives a concrete dependent shape; options use the same list form; a palette step could preset the controlling value
+- **IW-2: What happens to a dependent field's value when the controlling field changes, and what does a save write?**
+  confidence: 1
+  disposition: open
+  rationale: proposed: values at default dropped, typed values kept (carried unseen as unknown attributes are today); each field its own aef:meta attribute
+
 ## Exploration Plan
 
 <!-- How will we validate assumptions? Spikes, prototypes, research? Time-box each. -->
@@ -144,6 +179,7 @@ We will know that we are successful when we see <measurable signal>.
   3. Record decision via the Watchtower form or the command shown alongside the QR code
   **Expected:** Decision recorded, task completed
   **If not:** Ask agent for clarification on specific findings
+  **Why you:** direction — a field-profile contract shared with other projects is the operator's call, and `fw inception decide` is the operator's
 
 ## Go/No-Go Criteria
 
@@ -203,3 +239,11 @@ Request from 100-Video-riper-and-translation-app (msg 2c4980ad, 2026-12-27, oper
 
 ### 2026-12-27T14:10:13Z — status-update [task-update-agent]
 - **Change:** horizon: now → next
+
+### 2026-12-27T14:23:03Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-27T14:23:27Z — status-update [task-update-agent]
+- **Change:** horizon: now → next
+- **Change:** status: started-work → captured (auto-sync)
