@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T00:20:50Z
-last_update: 2026-12-27T11:33:13Z
+last_update: 2026-12-27T12:35:33Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -94,11 +94,11 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] `docs/releases/FIELD-EVIDENCE-0.56.0.md` committed: AEF's be.2 field results and the operator's decision (verbatim) for the untested changes
-- [ ] `docs/releases/RELEASE-NOTES-0.56.0.md` covers everything since 0.55.0 (be.1, be.2, and T-1943/T-1947/T-1948/T-1949) and reads as the stable's notes
-- [ ] Dogfood record `docs/reports/dogfood/0.56.0.yaml` (T-1951) passes `tools/_t1565-dogfood-gate.py check --version 0.56.0`
-- [ ] The release job written by `tools/release-job.py stable --version 0.56.0`, dry-run green, committed and handed to the operator
-- [ ] After the operator's run: `designer-v0.56.0` on origin and OneDev, master at the tag, GitHub Release with 3 assets; AEF and Greenfield told the tag, sha256, bytes and kit hashes
+- [x] `docs/releases/FIELD-EVIDENCE-0.56.0.md` committed: AEF's be.2 field results and the operator's decision (verbatim) for the untested changes (7414d23be)
+- [x] `docs/releases/RELEASE-NOTES-0.56.0.md` covers everything since 0.55.0 (be.1, be.2, and T-1943/T-1947/T-1948/T-1949) and reads as the stable's notes (7414d23be; `_t1425 --check` ok)
+- [x] Dogfood record `docs/reports/dogfood/0.56.0.yaml` (T-1951) passes `tools/_t1565-dogfood-gate.py check --version 0.56.0` (OK before the bump; job 244's preflight re-checked the sha against the designer before the bump commit)
+- [x] The release job written by `tools/release-job.py stable --version 0.56.0`, dry-run green, committed and handed to the operator (job 243; stopped at core on G-015 hygiene, T-1951's pinned count adopted into the baseline by the operator's option 1; job 244 resumed steps 9-13)
+- [x] After the operator's run: `designer-v0.56.0` on origin and OneDev, master at the tag, GitHub Release with 3 assets; AEF and Greenfield told the tag, sha256, bytes and kit hashes. **Evidence (2026-12-27 12:34Z):** job 244 done rc=0; `git ls-remote` origin master, origin tag and onedev tag all 451b1f374344; `gh release view` 3 assets (html, kit tar.gz, SHA256SUMS), downloaded HTML hashes to 5f6b1a8a…826340; artifact 1578871 bytes, kit SHA256SUMS c45ff4ca…; AEF told (msg 10146352, reply to cc0f9008), Greenfield told (msg e4159f4d)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -285,6 +285,11 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+git ls-files --error-unmatch docs/releases/FIELD-EVIDENCE-0.56.0.md docs/releases/RELEASE-NOTES-0.56.0.md docs/reports/dogfood/0.56.0.yaml
+grep -q 'stable now, cut 0.56.0' docs/releases/FIELD-EVIDENCE-0.56.0.md
+git rev-parse -q --verify 'refs/tags/designer-v0.56.0^{commit}'
+grep -q '^channel: "stable"' dist/MANIFEST.yaml
+test -f .context/runme/244-resume-release-designer-0.56.0/done
 
 ## RCA
 
