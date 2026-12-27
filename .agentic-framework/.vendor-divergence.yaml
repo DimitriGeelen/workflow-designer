@@ -47,9 +47,9 @@
 # supersedes SOME of an entry's changes, keep `upstream:` as the verdict for what REMAINS owed
 # and record the rest under `superseded_changes:`. See agents/audit/audit.sh below.
 
-baseline_commit: ed6d357e2acb88cbf65976da7ec4433f31d3fb71
-baseline_note: "T-1956/T-1000 — pristine vendor commit of AEF v1.8.16-be.122 (8ca6dbf37; re-vendor protocol step 1). Every declared local fix the upgrade overwrote now shows STALE in tools/_t517; resolve each via tools/_t1000-revendor-worklist.py."
-baseline_note_previous: "T-1909/T-1000 — pristine vendor commit of AEF v1.8.16-be.121 (55dae58c7; re-vendor protocol step 1). Every declared local fix the upgrade overwrote now shows STALE in tools/_t517; resolve each via tools/_t1000-revendor-worklist.py."
+baseline_commit: be9715e8c137a4f74ff6d75d47ff73583fcfc599
+baseline_note: "T-1962/T-1000 — pristine vendor commit of AEF v1.8.16-be.123 (f963949dc; re-vendor protocol step 1). Every declared local fix the upgrade overwrote now shows STALE in tools/_t517; resolve each via tools/_t1000-revendor-worklist.py."
+baseline_note_previous: "T-1956/T-1000 — pristine vendor commit of AEF v1.8.16-be.122 (8ca6dbf37; re-vendor protocol step 1). Every declared local fix the upgrade overwrote now shows STALE in tools/_t517; resolve each via tools/_t1000-revendor-worklist.py."
 entries:
 
   - path: .agentic-framework/lib/external_consult.py

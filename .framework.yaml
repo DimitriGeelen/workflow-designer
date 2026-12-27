@@ -1,7 +1,7 @@
 # Agentic Engineering Framework - Project Configuration
 # framework_path removed (T-498) — fw resolves from .agentic-framework/bin/fw location
 project_name: 832-Workflow-designer
-version: 1.8.15+5566.g8ca6dbf37
+version: 1.8.15+5628.gf963949dc
 provider: claude
 initialized_at: 2026-06-04T07:53:19Z
 upstream_repo:
@@ -9,15 +9,15 @@ upstream_repo:
 INCEPTION_COMMIT_LIMIT: 15
 CONTEXT_WINDOW: 1000000
 BVP_AUTO_CONFIRM: 1
-upgraded_from: 1.8.15+4891.g6d1e12f08
-version_sha: 8ca6dbf3794e3fffabea926eb91a4b451cb70363
-last_upgrade: 2026-12-27T13:11:54Z
+upgraded_from: 1.8.15+5566.g8ca6dbf37
+version_sha: f963949dc2d603ce43ef5b2f3c12b5df28c11f2b
+last_upgrade: 2026-12-27T15:11:36Z
 project_id: pid-6da630d5b53b170f
 MESSAGING_TOOLKIT: 1
 RAIL_IDENTITY_FILE: .context/secrets/termlink-identity.key
 SIDECAR_RAIL_IDENTITY: 1
 RELEASE_ARTIFACT_PATHS: docs/authoring-kit/calibration-records/
 HOST: 0.0.0.0
-version_tag: v1.8.16-be.122
+version_tag: v1.8.16-be.123
 SIDECAR_KEEP_RUNNING: 'on'
 ESTATE: ring20
