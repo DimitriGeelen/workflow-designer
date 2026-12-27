@@ -26891,3 +26891,21 @@ scan_id: R-c6054902
 task_id: T-1962
 payload:
   task_file: .tasks/active/T-1962-upgrade-aef-v1816-be122---v1816-be123-fi.md
+---
+kind: scan_emitted
+timestamp: '2026-12-27T16:06:01Z'
+scan_id: R-f9ba3f31
+task_id: T-1947
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-27T16:06:01Z'
+scan_id: R-f9ba3f31
+task_id: T-1947
+payload:
+  task_file: .tasks/active/T-1947-io-panel-a-field-path-that-repeats-its-o.md

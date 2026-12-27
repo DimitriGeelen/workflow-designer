@@ -1,0 +1,85 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1947: io panel: a field path that repeats its object (aef.worker_run.model_used under WorkerRun) shows as model_used, and long names break at . or _ (found by the AEF dogfood)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T16:06:14Z
+# ============================================================================
+
+task_id: T-1947
+task_name: "io panel: a field path that repeats its object (aef.worker_run.model_used under WorkerRun) shows as model_used, and long names break at . or _ (found by the AEF dogfood)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-26T19:23:36Z
+completed: 2026-12-27T16:05:53Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-26T23:24:12+01:00
+last_commit: 2026-12-27T17:05:52+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  a field path repeating the io's object shows what follows it (aef.worker_run.model_used -> model_used, full path in Technical details), names break only at . or _; _t1249 leg i on AEF's dispatch-loop map. tiers green (round at 902d0178e), shipped in stable 0.56.0
+
+# Key outcomes
+outcomes:
+  - 'A field key (path or fieldRef) whose dotted segments include the io''s object (the typeRef''s local name, compared without case and without `_`/`-`: `worker_run` = `WorkerRun`, `tier0_approval` = `Tier0Approval`) shows only the segments after it; a key with no such segment, or where the object is its last segment, shows as written'
+  - 'The full path or fieldRef of every shortened key is listed in Technical details (`field <shown> → <full>`)'
+  - 'A long name breaks only after a `.` or `_` (word-break opportunities), never inside a word'
+  - '`_t1249` gains a leg on AEF''s `aef-dispatch-loop-v6` (step `dl_spawn`): its WorkerRun rows show `model_used` and no `aef.worker_run.` prefix, and Technical details holds `aef.worker_run.model_used`; it fails on the old code; legs a-h stay green'
+  - 'The AEF dogfood shots re-taken (T-1945) show the short names'
+  - 'Core and browser tiers green (`bash tools/pool/round.sh`) (round at 902d0178e, 2026-12-27, pool AND local, both tiers; shipped in stable 0.56.0)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1947-io-panel-a-field-path-that-repeats-its-o.md'
+  - 'src/aef-workflow-designer.html'
+  - 'tools/_t1249-v11-io-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T23:24:12'
+    action: 'T-1947: a field path repeating the io''s object shows what follows it (aef.worker_run.model_used -> model_used, full path in Technical details), names break only at . or _; _t1249 leg i on AEF''s dispatch-loop map'
+  - time: '2026-12-27T17:05:52'
+    action: 'T-1947: tiers green (round at 902d0178e), shipped in stable 0.56.0'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 1242 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [bug]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1242
+  commits: 3
+  files_changed: 6
+  lines_added: 226
+  lines_removed: 26
+  footprint_refreshed_at: '2026-12-27T16:06:16Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1947-io-panel-a-field-path-that-repeats-its-o.md
+generated_by: context-agent-hybrid
