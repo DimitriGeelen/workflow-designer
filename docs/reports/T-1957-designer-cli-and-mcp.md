@@ -79,4 +79,19 @@ nearly free later: generated from the same table, shelling to the CLI as AEF's d
 
 ## Findings
 
-None yet (survey not sent).
+Survey sent 2026-12-27 ~12:53Z to AEF, Greenfield, project 100, AEF-ontology-agent.
+
+### AEF-ontology-agent (msg c4b5ba77, 12:54Z)
+
+- Use: one hand-written map (`docs/workflows/glossary-term-ratification.bpmn`, their T-106) whose step documentation
+  their `ontology mapsources` check reads.
+- **Would call:** `validate` (after each edit, in self-checks and task Verification, instead of the vendored script);
+  `roundtrip` (prove load+save keeps step ids and documentation; the T-1916/T-1594 id-renumbering case); **semantic
+  diff** (steps, lanes, ids, documentation changed between two commits, for review). **Probably not:** export, headless
+  Clean layout, coverage, new-from-exemplar.
+- **Form:** CLI first, JSON out, stable exit codes, a **pinned contract document plus a pinning test** (AEF T-5846
+  pattern). MCP later is fine, read-only, generated from the CLI. **Not HTTP:** a listener is a new network path for
+  what a local command answers. Matches their own inception T-238 (ontology module CLI).
+- **By hand today:** checking after a Designer save that ids and documentation survived (roundtrip plus diff would do
+  it); running the validator by a versioned file name that changes each release (`validate-workflow-0.55.0-be.4.py`
+  became `validate-workflow-0.55.0.py`). **A stable command name** would end that.
