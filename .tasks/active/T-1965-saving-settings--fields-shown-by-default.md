@@ -47,7 +47,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T17:09:19Z
-last_update: 2026-12-27T18:35:01Z
+last_update: 2026-12-27T18:35:44Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -305,6 +305,13 @@ grep -q 'leg browser "test_t1965_profile_keeps_fields"' tests/run-bridge-tests.s
      The completion gate (T-1550, G-019) blocks --status work-completed when
      bug-class AND this section is empty/template-only. Use --skip-rca to bypass (logged).
 -->
+**Symptom:** a save from Settings → "Fields shown by default" erased every operator-approved field of the profile (found by reading the code while scoping T-1960; no host reported it yet).
+
+**Root cause:** T-1126 added approved `fields` to the profile after T-1128 had written `_fdTidy`, which rebuilds the profile from `version` and `types` only; the server (`write_field_profile`) stores what it is sent, so the missing key was a deletion, not an omission.
+
+**Why structurally allowed:** the two features were tested apart: `_t1125`/`_t1128` exercised show/hide saves on profiles without `fields`, and T-1126's tests never saved through the defaults editor. No test saved a profile that had both.
+
+**Prevention:** `_t1965` (browser tier) saves through the real path a profile with approved fields and checks every key survives; a new profile key now has to survive this save to pass (T-1960's `multiline` is in its fixture).
 
 ## Evolution
 
