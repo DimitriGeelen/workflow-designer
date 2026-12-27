@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T16:29:41Z
-last_update: 2026-12-26T19:20:46Z
+last_update: 2026-12-27T16:05:35Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -106,7 +106,7 @@ bvp_scores_proposed:
 - [x] A plain v1 io (no v1.1 attribute or child) shows no block, exactly as today; while the attributes editor is open (T-1301/T-1302) the fields stay in the editor and the block keeps expectations and examples; the T-1303 findings and the editor toggle are unchanged
 - [x] `_t1249` legs d, f and g assert the new display (head lines, phrases, field rows, tooltips; technical details present and closed; style-A ref visible once); they fail on the old code; legs a/b/c (bytes) and e (v1 rows) unchanged and green
 - [x] `bash tools/person-sees-gate.sh` exits 0; shots of the v1.1 step (closed and with Technical details open), the style-A step and the attribute editor open (`fields-edit`) at 1024/1440/1920 read per control (the kit exemplar's io use only constructs the v1.1 step already shows: typeRef, operation, a match key, written fields, a const expectation)
-- [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
+- [x] Core and browser tiers green (`bash tools/pool/round.sh`) (round at 902d0178e, 2026-12-27, pool AND local, both tiers; shipped in stable 0.56.0)
 
 ### Human
 - [x] [REVIEWER] The io panel reads as object → fields → rules, and nothing it showed before is lost
