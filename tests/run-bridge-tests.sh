@@ -2759,6 +2759,21 @@ else
 fi
 }
 leg browser "test_t1517_export_name_version" _leg_t1517
+_leg_t1958() {
+
+# ── T-1958 (project 100): a draft keyed to a ?load link wins only when it holds edits made on exactly what the server serves
+# now; a host's newer version opens with the draft offered, an unedited draft never stands in for it, ?draft=off opts out,
+# and B1's own promise (your edits come back on reload) holds. The B1 harness before it was wired into no tier. The code
+# before T-1958 fails legs 3-6. ~25 s.
+if node "$ROOT/tools/_t1958-stale-draft-cdp.mjs" > "$TMP/leg-_t1958.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "A stale ?load draft can again hide the map the server serves, or B1 no longer restores your edits (_t1958-stale-draft-cdp.mjs; T-1958)"
+  show_output "$TMP/leg-_t1958.out" "_t1958-stale-draft-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "test_t1958_stale_draft" _leg_t1958
 _leg_t1518() {
 
 # ── T-1518 (AEF): in Focus mode "Fit whole diagram" can be clicked: a floating "⤢ Fit" beside "Exit focus" is the element

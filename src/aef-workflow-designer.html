@@ -15625,21 +15625,33 @@ function projectIdFromLoadSrc(src) {
   try {
     const res = await fetch(src);
     if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${src}`);
-    // B1: if autoLoadStored() already restored newer autosaved edits for THIS same
-    // deep-link, don't let the fetched file overwrite them. The synchronous Init tail
-    // (which runs autoLoadStored) always completes before this await resolves.
-    if (typeof _suppressDeepLink !== 'undefined' && _suppressDeepLink) { loadInstanceSnapshot(); settled = 'suppressed'; return; }
+    const text = await res.text();
+    // B1 + T-1958: autoLoadStored() (in the synchronous Init tail, which always completes before this await resolves)
+    // holds a same-link draft here instead of adopting it. It wins only when it holds edits made on exactly what the
+    // server serves now; otherwise the served map opens below and a draft with edits is offered, not restored.
+    const baseHash = textHash(text);
+    const draft = _pendingDraft; _pendingDraft = null;
+    if (draft && draft.base === baseHash && draft.edited) {
+      adoptLoadDraft(draft, baseHash); showRestoredToast(draft); loadInstanceSnapshot(); settled = 'suppressed'; return;
+    }
     const projectId = projectIdFromLoadSrc(src);   // T-1109
-    adoptImportedXml(await res.text(), projectId ? { userImport: true, projectId } : { userImport: true });
+    adoptImportedXml(text, projectId ? { userImport: true, projectId } : { userImport: true });
     // T-1517: a link to one saved revision (?load=/api/version?id=X&v=N) opens that revision, as Versions -> open does,
     // so it shows the 🕘 vN badge and exports as vN. Without a v (the latest) the number is not known here: no badge.
     if (projectId) { try { const lv = new URL(src, location.href).searchParams.get('v'); if (lv) setLoadedSavedVersion(lv); }
       catch (e) { aefRecordFault('deeplink-version', e); } }
     openingZoom();             // T-1256: open readable
     _loadSrcKey = activeKey;   // T-234: remember which map identity this ?load adopted
+    _loadBaseHash = baseHash; _loadBaseXml = buildBpmnXml(state); _draftCarried = false;   // T-1958: what drafts are based on
     loadInstanceSnapshot();    // T-884: the overlay follows the loaded template
     settled = 'adopted';
+    if (draft && draft.edited !== false) offerStaleLoadDraft(draft);   // T-1958: other base, or unknown: offer, never silent
   } catch (e) {
+    // T-1958: the served map could not be read; a held same-link draft is the best this session has (as before).
+    if (typeof _pendingDraft !== 'undefined' && _pendingDraft) {
+      const d = _pendingDraft; _pendingDraft = null;
+      try { adoptLoadDraft(d, d.base || null); showRestoredToast(d); } catch (e2) { aefRecordFault('autosave-adopt', e2); }
+    }
     aefRecordFault('deeplink-load', e);
     console.error('Deep-link load failed:', e);
     alert('Could not load workflow from URL:\n' + e.message);
@@ -19446,7 +19458,6 @@ const AUTOSAVE_KEY = 'aefAutosaveDoc';
 let _autosaveTimer = null;
 let _appReady = false;                 // suppress autosave during the initial seed render
 let _autosaveRestore = null;
-let _suppressDeepLink = false;         // B1: set when a same-map restore should win over ?load
 // T-234: the map identity (activeKey) adopted FROM this session's ?load deep-link.
 // autosaveNow stamps src only while the ACTIVE map is still that identity — before
 // this, a post-jumpToWorkflow autosave persisted {content: jumped-to map, src:
@@ -19457,7 +19468,30 @@ let _loadSrcKey = null;
 // when a project load path passes opts.projectId (T-1109: also a ?load=/api/version?id=X link);
 // null for user imports and other ?load links.
 let _projectLoad = null;
+// T-1958 (project 100's case): a draft keyed to a ?load link used to win over the fetched file unconditionally, so a
+// draft from an earlier visit hid the newer version a host had written since, and saving it wrote the stale map back.
+// Now a draft records what it was based on and whether it was edited, and the choice is made once the served text is in:
+//   _loadBaseHash  textHash() of the served text this session's ?load map came from (null: not a ?load map)
+//   _loadBaseXml   buildBpmnXml(state) right after that adoption: an autosave equal to it has no edits
+//   _draftCarried  a draft was restored: its edits stand even before the next change
+//   _pendingDraft  a same-link draft held by autoLoadStored() until the ?load handler has the served text
+let _loadBaseHash = null;
+let _loadBaseXml = null;
+let _draftCarried = false;
+let _pendingDraft = null;
 try { _autosaveRestore = JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || 'null'); } catch (e) { aefRecordFault('autosave-restore', e); }
+// T-1958: a short, stable fingerprint of a served file (length + FNV-1a 32): enough to tell "the server serves what this
+// draft was based on" from "it serves something else"; never used as a security check.
+function textHash(s) {
+  s = String(s == null ? '' : s);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return s.length + ':' + h.toString(16).padStart(8, '0');
+}
+// T-1958 (b): a host that is the truth for its maps opens them with ?draft=off: no draft is ever restored over ?load.
+function draftsOffForLoad() {
+  try { return new URLSearchParams(location.search).get('draft') === 'off'; } catch (_) { return false; }
+}
 
 // The ?load deep-link src this session was opened with (stable — we never rewrite
 // the URL). Recorded in the autosave so a reload of the SAME deep-link restores the
@@ -19496,16 +19530,22 @@ function autosaveNow() {
   if (!_appReady) return;
   try {
     saveActiveToLibrary();
+    // T-234: only associate this snapshot with the deep-link while the active map
+    // IS the map that deep-link adopted; after an in-place switch (jumpToWorkflow,
+    // Open-project, New) the content is another map's — stamp null so a revisit of
+    // the original ?load takes the deep-link, not this record.
+    const onLoadMap = _loadSrcKey != null && activeKey === _loadSrcKey;
+    const xml = buildBpmnXml(state);
     localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({
       id: state.workflowMeta.id,
       title: state.workflowMeta.title || state.workflowMeta.id,
-      // T-234: only associate this snapshot with the deep-link while the active map
-      // IS the map that deep-link adopted; after an in-place switch (jumpToWorkflow,
-      // Open-project, New) the content is another map's — stamp null so a revisit of
-      // the original ?load takes the deep-link, not this record.
-      src: (_loadSrcKey != null && activeKey === _loadSrcKey) ? currentLoadSrc() : null,
+      src: onLoadMap ? currentLoadSrc() : null,
+      // T-1958: what this draft was based on (the served text's hash) and whether it differs from what was loaded.
+      // Unknown counts as edited, so a doubtful draft is offered, never dropped.
+      base: onLoadMap ? _loadBaseHash : null,
+      edited: onLoadMap ? (_draftCarried || _loadBaseXml == null || xml !== _loadBaseXml) : true,
       ts: Date.now(),
-      xml: buildBpmnXml(state),
+      xml,
     }));
   } catch (e) { aefRecordFault('autosave-persist', e); }   // T-821: quota/serialization — still best-effort, no longer silent
 }
@@ -19517,7 +19557,10 @@ function scheduleAutosave() {
 // B1 (operator's #1 ask): on load, AUTOMATICALLY bring back the autosaved document —
 // no banner to click. Keyed by the ?load deep-link src so a reload never crosses maps:
 //   - no ?load                         → restore last session's work
-//   - ?load matches the stored src     → restore (the in-progress edits to that map)
+//   - ?load matches the stored src     → decided by the ?load handler once the served text is in (T-1958):
+//       the server serves what the draft was based on, and the draft has edits → restore it (B1's promise)
+//       the server serves something else, or the draft predates T-1958 → open the served map, OFFER the draft
+//       the draft has no edits → open the served map; ?draft=off → never restore over ?load
 //   - ?load differs from the stored src→ respect the deep-link, leave the autosave alone
 // A non-modal toast confirms the restore and offers "Start fresh".
 function autoLoadStored() {
@@ -19525,15 +19568,40 @@ function autoLoadStored() {
   if (!s || !s.xml) return;
   const load = currentLoadSrc();
   if (load && (s.src || null) !== load) return;   // explicit deep-link to another map wins
-  // Same context: adopt the autosave silently, replacing the seed (no _v2). If a ?load
-  // fetch for this same src is in flight, suppress it so it can't overwrite the restore.
-  if (load && (s.src || null) === load) _suppressDeepLink = true;
+  if (load) {
+    // T-1958: hold the draft; the ?load handler (whose fetch always lands after this synchronous Init tail) decides.
+    if (!draftsOffForLoad()) _pendingDraft = s;
+    return;
+  }
   try { adoptImportedXml(s.xml, { userImport: false, replace: true }); } catch (e) { aefRecordFault('autosave-adopt', e); return; }
   openingZoom();   // T-1256: a restored map opens readable too
-  // T-234: a same-src restore means the restored document IS the deep-link's map —
-  // track its identity so autosaveNow keeps stamping src for it (and stops after a jump).
-  if (load && (s.src || null) === load) _loadSrcKey = activeKey;
   showRestoredToast(s);
+}
+// T-1958: restore a same-link draft as the ?load map. baseHash is what the draft was based on, kept so later autosaves
+// say the same; the draft's edits stand (_draftCarried) until the next load.
+function adoptLoadDraft(d, baseHash) {
+  adoptImportedXml(d.xml, { userImport: false, replace: true });
+  openingZoom();   // T-1256: a restored map opens readable too
+  // T-234: the restored document IS the deep-link's map — track its identity so autosaveNow keeps stamping src for it.
+  _loadSrcKey = activeKey;
+  _loadBaseHash = baseHash || null;
+  _loadBaseXml = null;
+  _draftCarried = true;
+}
+// T-1958: the served map is open; a draft with edits that was based on something else (or on an unknown version) is
+// offered, never restored silently: restoring and then saving it would write the older map back over the newer one.
+function offerStaleLoadDraft(d) {
+  let when = ''; try { when = new Date(d.ts).toLocaleString(); } catch (_) {}
+  const why = d.base ? 'was made on an older version of this map' : 'is from before this designer could tell which version it was made on';
+  showToast(`Opened the map as the server serves it now. Your unsaved draft${when ? ' (' + when + ')' : ''} ${why}, so it was not restored.`, {
+    timeout: 20000,
+    actions: [
+      { label: 'Restore draft', onAction: () => {
+          try { adoptLoadDraft(d, d.base || null); showToast('↩ Restored your unsaved draft over the served map.', { timeout: 6000 }); }
+          catch (e) { aefRecordFault('autosave-adopt', e); } } },
+      { label: 'Discard draft', onAction: () => { try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {} } },
+    ],
+  });
 }
 // Generic bottom-center toast. opts: { actionLabel, onAction, timeout=6000 }.
 // A shared confirmation surface (T-148): autosave-restore uses it with a

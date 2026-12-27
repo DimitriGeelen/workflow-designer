@@ -1,11 +1,28 @@
 ---
 id: T-1958
-name: "A stale autosave silently wins over a newer ?load map (no unsaved-edit or version check; saving it drops the server's newer data)"
+name: "A stale autosave silently wins over a newer ?load map (no unsaved-edit or version
+  check; saving it drops the server's newer data)"
 description: >
-  Found by project 100 (msg f7054a22, 2026-12-27, their T-448/T-455). autoLoadStored() (src/aef-workflow-designer.html ~19523) restores any autosave whose src equals the ?load deep-link and sets _suppressDeepLink, so the fetched file is never adopted. Nothing compares the draft with the served file: no check that the draft holds unsaved edits, nor that the server now serves a newer version. The B1 comment says 'newer autosaved edits'; the code does not test newness. Case 1: voice-pick at /api/version?id=voice-pick; server wrote a version whose steps carry a new aef:meta fork=...; the browser restored a draft from an earlier visit made before the field existed, so Fork showed empty; a map never opened in that browser, or a fresh profile, showed it filled. Saving that draft would write the stale map back over the newer one. Case 2: the host now rewrites the map on save (their T-455), so the stored map always differs from the last autosave. Their proposals: (a) a draft remembers the served version (or bytes hash) it was based on and is not restored silently when the server serves a different one (ask instead); (b) a host declares 'server is truth' (field profile or a ?load flag) and drafts are never restored over ?load=. Keep B1's promise for a person: real unsaved edits to the same map still come back.
+  Found by project 100 (msg f7054a22, 2026-12-27, their T-448/T-455). autoLoadStored()
+  (src/aef-workflow-designer.html ~19523) restores any autosave whose src equals the
+  ?load deep-link and sets _suppressDeepLink, so the fetched file is never adopted.
+  Nothing compares the draft with the served file: no check that the draft holds unsaved
+  edits, nor that the server now serves a newer version. The B1 comment says 'newer
+  autosaved edits'; the code does not test newness. Case 1: voice-pick at /api/version?id=voice-pick;
+  server wrote a version whose steps carry a new aef:meta fork=...; the browser restored
+  a draft from an earlier visit made before the field existed, so Fork showed empty;
+  a map never opened in that browser, or a fresh profile, showed it filled. Saving
+  that draft would write the stale map back over the newer one. Case 2: the host now
+  rewrites the map on save (their T-455), so the stored map always differs from the
+  last autosave. Their proposals: (a) a draft remembers the served version (or bytes
+  hash) it was based on and is not restored silently when the server serves a different
+  one (ask instead); (b) a host declares 'server is truth' (field profile or a ?load
+  flag) and drafts are never restored over ?load=. Keep B1's promise for a person:
+  real unsaved edits to the same map still come back.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
 horizon: now
 tags: [bug, consumer-100, data-loss]
@@ -38,8 +55,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T13:27:42Z
-last_update: 2026-12-27T13:27:53Z
-date_finished: null
+last_update: 2026-12-27T16:19:23Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +67,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-27T16:12:09Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 1
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=1 (body:fix-without-learning); D2=0 (no-signal); D3=0 (no-signal);
+      D4=0 (no-signal); F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F3=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal); F1=0 (basis: task body — no hypothesis, so this score
+      has no claim to be wrong about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1958: A stale autosave silently wins over a newer ?load map (no unsaved-edit or version check; saving it drops the server's newer data)
@@ -57,22 +94,33 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** project 100 (msg f7054a22, 2026-12-27, their T-448/T-455): voice-pick at `?load=/api/version?id=voice-pick` showed a draft from an earlier visit instead of the newer version their host had written (a new `fork=` field showed empty); a map never opened in that browser showed it filled.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis (confirmed in code):** `autoLoadStored()` adopts any autosave whose `src` equals the `?load` link and sets `_suppressDeepLink`, so the fetched file is never adopted. Nothing compares the draft with the served file: neither whether the draft holds edits nor whether the server now serves something else (the B1 comment promises "newer autosaved edits"; nothing tests newness). Saving that draft writes the stale map back. The B1 harness (`tools/_autoload-verify-cdp.mjs`) is wired into no tier, so nothing guarded this path.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** a draft is restored silently only when it holds edits made on exactly what the server serves now; otherwise the served map opens and the draft is offered, not lost; a host can opt out.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** project 100's case opens the server's version with a "Restore draft / Discard draft" offer; reloading your own edits to an unchanged map still brings them back.
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] An autosave of a `?load` map records `base` (a hash of the served text it came from) and `edited` (differs from what was loaded); a restored draft keeps its base and counts as edited
+- [ ] On a `?load` with a same-link draft the choice is made once the served text is in: same base + edited → the draft is restored (`_deepLinkSettled` 'suppressed'); different base, or a draft without `base` (made before this fix), and edited → the served map opens ('adopted') and a toast offers Restore draft / Discard draft; not edited → the served map opens, no offer; `?draft=off` → the served map opens, the draft is never restored; fetch failure → the draft is restored as before
+- [ ] A new browser leg (`tools/_t1958-stale-draft-cdp.mjs`, wired into the browser tier) drives the real editor against a served map that it rewrites between loads, covers each case above plus B1's own (same link restores, other link not clobbered), and fails on the old code
+- [ ] The person-sees gate exits 0; the toast checked on screenshots at 1024/1440/1920; the [REVIEW] criterion below judged by the independent reviewer
+- [ ] Core and browser tiers green (`bash tools/pool/round.sh`), pushed; project 100 told which release carries it
 
 ### Human
+- [ ] [REVIEW] The stale-draft offer reads clearly and its two buttons are reachable at every width
+  **Steps:**
+  1. Open the screenshots in `docs/reports/T-1958-evidence/` (the offer toast at 1024, 1440, 1920, over a loaded map)
+  2. Read the message and both buttons
+  **Expected:** the message says the served map was opened and why the draft was not restored; "Restore draft" and "Discard draft" are fully visible, not clipped or overlapping, and nothing important on the map is hidden for long
+  **If not:** name the width and what is wrong
+  **Why you:** taste — wording and placement of a notice a person reads; judged by the independent reviewer (`fw reviewer judge T-1958 --criterion 1`)
+
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
@@ -354,3 +402,6 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1958-a-stale-autosave-silently-wins-over-a-ne.md
 - **Context:** Initial task creation
+
+### 2026-12-27T16:12:08Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
