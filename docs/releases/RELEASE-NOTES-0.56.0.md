@@ -1,8 +1,12 @@
-# Workflow Designer 0.56.0 — release notes (drafted; bleeding-edge cuts first)
+# Workflow Designer 0.56.0 — release notes
 
-**Since:** `designer-v0.55.0`, the last stable. As with 0.55.0, the designer releases bleeding-edge cuts
-`designer-v0.56.0-be.N` first (a tag, no GitHub Release, the kit not calibrated), then the stable `designer-v0.56.0`
-once the field has verified every fix. These notes grow with each cut and become the stable's notes.
+**Since:** `designer-v0.55.0`, the last stable. Two bleeding-edge cuts (`0.56.0-be.1`, `0.56.0-be.2`) came first;
+AEF field-tested be.2 (docs/releases/FIELD-EVIDENCE-0.56.0.md). The stable adds four changes no be cut carried (the io
+panel's hierarchy and three fixes found on AEF's maps), shipped untested in the field by the operator's decision of
+2026-12-27 ("stable now, cut 0.56.0"), on our tests, our dogfood pass and an independent review on AEF's seven maps.
+
+**In the stable, after be.2.** The io panel shows a v1.1 io as object, fields and rules in words, and an unedited io
+block keeps its exact bytes through open and save.
 
 **First cut: `0.56.0-be.1`.** One drawing fix found by AEF-ontology-agent's field test, the kit's exemplar corrected
 after AEF's, and AUTHORING section 2 made exact about which ids a save keeps.
@@ -61,20 +65,42 @@ became the designer's origin (T-1928), with OneDev as ring20's pull mirror.
 - **Test fixes:** `_t1447` no longer lets the 0.44.0 page's autosave reach the page under test (T-1934); `_t629`
   checks its message without `printf | grep -q`, which a busy host read as missing (T-1936).
 
+### In the stable `0.56.0` (after be.2)
+
+- **The io panel reads a v1.1 io as object -> fields -> rules (T-1943; T-1937 GO).** Per io carrying v1.1
+  attributes: a coloured verb (READS blue, WRITES green) with the object and its system on the first line (always: a
+  missing system reads "system not named"), the operation in words; one row per field with its rules as phrases
+  (operators `= ≥ ≤ > <`, `|` and `&`, is missing / is null / is present), conditions labelled under their field; each
+  rule's raw XML as a tooltip; `typeRef`, `conceptRef`, `ref`, `dataType` and raw systems behind a per-io Technical
+  details toggle, closed by default. A plain v1 io keeps its row. Display only: nothing saved changes.
+- **A field path that repeats its object shows what follows it (T-1947; found on AEF's maps, T-1945).** AEF writes
+  fields as `aef.<object>.<field>`; under an io whose object is `WorkerRun`, `aef.worker_run.model_used` shows as
+  `model_used`, the full path in Technical details. A name still too long breaks at `.` or `_`, never mid-word.
+- **io text stays in its column (T-1949; T-1945's review).** A check with several values wraps between values (an
+  operator stays with its value); Technical details keys break after `.` or `_`. Measured on every step of AEF's seven
+  maps (`_t1249` leg j: 58 clipped before, 0 now).
+- **An unedited `aef:io` block keeps its bytes (T-1948; found on AEF's task-lifecycle v7).** The browser's serializer
+  rewrote attribute quoting (`description='… "name" …'` came back as `description="… &quot;name&quot; …"`, the same
+  value in other bytes). The designer now writes an unedited io block back as the file's own text, when that text
+  stands on its own (parsed alone it gives the same element; otherwise the serializer's copy, as before). An edited io
+  goes through the canonical writer, as before.
+
 ## What changes in stored maps
 
-- **Nothing changes in what a save writes.** The designer changes in both cuts are drawing only, and the
-  byte-identity goldens are unchanged. A map saved from the kit's exemplar has four different positions (be.1) and two
+- **A save keeps more of the source's bytes, never fewer (T-1948).** An unedited `aef:io` block is written back as it
+  stood in the file; before, its attribute quoting and entity choice could change (the same value). A map the designer
+  wrote saves exactly as before: the byte-identity goldens are unchanged. Everything else in the designer changes the
+  drawing or the io panel only. A map saved from the kit's exemplar has four different positions (be.1) and two
   `aef:expect` plus one input more (be.2).
 
 ## For AEF
 
-**The channel:** `0.56.0-be.1` and `0.56.0-be.2` are bleeding-edge cuts: `dist/MANIFEST.yaml` says `channel: "be"` and
-`kit_calibrated: false`; the layout is as before (the artifact, `dist/aef-authoring-kit-0.56.0-be.N/` with
-`SHA256SUMS`, pull at the tag). From be.2 the tag is pushed to GitHub, the origin; OneDev gets it from ring20's pull
-mirror within 15 minutes.
+**The channel:** `0.56.0` is stable: `dist/MANIFEST.yaml` says `channel: "stable"`, the kit is calibrated, and a GitHub
+Release carries the HTML, the kit tar.gz and `SHA256SUMS`. The layout is as before (the artifact,
+`dist/aef-authoring-kit-0.56.0/` with `SHA256SUMS`, pull at the tag). The tag is pushed to GitHub, the origin; OneDev
+gets it from ring20's pull mirror within 15 minutes. The be cuts before it were tags only (`channel: "be"`).
 
-**What changes in Check (`POST /api/validate`):** in be.1 nothing. In be.2, three codes:
+**What changes in Check (`POST /api/validate`):** in be.1 nothing; after be.2 nothing more. In be.2, three codes:
 `E-XML-IO-EXPECT-ABSENT-CONFLICT` and `E-XML-IO-EXPECT-NULL-CONFLICT` (ERROR, no catalog needed) and
 `W-XML-IO-TYPE-UNKNOWN` (WARN, with a catalog only). The validator–refusal mapping (T-5189) maps all three; its sha256
 is `1a74e147a488aac64a7eb77665da128ac5b87265694f5c325982019c16f5e249` (your T-5911 pins it). `--coverage` is new and
