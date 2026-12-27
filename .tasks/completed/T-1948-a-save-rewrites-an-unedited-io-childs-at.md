@@ -15,13 +15,13 @@ description: >
   (AEF T-4415 section B). Fix: keep each unedited aef:io block's (or child's) source
   text, sliced from the original XML, and write it back while the items are unedited.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [bug]
-components: []
+components: [src/aef-workflow-designer.html]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -50,8 +50,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T20:01:04Z
-last_update: 2026-12-27T16:06:18Z
-date_finished:
+last_update: 2026-12-27T16:06:19Z
+date_finished: 2026-12-27T16:06:19Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -413,3 +413,23 @@ node tools/_t358-byteid-thirdparty.mjs > /tmp/.t1948c.out 2>&1 && grep -q "PASS"
 
 ### 2026-12-26T22:17:18Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-27T16:06:19Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-ab770e91
+- **Timestamp:** 2026-12-27T16:06:32Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#5 (Agent)** — Core and browser tiers green (`bash tools/pool/round.sh`) (round at 902d0178e, 2026-12-27, pool AND local, both tiers, with the self-contained-slice fix; shipped in stable 0.56.0)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: Core and browser tiers green (`bash tools/pool/round.sh`) (round at 902d0178e, 2026-12-27, pool AND local, both tiers, with the self-contained-slice f`
+- **AC#6 (Agent)** — A raw slice is used only when self-contained (every prefix in it is `aef`, `xml`, or declared inside the slice); otherwise the serializer stands in. **Done 2026-12-27:** implemented as a stronger chec
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1243-io-children-cdp.mjs in: A raw slice is used only when self-contained (every prefix in it is `aef`, `xml`, or declared inside the slice); otherwise the serializer stands in. *`

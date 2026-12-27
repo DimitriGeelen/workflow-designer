@@ -1,0 +1,94 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1948: A save rewrites an unedited io child's attribute quoting (description='…\"\ …\"…' becomes description=\"…&quot;…&quot;…\"): io bytes must survive open+save (found on AEF's task-lifecycle v7)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T16:06:43Z
+# ============================================================================
+
+task_id: T-1948
+task_name: "A save rewrites an unedited io child's attribute quoting (description='…\"\ …\"…' becomes description=\"…&quot;…&quot;…\"): io bytes must survive open+save (found on AEF's task-lifecycle v7)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-26T20:01:04Z
+completed: 2026-12-27T16:06:19Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-26T23:20:50+01:00
+last_commit: 2026-12-27T17:06:18+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  an unedited aef:io block is written back as its source text (sliced from the file), not the serializer's copy, so AEF's single-quoted attribute keeps its bytes; _t1249 leg a carries the quoting case. regression found by the gate round (raw io slice drops a foreign prefix's root binding: _t1243 x:schema unbound); fix plan recorded for the next session (context budget stop). note AEF's be.122 field-test request (msg b178d9cb) for the next session. a raw io slice is used only if it stands alone (parsed under aef: only, it must equal the DOM's element); a foreign prefix bound on the root (_t1243 x:schema) falls back to the serializer. tiers green (round at 902d0178e), shipped in stable 0.56.0
+
+# Key outcomes
+outcomes:
+  - 'On read, each `aef:io` element''s source text is sliced from the original XML (matched to the DOM''s io elements in document order) and kept with the io''s signature; while the signature is unchanged a save writes that text verbatim'
+  - 'It falls back to today''s writer, never to a guess, when the slice cannot be trusted: the counts of io elements in the text and in the DOM differ, the element''s prefix is not `aef`, or the io was edited (signature changed)'
+  - '`_t1249` leg b passes on every tracked map, AEF''s seven included; a new leg (or case) round-trips an io child with a single-quoted attribute holding double quotes byte for byte, and fails on the old code'
+  - 'An edited io (the editor changes a field) is still written by the canonical writer (T-1301 harness `_t1301-io-edit-cdp.mjs` green); the byte-identity goldens (`_t358`) unchanged'
+  - 'Core and browser tiers green (`bash tools/pool/round.sh`) (round at 902d0178e, 2026-12-27, pool AND local, both tiers, with the self-contained-slice fix; shipped in stable 0.56.0)'
+  - 'A raw slice is used only when self-contained (every prefix in it is `aef`, `xml`, or declared inside the slice); otherwise the serializer stands in. **Done 2026-12-27:** implemented as a stronger check than the prefix list planned below: each slice is parsed alone under only the aef: declaration and must parse and serialize to the same element as the DOM''s (an unbound prefix fails to parse; a `>` inside an attribute value that cut a slice short gives a different element). `_t1243` rc=0 errs [], `_t1249` rc=0 errs [] (7 AEF maps, 41 steps, 0 clipped), `_t1301` rc=0, `_t358` PASS. REGRESSION found by the round at HEAD 2026-12-26 23:4xZ (pool AND local agree): `tools/_t1243-io-children-cdp.mjs` fails with "Element x:schema prefix is unbound": an io child in a foreign namespace whose prefix the source declares on its root (x:schema) was written from the raw slice without its xmlns binding, so the saved file no longer parses.'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'a raw io slice is used only if it stands alone (parsed under aef: only, it must equal the DOM''s element); a foreign prefix bound on the root (_t1243 x:schema) falls back to the serializer'
+    source: git-mined
+  - description: 'regression found by the gate round (raw io slice drops a foreign prefix''s root binding: _t1243 x:schema unbound); fix plan recorded for the next session (context budget stop)'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1948-a-save-rewrites-an-unedited-io-childs-at.md'
+  - 'src/aef-workflow-designer.html'
+  - 'tools/_t1249-v11-io-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T23:20:50'
+    action: 'T-1948: an unedited aef:io block is written back as its source text (sliced from the file), not the serializer''s copy, so AEF''s single-quoted attribute keeps its bytes; _t1249 leg a carries the quoting case'
+  - time: '2026-12-27T00:47:52'
+    action: 'T-1948: regression found by the gate round (raw io slice drops a foreign prefix''s root binding: _t1243 x:schema unbound); fix plan recorded for the next session (context budget stop)'
+  - time: '2026-12-27T00:52:06'
+    action: 'T-1948: note AEF''s be.122 field-test request (msg b178d9cb) for the next session'
+  - time: '2026-12-27T01:17:26'
+    action: 'T-1948: a raw io slice is used only if it stands alone (parsed under aef: only, it must equal the DOM''s element); a foreign prefix bound on the root (_t1243 x:schema) falls back to the serializer'
+  - time: '2026-12-27T17:06:18'
+    action: 'T-1948: tiers green (round at 902d0178e), shipped in stable 0.56.0'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 5 commit(s), 1205 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [bug]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1205
+  commits: 6
+  files_changed: 6
+  lines_added: 604
+  lines_removed: 13
+  footprint_refreshed_at: '2026-12-27T16:06:45Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1948-a-save-rewrites-an-unedited-io-childs-at.md
+generated_by: context-agent-hybrid
