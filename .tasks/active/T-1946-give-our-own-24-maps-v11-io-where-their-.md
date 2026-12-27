@@ -17,7 +17,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2027-01-02
 created: 2026-12-26T19:03:24Z
-last_update: 2026-12-27T18:41:26Z
+last_update: 2026-12-27T19:03:16Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -109,9 +109,9 @@ bvp_scores_proposed:
      correction is sticky — set `hypothesis_source: human` in the frontmatter and no
      automatic pass will ever overwrite it. -->
 
-We believe that <change>,
-we will achieve <outcome>.
-We will know that we are successful when we see <measurable signal>.
+We believe that giving task-lifecycle, inception-lifecycle and tier0-escalation v1.1 io from AEF's field catalog (object, system, fields), expectations on state values, and branch conditions written against those field paths,
+we will achieve maps whose data the designer, the validator and AEF can check, instead of drawings whose io and conditions are free text.
+We will know that we are successful when we see, on all three maps: `validate-workflow.py --coverage` io at N/N (every step in a system lane carries io, today 1/5, 3/6 and 1/4), every branch condition naming a field path that an upstream io writes, 0 errors under `--field-catalog .agentic-framework/policy/aef-field-catalog.json`, and the corpus round-trip, byte-golden and Clean-position legs still green.
 
 ## Assumptions
 
