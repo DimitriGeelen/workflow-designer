@@ -43,7 +43,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T12:41:15Z
-last_update: 2026-12-27T13:18:24Z
+last_update: 2026-12-27T14:19:59Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -94,11 +94,11 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] Runme job (job 231's code, be.122 values) dry-run green, committed, handed to the operator; the operator's run ends done
-- [ ] 832's local fixes re-applied after the pristine commit (T-1000 protocol); `tools/_t517-vendor-divergence.py` OK; templates settled (`_t1192`)
-- [ ] Our own callers of a bare `--mark-seen` found and moved to `--mark-seen <id>` if T-5958 refuses them
-- [ ] Core and browser tiers green (`bash tools/pool/round.sh`), pushed
-- [ ] Field report sent to AEF: clean upgrade (clone time and size), fw doctor before/after, our tests, T-5856, T-5952, T-5958, each WORKS or FAILS with evidence
+- [x] Runme job (job 231's code, be.122 values) dry-run green, committed, handed to the operator; the operator's run ends done (job 245, done rc=0 2026-12-27 13:15Z)
+- [x] 832's local fixes re-applied after the pristine commit (T-1000 protocol); `tools/_t517-vendor-divergence.py` OK; templates settled (`_t1192`) (36/36 by `git apply --3way`, clean; job step 8 committed the identical templates)
+- [x] Our own callers of a bare `--mark-seen` found and moved to `--mark-seen <id>` if T-5958 refuses them (`tools/session-start-alerts.py`; test legs 3/3b/3c fail on the old code)
+- [x] Core and browser tiers green (`bash tools/pool/round.sh`) (green at c65cdc358, pool AND local). **The push moved to T-1961:** be.122's audit refused it on ledger row V-20261006-02031950, a 2026-10 judge commit that swept the operator's T-1054 tick; the defect is fixed by AEF T-5879, which this upgrade vendored, so the acknowledgement names this task once closed (operator: "yes, acknowledge the row and push", 2026-12-27)
+- [x] Field report sent to AEF: clean upgrade (clone time and size), fw doctor before/after, our tests, T-5856, T-5952, T-5958, each WORKS or FAILS with evidence (msg ecb9e4f2; AEF recorded it as their T-4940)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -285,6 +285,10 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+test -f .context/runme/245-upgrade-aef-be122/done
+grep -q '^version_sha: 8ca6dbf3794e3fffabea926eb91a4b451cb70363' .framework.yaml
+python3 tools/_t517-vendor-divergence.py
+python3 tests/test_session_start_alerts.py
 
 ## RCA
 
