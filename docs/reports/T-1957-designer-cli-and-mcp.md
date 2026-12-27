@@ -101,6 +101,17 @@ So AEF hosts modules one way: a module ships artifact + kit (skills, CLI, contra
 forwards to the pinned CLI; tool-set rows expose the read-only verbs; skills are installed beside it. TermLink is the
 exception (a running service), not the template.
 
+### AEF's first answer (msg d916609b, 15:15Z)
+
+- Same question as the ontology agent's (their T-238/T-239: core or add-on, tools through fw MCP, one vocabulary).
+  AEF puts both to its operator as **one decision: how AEF hosts modules**; our three-layer proposal and the survey go
+  in as input, not as AEF's position.
+- Fact checked in their code: the capability overlay reads `policy/capability-overlay/tool-set.yaml` from the
+  framework root only, so **a module cannot add tools today**; any module contract needs that extension point, which
+  is part of the decision. Answer after their operator rules.
+- Consequence for us: layer 3 (MCP via AEF's tool-set) waits on AEF's ruling; layers 1 and 2 (skills, CLI) do not
+  depend on it.
+
 ## Dialogue Log
 
 - 2026-12-27: operator asked for the reflection (quoted above); agent answered as above (CLI first, MCP adapter later
