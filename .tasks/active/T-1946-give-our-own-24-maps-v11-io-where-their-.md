@@ -17,7 +17,7 @@ related_tasks: []
 waiting_on: agent
 revisit_at: 2027-01-02
 created: 2026-12-26T19:03:24Z
-last_update: 2026-12-26T19:35:58Z
+last_update: 2026-12-27T18:29:55Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -135,21 +135,21 @@ We will know that we are successful when we see <measurable signal>.
      FW_SKIP_DISPOSITION_GATE=1 (env-var, T-1890 producer/consumer parity).
 -->
 - **IW-1: Which of our 24 maps describe processes whose objects and systems a source names (AEF's own lifecycle: Task, Inception, Decision, ...), and which are overviews where io would be invented?**
-  confidence: 0
-  disposition:
-  rationale:
+  confidence: 2
+  disposition: answered
+  rationale: AEF's field catalog (.agentic-framework/policy/aef-field-catalog.json at be.123: 299 fields, 29 entities) names the objects of most maps: task (task-lifecycle, task-gate), inception/inception_decision/inception_question (inception-lifecycle, inception-review), tier0_* (tier0-escalation), session/handover (session-handover, session-capture, resume-status), learning/pattern/assumption (promotion-pipeline, assumption-validation), verdict (review-emission), dispatch* (cross-host-dispatch), arc/episodic (arc-lifecycle), bypass_entry (git-commit-flow), budget/restart_signal (context-memory). Overviews with no catalog object (error-escalation-ladder, fabric-blast-radius, harvest-pipeline, upgrade-process, release-pipeline, audit-process, healing-loop, revisit-due-scan, verification-gate) would get io only where their documentation names a record; otherwise none rather than invented
 - **IW-2: What is the source for each map's objects, fields and expectations: the map's own documentation lines, AEF's field catalog (keyRole state, entities), the framework's task template, or nothing?**
-  confidence: 0
-  disposition:
-  rationale:
+  confidence: 2
+  disposition: answered
+  rationale: objects and fields from AEF's catalog (refs such as aef.task.status, each with its own source file in the catalog row); expectations (state values) from the catalog's value sources and the map's own documentation lines; conditions rewritten against those field refs (aef.task.status == work-completed) instead of free variables (${exempt == true}). The catalog has no keyRole "state" yet (asked of AEF, msg 3e0a42b9), so state expectations name the field directly until it does
 - **IW-3: What does adding v1.1 io change for the corpus and its gates: byte goldens, the corpus round-trip legs, Clean layout positions, the dogfood comparison, and the validator under --strict?**
-  confidence: 0
-  disposition:
-  rationale:
+  confidence: 1
+  disposition: deferred
+  rationale: measured in the pilot rather than guessed: the pilot's three maps go through the corpus round-trip legs, the byte goldens (_t358/_t308 re-recorded deliberately if they include the maps), Clean layout (io badges may move labels), the dogfood comparison and --strict; anything that breaks becomes the full roll-out's checklist
 - **IW-4: Is it one task per map, a pilot on two or three maps first, or not worth it beside AEF's maps as fixtures (T-1945)?**
-  confidence: 0
-  disposition:
-  rationale:
+  confidence: 2
+  disposition: answered
+  rationale: a pilot on three maps first (task-lifecycle, inception-lifecycle, tier0-escalation: richest catalog objects, mirrored by AEF's own v7/v4 maps, so the result can be compared with AEF's modelling), one build task; then one task per remaining map with a source. Worth it: AEF's maps as fixtures test the designer, but our corpus is what our gates, dogfood and README show, and today it carries no v1.1 io (7/110 system-lane steps with any io, 0 v1.1; operator's question 2026-12-27)
 
 ## Exploration Plan
 
@@ -192,12 +192,12 @@ We will know that we are successful when we see <measurable signal>.
 
 <!-- Fill these BEFORE writing the recommendation. The placeholder detector will block review/decide if left empty. -->
 **GO if:**
-- Root cause identified with bounded fix path
-- Fix is scoped, testable, and reversible
+- A source names the objects and fields of at least the pilot maps (AEF's field catalog does: task, inception, tier0_*)
+- The pilot is bounded (three maps, one build task) and its effect on the corpus gates can be measured and reverted
 
 **NO-GO if:**
-- Problem requires fundamental redesign or unbounded scope
-- Fix cost exceeds benefit given current evidence
+- The io would have to be invented (no source for the objects), or
+- Adding it breaks the corpus gates in ways that cost more than the io gives (measured in the pilot, IW-3)
 
 ## Verification
 
@@ -212,7 +212,9 @@ We will know that we are successful when we see <measurable signal>.
 
 ## Recommendation
 
-**Recommendation:** EXPLORING
+**Recommendation:** GO (pilot first)
+
+**Recommendation rationale (2026-12-27):** the operator asked whether our maps (and AEF's) are really populated with io, state and conditions; measured, ours are not: 7 of 110 system-lane steps carry any io, none v1.1, and all 113 branch conditions are free BPMN expressions tied to no field. AEF's field catalog names the objects of most of our maps (IW-1, IW-2), so the io need not be invented. Pilot on task-lifecycle, inception-lifecycle and tier0-escalation as one build task: v1.1 io from the catalog (object, system, fields), expectations on state values, conditions rewritten against field refs; measure what it does to the corpus gates (IW-3) before rolling out map by map. The --coverage figures before and after are the evidence (state becomes measurable once AEF marks keyRole "state", asked in msg 3e0a42b9).
 
 **Rationale:**
 
