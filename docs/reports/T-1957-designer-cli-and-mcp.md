@@ -1,0 +1,82 @@
+# T-1957: the designer's consumer CLI, and whether an MCP adapter is warranted
+
+**Status:** EXPLORING (consumer survey pending). Task: T-1957.
+
+## Origin
+
+Operator, 2026-12-27: "a big, deep, important reflection on whether we should start creating CLI commands and
+exposing those CLI commands via MCP servers, and if we should create an MCP server for the workflow designer, as we
+also have our TermLink and Agentic Engineering Framework." The agent's reflection follows; the operator asked for it
+to be filed as this inception.
+
+## What exists today (2026-12-27)
+
+The designer reaches consumers through three channels, none of them MCP:
+
+| channel | what | consumers |
+|---|---|---|
+| artifact | one HTML file, pulled at its tag | AEF (Watchtower `/designer`, `fw designer sync --from-tag`), Greenfield, project 100 (hosts it as its chain editor) |
+| authoring kit | AUTHORING/GENERATE/REVIEW/CORRECT/RUBRIC, `validate-workflow.py` (`--format --json --quiet --field-catalog --strict --coverage`), `loop.sh`, `designer/designer.mjs` (`roundtrip`, `export --svg/--png`) | AEF, AEF-ontology-agent; calibrated with codex and GLM-5.3 (both PASS for 0.56.0) |
+| HTTP API | `tools/gallery-serve.py`: `/api/delete /field-catalog /field-profile /field-suggestions /health /instances /lens-definition /list /save /thumb /validate /version /versions` | hosts reimplement parts (Greenfield, project 100) |
+
+Internal tooling is not consumer surface: about a thousand `tools/_tNNNN-*` harnesses and the runme jobs.
+
+The two MCP servers already in this repository's `.mcp.json` show the range:
+
+- **AEF's `fw` MCP** (`.agentic-framework/agents/mcp/framework_mcp_server.py`, 272 lines): reads one tool-set YAML,
+  registers read-only (16) and agent-authority (6) tools, never the sovereignty-bound (5); every tool shells out to
+  `bin/fw`, so every gate still applies. The right pattern.
+- **TermLink's MCP:** about 400 tools; in a Claude Code session they are deferred behind a tool search to stay usable.
+  The cautionary example: tool-list size is a cost to every client's context and to finding the right tool.
+
+## For MCP
+
+- A standard (directive 4, portability): any MCP client discovers typed tools, including clients with no shell
+  (Claude Desktop, claude.ai connectors, other vendors' agents).
+- Structured input and output beat parsing CLI text for agents that author maps.
+- **The one MCP-shaped capability: a live session** with a map open in a person's browser. An agent selects a step,
+  highlights, annotates, proposes an edit and sees it, while the person watches. A CLI works on files and cannot do
+  this. The seed exists: the annotation seam (`aef:ready` / `aef:annotate` postMessage).
+
+## Against, now
+
+- **No consumer has asked.** The kit's calibration shows agents author maps through markdown plus shell. Every recent
+  feature traces to a named request.
+- **Each surface is a contract.** Five shared contracts with AEF are held by `_t1425`; an MCP server is a sixth to
+  version, field-test and release.
+- **Two implementations drift.** MCP tools that reimplement CLI logic will disagree with it (cf. T-1948: the
+  serializer's copy against the source text).
+- **Operator oversight must not leak.** Releases, pushes and tag moves go through runme jobs, y/N per step. A tool that
+  could cut, tag or push routes around that; like AEF's sovereignty-bound list, never a tool.
+- Each server costs startup and tool-list tokens in every session.
+
+## Where the real gap is
+
+The consumer CLI is fragmented (validator in one script, roundtrip/export in another), and an authoring agent has no
+headless Clean layout, no semantic diff of two map versions, no coverage beside the map, no new-from-exemplar. One
+`designer` command in the kit (`validate | roundtrip | export | layout | diff | coverage | new`), JSON in and out,
+stable exit codes, one command table, serves every shell-capable agent now (all our consumers) and makes an MCP adapter
+nearly free later: generated from the same table, shelling to the CLI as AEF's does, with a parity leg in core.
+
+## Where an MCP surface should live, if added
+
+1. **AEF's `fw` MCP:** AEF vendors the designer and has `fw designer` (status, path, sync). Read-only
+   `designer_validate` / `designer_export` tools there reach agents where they already work; no new server; AEF's call.
+2. A small server of ours, generated from the CLI table, shipped in the kit, versioned with the release.
+3. Never inside TermLink; never release or push verbs.
+
+## Proposed path
+
+1. This inception: survey (IW-1, IW-5), CLI sketch with a headless-layout spike (IW-2), adapter count (IW-3), the
+   live-session question to the operator (IW-4). GO/NO-GO is the operator's.
+2. After GO on the CLI: build in the kit, release be then stable, dogfood in our own authoring.
+3. MCP only on a consumer's request or the operator's choice of the live-session bridge; then generated, read-only first.
+
+## Dialogue Log
+
+- 2026-12-27: operator asked for the reflection (quoted above); agent answered as above (CLI first, MCP adapter later
+  and generated, never release verbs, prefer AEF's fw MCP); operator: "yes" to filing it as an inception.
+
+## Findings
+
+None yet (survey not sent).
