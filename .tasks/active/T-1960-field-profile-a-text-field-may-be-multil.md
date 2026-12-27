@@ -42,7 +42,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T14:10:00Z
-last_update: 2026-12-27T17:56:34Z
+last_update: 2026-12-27T18:34:33Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -93,12 +93,12 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] `check_field_profile` accepts `multiline` (a boolean only; anything else refused with a message naming the field), and the field-profile contract document names the key
-- [ ] The properties panel draws a profile field with `multiline: true` as a text area (several rows, wraps), others as today; editing it sets the same aef attribute as the one-line input does
-- [ ] The Field settings editor keeps `multiline` when it saves a profile (no key dropped on a round trip)
-- [ ] A browser leg drives the real editor with a served profile: the field is a textarea, a typed multi-line value is saved and read back byte-identical; a field without the key stays an input; fails on the code before
-- [ ] Core and browser tiers green (`bash tools/pool/round.sh`), pushed
-- [ ] The person-sees gate exits 0; the panel with the multiline field shot at 1024/1440/1920; the [REVIEWER] criterion below judged green
+- [x] `check_field_profile` accepts `multiline` (a boolean only; anything else refused with a message naming the field), and the field-profile contract document names the key (leg 1; docs/reports/T-1300-designer-data-api-contract.md)
+- [x] The properties panel draws a profile field with `multiline: true` as a text area (several rows, wraps), others as today; editing it sets the same aef attribute as the one-line input does (legs 2-4; it grows to its content)
+- [x] The Field settings editor keeps `multiline` when it saves a profile (no key dropped on a round trip) (it dropped every approved field: filed and fixed as T-1965, whose leg checks multiline survives the real save)
+- [x] A browser leg drives the real editor with a served profile: the field is a textarea, a typed multi-line value is saved and read back byte-identical; a field without the key stays an input; fails on the code before (_t1960, 4 legs; legs 1-3 fail on the old code)
+- [x] Core and browser tiers green (`bash tools/pool/round.sh`), pushed (green at d44b95654, pool AND local; pushed f7725c462..bbd0bf6e6)
+- [x] The person-sees gate exits 0; the panel with the multiline field shot at 1024/1440/1920; the [REVIEWER] criterion below judged green (gate 283 s exit 0; V-20261227-2162ca74)
 
 ### Human
 - [x] [REVIEWER] A multiline profile field reads as a text area that shows its whole value, beside the other fields, at every width
