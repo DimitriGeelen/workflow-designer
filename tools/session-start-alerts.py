@@ -195,7 +195,7 @@ def print_runme():
 def mail(limit, mark_seen):
     """Peer mail via `fw sidecar alerts`. Exit 3 from the verb (a route it could not read) and any
     other failure are reported as MAIL CHECK FAILED and return 2, never as 'nothing'."""
-    cmd = [FW, "sidecar", "alerts", "--limit", str(limit)] + (["--mark-seen"] if mark_seen else [])
+    cmd = [FW, "sidecar", "alerts", "--limit", str(limit)]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
     except (OSError, subprocess.TimeoutExpired) as e:
@@ -208,7 +208,35 @@ def mail(limit, mark_seen):
             print("  " + ln)
         return 2
     print(out if out else "peer mail: (fw sidecar alerts printed nothing — treat as NOT CHECKED)")
-    return 0 if out else 2
+    if not out:
+        return 2
+    return mark_listed(limit) if mark_seen else 0
+
+
+def mark_listed(limit):
+    """T-1956 (AEF T-5958, be.122): `fw sidecar alerts --mark-seen` with no ids marks nothing and exits 2, so the
+    blanket --mark-seen names the ids itself: the messages the list above showed (same --limit), read as JSON, then
+    `--mark-seen <id> ...`. Nothing listed -> nothing to mark (exit 0). A list or mark that fails is MARK NOT DONE."""
+    try:
+        r = subprocess.run([FW, "sidecar", "alerts", "--limit", str(limit), "--json"], capture_output=True,
+                           text=True, timeout=180)
+        ids = [m["id"] for m in json.loads(r.stdout).get("mail", [])]
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError, AttributeError) as e:
+        print("MARK NOT DONE: could not list mail as JSON: %s" % e)
+        return 2
+    if not ids:
+        return 0
+    try:
+        r = subprocess.run([FW, "sidecar", "alerts", "--mark-seen"] + ids, capture_output=True, text=True, timeout=180)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print("MARK NOT DONE: %s" % e)
+        return 2
+    if r.returncode != 0:
+        print("MARK NOT DONE (fw sidecar alerts --mark-seen exit %d): %s" % (
+            r.returncode, ((r.stderr or r.stdout or "").strip().splitlines() or [""])[-1][:160]))
+        return 2
+    print("marked shown: %d message(s)" % len(ids))
+    return 0
 
 
 def _watched():

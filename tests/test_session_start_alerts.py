@@ -20,16 +20,18 @@ SCRIPT = os.path.join(ROOT, "scripts", "session-start-alerts.sh")
 IMPL = os.path.join(ROOT, "tools", "session-start-alerts.py")
 
 STUB = """#!/usr/bin/env bash
-echo "$*" > "$STUB_ARGS"
+echo "$*" >> "$STUB_ARGS"
+case " $* " in *" --json "*) j='{"mail": []}'; printf '%s\\n' "${STUB_JSON:-$j}"; exit "${STUB_RC:-0}";; esac
 [ -n "${STUB_OUT:-}" ] && printf '%s\\n' "$STUB_OUT"
 [ -n "${STUB_ERR:-}" ] && printf '%s\\n' "$STUB_ERR" >&2
 exit "${STUB_RC:-0}"
 """
 
 
-def run(tmp, args=(), out="", rc=0, err="", fw=None):
+def run(tmp, args=(), out="", rc=0, err="", fw=None, json_out=None):
     env = dict(os.environ, ALERTS_FW=fw or os.path.join(tmp, "fw"), STUB_ARGS=os.path.join(tmp, "args"),
                STUB_OUT=out, STUB_RC=str(rc), STUB_ERR=err, ALERTS_NO_PROCS="1",
+               **({"STUB_JSON": json_out} if json_out is not None else {}),
                ALERTS_RUNME_EVENTS=os.path.join(tmp, "none"), ALERTS_RUNME_WATCH=os.path.join(tmp, "none"),
                ALERTS_WATCHED="[]", ALERTS_SKIP_LIVE_CHECKS="1")  # T-1889: the live probes are not this test's (pool timeout)
     r = subprocess.run(["bash", SCRIPT] + list(args), capture_output=True, text=True, env=env, timeout=60)
@@ -129,8 +131,19 @@ def main():
             "1 the verb's output is shown as-is; --limit passed through", "args=%r" % args)
         leg(out.index("Runme / live agents:") < out.index("peer mail:"), "2 the runme section comes first")
 
+        # T-1956 (AEF T-5958, be.122): a bare `fw sidecar alerts --mark-seen` marks nothing and exits 2, so our blanket
+        # --mark-seen lists the shown mail as JSON and names its ids; it never passes a bare --mark-seen through.
         rc, out, args = run(tmp, ["--mark-seen"], out="peer mail: nothing unseen")
-        leg(rc == 0 and args == "sidecar alerts --limit 10 --mark-seen", "3 --mark-seen passed through", "args=%r" % args)
+        leg(rc == 0 and args.splitlines() == ["sidecar alerts --limit 10", "sidecar alerts --limit 10 --json"],
+            "3 --mark-seen with nothing listed: lists as JSON, marks nothing, never a bare --mark-seen", "args=%r" % args)
+        rc, out, args = run(tmp, ["--mark-seen"], out="peer mail: 2 unseen",
+                            json_out='{"mail": [{"id": "aaa-1"}, {"id": "bbb-2"}]}')
+        leg(rc == 0 and args.splitlines()[-1] == "sidecar alerts --mark-seen aaa-1 bbb-2"
+            and "marked shown: 2 message(s)" in out,
+            "3b --mark-seen names the listed ids (--mark-seen <id> ...)", "args=%r" % args)
+        rc, out, args = run(tmp, ["--mark-seen"], out="peer mail: 1 unseen", json_out="not json")
+        leg(rc == 2 and "MARK NOT DONE" in out and "--mark-seen" not in args,
+            "3c a list that is not JSON -> MARK NOT DONE, exit 2, nothing marked", "args=%r" % args)
 
         rc, out, _ = run(tmp, out="NOT CHECKED: hub unreachable", rc=3)
         leg(rc == 2 and "MAIL CHECK FAILED" in out and "NOT CHECKED: hub unreachable" in out
