@@ -47,7 +47,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T17:09:19Z
-last_update: 2026-12-27T17:47:04Z
+last_update: 2026-12-27T18:34:57Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -98,9 +98,9 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] `_fdTidy` carries `fields` through unchanged (an empty `fields` is left out, as before)
-- [ ] A browser leg drives the real save (`saveFieldDefaults()` against `tools/gallery-serve.py`): after a show/hide change the stored profile still holds every approved field with all its keys (multiline included) and the new defaults; fails on the code before
-- [ ] Core and browser tiers green (`bash tools/pool/round.sh`), pushed
+- [x] `_fdTidy` carries `fields` through unchanged (an empty `fields` is left out, as before)
+- [x] A browser leg drives the real save (`saveFieldDefaults()` against `tools/gallery-serve.py`): after a show/hide change the stored profile still holds every approved field with all its keys (multiline included) and the new defaults; fails on the code before (_t1965; old code stores no fields)
+- [x] Core and browser tiers green (`bash tools/pool/round.sh`), pushed (green at d44b95654, pool AND local; pushed f7725c462..bbd0bf6e6)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -287,6 +287,8 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+PATH="$HOME/.nvm/versions/node/v22.22.1/bin:$PATH" node tools/_t1965-profile-save-keeps-fields-cdp.mjs
+grep -q 'leg browser "test_t1965_profile_keeps_fields"' tests/run-bridge-tests.sh
 
 ## RCA
 
