@@ -634,24 +634,16 @@ except Exception: print('')
                 # --- Stale pending cleanup (Gap 3 from T-636 research) ---
                 # Remove pending files older than 2 hours
                 STALE_AGE=7200
-                for pending in "$APPROVALS_DIR"/pending-*.yaml; do
-                    [ -f "$pending" ] || continue
-                    file_age=$(( $(date +%s) - $(stat -c %Y "$pending" 2>/dev/null || echo 0) ))
-                    if [ "$file_age" -gt "$STALE_AGE" ]; then
-                        rm -f "$pending"
-                    fi
-                done
-
                 # --- Stale resolved cleanup (T-694) ---
                 # Remove resolved files older than 7 days (bypass-log.yaml is the permanent record)
                 STALE_RESOLVED_AGE=604800
-                for resolved_old in "$APPROVALS_DIR"/resolved-*.yaml; do
-                    [ -f "$resolved_old" ] || continue
-                    file_age=$(( $(date +%s) - $(stat -c %Y "$resolved_old" 2>/dev/null || echo 0) ))
-                    if [ "$file_age" -gt "$STALE_RESOLVED_AGE" ]; then
-                        rm -f "$resolved_old"
-                    fi
-                done
+                # T-5930: looked for here, re-checked and removed under the approval lock.
+                # A busy lock is left for the next run.
+                if [ -n "$(find "$APPROVALS_DIR" -maxdepth 1 -type f \( -name 'pending-*.yaml' -mmin +$((STALE_AGE / 60)) \
+                        -o -name 'resolved-*.yaml' -mmin +$((STALE_RESOLVED_AGE / 60)) \) 2>/dev/null | head -1)" ]; then
+                    PROJECT_ROOT="$PROJECT_ROOT" python3 "${FRAMEWORK_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}/lib/tier0_request.py" \
+                        cleanup "$STALE_AGE" "$STALE_RESOLVED_AGE" >/dev/null 2>&1 || true
+                fi
             fi
         fi
 
@@ -833,31 +825,6 @@ csid = s.get('claude_session_id') or ''
 my_csid = os.environ.get('MY_CLAUDE_SID') or ''
 if csid and my_csid and csid != my_csid:
     reasons.append(f'cache was written by Claude session {csid}, not this one ({my_csid})')
-
-# T-849 (closes the hole left in T-3241's remediation of G-087): the three tests
-# above shut the stale door and the foreign-session door and left the ZERO door
-# open — and the zero door is the one that opens on every compaction, which is
-# exactly when an agent runs /resume and asks for the gauge. Measured
-# 2026-09-25: this reader printed 'level: ok / tokens: 0 / age_seconds: 51' from
-# a cache written fresh by this very session, against a true 98,461. That is
-# verbatim the {'level':'ok','tokens':0} payload the field report was written
-# about, surviving the guard built to stop it. A level without a credible count
-# is not a gauge: report unknown and make the reader run 'checkpoint.sh status'.
-# baseline_tokens rides along in the same write, so the contradiction is
-# MEASURABLE rather than merely suspicious — tokens below a non-zero baseline is
-# impossible, since baseline is what the session had already paid before its
-# first turn.
-_base = s.get('baseline_tokens')
-_base_known = isinstance(_base, int) and not isinstance(_base, bool) and _base > 0
-if not isinstance(tokens, int) or isinstance(tokens, bool):
-    reasons.append(f'cache carries no numeric token count (tokens: {tokens!r}) — a level without a count is not a gauge')
-elif tokens <= 0:
-    if _base_known:
-        reasons.append(f'cache reports tokens: {tokens} while baseline_tokens: {_base} — impossible, a session cannot hold fewer tokens than it had paid before its first turn')
-    else:
-        reasons.append(f'cache reports tokens: {tokens} — the writer recorded no measurement, which is NOT the same as a healthy zero')
-elif _base_known and tokens < _base:
-    reasons.append(f'cache reports tokens: {tokens} below baseline_tokens: {_base} — impossible, so the measurement is not trustworthy')
 
 if reasons:
     print('level: unknown')

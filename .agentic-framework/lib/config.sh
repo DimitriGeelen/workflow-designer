@@ -189,8 +189,12 @@ fw_config_int() {
 # Distinguishes "hook crashed" (exit 1) from "hook blocked" (exit 2).
 # Uses EXIT (not ERR) so it only fires when the script actually exits,
 # not on every intermediate command failure.
+# With "block" as second argument the crash itself exits 2 (T-5930): Claude Code
+# lets the tool call run on any other non-zero status, so a gate that must fail
+# closed cannot leave with the status of the error that stopped it.
 fw_hook_crash_trap() {
     local hook_name="${1:-unknown}"
+    local on_crash="${2:-}"
     local crash_log="${PROJECT_ROOT:-.}/.context/working/.hook-crashes.log"
     # shellcheck disable=SC2154 # _exit is assigned by $? inside the trap
     trap '
@@ -204,6 +208,10 @@ fw_hook_crash_trap() {
             echo "║  Action: Report to human, run fw doctor         ║" >&2
             echo "╚══════════════════════════════════════════════════╝" >&2
             echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] CRASH: '"$hook_name"' exit=$_exit" >> "'"$crash_log"'" 2>/dev/null
+            if [ "'"$on_crash"'" = block ]; then
+                echo "  The command was BLOCKED: this check could not finish (fails closed)." >&2
+                exit 2
+            fi
         fi
     ' EXIT
 }
@@ -471,6 +479,7 @@ FW_CONFIG_REGISTRY=(
     "BOUNDARY_EXTRA_READ_PATHS||Colon-separated absolute paths the project-boundary gate (agents/context/check-project-boundary.sh) lets Bash commands READ, on top of its built-in allowlist (which already covers \$HOME/.local and \$HOME/.claude of the running account). Writes are not widened. Relative entries and / are ignored. T-4361, GitHub #104."
     # T-4832: designer field catalog (GET /api/field-catalog, web/blueprints/designer_api.py).
     "DESIGNER_FIELD_CATALOG||Path, relative to the project root, of the field catalog JSON the designer ref picker reads through GET /api/field-catalog (832 T-1312 contract: {version:1, attributes:[{ref,...}]}). Empty = no catalog: the endpoint answers 404 and the designer shows no picker. A path that resolves outside the project root (symlinks included) is refused. T-4832."
+    "DESIGNER_SOURCE_ORIGIN||Read-only git origin (ssh or https URL) fw designer sync --from-tag and check-currency fetch the pinned Workflow Designer from (T-5896). Empty = the untracked .context/settings.yaml key designer_source_origin is read; with neither, sync --from-tag refuses and check-currency SKIPs. fw config set writes .framework.yaml, which is usually committed: for an internal address use .context/settings.yaml. fw designer install needs no origin."
     "DESIGNER_FIELD_CATALOG_MAX_BYTES|10485760|Largest field catalog file GET /api/field-catalog reads (bytes, default 10 MiB). A larger file is refused whole with 422, never truncated. A resource limit, not a contract cap: about 20k rows or 5 MB is the point to ask 832 for a server-search mode. T-4832."
     "REVIEW_SEAT_UNAVAILABLE_AFTER|3|Consecutive non-verdict outcomes (no verdict, harness error, timeout, format refusal after its T-5448 correction round) after which a worker kind is unavailable for rung-5 review seating; its seat goes to the next registry kind of a vendor not on the panel (three vendors stay mandatory, no rung downgrade). Computed from the signed dispatch and completion records; a vote of any outcome resets it. Integer >= 1, else the default (lib/review_seat_health.py). T-5449."
     "REVIEW_SEAT_RECOVERY_DAYS|7|Days after an unavailable review seat kind's last failure before it is seated again for one probe dispatch (T-5449). A change to its committed registry entry brings it back at once. Integer >= 1, else the default (lib/review_seat_health.py)."

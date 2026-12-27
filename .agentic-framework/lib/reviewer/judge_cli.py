@@ -68,9 +68,11 @@ from lib import review_model_preflight  # noqa: E402
 from lib import review_policy  # noqa: E402
 from lib import review_seat_evidence  # noqa: E402
 from lib import review_seat_health  # noqa: E402
+from lib import commit_records  # noqa: E402
 from lib import task_commits  # noqa: E402
 from lib import verdict_ledger as vl  # noqa: E402
 from lib import verdict_format  # noqa: E402
+from lib.reviewer import restatement_cli  # noqa: E402
 from lib.delegation import (  # noqa: E402
     OPERATOR_ONLY,
     REVIEWER_JUDGES,
@@ -84,20 +86,6 @@ sys.path.insert(0, str(_HERE.parent / "agents" / "context"))
 import ux_shots  # noqa: E402
 import visual_checklist  # noqa: E402
 
-
-def _fwc(args, root=None):
-    """Printed fw command, `cd <root> && <fw path> <args>` (T-5304, lib/fw_command.py)."""
-    try:
-        from lib.fw_command import user_command
-    except ImportError:
-        import os as _os
-        import sys as _sys
-        _base = _os.path.abspath(__file__)
-        for _ in range(3):
-            _base = _os.path.dirname(_base)
-        _sys.path.insert(0, _base)
-        from lib.fw_command import user_command
-    return user_command(args, root)
 
 COST_LEDGER = review_policy.COST_LEDGER
 EVIDENCE_DIR = Path(".context/working/judge-evidence")
@@ -556,13 +544,17 @@ def _named_text(c: dict) -> str:
 
 
 def _changed_web_files(root: Path, task_id: str, text: str) -> list[str]:
+    """The web files the task changed, by its text and by git. Raises HistoryRecordError when git cannot
+    say (T-5892): the pages they render would be missing from what the reviewers see."""
     files = set(re.findall(r"\b(web/(?:templates|blueprints|static)/[\w./-]+|web/(?:shared|app)\.py)", text))
     try:
+        if commit_records.no_repository(root):
+            return sorted(files)
         # T-3189: only commits that BELONG to the task (subject prefix), not ones that cite it.
         files |= {f for f in task_commits.owned_files(root, task_id, timeout=30)
                   if f.startswith("web/")}
-    except Exception:
-        pass
+    except (OSError, subprocess.SubprocessError) as e:
+        raise commit_records.HistoryRecordError(f"git cannot say which web files {task_id} changed: {e}")
     return sorted(files)
 
 
@@ -1700,17 +1692,20 @@ def _gather_evidence(root: Path, task_id: str, task_data: dict, criteria: list[d
 
 # ── the brief ────────────────────────────────────────────────────────────────
 
-def record_command(task_id: str, seat: str, rung: int, run_id: str) -> str:
-    """The exact `verdict record` line a worker runs. Every `$FW_SIDECAR_AGENT_ID` sits in double
-    quotes or bare, never single quotes, so the shell expands it (round 3: a single-quoted
-    reviewer string was submitted literally and refused)."""
+def record_command(task_id: str, seat: str, rung: int, run_id: str,
+                   root: Path | None = None) -> str:
+    """The exact `verdict record` line a worker runs. It names neither the reviewer nor the dispatch
+    id: the verb reads both from the seat's signed environment (T-5819). Claude Code refuses a
+    command with a `$VAR` in it even when an allow rule matches, and the id cannot be written here
+    because the brief is signed before the dispatcher gives the id its suffix."""
     run = f" --run-id {run_id}" if run_id else ""
-    return (f'bin/fw reviewer verdict record {task_id} --ac <N> --outcome <OUTCOME> '
-            f'--reviewer "reviewer-$FW_SIDECAR_AGENT_ID:{seat or "reviewer"}" '
-            f'--rung {_rung_label(rung, seat)} --dispatch-id "$FW_SIDECAR_AGENT_ID"{run} '
+    # T-5819: a vendored project has no bin/fw at its root; name the fw this project has.
+    # T-5854: by absolute path, exactly as the seat's derived settings allow it.
+    return (f'{vl.seat_launcher(root)} reviewer verdict record {task_id} --ac <N> --outcome <OUTCOME> '
+            f'--rung {_rung_label(rung, seat)}{run} '
             f'--digest <DIGEST> --evidence <REPORT> --commit')
     # T-3940: `--commit` appends AND commits this row under the ledger lock, as
-    # reviewer-$FW_SIDECAR_AGENT_ID. The old separate `git add .context/reviews && git commit
+    # reviewer-<dispatch id>. The old separate `git add .context/reviews && git commit
     # -- .context/reviews` step could not separate rows inside the ONE shared verdicts.jsonl:
     # a worker that committed first took the rows of workers still running (ring20's
     # permanent 'introduced by other' FAILs). T-3654's pathspec and T-3655's per-dispatch
@@ -1766,9 +1761,13 @@ OUTCOME_EVIDENCE_INSTRUCTION = (
     "Do NOT perform the act, and do not run anything that changes state: you judge only whether "
     "its OUTCOME is already there. Vote green ONLY with read-only command evidence that observes "
     "the outcome: `Location: command: <the read-only command>` and its output quoted verbatim as "
-    "Evidence. When the outcome cannot be observed read-only, or the command shows it absent, "
-    "vote amber and name exactly what is missing. A criterion that turns out to need a login, a "
-    "credential, a payment or an account at another service is not yours: escalate.")
+    "Evidence. The output of such a command recorded in the task (a runme log quoted verbatim, a "
+    "Measured block naming its command) is command evidence too: judge it, quote it, and cite it "
+    "by the task file's `<path>:<line>` (T-5883). When the outcome cannot be observed read-only, or "
+    "the command shows it absent, vote amber and name exactly what is missing. When only YOUR seat "
+    "cannot observe it (no network, no access, no shell) and the task records no output, return "
+    "not-evaluated and say so; never escalate for that. A criterion that turns out to need a login, a "
+    "credential, a payment or an account at another service is not yours: `escalate:secret-account`.")
 
 
 def _crop_lines(ev: dict) -> list[str]:
@@ -1923,7 +1922,8 @@ def plan_lines(ev: dict) -> list[str]:
 def _build_brief(task_id: str, criteria: list[dict], *, rung: int = 1, rung_reason: str = "",
                  ceiling_note: str = "", evidence: dict | None = None, seat: str = "",
                  operator_only: list[dict] | None = None, run_id: str = "",
-                 degraded: str = "", revision: str = "", kind: str = "") -> str:
+                 degraded: str = "", revision: str = "", kind: str = "",
+                 root: Path | None = None) -> str:
     ev = {"needed": False, "shots": [], "error": "", "pages": [], "partial": [],
           **(evidence or {})}
     lines = [
@@ -1943,10 +1943,21 @@ def _build_brief(task_id: str, criteria: list[dict], *, rung: int = 1, rung_reas
         "- **green:** verified it is met. Say how, with evidence.",
         "- **amber:** mostly met. Say exactly what is needed.",
         "- **red:** not met. Say what is needed.",
-        "- **escalate:** needs the human. Say why.",
+        "- **escalate:<class>:** ONLY when the criterion itself needs the human for one of the "
+        "three risks above. Name which one: "
+        + ", ".join(f"`{f}`" for f in verdict_format.ESCALATE_FORMS)
+        + ", in that order, and say why. An escalate that names none of them is recorded as "
+        "`not-evaluated`.",
         "- **not-evaluated:** you could NOT evaluate it (your sandbox could not run what it needs, "
-        "you did not see the page, a tool failed). Say exactly why. This is not a verdict: it "
+        "you did not see the page, you have no access to the system, a tool failed). Say exactly "
+        "why. This is not a verdict: it "
         "neither passes nor fails the criterion, which goes to a reviewer that can evaluate it.",
+        "",
+        "Not being able to observe, run or reach something is never a reason to escalate: a human "
+        "is not needed because YOU cannot see it (T-5883). Output recorded in the task (a runme log "
+        "quoted verbatim, a Measured block) is evidence for you to judge: check that it is "
+        "what the criterion asks for and that it is consistent with the rest of the task. That you "
+        "could not run it yourself is not a reason to escalate.",
         "",
         "Never vote on what you did not see. A seat that could not evaluate and returns amber or "
         "red gives the operator a false judgement of work that may be perfectly good; return "
@@ -1960,8 +1971,10 @@ def _build_brief(task_id: str, criteria: list[dict], *, rung: int = 1, rung_reas
         "a line `PROPOSED RESTATEMENT: <the criterion as it should read now>`. That line holds "
         "the criterion text ONLY: it is written into the operator's criterion as it stands, "
         "so put whether the evidence meets the restatement on the NEXT line, never after it "
-        "on the same line (T-4939). Put the line in your verdict's guidance (`--guidance`, "
-        "or the GUIDANCE you print), not only in your evidence report (T-4942). "
+        "on the same line (T-4939). It replaces the criterion's title only and may be at most "
+        f"{restatement_cli.MAX_LEN} characters, any `[REVIEW]` prefix included: a longer one "
+        "cannot be accepted as written, so shorten it before you record (T-5910). Put the line in "
+        "your verdict's guidance (`--guidance`, or the GUIDANCE you print), not only in your evidence report (T-4942). "
         "The operator accepts or rejects the "
         "restatement once (operator ruling 2026-10-30, T-4916, decision i). A criterion with a "
         "`**Restated:**` line is one the operator already restated (`fw reviewer restatement "
@@ -1998,7 +2011,8 @@ def _build_brief(task_id: str, criteria: list[dict], *, rung: int = 1, rung_reas
                 "the box records it: that the criterion's question is the one this ruling answers, "
                 "and that what the task records under the criterion matches the ruling. Return "
                 "green only if it does; if the ruling answers a different question, or the task "
-                "records something else, return red or escalate.",
+                "records something else, return red; if the task does not show what was recorded, "
+                "return amber or not-evaluated.",
                 ""]
         elif c.get("widened", {}).get("kind") == "mention":   # T-5480
             lines += [
@@ -2006,7 +2020,7 @@ def _build_brief(task_id: str, criteria: list[dict], *, rung: int = 1, rung_reas
                 f"{c['widened'].get('keyword', '')!r} in this criterion is only mentioned "
                 f"({c['widened'].get('note', '')}); it does not ask anyone to perform or approve "
                 "that act. Judge the criterion as the check it describes. If you find it does ask "
-                "for that act after all, escalate.",
+                "for that act after all, escalate, naming its risk class.",
                 ""]
         elif c.get("widened"):
             lines += [
@@ -2016,7 +2030,8 @@ def _build_brief(task_id: str, criteria: list[dict], *, rung: int = 1, rung_reas
                 "The `**Measured:**` line above names the command that was run and the fenced "
                 "block under it is its recorded output. Judge whether that recorded output proves "
                 "the act happened as the criterion states. Return green only if it does; if the "
-                "output is missing, ambiguous, or does not show the act, return red or escalate.",
+                "output is missing, ambiguous, or does not show the act, return amber, red or not-evaluated, "
+                "naming what is missing.",
                 ""]
 
     imaged = [c for c in criteria if is_image_evidence(c)]
@@ -2150,7 +2165,7 @@ def _build_brief(task_id: str, criteria: list[dict], *, rung: int = 1, rung_reas
             "## Output format (printed — this IS your record)",
             "",
             *verdict_format.brief_lines(task_id, [c["ac_index"] for c in criteria], printed=True),
-            "Each vote is one of: green | amber | red | escalate | not-evaluated (the same five "
+            f"Each vote is one of: {' | '.join(verdict_format.VOTE_FORMS)} (the same five "
             "outcomes as above). After `===END===` you may end with: 'Summary: N green, M amber, "
             "K red, J escalate, I not-evaluated'. A green from a run that fails or times out "
             "does not count.",
@@ -2159,12 +2174,17 @@ def _build_brief(task_id: str, criteria: list[dict], *, rung: int = 1, rung_reas
             lines += ["", "Not yours (operator-only, never judge): " +
                       ", ".join(f"AC#{c['ac_index']}" for c in operator_only)]
         return "\n".join(lines)
+    # T-5854: every command below starts with the absolute path the seat's settings allow. No `cd`
+    # and no relative path: neither matches an allow rule.
+    fw = f"{vl.seat_launcher(root)} reviewer verdict"
     lines += [
         "## How you record your verdict (you write it; nobody writes it for you)",
         "",
-        f"You review revision `{revision or '$FW_REVIEW_REVISION'}` (registered with your dispatch; "
-        "your verdict is bound to it, not to whatever HEAD is when you record). Your dispatch id "
-        "is `$FW_SIDECAR_AGENT_ID`. For EACH criterion above, in this order:",
+        f"You review revision `{revision or 'the registered revision'}` (registered with your dispatch; "
+        "your verdict is bound to it, not to whatever HEAD is when you record). The commands below "
+        "know your dispatch id: you never need to look it up. Run each command on its own, exactly "
+        "in the form shown, with no shell variable, pipe or redirect (step 2's quoted `<<` block is "
+        "the one exception): anything else may be refused. For EACH criterion above, in this order:",
         "",
         # T-3949 (832 7616ce48): <N> is the task's REAL Human AC number. With --criterion 3 the
         # only criterion is listed as "Criterion 1 (Human AC#3)"; a worker that used the local
@@ -2174,25 +2194,36 @@ def _build_brief(task_id: str, criteria: list[dict], *, rung: int = 1, rung_reas
         "",
         *[f"- Criterion {c['index']} → `--ac {c['ac_index']}`" for c in criteria],
         "",
-        f"1. Write your evidence report to `{REPORT_DIR}/{task_id}/AC<N>-$FW_SIDECAR_AGENT_ID.md`: "
+        f"1. Compute the digest you read: `{fw} digest {task_id} --ac <N>`. "
+        "It prints the digest on the first line and `report: <path>` on the second.",
+        "2. Write your evidence report with this command, which writes it to exactly that `report:` "
+        "path. You have no permission to write files any other way. Keep the quotes around the "
+        "end word, put nothing after it on the first line, and put the end word alone on the last "
+        "line:",
+        "",
+        f"{fw} write-report {task_id} --ac <N> <<'END_OF_REPORT'",
+        "<your report>",
+        "END_OF_REPORT",
+        "",
+        "   You may run it again to correct the report until you have recorded it. The report is "
         "your vote in the verdict/1 format below (section `## AC<N>`, whose Vote is the outcome "
         "you record), then any free notes after `===END===`. `record` reads it strictly and "
         "refuses a report that is not a valid vote, writing the reason into it. A screenshot under "
         f"`{evidence_store.STORE_REL}/` is already recorded evidence (its name is its sha256, "
         "nothing overwrites it): cite it by that path, never copy it (T-5662). Any OTHER "
-        f"screenshot you cite goes into the store too: run `{_fwc('reviewer verdict store-evidence <file>')}` "
+        f"screenshot you cite goes into the store too: run `{fw} store-evidence <file>` "
         "and cite the blob path(s) it prints. Never copy an image into "
         f"`{REPORT_DIR}/` yourself: the commit refuses any image there that is not a store blob, "
         "and `record` refuses to cite one (T-5744). Files already in that directory "
         "are other runs' recorded evidence: never move, rename, overwrite or delete them (T-4514).",
-        f"2. Compute the digest you read: `{_fwc('reviewer verdict digest ' + str(task_id) + ' --ac <N>')}`",
-        "3. Record it (replace <N>, <OUTCOME>, <DIGEST>, <REPORT>; run it exactly as written, so "
-        "the shell expands `$FW_SIDECAR_AGENT_ID`):",
+        "3. Record it (replace <N>, <OUTCOME>, <DIGEST> and <REPORT>, the `report:` path; change "
+        "nothing else):",
         "",
-        "   " + record_command(task_id, seat, rung, run_id),
+        "   " + record_command(task_id, seat, rung, run_id, root),
         "",
         "   Add `--evidence <png>` once per screenshot you cite, and `--guidance \"...\"` "
-        "(mandatory unless green; for `not-evaluated` it is the reason you could not evaluate).",
+        "(mandatory unless green; for `not-evaluated` it is the reason you could not evaluate). "
+        "Write the guidance as plain text, without a dollar sign or a backtick.",
         "",
         "   `record` does NOT sign anything. When you exit, the dispatch runtime signs your "
         "completion (your session, exit state, result stream and the exact rows you left). A row "
@@ -2757,9 +2788,13 @@ def judge(task_id: str, root: Path, *, criterion_n: int | None = None, dry_run: 
     skipped = _no_checklist_render(task_data, judged)
     judged = [c for c in judged if c["ac_index"] not in skipped]
     # T-5541: element crops come with the real capturer; a stub capturer (tests) brings its own.
-    evidence = _gather_evidence(root, task_id, task_data, judged, capture or _capture_playwright,
-                                dry_run=dry_run,
-                                crop=crop or (_capture_crops_playwright if capture is None else None))
+    try:
+        evidence = _gather_evidence(root, task_id, task_data, judged, capture or _capture_playwright,
+                                    dry_run=dry_run,
+                                    crop=crop or (_capture_crops_playwright if capture is None else None))
+    except commit_records.HistoryRecordError as e:
+        res.update(error=f"nothing dispatched: {e}", code=1)
+        return res
     unseen = _unseeable(evidence, judged, dry_run=dry_run)
     if unseen:
         skipped.update(unseen)
@@ -2781,12 +2816,16 @@ def judge(task_id: str, root: Path, *, criterion_n: int | None = None, dry_run: 
     # Round 8 (codex 2): THE requirement the ledger enforces at registration, record and apply —
     # history-aware (every committed version of the task file, and HEAD, the revision this run
     # will review) — not the current frontmatter alone.
-    revision = vl._head_sha(root)
     try:
+        revision = vl._head_sha(root)
         due, reason = vl.task_required_strength(root, task_id, [c.get("raw_body", c.get("body", "")) for c in judged],
                                                 task_data.get("text") or "", revision)
     except vl.HistoryUnreadable as e:
         res.update(error=str(e), code=1)
+        return res
+    except vl.RUN_ERRORS as e:      # T-5854
+        res.update(error=f"nothing dispatched: git cannot read the reviewed revision "
+                         f"({type(e).__name__}: {vl.why_failed(e)})", code=1)
         return res
     decision = review_policy.ceiling_decision(root, due, reason, now)
     # T-5587 (R-21): plan the rung the ledger will grant — never a step-down for outside work.
@@ -2883,13 +2922,32 @@ def judge(task_id: str, root: Path, *, criterion_n: int | None = None, dry_run: 
     if overflow:
         res.update(code=1, error=overflow)
         return res
+    # T-5854: what registration would refuse, before anything is spent.
+    for kind in dict.fromkeys(s["kind"] for s in plan["dispatch"]):
+        if not revision and not vl.runs_verbs(kind):
+            continue                # a harness seat: refused below, where nothing can be bound
+        try:
+            vl.seat_launch(root, revision, kind)
+        except ValueError as e:
+            res.update(code=1, error=f"nothing dispatched: {kind}: {e}")
+            return res
     run_id = f"run-{task_id.lower()}-{uuid.uuid4().hex[:10]}"
-    briefs = {s["seat"]: _build_brief(task_id, judged, rung=rung, rung_reason=reason,
-                                      ceiling_note=note, evidence=evidence,
-                                      seat=s["seat"] if rung >= 5 else "", operator_only=operator,
-                                      run_id=run_id, degraded=degraded, revision=revision,
-                                      kind=s.get("kind", ""))
-              for s in seats}
+
+    def _brief(s: dict, kind: str) -> str:
+        return _build_brief(task_id, judged, rung=rung, rung_reason=reason, ceiling_note=note,
+                            evidence=evidence, seat=s["seat"] if rung >= 5 else "",
+                            operator_only=operator, run_id=run_id, degraded=degraded,
+                            revision=revision, kind=kind, root=root)
+    briefs, dispatched = {}, {s["seat"] for s in plan["dispatch"]}
+    for s in seats:
+        try:
+            briefs[s["seat"]] = _brief(s, s.get("kind", ""))
+        except vl.LauncherPathError as e:      # T-5854: this project's path cannot go into a command
+            if s["seat"] in dispatched:
+                res.update(code=1, error=f"nothing dispatched: {e}")
+                return res
+            # Nothing launches this seat here: it gets the brief that prints no command.
+            briefs[s["seat"]] = _brief(s, vl.HARNESS_KINDS[0])
     res["brief"] = briefs[(plan["dispatch"] or seats)[0]["seat"]]
     if dry_run:
         # T-5640: name every cited image a seat will not be given (codex sees only attachments).
@@ -3078,7 +3136,7 @@ def _note_reuse(res: dict, root: Path, task_id: str, run: dict, judged: list[dic
     try:
         plan = vl.reuse_plan(root, task_id, run)
     except Exception as e:  # noqa: BLE001 - no reuse is the safe answer; say why
-        res["reuse_error"] = str(e)
+        res["reuse_error"] = vl.why_failed(e)
         return {}
     res["reused"] = []
     blocked = []
@@ -3154,6 +3212,28 @@ def _recorded(res: dict) -> bool:
 
 
 def judge_with_reassign(task_id: str, root: Path, **kw) -> dict:
+    """One whole judge run (`_judge_with_reassign`), then the commit of what it left uncommitted:
+    the review registers, the cost and probe logs (T-5879). An escalation's note in the task file is
+    named, not committed. A refused commit is reported in `run_end` and on stderr; it never changes the run's result."""
+    res = _judge_with_reassign(task_id, root, **kw)
+    if kw.get("dry_run") or "criteria" not in res:      # nothing written, or no such task
+        return res
+    try:
+        res["run_end"] = vl.commit_run_end(task_id, root)
+    except Exception as e:  # noqa: BLE001 - the verdicts stand whether or not this commit does
+        res["run_end"] = {"commits": [], "left": [], "errors": [f"{vl.RUN_UNKNOWN}: {type(e).__name__}: {e}"]}
+    return res
+
+
+def _print_run_end(res: dict) -> None:
+    end = res.get("run_end") or {}
+    for e in end.get("errors") or []:
+        print(e if e.startswith((vl.COMMITTED_OTHER, vl.RUN_UNKNOWN)) else f"NOT COMMITTED: {e}", file=sys.stderr)
+    for x in end.get("left") or []:
+        print(f"NOT COMMITTED: {x['path']} was left for you to commit — {x['why']}", file=sys.stderr)
+
+
+def _judge_with_reassign(task_id: str, root: Path, **kw) -> dict:
     """`judge`, then the operator's ladder for a criterion no seat could evaluate (T-3986, T-3852):
     reassign it — a new run, per criterion, that seats no worker kind which could not evaluate it
     (not-evaluated) or could not reach a verdict at all (unavailable: a usage limit, a crash, no
@@ -3344,6 +3424,7 @@ def main(argv: list[str] | None = None, *, dispatcher: Dispatcher | None = None,
 
     res = judge_with_reassign(args.task_id, _root(), criterion_n=args.criterion,
                               dry_run=args.dry_run, dispatcher=dispatcher, capture=capture)
+    _print_run_end(res)
     if res.get("error") and "criteria" not in res:
         print(f"Error: {res['error']}", file=sys.stderr)
         return res["code"]

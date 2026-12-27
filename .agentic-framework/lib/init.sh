@@ -371,6 +371,10 @@ CRONREGEOF
         # T-3673: framework-owned jobs a consumer needs (sidecar-sweep-5m)
         source "$FRAMEWORK_ROOT/lib/cron-seed.sh"
         cron_seed_ensure_jobs "$target_dir/.context/cron-registry.yaml" "$target_dir" >/dev/null || true
+        # T-5968 (operator 2026-12-26): a new project starts with the default audit
+        # schedule. Only here, where init creates the registry; nothing runs until the
+        # project's operator runs `fw cron install`. Upgrade never adds these itself.
+        cron_defaults_restore "$target_dir/.context/cron-registry.yaml" "$target_dir" >/dev/null || true
     fi
 
     #@init: yaml-5rc .context/bypass-log.yaml bypasses
@@ -1433,6 +1437,17 @@ generate_claude_code_config() {
           {
             "type": "command",
             "command": "$fw_prefix hook audit-task-tools"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$fw_prefix hook mcp-egress-post"
           }
         ]
       }

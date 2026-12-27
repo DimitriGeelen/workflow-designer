@@ -66,6 +66,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comment_strip import strip_html_comment_lines  # noqa: E402
+from criterion_block import BOX_RE, block_end  # noqa: E402
+import commit_records  # noqa: E402
 
 
 def _fwc(args, root=None):
@@ -85,7 +87,6 @@ LEDGER = ".context/reviews/human-ac-ticks.jsonl"
 # date is only the fallback for a repo where the detector is not committed.
 CUTOFF = "2026-10-02T00:00:00Z"
 
-BOX_RE = re.compile(r"^\s*-\s*\[([ xX])\]\s*(.*)$")
 VERDICT_RE = re.compile(r"\*\*Reviewer verdict:\*\*\s*green\s+(\S+)")
 DELEGATIONS = ".context/reviews/standing-delegations.jsonl"
 DELEGATED_RE = re.compile(r"\*\*Delegated tick:\*\*\s*(SD-[0-9a-f]+)\s+verdict\s+(\S+)")
@@ -133,9 +134,7 @@ def boxes(section: str) -> list[tuple[str, bool, str]]:
         if not m:
             continue
         ann, body = "", []
-        for nxt in lines[i + 1:]:
-            if BOX_RE.match(nxt) or nxt.startswith("#"):
-                break
+        for nxt in lines[i + 1:block_end(lines, i)]:
             v = VERDICT_RE.search(nxt)
             if v and not ann:
                 ann = v.group(1)
@@ -257,9 +256,7 @@ def delegation_cites(text: str) -> list[tuple[str, str, str]]:
         if not BOX_RE.match(line):
             continue
         n += 1
-        for nxt in lines[i + 1:]:
-            if BOX_RE.match(nxt) or nxt.startswith("#"):
-                break
+        for nxt in lines[i + 1:block_end(lines, i)]:
             d = DELEGATED_RE.search(nxt)
             if d:
                 out.append((keys[n], d.group(1), d.group(2)))
@@ -443,14 +440,25 @@ def _under_agent_control() -> bool:
 # ── audit ────────────────────────────────────────────────────────────────────
 
 def _git(root: Path, *args: str) -> str:
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True,
-                          check=True).stdout
+    """git's answer; bytes that are not UTF-8 stay in it as surrogates, which go back to git as those
+    bytes (T-5892)."""
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=True,
+                          env=commit_records.env()).stdout.decode("utf-8", "surrogateescape")
 
 
 def _blob(root: Path, rev: str, path: str) -> str:
     # check=True: an unreadable blob is an audit that could not run (rc 3), never "no ticks"
-    return subprocess.run(["git", "-C", str(root), "show", f"{rev}:{path}"], capture_output=True,
-                          check=True, encoding="utf-8", errors="replace").stdout
+    return _strict(subprocess.run(["git", "-C", str(root), "show", f"{rev}:{path}"], capture_output=True,
+                                  check=True, env=commit_records.env()).stdout, rev, path)
+
+
+def _strict(raw: bytes, rev: str, path: str) -> str:
+    """The text of a file that is judged. Bytes that are not UTF-8 refuse: read as a substitute
+    character, two different criteria could look the same (T-5892)."""
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        raise commit_records.HistoryRecordError(f"{ascii(path)} at {rev[:10]} is not UTF-8")
 
 
 class _BlobReader:
@@ -463,20 +471,20 @@ class _BlobReader:
         self.root = root
         self.proc = subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch"],
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                     stderr=subprocess.DEVNULL)
+                                     stderr=subprocess.DEVNULL, env=commit_records.env())
 
     def show(self, rev: str, path: str) -> str:
         spec = f"{rev}:{path}"
         if "\n" in spec:
             return _blob(self.root, rev, path)
-        self.proc.stdin.write(spec.encode() + b"\n")
+        self.proc.stdin.write(os.fsencode(spec) + b"\n")
         self.proc.stdin.flush()
         header = self.proc.stdout.readline()
         parts = header.split()
         if len(parts) != 3 or parts[1] != b"blob":
             raise subprocess.CalledProcessError(128, ["git", "show", spec], header)
         data = self.proc.stdout.read(int(parts[2]) + 1)[:-1]
-        return data.decode("utf-8", errors="replace")
+        return _strict(data, rev, path)
 
     def close(self) -> None:
         try:
@@ -500,12 +508,32 @@ def _diff_trees(root: Path, pairs: list[tuple[str, str | None]]) -> list[str]:
         lines.append(f"{sha} {parent}" if parent else sha)
     out = subprocess.run(["git", "-C", str(root), "diff-tree", "--stdin", "--root", "-r", "-M",
                           "-z", "--no-commit-id", "--name-status", "--", ".tasks"],
-                         input="\n".join(lines) + "\n", capture_output=True, text=True,
-                         check=True).stdout
-    chunks = re.split(r"#fw-t4375-(\d+)\n", out)
-    got = [""] * len(pairs)
-    for k in range(1, len(chunks) - 1, 2):
-        got[int(chunks[k])] = chunks[k + 1]
+                         input=("\n".join(lines) + "\n").encode(), capture_output=True,
+                         check=True, env=commit_records.env()).stdout
+    return _split_diff_trees(out, len(pairs))
+
+
+_DIFF_ENTRY = re.compile(rb"(?:[RC]\d+\0[^\0]+|[A-Z]\d*)\0[^\0]+\0")
+
+
+def _split_diff_trees(out: bytes, count: int) -> list[str]:
+    """`_diff_trees` output per pair. A record is its sentinel line, then (status, path) or, for a
+    rename or copy, (status, old path, new path), each NUL-ended; the sentinel is looked for only
+    where a record may start, never inside a path. Anything else raises (T-5892)."""
+    got, i = [], 0
+    for n in range(count):
+        mark = f"#fw-t4375-{n}\n".encode()
+        if not out.startswith(mark, i):
+            raise commit_records.HistoryRecordError(f"git diff-tree gave no answer for record {n}")
+        i = start = i + len(mark)
+        while i < len(out) and out[i:i + 1] != b"#":
+            m = _DIFF_ENTRY.match(out, i)
+            if not m:
+                raise commit_records.HistoryRecordError(f"git diff-tree record {n} could not be read")
+            i = m.end()
+        got.append(os.fsdecode(out[start:i]))
+    if i != len(out):
+        raise commit_records.HistoryRecordError("git diff-tree returned more than was asked for")
     return got
 
 
@@ -530,16 +558,25 @@ def anchor_commit(root: Path) -> str | None:
     GIT_COMMITTER_DATE would fall outside a date window. Ancestry cannot be backdated.
     """
     out = _git(root, "log", "--diff-filter=A", "--format=%H", "HEAD", "--", *DETECTOR_PATHS).split()
+    if out and not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", out[-1]):
+        raise commit_records.HistoryRecordError("git did not name the commit that added the detector")
     return out[-1] if out else None
 
 
 def committed_ledger_digests(root: Path, rev: str = "HEAD") -> Counter:
     """Digest counts of the ledger as committed at `rev` (T-4769). Only used to NAME a tick
-    whose licence is an uncommitted row; the audit's budget is still the working tree."""
-    p = subprocess.run(["git", "-C", str(root), "show", f"{rev}:{LEDGER}"], capture_output=True,
-                       encoding="utf-8", errors="replace")
+    whose licence is an uncommitted row; the audit's budget is still the working tree. Empty when
+    the tree at `rev` has no ledger; raises when git cannot say, or the ledger is not UTF-8 (T-5892)."""
     out: Counter = Counter()
-    for line in (p.stdout if p.returncode == 0 else "").splitlines():
+    if not _git(root, "ls-tree", "-z", rev, "--", str(LEDGER)):
+        return out
+    raw = subprocess.run(["git", "-C", str(root), "show", f"{rev}:./{LEDGER}"], capture_output=True,
+                         check=True, env=commit_records.env()).stdout
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        raise commit_records.HistoryRecordError(f"{LEDGER} at {rev} is not UTF-8")
+    for line in text.splitlines():
         try:
             r = json.loads(line)
         except (json.JSONDecodeError, ValueError):
@@ -547,6 +584,29 @@ def committed_ledger_digests(root: Path, rev: str = "HEAD") -> Counter:
         if isinstance(r, dict):
             out[r.get("digest")] += 1
     return out
+
+
+def _since_epoch(since: str) -> float:
+    """The instant `since` names: an ISO 8601 date (its first moment, local time) or date and time.
+    Anything else raises: git reads a date it does not understand as now, which is an empty range."""
+    try:
+        if not re.match(r"\d{4}-\d\d-\d\d", since, re.ASCII):
+            raise ValueError(since)
+        return datetime.fromisoformat(re.sub(r"[Zz]\Z", "+00:00", since)).timestamp()
+    except (ValueError, OverflowError, OSError):
+        raise commit_records.HistoryRecordError(f"{since!r} is not a date (use YYYY-MM-DD)")
+
+
+def _in_range(listed: list, epoch: float) -> list:
+    """The commits of `listed`, which has parents first, that are in a date range: its own date is in
+    it, or cannot be read, or the commit descends from one in range, whatever date it claims itself.
+    Not `git log --since`, which also drops what lies behind an old commit (T-5892)."""
+    got: dict = {}
+    for c in listed:
+        if c.committer_date is None or datetime.fromisoformat(c.committer_date).timestamp() >= epoch \
+                or any(p in got for p in c.parents):
+            got[c.sha] = c
+    return list(got.values())
 
 
 def scan_commits(root: Path, since: str | None = None, rev: str = "HEAD",
@@ -558,29 +618,25 @@ def scan_commits(root: Path, since: str | None = None, rev: str = "HEAD",
     `pending`, when given, receives each tick licensed only by a ledger row that is in the
     working tree but not committed at `rev` (T-4769) — it passes HERE and FAILs in every
     other checkout."""
-    if since:
-        rng, where = [f"--since={since}", rev], since
+    commit_records.require_complete_history(root)
+    anchor = None if since else anchor_commit(root)
+    if anchor:
+        rng, where = [f"{anchor}..{rev}"], f"detector commit {anchor[:10]}"
     else:
-        anchor = anchor_commit(root)
-        if anchor:
-            rng, where = [f"{anchor}..{rev}"], f"detector commit {anchor[:10]}"
-        else:
-            rng, where = [f"--since={CUTOFF}", rev], CUTOFF
+        rng, where = [rev], since or CUTOFF
     # Oldest first, merges INCLUDED (review round 1: a tick made while resolving a merge
     # appeared in no non-merge commit). Ledger rows are consumed in this order.
-    log = _git(root, "log", "--topo-order", "--reverse",
-               "--format=%x1e%H%x1f%P%x1f%an <%ae>%x1f%ae%x1f%ce%x1f%cI%x1f%B", *rng)
+    # T-5892: read record by record; one that cannot be read raises (rc 3), never skipped.
+    listed = commit_records.commits(root, "--topo-order", "--reverse", *rng)
+    if not anchor:
+        listed = _in_range(listed, _since_epoch(where))
+    commits = [(c.sha, " ".join(c.parents), f"{c.author} <{c.author_email}>", c.author_email,
+                c.committer_email, c.committer_date or "", c.message) for c in listed]
     # One ledger row covers ONE tick (review round 1: a single `ack` used to license every
     # later re-tick of the same criterion text).
     budget = Counter(r.get("digest") for r in ledger_rows(root))
     checkers: dict = {}
     findings = []
-    commits = []
-    for rec in log.split("\x1e")[1:]:
-        parts = rec.split("\x1f", 6)
-        if len(parts) < 7:
-            continue
-        commits.append(parts)
     # T-4375: every diff-tree in one process, every blob through one cat-file --batch
     # (was one process per commit-parent pair and per blob: ~6,500 forks, ~90 s).
     diffs = iter(_diff_trees(root, [(p[0], parent) for p in commits
@@ -710,21 +766,21 @@ def _scan(root, commits, diffs, blobs, budget, checkers, findings,
 
 def _no_history(root: Path) -> str | None:
     """Why no commit can exist to audit, or None. Only two states qualify (T-3728):
-    no repository at all (no `.git` at the root AND git agrees), or a repository with an
-    unborn HEAD and not a single ref (fresh `git init`; also a fixture dir nested in an
+    no repository, now or before (`commit_records.no_repository`), or a repository with an
+    unborn HEAD and nothing that says there were commits (fresh `git init`; also a fixture dir nested in an
     empty enclosing repo). Anything else that fails to read is a broken repo: rc 3."""
     def run(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True,
+                              env=commit_records.env())
     try:
         if run("rev-parse", "--is-inside-work-tree").returncode != 0:
-            return None if (root / ".git").exists() else "not a git repository"
+            return "not a git repository" if commit_records.no_repository(root) else None
         if run("rev-parse", "--verify", "-q", "HEAD").returncode == 0:
             return None
-        refs = run("for-each-ref", "--count=1")
-        if refs.returncode == 0 and not refs.stdout.strip():
-            return "git repository has no commits"
-    except OSError:
-        pass  # no git binary: could not run (rc 3), not "no history"
+        commit_records.require_complete_history(root)
+        return "git repository has no commits"
+    except (OSError, subprocess.SubprocessError):
+        pass  # git could not run, or there were commits (rc 3), which is not "no history"
     return None
 
 
@@ -735,7 +791,7 @@ def audit(root: Path, since: str | None = None) -> tuple[int, list[str]]:
     pending: list[dict] = []
     try:
         findings, since = scan_commits(root, since, pending=pending)
-    except (subprocess.CalledProcessError, OSError) as e:
+    except (subprocess.SubprocessError, OSError) as e:
         return 3, [f"could not read git history: {e}"]
     # T-4769: a row that is only in the working tree licenses the tick HERE and nowhere
     # else; say so on the summary line (the one fw audit prints). Verdict unchanged.

@@ -37,6 +37,10 @@ import time
 import sys
 from pathlib import Path
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import commit_records  # noqa: E402
+
 PROJECT = Path(os.environ.get("PROJECT_ROOT") or Path.cwd())
 # T-5803: a PR reference anywhere in the subject ("T-5301 (#68): …" as well as a
 # squash title's trailing "(#68)"). Only a hint: GitHub must still bind the commit.
@@ -48,14 +52,22 @@ class CheckError(Exception):
     pass
 
 
+def _text(raw: bytes) -> str:
+    """git's output as text, nothing lost: a byte that is not UTF-8 becomes a surrogate, which turns
+    back into that byte when the text is given to git again (T-5892)."""
+    return raw.decode("utf-8", "surrogateescape")
+
+
 def _git(*args: str, check: bool = True) -> str:
     try:
-        p = subprocess.run(["git", "-C", str(PROJECT), *args], capture_output=True, text=True, timeout=60)
+        p = subprocess.run(["git", "-C", str(PROJECT), *args], capture_output=True, timeout=60,
+                           env=commit_records.env())
     except (OSError, subprocess.SubprocessError) as e:
         raise CheckError(f"git {' '.join(args[:2])} could not run: {e}")
     if check and p.returncode != 0:
-        raise CheckError(f"git {' '.join(args[:3])} failed: {p.stderr.strip()[:200]}")
-    return p.stdout if p.returncode == 0 else ""
+        raise CheckError(f"git {' '.join(args[:3])} failed: "
+                         f"{p.stderr.decode('utf-8', 'replace').strip()[:200]}")
+    return _text(p.stdout) if p.returncode == 0 else ""
 
 
 def policy_path() -> Path:
@@ -281,15 +293,16 @@ def _hints(c: dict) -> list[int]:
 
 
 def _read_commits(rev_args: list[str]) -> list[dict]:
-    raw = _git("log", "--format=%H%x1f%P%x1f%ae%x1f%an%x1f%s%x1e", *rev_args)
-    commits = []
-    for rec in raw.split("\x1e"):
-        rec = rec.strip("\n")
-        if not rec:
-            continue
-        sha, parents, email, name, subj = rec.split("\x1f", 4)
-        commits.append({"sha": sha, "parents": parents.split(), "email": email, "name": name, "subject": subj})
-    return commits
+    """Raises CheckError when git cannot answer, a record cannot be read or the repository does not
+    hold its whole history (T-5892)."""
+    try:
+        commit_records.require_complete_history(PROJECT)
+        rows = commit_records.ids_with_parents(PROJECT, *rev_args)
+        recs = commit_records.read(PROJECT, [sha for sha, _ in rows])
+    except (OSError, subprocess.SubprocessError) as e:
+        raise CheckError(f"commit history could not be read: {e}")
+    return [{"sha": sha, "parents": parents, "email": c.author_email, "name": c.author, "subject": c.subject}
+            for (sha, parents), c in zip(rows, recs)]
 
 
 def _via_merge(commits: list[dict]) -> dict[str, int]:
@@ -389,7 +402,7 @@ def aef_signed(sha: str) -> bool:
         return False
     try:
         p = subprocess.run(["git", "-C", str(PROJECT), "-c", f"gpg.ssh.allowedSignersFile={path}",
-                            "verify-commit", sha], capture_output=True, text=True, timeout=30)
+                            "verify-commit", sha], capture_output=True, timeout=30, env=commit_records.env())
     except (OSError, subprocess.SubprocessError):
         return False
     return p.returncode == 0
@@ -426,15 +439,15 @@ def _remote_tag_commits(remote: str) -> dict[str, str] | None:
     or None when the remote cannot be read."""
     try:
         p = subprocess.run(["git", "-C", str(PROJECT), "ls-remote", "--tags", remote],
-                           capture_output=True, text=True, timeout=30,
-                           env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+                           capture_output=True, timeout=30,
+                           env={**commit_records.env(), "GIT_TERMINAL_PROMPT": "0"})
     except (OSError, subprocess.SubprocessError):
         return None
     if p.returncode != 0:
         return None
     plain: dict[str, str] = {}
     peeled: dict[str, str] = {}
-    for line in p.stdout.splitlines():
+    for line in _text(p.stdout).splitlines():
         parts = line.split("\t")
         if len(parts) != 2 or not parts[1].startswith("refs/tags/"):
             continue

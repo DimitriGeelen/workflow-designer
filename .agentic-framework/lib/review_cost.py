@@ -250,16 +250,24 @@ def _append(path: Path, rec: dict) -> None:
         fh.write(json.dumps(rec, sort_keys=True) + "\n")
 
 
+def split_lines(body: bytes) -> list[bytes]:
+    """The lines of a review log, and what follows its last newline (b"" when the file is whole). Every
+    reader here and in lib/verdict_ledger.py splits with this (T-5879 round 7): a line ends at a newline
+    byte and nowhere else. Split elsewhere, a line one reader takes for one row would be others."""
+    return body.split(b"\n")
+
+
 def read_jsonl(path: Path) -> tuple[list[dict], list[int]]:
-    """Records plus the 1-based line numbers that did not parse as a JSON object."""
+    """Records plus the 1-based line numbers that did not parse as a JSON object. A line ends at a
+    newline byte only, as the checks on a commit of this ledger read it (T-5879 round 5)."""
     recs, bad = [], []
     if not path.is_file():
         return recs, bad
-    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for n, line in enumerate(split_lines(path.read_bytes()), 1):
         if not line.strip():
             continue
         try:
-            obj = json.loads(line)
+            obj = json.loads(line.decode("utf-8"))
         except ValueError:
             bad.append(n)
             continue
@@ -655,16 +663,38 @@ def log_cost(*, task: str, backend: str, purpose: str, tokens: int | None, cost:
 
 
 class _ledger_lock:
+    """The lock on a cost ledger, named by the file it resolves to, so every path to one ledger
+    takes one lock. T-5879: in the gitignored locks directory; beside the ledger it stayed untracked
+    forever. A checkout that still has that older lock file gets both, in this order, so a process
+    running the older code is excluded too; it is never created here."""
+
+    def __init__(self, path: Path | None = None):
+        self.path = path
+
     def __enter__(self):
         import fcntl
-        path = ledger(".reviews.lock")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        self.fh = path.open("a")
-        fcntl.flock(self.fh, fcntl.LOCK_EX)
+        led = Path(self.path or ledger("reviews.jsonl")).resolve()
+        lock, old = led.parent.parent / "locks" / "review-costs.lock", led.parent / ".reviews.lock"
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        self.held = []
+        try:
+            for p in [lock] + ([old] if old.is_file() else []):
+                self.held.append(p.open("a"))
+                fcntl.flock(self.held[-1], fcntl.LOCK_EX)
+        except BaseException:
+            self.__exit__()
+            raise
         return self
 
     def __exit__(self, *exc):
-        self.fh.close()  # releases the flock
+        for fh in reversed(self.held):
+            fh.close()  # releases the flock
+
+
+def append_lock(path: Path):
+    """T-5879: the lock `log_cost` appends to the cost ledger `path` under, for the judge's
+    end-of-run commit, so that commit never reads a row half-written."""
+    return _ledger_lock(path)
 
 
 def _log_cost_locked(b: dict, *, task: str, backend: str, purpose: str, tokens: int | None,
