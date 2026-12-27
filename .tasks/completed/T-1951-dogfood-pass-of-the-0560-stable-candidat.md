@@ -6,11 +6,11 @@ description: >
   with be.2's, contact sheets, independent reviewer, record docs/reports/dogfood/0.56.0.yaml
   with the candidate's src sha256.
 
-status: started-work
+status: work-completed
 workflow_type: test
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -41,8 +41,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T00:20:51Z
-last_update: 2026-12-27T01:06:33Z
-date_finished:
+last_update: 2026-12-27T01:12:20Z
+date_finished: 2026-12-27T01:12:20Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -95,10 +95,10 @@ bvp_scores_proposed:
 - [x] `tools/_t1556-corpus-positions.py --check` reports all 24 maps at Clean's positions (24/24 "already at Clean's positions", 2026-12-27)
 - [x] 96 shots of the candidate in `docs/reports/dogfood/0.56.0-stable/` (24 maps × 1024/1440/1920/Fit), compared pixel by pixel with be.2's (`docs/reports/dogfood/0.56.0-be.2/`); every differing region is named and explained. **Result:** all 96 differ only in the toolbar's version badge (x 311..318: `v0.56.0-be.1` in be.2's pass, `v0.56.0-be.2` in this one; each pass shoots the designer before its job's bump). Four Fit shots (fabric-blast-radius, release-pipeline, revisit-due-scan, task-gate) also differ in 9 toolbar pixels at x 1547..1719 by 1 level of 255 (anti-aliasing). No map pixel changed: T-1943/T-1947/T-1949 change the io panel only and our maps carry no v1.1 io; T-1948 changes what a save writes, not the drawing. Candidate src sha256 f82c09ad52421cb734d03dda2a2d290459de74779f266e060b52ded943a6134a.
 - [x] Contact sheets by `tools/_t1604-dogfood-sheets.py` in `.context/working/judge-evidence/T-1951/` (15 sheets; read by the author: fit-07 and open1024-1 checked against be.2's, nothing new)
-- [ ] The [REVIEWER] criterion below judged green and applied; the record `docs/reports/dogfood/0.56.0.yaml` committed under T-1950 with the candidate's src sha256
+- [x] The [REVIEWER] criterion below judged green and applied (V-20261227-a0eb8e53, rung 3); the record `docs/reports/dogfood/0.56.0.yaml` committed under T-1950 with the candidate's src sha256
 
 ### Human
-- [ ] [REVIEWER] All 24 of our maps read well in the 0.56.0 stable candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+- [x] [REVIEWER] All 24 of our maps read well in the 0.56.0 stable candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
   **Steps:**
   1. Open the contact sheets in `.context/working/judge-evidence/T-1951/`
   2. For each map, check names, flows, labels and badges read cleanly
@@ -150,6 +150,7 @@ bvp_scores_proposed:
   listed state needs screenshots at every UX_SHOT_WIDTHS width:
   fw ux shots <T-ID> <state>=<URL>. This comment is inert: the gate ignores it.
 -->
+  **Reviewer verdict:** green V-20261227-a0eb8e53 — reviewer-judge-t-1951-r3-6837bd68fa08:reviewer (rung rung-3-termlink-single-reviewer), digest cbd3a7a11408; dispatch judge-t-1951-r3-6837bd68fa08; evidence: .context/reviews/evidence/T-1951/AC1-judge-t-1951-r3-6837bd68fa08.md; ledger .context/reviews/verdicts.jsonl
 
 ## Verification
 
@@ -290,6 +291,8 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+python3 tools/_t1565-dogfood-gate.py check --version 0.56.0 --no-fixpoint
+test "$(ls docs/reports/dogfood/0.56.0-stable/*.png | wc -l)" -eq 96
 
 ## RCA
 
@@ -390,3 +393,25 @@ bvp_scores_proposed:
 
 ### 2026-12-27T01:02:22Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-27T01:12:20Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-9acba122
+- **Timestamp:** 2026-12-27T01:12:28Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 3
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — `tools/_t1556-corpus-positions.py --check` reports all 24 maps at Clean's positions (24/24 "already at Clean's positions", 2026-12-27)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1556-corpus-positions.py in: `tools/_t1556-corpus-positions.py --check` reports all 24 maps at Clean's positions (24/24 "already at Clean's positions", 2026-12-27)`
+- **AC#3 (Agent)** — Contact sheets by `tools/_t1604-dogfood-sheets.py` in `.context/working/judge-evidence/T-1951/` (15 sheets; read by the author: fit-07 and open1024-1 checked against be.2's, nothing new)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1604-dogfood-sheets.py in: Contact sheets by `tools/_t1604-dogfood-sheets.py` in `.context/working/judge-evidence/T-1951/` (15 sheets; read by the author: fit-07 and open1024-1 `
+- **AC#1 (Human)** — [REVIEWER] All 24 of our maps read well in the 0.56.0 stable candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)
+  - **reviewer-prose-mismatch** (partial, heuristic) — `matched='read' in: no new defect`

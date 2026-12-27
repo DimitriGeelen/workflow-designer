@@ -1,0 +1,187 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1951: Dogfood pass of the 0.56.0 stable candidate on our 24 maps
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T01:12:35Z
+# ============================================================================
+
+task_id: T-1951
+task_name: "Dogfood pass of the 0.56.0 stable candidate on our 24 maps"
+workflow_type: test
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-27T00:20:51Z
+completed: 2026-12-27T01:12:20Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-27T02:06:33+01:00
+last_commit: 2026-12-27T02:08:33+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  dogfood pass of the stable 0.56.0 candidate: 24/24 at Clean's positions, 96 shots (only the toolbar's version badge differs from be.2's), 15 sheets. reviewer verdict
+
+# Key outcomes
+outcomes:
+  - '`tools/_t1556-corpus-positions.py --check` reports all 24 maps at Clean''s positions (24/24 "already at Clean''s positions", 2026-12-27)'
+  - '96 shots of the candidate in `docs/reports/dogfood/0.56.0-stable/` (24 maps × 1024/1440/1920/Fit), compared pixel by pixel with be.2''s (`docs/reports/dogfood/0.56.0-be.2/`); every differing region is named and explained. **Result:** all 96 differ only in the toolbar''s version badge (x 311..318: `v0.56.0-be.1` in be.2''s pass, `v0.56.0-be.2` in this one; each pass shoots the designer before its job''s bump). Four Fit shots (fabric-blast-radius, release-pipeline, revisit-due-scan, task-gate) also differ in 9 toolbar pixels at x 1547..1719 by 1 level of 255 (anti-aliasing). No map pixel changed: T-1943/T-1947/T-1949 change the io panel only and our maps carry no v1.1 io; T-1948 changes what a save writes, not the drawing. Candidate src sha256 f82c09ad52421cb734d03dda2a2d290459de74779f266e060b52ded943a6134a.'
+  - 'Contact sheets by `tools/_t1604-dogfood-sheets.py` in `.context/working/judge-evidence/T-1951/` (15 sheets; read by the author: fit-07 and open1024-1 checked against be.2''s, nothing new)'
+  - 'The [REVIEWER] criterion below judged green and applied (V-20261227-a0eb8e53, rung 3); the record `docs/reports/dogfood/0.56.0.yaml` committed under T-1950 with the candidate''s src sha256'
+  - '[REVIEWER] All 24 of our maps read well in the 0.56.0 stable candidate, at Fit 1920 and in the opening state at 1024 (no defect beyond the known T-1564, T-1569, T-1572, T-1573, T-1574)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/evidence/T-1951/AC1-judge-t-1951-r3-6837bd68fa08.md'
+  - '.context/reviews/evidence/blobs/239d2a4f466687cb5b14ae046b1443307391016f6aa788e6d7bd530b4e5daa1c.webp'
+  - '.context/reviews/evidence/blobs/390ec469995ca4c20c0d7456f14847aa99ddd4514ca3ad98b75efe2ef44ffbd2.webp'
+  - '.context/reviews/evidence/blobs/f33524e38af2c528522cc5aec03c79164adbdd6a0240c036085cc253c810c861.webp'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1951-dogfood-pass-of-the-0560-stable-candidat.md'
+  - 'docs/reports/dogfood/0.56.0-stable/arc-lifecycle-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/arc-lifecycle-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/arc-lifecycle-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/arc-lifecycle-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/assumption-validation-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/assumption-validation-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/assumption-validation-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/assumption-validation-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/audit-process-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/audit-process-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/audit-process-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/audit-process-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/context-memory-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/context-memory-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/context-memory-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/context-memory-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/cross-host-dispatch-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/cross-host-dispatch-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/cross-host-dispatch-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/cross-host-dispatch-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/error-escalation-ladder-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/error-escalation-ladder-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/error-escalation-ladder-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/error-escalation-ladder-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/fabric-blast-radius-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/fabric-blast-radius-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/fabric-blast-radius-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/fabric-blast-radius-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/git-commit-flow-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/git-commit-flow-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/git-commit-flow-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/git-commit-flow-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/harvest-pipeline-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/harvest-pipeline-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/harvest-pipeline-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/harvest-pipeline-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/healing-loop-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/healing-loop-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/healing-loop-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/healing-loop-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/inception-lifecycle-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/inception-lifecycle-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/inception-lifecycle-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/inception-lifecycle-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/inception-review-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/inception-review-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/inception-review-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/inception-review-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/promotion-pipeline-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/promotion-pipeline-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/promotion-pipeline-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/promotion-pipeline-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/release-pipeline-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/release-pipeline-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/release-pipeline-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/release-pipeline-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/resume-status-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/resume-status-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/resume-status-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/resume-status-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/review-emission-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/review-emission-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/review-emission-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/review-emission-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/revisit-due-scan-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/revisit-due-scan-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/revisit-due-scan-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/revisit-due-scan-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/session-capture-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/session-capture-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/session-capture-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/session-capture-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/session-handover-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/session-handover-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/session-handover-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/session-handover-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/task-gate-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/task-gate-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/task-gate-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/task-gate-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/task-lifecycle-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/task-lifecycle-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/task-lifecycle-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/task-lifecycle-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/tier0-escalation-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/tier0-escalation-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/tier0-escalation-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/tier0-escalation-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/upgrade-process-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/upgrade-process-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/upgrade-process-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/upgrade-process-fit-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/verification-gate-1024.png'
+  - 'docs/reports/dogfood/0.56.0-stable/verification-gate-1440.png'
+  - 'docs/reports/dogfood/0.56.0-stable/verification-gate-1920.png'
+  - 'docs/reports/dogfood/0.56.0-stable/verification-gate-fit-1920.png'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-27T02:06:33'
+    action: 'T-1951: dogfood pass of the stable 0.56.0 candidate: 24/24 at Clean''s positions, 96 shots (only the toolbar''s version badge differs from be.2''s), 15 sheets'
+  - time: '2026-12-27T02:08:33'
+    action: 'T-1951: reviewer verdict'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 51 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 51
+  commits: 3
+  files_changed: 109
+  lines_added: 329
+  lines_removed: 17
+  footprint_refreshed_at: '2026-12-27T01:12:47Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1951-dogfood-pass-of-the-0560-stable-candidat.md
+generated_by: context-agent-hybrid

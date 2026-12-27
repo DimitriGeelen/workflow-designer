@@ -26783,3 +26783,21 @@ scan_id: R-b0109b43
 task_id: T-1942
 payload:
   task_file: .tasks/active/T-1942-release-job-wait-up-to-18-min-for-the-ta.md
+---
+kind: scan_emitted
+timestamp: '2026-12-27T01:12:28Z'
+scan_id: R-9acba122
+task_id: T-1951
+payload:
+  overall: CONCERN
+  finding_count: 3
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-27T01:12:28Z'
+scan_id: R-9acba122
+task_id: T-1951
+payload:
+  task_file: .tasks/active/T-1951-dogfood-pass-of-the-0560-stable-candidat.md
