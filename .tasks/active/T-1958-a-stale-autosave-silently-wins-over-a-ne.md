@@ -113,13 +113,14 @@ bvp_scores_proposed:
 - [ ] Core and browser tiers green (`bash tools/pool/round.sh`), pushed; project 100 told which release carries it
 
 ### Human
-- [ ] [REVIEW] The stale-draft offer reads clearly and its two buttons are reachable at every width
+- [x] [REVIEW] The stale-draft offer reads clearly and its two buttons are reachable at every width
   **Steps:**
   1. Open the screenshots in `docs/reports/T-1958-evidence/` (the offer toast at 1024, 1440, 1920, over a loaded map)
   2. Read the message and both buttons
   **Expected:** the message says the served map was opened and why the draft was not restored; "Restore draft" and "Discard draft" are fully visible, not clipped or overlapping, and nothing important on the map is hidden for long
   **If not:** name the width and what is wrong
   **Why you:** taste — wording and placement of a notice a person reads; judged by the independent reviewer (`fw reviewer judge T-1958 --criterion 1`)
+  **Reviewer verdict:** green V-20261227-5589e7c1 — reviewer-judge-t-1958-r3-9b214d44eb4a:claude-code (rung rung-3-termlink-single-reviewer), digest 5428c6454d9d; dispatch judge-t-1958-r3-9b214d44eb4a; evidence: .context/reviews/evidence/T-1958/AC1-judge-t-1958-r3-9b214d44eb4a.md; ledger .context/reviews/verdicts.jsonl
 
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
