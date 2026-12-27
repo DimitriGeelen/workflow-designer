@@ -50,7 +50,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T20:01:04Z
-last_update: 2026-12-27T00:17:26Z
+last_update: 2026-12-27T16:06:18Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -107,7 +107,7 @@ bvp_scores_proposed:
 - [x] It falls back to today's writer, never to a guess, when the slice cannot be trusted: the counts of io elements in the text and in the DOM differ, the element's prefix is not `aef`, or the io was edited (signature changed)
 - [x] `_t1249` leg b passes on every tracked map, AEF's seven included; a new leg (or case) round-trips an io child with a single-quoted attribute holding double quotes byte for byte, and fails on the old code
 - [x] An edited io (the editor changes a field) is still written by the canonical writer (T-1301 harness `_t1301-io-edit-cdp.mjs` green); the byte-identity goldens (`_t358`) unchanged
-- [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
+- [x] Core and browser tiers green (`bash tools/pool/round.sh`) (round at 902d0178e, 2026-12-27, pool AND local, both tiers, with the self-contained-slice fix; shipped in stable 0.56.0)
 - [x] A raw slice is used only when self-contained (every prefix in it is `aef`, `xml`, or declared inside the slice); otherwise the serializer stands in. **Done 2026-12-27:** implemented as a stronger check than the prefix list planned below: each slice is parsed alone under only the aef: declaration and must parse and serialize to the same element as the DOM's (an unbound prefix fails to parse; a `>` inside an attribute value that cut a slice short gives a different element). `_t1243` rc=0 errs [], `_t1249` rc=0 errs [] (7 AEF maps, 41 steps, 0 clipped), `_t1301` rc=0, `_t358` PASS. REGRESSION found by the round at HEAD 2026-12-26 23:4xZ (pool AND local agree): `tools/_t1243-io-children-cdp.mjs` fails with "Element x:schema prefix is unbound": an io child in a foreign namespace whose prefix the source declares on its root (x:schema) was written from the raw slice without its xmlns binding, so the saved file no longer parses.
 
 **NEXT SESSION, start here (context ran out mid-fix, 2026-12-27):**
