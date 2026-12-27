@@ -45,7 +45,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T14:30:47Z
-last_update: 2026-12-27T15:26:06Z
+last_update: 2026-12-27T16:05:03Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -96,10 +96,10 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] Runme job (job 245's code, be.123 values, phase 1 with /policy/designer-pin.yaml) dry-run green, committed, handed to the operator; the operator's run ends done
-- [ ] 832's local fixes re-applied after the pristine commit (T-1000 protocol); `tools/_t517-vendor-divergence.py` OK
-- [ ] Core and browser tiers green (`bash tools/pool/round.sh`), pushed
-- [ ] Field report sent to AEF: clean upgrade (clone time and size), fw doctor before/after, our tests, T-5980 (designer 0.56.0 pin), T-5981, T-5972, T-5977/T-5978 where we can see them, each WORKS / FAILS / not seen with evidence
+- [x] Runme job (job 245's code, be.123 values, phase 1 with /policy/designer-pin.yaml) dry-run green, committed, handed to the operator; the operator's run ends done (job 246 stopped at its step-3 prompt after installing; job 247 resumed steps 3-12 and ended done rc=0 at 15:25Z, adding the .claude/ commit)
+- [x] 832's local fixes re-applied after the pristine commit (T-1000 protocol); `tools/_t517-vendor-divergence.py` OK (36/36 clean)
+- [x] Core and browser tiers green (`bash tools/pool/round.sh`), pushed (green at 096e9718f, pool AND local; pushed f76dcde34..64fe544db)
+- [x] Field report sent to AEF: clean upgrade (clone time and size), fw doctor before/after, our tests, T-5980 (designer 0.56.0 pin), T-5981, T-5972, T-5977/T-5978 where we can see them, each WORKS / FAILS / not seen with evidence (msg 8cf4df5c)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -286,6 +286,9 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+test -f .context/runme/247-resume-upgrade-aef-be123/done
+grep -q '^version_sha: f963949dc2d603ce43ef5b2f3c12b5df28c11f2b' .framework.yaml
+python3 tools/_t517-vendor-divergence.py
 
 ## RCA
 
