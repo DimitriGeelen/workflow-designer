@@ -1,0 +1,114 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1960: Field profile: a text field may be multiline (edited as a text area)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T18:34:53Z
+# ============================================================================
+
+task_id: T-1960
+task_name: "Field profile: a text field may be multiline (edited as a text area)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-27T14:10:00Z
+completed: 2026-12-27T18:34:34Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-27T18:46:50+01:00
+last_commit: 2026-12-27T19:34:33+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  a field-profile field marked multiline: true is a text area (server accepts a boolean only; contract names the key); browser leg _t1960 (3 legs, fails on the old code); boundary inventory line numbers refreshed. the multiline field grows to show its whole value (leg 4 measures it); --shots at 1024/1440/1920; [REVIEWER] criterion and visual verification. reviewer verdict. review completion (judge-t-1960-r3-bebf20f2d1e1). review records after the judge run. reviewer verdict applied (ticked AC#1). reviewer green on the multiline field (V-20261227-2162ca74), applied. criteria met (round green at d44b95654, pushed f7725c462..bbd0bf6e6)
+
+# Key outcomes
+outcomes:
+  - '`check_field_profile` accepts `multiline` (a boolean only; anything else refused with a message naming the field), and the field-profile contract document names the key (leg 1; docs/reports/T-1300-designer-data-api-contract.md)'
+  - 'The properties panel draws a profile field with `multiline: true` as a text area (several rows, wraps), others as today; editing it sets the same aef attribute as the one-line input does (legs 2-4; it grows to its content)'
+  - 'The Field settings editor keeps `multiline` when it saves a profile (no key dropped on a round trip) (it dropped every approved field: filed and fixed as T-1965, whose leg checks multiline survives the real save)'
+  - 'A browser leg drives the real editor with a served profile: the field is a textarea, a typed multi-line value is saved and read back byte-identical; a field without the key stays an input; fails on the code before (_t1960, 4 legs; legs 1-3 fail on the old code)'
+  - 'Core and browser tiers green (`bash tools/pool/round.sh`), pushed (green at d44b95654, pool AND local; pushed f7725c462..bbd0bf6e6)'
+  - 'The person-sees gate exits 0; the panel with the multiline field shot at 1024/1440/1920; the [REVIEWER] criterion below judged green (gate 283 s exit 0; V-20261227-2162ca74)'
+  - '[REVIEWER] A multiline profile field reads as a text area that shows its whole value, beside the other fields, at every width'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/costs/reviews.jsonl'
+  - '.context/reviews/applied.jsonl'
+  - '.context/reviews/evidence/T-1960/AC1-judge-t-1960-r3-bebf20f2d1e1.md'
+  - '.context/reviews/evidence/blobs/0f937fb11828b40899368977851b691ef5967212d8bd26285664aae5db8e0ce9.webp'
+  - '.context/reviews/recorded.jsonl'
+  - '.context/reviews/review-completions.jsonl'
+  - '.context/reviews/review-dispatches.jsonl'
+  - '.context/reviews/review-runs.jsonl'
+  - '.context/reviews/verdicts.jsonl'
+  - '.tasks/active/T-1960-field-profile-a-text-field-may-be-multil.md'
+  - 'docs/reports/T-1300-designer-data-api-contract.md'
+  - 'docs/reports/T-1960-evidence/multiline-1024.png'
+  - 'docs/reports/T-1960-evidence/multiline-1440.png'
+  - 'docs/reports/T-1960-evidence/multiline-1920.png'
+  - 'docs/reports/T-682-arc-2-boundary-inventory.md'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1960-multiline-field-cdp.mjs'
+  - 'tools/gallery-serve.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-27T18:46:50'
+    action: 'T-1960: a field-profile field marked multiline: true is a text area (server accepts a boolean only; contract names the key); browser leg _t1960 (3 legs, fails on the old code); boundary inventory line numbers refreshed'
+  - time: '2026-12-27T18:53:31'
+    action: 'T-1960: the multiline field grows to show its whole value (leg 4 measures it); --shots at 1024/1440/1920; [REVIEWER] criterion and visual verification'
+  - time: '2026-12-27T18:55:28'
+    action: 'T-1960: reviewer verdict'
+  - time: '2026-12-27T18:55:38'
+    action: 'T-1960: review completion (judge-t-1960-r3-bebf20f2d1e1)'
+  - time: '2026-12-27T18:55:52'
+    action: 'T-1960: review records after the judge run'
+  - time: '2026-12-27T18:56:23'
+    action: 'T-1960: reviewer verdict applied (ticked AC#1)'
+  - time: '2026-12-27T18:56:35'
+    action: 'T-1960: reviewer green on the multiline field (V-20261227-2162ca74), applied'
+  - time: '2026-12-27T19:34:33'
+    action: 'T-1960: criteria met (round green at d44b95654, pushed f7725c462..bbd0bf6e6)'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 8 commit(s), 264 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [consumer-100, feature]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 264
+  commits: 9
+  files_changed: 22
+  lines_added: 458
+  lines_removed: 52
+  footprint_refreshed_at: '2026-12-27T18:34:55Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1960-field-profile-a-text-field-may-be-multil.md
+generated_by: context-agent-hybrid

@@ -26963,3 +26963,21 @@ scan_id: R-f6f49722
 task_id: T-1963
 payload:
   task_file: .tasks/active/T-1963-second-read-only-run-of-aef-ontology-age.md
+---
+kind: scan_emitted
+timestamp: '2026-12-27T18:34:45Z'
+scan_id: R-eee03dea
+task_id: T-1960
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-27T18:34:45Z'
+scan_id: R-eee03dea
+task_id: T-1960
+payload:
+  task_file: .tasks/active/T-1960-field-profile-a-text-field-may-be-multil.md

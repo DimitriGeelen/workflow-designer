@@ -7,13 +7,13 @@ description: >
   is not cut off by a one-line input. Small; no change to what a save writes. Profile
   shape check and contract gain the key.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [consumer-100, feature]
-components: []
+components: [src/aef-workflow-designer.html, tests/run-bridge-tests.sh, tools/gallery-serve.py]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -42,8 +42,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T14:10:00Z
-last_update: 2026-12-27T18:34:33Z
-date_finished:
+last_update: 2026-12-27T18:34:34Z
+date_finished: 2026-12-27T18:34:34Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -410,3 +410,23 @@ Read by the author at each width (2026-12-27).
 ### 2026-12-27T17:06:29Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
 - **Change:** horizon: next → now (auto-sync)
+
+### 2026-12-27T18:34:34Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-eee03dea
+- **Timestamp:** 2026-12-27T18:34:45Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#5 (Agent)** — Core and browser tiers green (`bash tools/pool/round.sh`), pushed (green at d44b95654, pool AND local; pushed f7725c462..bbd0bf6e6)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: Core and browser tiers green (`bash tools/pool/round.sh`), pushed (green at d44b95654, pool AND local; pushed f7725c462..bbd0bf6e6)`
+- **AC#1 (Human)** — [REVIEWER] A multiline profile field reads as a text area that shows its whole value, beside the other fields, at every width
+  - **reviewer-prose-mismatch** (partial, heuristic) — `matched='reads' in: Settings is a text area showing all three lines, not cut off and not needing a scroll; its label and hint ("approved field (operator)") read`
