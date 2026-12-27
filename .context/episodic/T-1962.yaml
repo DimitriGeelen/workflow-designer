@@ -1,0 +1,166 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1962: Upgrade AEF v1.8.16-be.122 -> v1.8.16-be.123 (field test, report to AEF)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T16:05:20Z
+# ============================================================================
+
+task_id: T-1962
+task_name: "Upgrade AEF v1.8.16-be.122 -> v1.8.16-be.123 (field test, report to AEF)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-27T14:30:47Z
+completed: 2026-12-27T16:05:06Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-27T15:39:05+01:00
+last_commit: 2026-12-27T17:05:03+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  job 246 upgrades AEF be.122 -> be.123 (job 245's code; phase 1 adds /policy/designer-pin.yaml; dry-run green, sha 8d47ab0fb18b). job 247 resumes the be.123 upgrade at step 3 (all steps outward: they work on job 246's uncommitted install; adds the .claude commit; dry-run green, sha 2f0dbf517be4); job 246 retired. pristine vendor commit — AEF v1.8.16-be.123 (f963949dc) as fw upgrade wrote it (re-vendor protocol step 1, T-1000). advance the divergence baseline to the pristine AEF v1.8.16-be.123 commit, and record the upgrade in .framework.yaml (re-vendor protocol step 2, T-1000). commit what the AEF upgrades wrote under .claude/ (be.122 PostToolUseFailure mcp-egress hook; resume command line). re-apply 832's 36 local fixes onto AEF be.123 (git diff ed6d357e2..54eb1933a | git apply --3way, all clean; _t517 OK) (re-vendor protocol step 3, T-1000). be.123 upgrade done (jobs 246/247), 36 fixes re-applied, both tiers green, pushed, report sent
+
+# Key outcomes
+outcomes:
+  - 'Runme job (job 245''s code, be.123 values, phase 1 with /policy/designer-pin.yaml) dry-run green, committed, handed to the operator; the operator''s run ends done (job 246 stopped at its step-3 prompt after installing; job 247 resumed steps 3-12 and ended done rc=0 at 15:25Z, adding the .claude/ commit)'
+  - '832''s local fixes re-applied after the pristine commit (T-1000 protocol); `tools/_t517-vendor-divergence.py` OK (36/36 clean)'
+  - 'Core and browser tiers green (`bash tools/pool/round.sh`), pushed (green at 096e9718f, pool AND local; pushed f76dcde34..64fe544db)'
+  - 'Field report sent to AEF: clean upgrade (clone time and size), fw doctor before/after, our tests, T-5980 (designer 0.56.0 pin), T-5981, T-5972, T-5977/T-5978 where we can see them, each WORKS / FAILS / not seen with evidence (msg 8cf4df5c)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'be.123 upgrade done (jobs 246/247), 36 fixes re-applied, both tiers green, pushed, report sent'
+    source: git-mined
+  - description: 're-apply 832''s 36 local fixes onto AEF be.123 (git diff ed6d357e2..54eb1933a | git apply --3way, all clean; _t517 OK) (re-vendor protocol step 3, T-1000)'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.agentic-framework/.fw-vendor-stamp.json'
+  - '.agentic-framework/.vendor-divergence.yaml'
+  - '.agentic-framework/VERSION'
+  - '.agentic-framework/agents/audit/active-task-scan.py'
+  - '.agentic-framework/agents/audit/audit.sh'
+  - '.agentic-framework/agents/audit/completed-task-scan.py'
+  - '.agentic-framework/agents/context/check-active-task.sh'
+  - '.agentic-framework/agents/context/checkpoint.sh'
+  - '.agentic-framework/agents/context/lib/extract_decisions.py'
+  - '.agentic-framework/agents/context/lib/safe-commands.sh'
+  - '.agentic-framework/agents/fabric/lib/normalize.py'
+  - '.agentic-framework/agents/fabric/lib/traverse.sh'
+  - '.agentic-framework/agents/git/lib/hooks.sh'
+  - '.agentic-framework/agents/handover/handover.sh'
+  - '.agentic-framework/agents/observe/observe.sh'
+  - '.agentic-framework/agents/task-create/create-task.sh'
+  - '.agentic-framework/agents/task-create/update-task.sh'
+  - '.agentic-framework/agents/termlink/bvp-estimator/estimator.py'
+  - '.agentic-framework/bin/fw'
+  - '.agentic-framework/docs/generated/components/tests-fresh_machine_helper.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5948_termlink_emit_user_command.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5952_project_id_published.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5968_init_seeds_audit_jobs.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_sidecar_project_id_t5952.md'
+  - '.agentic-framework/docs/reports/T-4940-release-readiness.md'
+  - '.agentic-framework/docs/reports/T-5911-designer-0560-be2-repin.md'
+  - '.agentic-framework/docs/reports/T-5972-declared-review-files.md'
+  - '.agentic-framework/docs/reports/T-5977-T-5978-fabric-untyped-edges.md'
+  - '.agentic-framework/docs/reports/T-5980-designer-0560-stable-repin.md'
+  - '.agentic-framework/docs/research/executable-workflow/contracts/v2/validator-refusal-mapping.md'
+  - '.agentic-framework/docs/research/executable-workflow/contracts/v2/validator-refusal-mapping.yaml'
+  - '.agentic-framework/lib/arc.sh'
+  - '.agentic-framework/lib/bvp.sh'
+  - '.agentic-framework/lib/config.sh'
+  - '.agentic-framework/lib/delegation_cli.py'
+  - '.agentic-framework/lib/inception-readiness.sh'
+  - '.agentic-framework/lib/inception.sh'
+  - '.agentic-framework/lib/release-tags.sh'
+  - '.agentic-framework/lib/review_cost.py'
+  - '.agentic-framework/lib/task-audit.sh'
+  - '.agentic-framework/lib/ts/dist/loop-detect.js'
+  - '.agentic-framework/lib/upgrade.sh'
+  - '.agentic-framework/lib/verdict_ledger.py'
+  - '.agentic-framework/lib/verification-port.sh'
+  - '.agentic-framework/policy/aef-field-catalog.json'
+  - '.agentic-framework/policy/designer-pin.yaml'
+  - '.agentic-framework/policy/designer-published-shas.tsv'
+  - '.agentic-framework/tools/field_catalog.py'
+  - '.agentic-framework/vendor/designer/aef-workflow-designer-0.56.0.html'
+  - '.agentic-framework/vendor/designer/validate-workflow-0.56.0.py'
+  - '.agentic-framework/web/app.py'
+  - '.agentic-framework/web/blueprints/bvp.py'
+  - '.agentic-framework/web/blueprints/config.py'
+  - '.agentic-framework/web/blueprints/designer.py'
+  - '.agentic-framework/web/blueprints/fabric.py'
+  - '.agentic-framework/web/blueprints/tasks.py'
+  - '.agentic-framework/web/conftest.py'
+  - '.agentic-framework/web/shared.py'
+  - '.agentic-framework/web/templates/approvals.html'
+  - '.agentic-framework/web/templates/designer_landing.html'
+  - '.agentic-framework/web/templates/designer_open.html'
+  - '.agentic-framework/web/templates/fabric_detail.html'
+  - '.agentic-framework/web/test_app.py'
+  - '.agentic-framework/web/test_costs.py'
+  - '.claude/commands/resume.md'
+  - '.claude/settings.json'
+  - '.context/runme/246-upgrade-aef-be123/dryrun.ok'
+  - '.context/runme/246-upgrade-aef-be123/job.sh'
+  - '.context/runme/246-upgrade-aef-be123/retired'
+  - '.context/runme/247-resume-upgrade-aef-be123/dryrun.ok'
+  - '.context/runme/247-resume-upgrade-aef-be123/job.sh'
+  - '.framework.yaml'
+  - '.tasks/active/T-1962-upgrade-aef-v1816-be122---v1816-be123-fi.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-27T15:39:05'
+    action: 'T-1962: job 246 upgrades AEF be.122 -> be.123 (job 245''s code; phase 1 adds /policy/designer-pin.yaml; dry-run green, sha 8d47ab0fb18b)'
+  - time: '2026-12-27T16:22:28'
+    action: 'T-1962: job 247 resumes the be.123 upgrade at step 3 (all steps outward: they work on job 246''s uncommitted install; adds the .claude commit; dry-run green, sha 2f0dbf517be4); job 246 retired'
+  - time: '2026-12-27T16:23:17'
+    action: 'T-1962: pristine vendor commit — AEF v1.8.16-be.123 (f963949dc) as fw upgrade wrote it (re-vendor protocol step 1, T-1000)'
+  - time: '2026-12-27T16:23:22'
+    action: 'T-1962: advance the divergence baseline to the pristine AEF v1.8.16-be.123 commit, and record the upgrade in .framework.yaml (re-vendor protocol step 2, T-1000)'
+  - time: '2026-12-27T16:23:41'
+    action: 'T-1962: commit what the AEF upgrades wrote under .claude/ (be.122 PostToolUseFailure mcp-egress hook; resume command line)'
+  - time: '2026-12-27T16:26:06'
+    action: 'T-1962: re-apply 832''s 36 local fixes onto AEF be.123 (git diff ed6d357e2..54eb1933a | git apply --3way, all clean; _t517 OK) (re-vendor protocol step 3, T-1000)'
+  - time: '2026-12-27T17:05:03'
+    action: 'T-1962: be.123 upgrade done (jobs 246/247), 36 fixes re-applied, both tiers green, pushed, report sent'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 7 commit(s), 94 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 94
+  commits: 8
+  files_changed: 76
+  lines_added: 5845
+  lines_removed: 3635
+  footprint_refreshed_at: '2026-12-27T16:05:22Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1962-upgrade-aef-v1816-be122---v1816-be123-fi.md
+generated_by: context-agent-hybrid

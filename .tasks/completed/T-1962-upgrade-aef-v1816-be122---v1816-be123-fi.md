@@ -10,11 +10,11 @@ description: >
   Their notice: phase 1 of a self-built sparse list needs /bin/ and /policy/designer-pin.yaml.
   Operator asked for the job 2026-12-27.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -45,8 +45,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T14:30:47Z
-last_update: 2026-12-27T16:05:03Z
-date_finished:
+last_update: 2026-12-27T16:05:06Z
+date_finished: 2026-12-27T16:05:06Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -389,3 +389,23 @@ python3 tools/_t517-vendor-divergence.py
 
 ### 2026-12-27T14:31:07Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-27T16:05:06Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-c6054902
+- **Timestamp:** 2026-12-27T16:05:10Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#1 (Agent)** — Runme job (job 245's code, be.123 values, phase 1 with /policy/designer-pin.yaml) dry-run green, committed, handed to the operator; the operator's run ends done (job 246 stopped at its step-3 prompt a
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=policy/designer-pin.yaml in: Runme job (job 245's code, be.123 values, phase 1 with /policy/designer-pin.yaml) dry-run green, committed, handed to the operator; the operator's run`
+- **AC#3 (Agent)** — Core and browser tiers green (`bash tools/pool/round.sh`), pushed (green at 096e9718f, pool AND local; pushed f76dcde34..64fe544db)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: Core and browser tiers green (`bash tools/pool/round.sh`), pushed (green at 096e9718f, pool AND local; pushed f76dcde34..64fe544db)`

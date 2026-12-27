@@ -26873,3 +26873,21 @@ scan_id: R-2feda439
 task_id: T-1961
 payload:
   task_file: .tasks/active/T-1961-acknowledge-v-20261006-02031950-2026-10-.md
+---
+kind: scan_emitted
+timestamp: '2026-12-27T16:05:10Z'
+scan_id: R-c6054902
+task_id: T-1962
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-27T16:05:10Z'
+scan_id: R-c6054902
+task_id: T-1962
+payload:
+  task_file: .tasks/active/T-1962-upgrade-aef-v1816-be122---v1816-be123-fi.md
