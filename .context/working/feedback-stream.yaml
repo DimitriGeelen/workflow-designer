@@ -26981,3 +26981,21 @@ scan_id: R-eee03dea
 task_id: T-1960
 payload:
   task_file: .tasks/active/T-1960-field-profile-a-text-field-may-be-multil.md
+---
+kind: scan_emitted
+timestamp: '2026-12-27T18:35:49Z'
+scan_id: R-e4fc87eb
+task_id: T-1965
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-27T18:35:49Z'
+scan_id: R-e4fc87eb
+task_id: T-1965
+payload:
+  task_file: .tasks/active/T-1965-saving-settings--fields-shown-by-default.md

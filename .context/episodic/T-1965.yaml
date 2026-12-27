@@ -1,0 +1,87 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1965: Saving Settings > Fields shown by default deletes every approved field from the profile (_fdTidy writes only version and types)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T18:35:59Z
+# ============================================================================
+
+task_id: T-1965
+task_name: "Saving Settings > Fields shown by default deletes every approved field from the profile (_fdTidy writes only version and types)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-27T17:09:19Z
+completed: 2026-12-27T18:35:45Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-27T18:47:05+01:00
+last_commit: 2026-12-27T19:35:44+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  saving the field defaults keeps the profile's approved fields (_fdTidy carries fields through); browser leg _t1965 drives the real save, fails on the old code. criteria met (round green at d44b95654, pushed f7725c462..bbd0bf6e6). closed. RCA
+
+# Key outcomes
+outcomes:
+  - '`_fdTidy` carries `fields` through unchanged (an empty `fields` is left out, as before)'
+  - 'A browser leg drives the real save (`saveFieldDefaults()` against `tools/gallery-serve.py`): after a show/hide change the stored profile still holds every approved field with all its keys (multiline included) and the new defaults; fails on the code before (_t1965; old code stores no fields)'
+  - 'Core and browser tiers green (`bash tools/pool/round.sh`), pushed (green at d44b95654, pool AND local; pushed f7725c462..bbd0bf6e6)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1965-saving-settings--fields-shown-by-default.md'
+  - 'src/aef-workflow-designer.html'
+  - 'tests/run-bridge-tests.sh'
+  - 'tools/_t1965-profile-save-keeps-fields-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-27T18:47:05'
+    action: 'T-1965: saving the field defaults keeps the profile''s approved fields (_fdTidy carries fields through); browser leg _t1965 drives the real save, fails on the old code'
+  - time: '2026-12-27T19:34:57'
+    action: 'T-1965: criteria met (round green at d44b95654, pushed f7725c462..bbd0bf6e6)'
+  - time: '2026-12-27T19:35:01'
+    action: 'T-1965: closed'
+  - time: '2026-12-27T19:35:44'
+    action: 'T-1965: RCA'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 4 commit(s), 86 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [bug, data-loss, field-profile]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 86
+  commits: 5
+  files_changed: 7
+  lines_added: 640
+  lines_removed: 13
+  footprint_refreshed_at: '2026-12-27T18:36:01Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1965-saving-settings--fields-shown-by-default.md
+generated_by: context-agent-hybrid
