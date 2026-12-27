@@ -101,13 +101,14 @@ bvp_scores_proposed:
 - [ ] The person-sees gate exits 0; the panel with the multiline field shot at 1024/1440/1920; the [REVIEWER] criterion below judged green
 
 ### Human
-- [ ] [REVIEWER] A multiline profile field reads as a text area that shows its whole value, beside the other fields, at every width
+- [x] [REVIEWER] A multiline profile field reads as a text area that shows its whole value, beside the other fields, at every width
   **Steps:**
   1. Open `docs/reports/T-1960-evidence/multiline-1024.png`, `multiline-1440.png`, `multiline-1920.png` (a service task selected; its approved fields Mode, a one-line input, and Settings, a multiline field holding three lines)
   2. Read the Extensions section of the properties panel
   **Expected:** Settings is a text area showing all three lines, not cut off and not needing a scroll; its label and hint ("approved field (operator)") read as for Mode; nothing in the panel overlaps or is clipped
   **If not:** name the width and what is wrong
   Judged by the independent reviewer: fw reviewer judge T-1960 --criterion 1
+  **Reviewer verdict:** green V-20261227-2162ca74 — reviewer-judge-t-1960-r3-bebf20f2d1e1:claude-code (rung rung-3-termlink-single-reviewer), digest b3a400bdb897; dispatch judge-t-1960-r3-bebf20f2d1e1; evidence: .context/reviews/evidence/T-1960/AC1-judge-t-1960-r3-bebf20f2d1e1.md; ledger .context/reviews/verdicts.jsonl
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
      Remove this section if all criteria are agent-verifiable.
      Each criterion MUST include Steps/Expected/If-not so the human can act without guessing.
