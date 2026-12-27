@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T19:02:55Z
-last_update: 2026-12-26T23:16:47Z
+last_update: 2026-12-27T15:54:49Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -111,7 +111,7 @@ bvp_scores_proposed:
       made tall enough to show each step's whole I/O section; 41 steps, 82 shots plus index.json)
       First finding, by the agent's own read: AEF writes every field as `aef.<object>.<field>`, so the field column
       repeats the object and nearly every name breaks mid-word; filed as T-1947 (one bug, one task)
-- [ ] The [REVIEWER] criterion below judged, and its verdict and the shots sent to AEF; each defect it finds filed as its own build task
+- [x] The [REVIEWER] criterion below judged, and its verdict and the shots sent to AEF; each defect it finds filed as its own build task (green V-20261226-02b66dd9; sent to AEF 2026-12-27, msg 4352df69, shots at docs/reports/T-1945-evidence/ on origin; defects T-1947, T-1948, T-1949, each fixed and in stable 0.56.0)
 
 ### Human
 - [x] [REVIEWER] On AEF's maps (tests/fixtures/aef/; the properties panel is 320 px at every window width, so shot at 1440 px; tall sections split into -pN parts, all listed in index.json), the io panel reads as object → fields → checks for every step, closed and with Technical details open (-tech), with nothing visible lost
