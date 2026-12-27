@@ -50,7 +50,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T22:37:47Z
-last_update: 2026-12-26T22:41:43Z
+last_update: 2026-12-27T16:06:47Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -108,7 +108,7 @@ bvp_scores_proposed:
 - [x] Technical details keys break after `.` or `_` and stay inside their 96 px column
 - [x] `_t1249` gains a leg that opens every step with io in every AEF map (`tests/fixtures/aef/`), opens Technical details, and fails on any element wider than its box; it fails on the old code (the four multi-value steps, the long keys) and passes on the new
 - [x] The AEF dogfood shots re-taken (T-1945, with the shots tool's bottom-clipping fixed) show none of the reviewer's cases clipped or overlapping
-- [ ] Core and browser tiers green (`bash tools/pool/round.sh`)
+- [x] Core and browser tiers green (`bash tools/pool/round.sh`) (round at 902d0178e, 2026-12-27, pool AND local, both tiers; shipped in stable 0.56.0)
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
