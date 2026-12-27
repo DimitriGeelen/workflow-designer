@@ -19490,7 +19490,8 @@ function textHash(s) {
 }
 // T-1958 (b): a host that is the truth for its maps opens them with ?draft=off: no draft is ever restored over ?load.
 function draftsOffForLoad() {
-  try { return new URLSearchParams(location.search).get('draft') === 'off'; } catch (_) { return false; }
+  try { return new URLSearchParams(location.search).get('draft') === 'off'; }
+  catch (e) { aefRecordFault('draft-off-param', e); return false; }   // a malformed page URL: recorded, then drafts as usual
 }
 
 // The ?load deep-link src this session was opened with (stable — we never rewrite
@@ -19591,7 +19592,7 @@ function adoptLoadDraft(d, baseHash) {
 // T-1958: the served map is open; a draft with edits that was based on something else (or on an unknown version) is
 // offered, never restored silently: restoring and then saving it would write the older map back over the newer one.
 function offerStaleLoadDraft(d) {
-  let when = ''; try { when = new Date(d.ts).toLocaleString(); } catch (_) {}
+  let when = ''; try { when = new Date(d.ts).toLocaleString(); } catch (e) { aefRecordFault('draft-ts', e); }   // no time shown
   const why = d.base ? 'was made on an older version of this map' : 'is from before this designer could tell which version it was made on';
   showToast(`Opened the map as the server serves it now. Your unsaved draft${when ? ' (' + when + ')' : ''} ${why}, so it was not restored.`, {
     timeout: 20000,
@@ -19599,7 +19600,7 @@ function offerStaleLoadDraft(d) {
       { label: 'Restore draft', onAction: () => {
           try { adoptLoadDraft(d, d.base || null); showToast('↩ Restored your unsaved draft over the served map.', { timeout: 6000 }); }
           catch (e) { aefRecordFault('autosave-adopt', e); } } },
-      { label: 'Discard draft', onAction: () => { try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {} } },
+      { label: 'Discard draft', onAction: () => { try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) { aefRecordFault('autosave-discard', e); } } },
     ],
   });
 }
