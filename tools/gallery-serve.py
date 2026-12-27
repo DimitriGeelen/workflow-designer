@@ -112,9 +112,12 @@ def check_field_profile(obj):
             return None, 'bad field key %r' % k
         if not isinstance(spec, dict):
             return None, 'fields.%s must be an object' % k
-        bad = set(spec) - {'label', 'hint', 'types', 'approved_by', 'approved_at'}
+        bad = set(spec) - {'label', 'hint', 'types', 'approved_by', 'approved_at', 'multiline'}
         if bad:
             return None, 'fields.%s: unknown key(s) %s' % (k, ', '.join(sorted(bad)))
+        # T-1960 (project 100): a text field edited as a text area; a boolean, never a truthy string
+        if 'multiline' in spec and not isinstance(spec['multiline'], bool):
+            return None, 'fields.%s.multiline must be true or false' % k
         if not (isinstance(spec.get('label'), str) and 0 < len(spec['label'].strip()) <= 60):
             return None, 'fields.%s.label must be 1-60 characters' % k
         if 'hint' in spec and not (isinstance(spec['hint'], str) and len(spec['hint']) <= 200):

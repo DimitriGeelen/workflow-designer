@@ -2774,6 +2774,19 @@ else
 fi
 }
 leg browser "test_t1958_stale_draft" _leg_t1958
+_leg_t1960() {
+
+# ── T-1960 (project 100): a field-profile field marked "multiline": true is a textarea in the properties panel and a
+# multi-line value survives save and read-back; the server refuses a non-boolean multiline. The code before fails. ~15 s.
+if node "$ROOT/tools/_t1960-multiline-field-cdp.mjs" > "$TMP/leg-_t1960.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "A multiline profile field is no longer a text area, loses its line breaks, or the server's check changed (_t1960-multiline-field-cdp.mjs; T-1960)"
+  show_output "$TMP/leg-_t1960.out" "_t1960-multiline-field-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "test_t1960_multiline_field" _leg_t1960
 _leg_t1518() {
 
 # ── T-1518 (AEF): in Focus mode "Fit whole diagram" can be clicked: a floating "⤢ Fit" beside "Exit focus" is the element

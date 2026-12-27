@@ -81,10 +81,11 @@ Without `id`: the project's profile. With `id`: that map's own profile (override
 {"version": 1,
  "types":  {"<elementType>": {"show": ["<fieldKey>"], "hide": ["<fieldKey>"]}},
  "fields": {"<fieldKey>": {"label": "1-60 chars", "hint": "<=200 chars", "types": ["<elementType>"],
-                           "approved_by": "<who>", "approved_at": "<when>"}}}
+                           "approved_by": "<who>", "approved_at": "<when>", "multiline": true}}}
 ```
 `types` is required; `fields` (operator-approved extra fields, see 4) is optional; no other top-level key. A key both shown
-and hidden is refused.
+and hidden is refused. `multiline` (optional, `true` or `false`, T-1960) draws the field as a text area instead of a
+one-line input; the value saved is the same text either way (line breaks as typed).
 
 **GET 200:** `{ok:true, profile:{...}, scope:"project|map", base:"<sha256 of the stored bytes>"}`
 **GET 404 (no profile yet):** `{ok:false, error:"no field profile", scope, base:"none"}`. **The `base` string is what tells

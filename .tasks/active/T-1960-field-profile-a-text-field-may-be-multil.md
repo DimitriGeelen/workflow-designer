@@ -2,12 +2,16 @@
 id: T-1960
 name: "Field profile: a text field may be multiline (edited as a text area)"
 description: >
-  Project 100's fallback (msg 2c4980ad, 2026-12-27): 'multiline': true on a text field in the field profile draws it as a text area, so a long key=value; list (their Settings) is not cut off by a one-line input. Small; no change to what a save writes. Profile shape check and contract gain the key.
+  Project 100's fallback (msg 2c4980ad, 2026-12-27): 'multiline': true on a text field
+  in the field profile draws it as a text area, so a long key=value; list (their Settings)
+  is not cut off by a one-line input. Small; no change to what a save writes. Profile
+  shape check and contract gain the key.
 
-status: captured
+status: started-work
 workflow_type: build
+current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [consumer-100, feature]
 components: []
 related_tasks: []
@@ -38,8 +42,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T14:10:00Z
-last_update: 2026-12-27T14:10:00Z
-date_finished: null
+last_update: 2026-12-27T17:46:50Z
+date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -50,6 +54,26 @@ date_finished: null
 #                                 # from bvp_scores: on any driver (M3 v2-delta). Shape: list of timestamped entries.
 # cost_estimate:                  # F8 composite: 0.6×blast_radius + 0.3×tier + 0.1×effort.
 #                                 # Q2 fallback: T-shirt S/M/L/XL mapped to 2/4/6/8 when blast_radius is not yet computable.
+bvp_scores_proposed:
+  - ts: '2026-12-27T17:06:31Z'
+    estimator: bvp-estimator-v1-heuristic
+    scores:
+      D1: 0
+      D2: 0
+      D3: 0
+      D4: 0
+      F-RECALL: 0
+      F2: 0
+      F4: 0
+      F3: 0
+      F1: 0
+    rationale: 'D1=0 (no-signal); D2=0 (no-signal); D3=0 (no-signal); D4=0 (no-signal);
+      F-RECALL=0 (no-signal); F2=0 (no-signal); F4=0 (basis: task body — no hypothesis,
+      so this score has no claim to be wrong about,L0: no signal); F3=0 (basis: task
+      body — no hypothesis, so this score has no claim to be wrong about,L0: no signal);
+      F1=0 (basis: task body — no hypothesis, so this score has no claim to be wrong
+      about,L0: no signal)'
+    rubric_sha: e4a00f38e801
 ---
 
 # T-1960: Field profile: a text field may be multiline (edited as a text area)
@@ -57,20 +81,23 @@ date_finished: null
 ## Context
 
 <!-- All four parts are required before source edits (T-4907). Plain language; link design docs for substantial tasks. -->
-**Background / trigger:** <what happened, who reported it, evidence (message id, task, log)>
+**Background / trigger:** project 100 (msg 2c4980ad, 2026-12-27, operator-reviewed): their Module box keeps its settings as one `key=value; ...` text field, which a one-line input cuts off. Their small fallback before dependent fields (T-1959): `"multiline": true` on a text field.
 
-**Problem / hypothesis:** <what we think is wrong and why>
+**Problem / hypothesis:** the field profile (T-1125; `GET /api/field-profile`, shape checked by `tools/gallery-serve.py` `check_field_profile`) allows only label, hint, types, approved_by and approved_at, and every profile field is drawn as a one-line input.
 
-**Goal:** <what we are trying to achieve>
+**Goal:** a profile text field marked `multiline: true` is edited as a text area; nothing else changes.
 
-**Expected outcome:** <what will be different when this is done>
+**Expected outcome:** project 100's Settings field shows its whole list, wrapped, in the properties panel; a save writes the same attribute value as before (newlines in a value kept as written).
 
 ## Acceptance Criteria
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] [First criterion]
-- [ ] [Second criterion]
+- [ ] `check_field_profile` accepts `multiline` (a boolean only; anything else refused with a message naming the field), and the field-profile contract document names the key
+- [ ] The properties panel draws a profile field with `multiline: true` as a text area (several rows, wraps), others as today; editing it sets the same aef attribute as the one-line input does
+- [ ] The Field settings editor keeps `multiline` when it saves a profile (no key dropped on a round trip)
+- [ ] A browser leg drives the real editor with a served profile: the field is a textarea, a typed multi-line value is saved and read back byte-identical; a field without the key stays an input; fails on the code before
+- [ ] Core and browser tiers green (`bash tools/pool/round.sh`), pushed
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
@@ -354,3 +381,7 @@ date_finished: null
 - **Action:** Created task via task-create agent
 - **Output:** /opt/832-Workflow-designer/.tasks/active/T-1960-field-profile-a-text-field-may-be-multil.md
 - **Context:** Initial task creation
+
+### 2026-12-27T17:06:29Z — status-update [task-update-agent]
+- **Change:** status: captured → started-work
+- **Change:** horizon: next → now (auto-sync)

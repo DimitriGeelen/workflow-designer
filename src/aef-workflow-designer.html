@@ -8585,7 +8585,9 @@ function fieldMetaFor(k) {
   if (FIELD_META[k]) return FIELD_META[k];
   const a = _fieldProfile && _fieldProfile.fields && _fieldProfile.fields[k];
   return { label: a ? a.label : k,
-    hint: ((a && a.hint) ? a.hint + ' · ' : '') + 'approved field' + (a && a.approved_by ? ' (' + a.approved_by + ')' : '') };
+    hint: ((a && a.hint) ? a.hint + ' · ' : '') + 'approved field' + (a && a.approved_by ? ' (' + a.approved_by + ')' : ''),
+    // T-1960 (project 100): a profile field marked multiline is edited as a text area (a long key=value list fits)
+    textarea: !!(a && a.multiline === true) };
 }
 // The merge itself, shared by the panel and Settings (which previews unsaved drafts through it) so the
 // two can never disagree about what a profile does.
