@@ -1,0 +1,14 @@
+# T-1565 dogfood record for designer 0.57.0-be.1, read by tools/_t1565-dogfood-gate.py in the release job's preflight.
+# Pass: T-1969 (2026-12-27), made on exactly this designer (0.56.0 + T-1958, T-1960, T-1965; src sha256 below). 24/24 maps
+# already at Clean's positions; 96 shots, each differing from 0.56.0's (docs/reports/dogfood/0.56.0-stable/) only in the
+# toolbar: the version badge (v0.56.0 for v0.56.0-be.2) and the items after it, shifted by its shorter text; no map pixel
+# changed. 15 contact sheets by tools/_t1604-dogfood-sheets.py, each named in the review criterion.
+# Review: the independent reviewer (rung 3), T-1969's criterion with all 15 sheets: green. Committed under the release
+# task T-1968.
+version: 0.57.0-be.1
+task: T-1969
+designer_sha256: 9765e62f7eb3d126c05de6521a1a909d9e2071237874f56cf7774090d76d5ea9
+maps: 24
+shots: docs/reports/dogfood/0.57.0-be.1/
+review: [V-20261227-8f5e2f30]
+known: [T-1564, T-1569, T-1572, T-1573, T-1574]
