@@ -15,8 +15,8 @@ description: >
 
 status: started-work
 workflow_type: build
-current_node: frw_1_start
-owner: agent
+current_node: frw_3_run
+owner: human
 horizon: now
 tags: []
 components: []
@@ -48,7 +48,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-26T16:29:41Z
-last_update: 2026-12-27T16:05:35Z
+last_update: 2026-12-27T16:05:49Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -109,14 +109,13 @@ bvp_scores_proposed:
 - [x] Core and browser tiers green (`bash tools/pool/round.sh`) (round at 902d0178e, 2026-12-27, pool AND local, both tiers; shipped in stable 0.56.0)
 
 ### Human
-- [x] [REVIEWER] The io panel reads as object → fields → rules, and nothing it showed before is lost
+- [ ] [REVIEWER] The io panel reads as object → fields → rules, and nothing it showed before is lost
   **Steps:**
   1. Open `docs/reports/T-1943-evidence/` (after shots per width, with today's shots `docs/reports/T-1931-evidence/v11-step-*-panel.png` for comparison)
   2. For each io check: the head names the verb, the object and the system's direction ("from X" on an input, "to X" on an output, or "— system not named" when the map names none, as the operator chose on 2026-12-26), on one line where it fits; where a long object leaves no room (style A's long `ref`), the "from/to …" phrase moves whole to the next line, unsplit, and the verb stays with the object; each field's checks sit under that field as operators (`=`, `≥`, `≤`, `>`, `<`, values joined by `|`, checks joined by `&`, `matches` for a pattern, `is_missing` / `is_null` / `is_present` for states; the operator's choice), conditions marked with a `condition` pill; nothing overlaps or is clipped; "Technical details" is closed and its text is complete when opened (the `-tech` and `-tech-end` shots)
   **Expected:** each of the step's io is scannable on its first line; every check and condition is visible and means what the before shot's keyword meant; no information from the before shot is missing (it is either visible or in Technical details)
   **If not:** name the image, the io and what is wrong
   Judged by the independent reviewer: fw reviewer judge T-1943 --criterion 1
-  **Reviewer verdict:** green V-20261226-4871fca6 — reviewer-judge-t-1943-r1-209f3b808c98:antigravity (rung rung-1-same-vendor-independent), digest 47f33654d0a4; dispatch judge-t-1943-r1-209f3b808c98; evidence: .context/reviews/evidence/T-1943/AC1-judge-t-1943-r1-209f3b808c98.md; ledger .context/reviews/verdicts.jsonl
 
 ### Human
 <!-- Criteria requiring human verification (UI/UX, subjective quality). Not blocking.
