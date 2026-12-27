@@ -28,6 +28,10 @@ const REPO = join(HERE, '..');
 const SERVER = join(HERE, 'gallery-serve.py');
 const argi = process.argv.indexOf('--src');
 const EDITOR = argi > -1 ? process.argv[argi + 1] : join(REPO, 'src', 'aef-workflow-designer.html');
+// --shots <dir>: after the legs, the whole window with the stale-draft offer showing, at 1024, 1440 and 1920 wide (the
+// review evidence for T-1958's [REVIEW] criterion). Whole-window captures, no clip.
+const shi = process.argv.indexOf('--shots');
+const SHOTS = shi > -1 ? process.argv[shi + 1] : null;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function findChrome() { const cache = join(homedir(), '.cache', 'ms-playwright'); const c = []; if (existsSync(cache)) for (const d of readdirSync(cache)) if (d.startsWith('chromium-')) c.push(join(cache, d, 'chrome-linux64', 'chrome')); c.sort().reverse(); for (const x of c) if (existsSync(x)) return x; for (const x of ['/usr/bin/chromium', '/usr/bin/google-chrome']) if (existsSync(x)) return x; throw new Error('no chromium'); }
@@ -157,6 +161,24 @@ async function main() {
     s = await open(cmd, L); v = await ev(cmd, view);
     leg(s === 'failed' && dialogs > before && v.aY === y7, "7 the ?load file is gone (404): 'failed', alert dismissed, the held draft is restored",
       JSON.stringify({ settled: s, dialogs: dialogs - before, aY: v.aY, y7 }));
+
+    if (SHOTS) {
+      mkdirSync(SHOTS, { recursive: true });
+      for (const w of [1024, 1440, 1920]) {
+        await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: false });
+        await open(cmd, BASE); await ev(cmd, clear); writeFileSync(M, V1);
+        await open(cmd, L); await ev(cmd, edit);
+        writeFileSync(M, V2);
+        await open(cmd, L);
+        // the toast fades in (opacity transition): shoot it settled
+        for (let i = 0; i < 30; i++) { if (await ev(cmd, `(function(){ const t = document.getElementById('app-toast'); return !!t && getComputedStyle(t).opacity === '1'; })()`)) break; await sleep(100); }
+        await sleep(300);
+        const t = await ev(cmd, `(function(){ const t = document.getElementById('app-toast'); if (!t) return null; const r = t.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, vw: innerWidth, text: t.textContent }; })()`);
+        const png = await cmd('Page.captureScreenshot', { format: 'png' });
+        writeFileSync(join(SHOTS, `offer-${w}.png`), Buffer.from(png.data, 'base64'));
+        console.log(`shot offer-${w}.png toast=${JSON.stringify(t)}`);
+      }
+    }
   } catch (e) { console.log('CANNOT RUN: ' + e.message); return 2; }
   finally { try { cl && cl.close(); } catch (_) {} br.kill(); py.kill();
     await new Promise(r => { if (br.exitCode !== null) return r(); br.once('exit', r); setTimeout(r, 3000); });

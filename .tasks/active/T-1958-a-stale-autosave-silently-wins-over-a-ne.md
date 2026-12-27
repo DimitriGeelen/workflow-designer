@@ -55,7 +55,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T13:27:42Z
-last_update: 2026-12-27T16:19:23Z
+last_update: 2026-12-27T16:29:24Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -305,6 +305,22 @@ bvp_scores_proposed:
 # worker's uncommitted edit does not block your close; that drift is listed as
 # "in flight, not this task". The whole-tree `--check` stays for audit/pre-push.
 -->
+PATH="$HOME/.nvm/versions/node/v22.22.1/bin:$PATH" node tools/_t1958-stale-draft-cdp.mjs
+grep -q 'leg browser "test_t1958_stale_draft"' tests/run-bridge-tests.sh
+test -s docs/reports/T-1958-evidence/offer-1024.png && test -s docs/reports/T-1958-evidence/offer-1440.png && test -s docs/reports/T-1958-evidence/offer-1920.png
+
+## Visual Verification
+
+The only new thing a person sees is the stale-draft offer, a toast at the bottom centre (shared `showToast`). Shots: `docs/reports/T-1958-evidence/offer-{1024,1440,1920}.png`, taken by `node tools/_t1958-stale-draft-cdp.mjs --shots docs/reports/T-1958-evidence` (the host has written a newer version; the draft was made on the older one), captured once the toast's fade-in has settled.
+
+| state | control | 1024 | 1440 | 1920 | note |
+|-------|---------|------|------|------|------|
+| offer toast | message | ok | ok | ok | four lines at 1024 (512 px toast), two at 1440 and 1920; says the served map was opened and why the draft was not restored |
+| offer toast | Restore draft | ok | ok | ok | one line (first shots wrapped it to two at every width: the long message squeezed the buttons; fixed with nowrap + no shrink in showToast, which keeps every toast's labels on one line) |
+| offer toast | Discard draft | ok | ok | ok | as above |
+| offer toast | map and panels under it | ok | ok | ok | covers the canvas's bottom edge and, at 1024, the bottom of the properties panel (Recently opened) and the mode chip, for its 20 s; no map element in these shots |
+
+Read by the author control by control at each width (2026-12-27); the person-sees gate exit 0 (422 s) on the fix before the button tweak.
 
 ## RCA
 
