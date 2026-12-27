@@ -8,11 +8,11 @@ description: >
   T-5952 (pid tag on sessions), T-5958 (mark-seen by id: after the upgrade a bare
   --mark-seen refuses, use --mark-seen <id>). Operator asked for the job 2026-12-27.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
 components: []
 related_tasks: []
@@ -43,8 +43,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T12:41:15Z
-last_update: 2026-12-27T14:19:59Z
-date_finished:
+last_update: 2026-12-27T14:20:03Z
+date_finished: 2026-12-27T14:20:03Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -389,3 +389,23 @@ python3 tests/test_session_start_alerts.py
 
 ### 2026-12-27T12:41:33Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-27T14:20:03Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-5638d257
+- **Timestamp:** 2026-12-27T14:20:15Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#3 (Agent)** — Our own callers of a bare `--mark-seen` found and moved to `--mark-seen <id>` if T-5958 refuses them (`tools/session-start-alerts.py`; test legs 3/3b/3c fail on the old code)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/session-start-alerts.py in: Our own callers of a bare `--mark-seen` found and moved to `--mark-seen <id>` if T-5958 refuses them (`tools/session-start-alerts.py`; test legs 3/3b/`
+- **AC#4 (Agent)** — Core and browser tiers green (`bash tools/pool/round.sh`) (green at c65cdc358, pool AND local). **The push moved to T-1961:** be.122's audit refused it on ledger row V-20261006-02031950, a 2026-10 jud
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: Core and browser tiers green (`bash tools/pool/round.sh`) (green at c65cdc358, pool AND local). **The push moved to T-1961:** be.122's audit refused i`

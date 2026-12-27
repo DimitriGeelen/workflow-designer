@@ -1,0 +1,363 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1956: Upgrade AEF v1.8.16-be.121 -> v1.8.16-be.122 (field test, report to AEF)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T14:20:36Z
+# ============================================================================
+
+task_id: T-1956
+task_name: "Upgrade AEF v1.8.16-be.121 -> v1.8.16-be.122 (field test, report to AEF)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-27T12:41:15Z
+completed: 2026-12-27T14:20:03Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-27T13:59:59+01:00
+last_commit: 2026-12-27T15:19:59+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  job 245 upgrades AEF be.121 -> be.122 (job 231's code; dry-run green, sha bc00f7609b36). pristine vendor commit — AEF v1.8.16-be.122 (8ca6dbf37) as fw upgrade wrote it (re-vendor protocol step 1, T-1000). advance the divergence baseline to the pristine AEF v1.8.16-be.122 commit, and record the upgrade in .framework.yaml (re-vendor protocol step 2, T-1000). re-apply 832's 36 local fixes onto AEF be.122 (git diff ae009ce44..b5f7edac0 | git apply --3way, all clean; _t517 OK) (re-vendor protocol step 3, T-1000). session-start-alerts --mark-seen names the listed ids (AEF be.122 T-5958: a bare --mark-seen marks nothing, exit 2); test legs 3/3b/3c fail on the old code. criteria met (job 245 done, 36 fixes re-applied, mark-seen caller fixed, both tiers green, report sent); the push moves to T-1961
+
+# Key outcomes
+outcomes:
+  - 'Runme job (job 231''s code, be.122 values) dry-run green, committed, handed to the operator; the operator''s run ends done (job 245, done rc=0 2026-12-27 13:15Z)'
+  - '832''s local fixes re-applied after the pristine commit (T-1000 protocol); `tools/_t517-vendor-divergence.py` OK; templates settled (`_t1192`) (36/36 by `git apply --3way`, clean; job step 8 committed the identical templates)'
+  - 'Our own callers of a bare `--mark-seen` found and moved to `--mark-seen <id>` if T-5958 refuses them (`tools/session-start-alerts.py`; test legs 3/3b/3c fail on the old code)'
+  - 'Core and browser tiers green (`bash tools/pool/round.sh`) (green at c65cdc358, pool AND local). **The push moved to T-1961:** be.122''s audit refused it on ledger row V-20261006-02031950, a 2026-10 judge commit that swept the operator''s T-1054 tick; the defect is fixed by AEF T-5879, which this upgrade vendored, so the acknowledgement names this task once closed (operator: "yes, acknowledge the row and push", 2026-12-27)'
+  - 'Field report sent to AEF: clean upgrade (clone time and size), fw doctor before/after, our tests, T-5856, T-5952, T-5958, each WORKS or FAILS with evidence (msg ecb9e4f2; AEF recorded it as their T-4940)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'criteria met (job 245 done, 36 fixes re-applied, mark-seen caller fixed, both tiers green, report sent); the push moves to T-1961'
+    source: git-mined
+  - description: 're-apply 832''s 36 local fixes onto AEF be.122 (git diff ae009ce44..b5f7edac0 | git apply --3way, all clean; _t517 OK) (re-vendor protocol step 3, T-1000)'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.agentic-framework/.context/designer/projects/aef-audit-cron/meta.json'
+  - '.agentic-framework/.context/designer/projects/aef-dispatch-loop/meta.json'
+  - '.agentic-framework/.context/designer/projects/aef-dispatch-loop/v5.bpmn'
+  - '.agentic-framework/.context/designer/projects/aef-dispatch-loop/v6.bpmn'
+  - '.agentic-framework/.context/designer/projects/aef-existing-project-onboarding/meta.json'
+  - '.agentic-framework/.context/designer/projects/aef-greenfield-onboarding/meta.json'
+  - '.agentic-framework/.context/designer/projects/aef-inception-flow/meta.json'
+  - '.agentic-framework/.context/designer/projects/aef-inception-flow/v3.bpmn'
+  - '.agentic-framework/.context/designer/projects/aef-inception-flow/v4.bpmn'
+  - '.agentic-framework/.context/designer/projects/aef-inception-lifecycle/meta.json'
+  - '.agentic-framework/.context/designer/projects/aef-inception-lifecycle/v3.bpmn'
+  - '.agentic-framework/.context/designer/projects/aef-inception-lifecycle/v4.bpmn'
+  - '.agentic-framework/.context/designer/projects/aef-session-lifecycle/meta.json'
+  - '.agentic-framework/.context/designer/projects/aef-session-lifecycle/v3.bpmn'
+  - '.agentic-framework/.context/designer/projects/aef-session-lifecycle/v4.bpmn'
+  - '.agentic-framework/.context/designer/projects/aef-task-lifecycle/meta.json'
+  - '.agentic-framework/.context/designer/projects/aef-task-lifecycle/v6.bpmn'
+  - '.agentic-framework/.context/designer/projects/aef-task-lifecycle/v7.bpmn'
+  - '.agentic-framework/.context/designer/projects/aef-tier0-escalation/meta.json'
+  - '.agentic-framework/.context/designer/projects/aef-tier0-escalation/v3.bpmn'
+  - '.agentic-framework/.context/designer/projects/aef-tier0-escalation/v4.bpmn'
+  - '.agentic-framework/.fw-vendor-stamp.json'
+  - '.agentic-framework/.vendor-divergence.yaml'
+  - '.agentic-framework/VERSION'
+  - '.agentic-framework/agents/audit/active-task-scan.py'
+  - '.agentic-framework/agents/audit/audit.sh'
+  - '.agentic-framework/agents/audit/completed-task-scan.py'
+  - '.agentic-framework/agents/audit/orchestrator-mcp-scan.sh'
+  - '.agentic-framework/agents/context/check-active-task.sh'
+  - '.agentic-framework/agents/context/check-human-ac-tick.py'
+  - '.agentic-framework/agents/context/check-inception-decisions.py'
+  - '.agentic-framework/agents/context/check-tier0.sh'
+  - '.agentic-framework/agents/context/checkpoint.sh'
+  - '.agentic-framework/agents/context/lib/extract_decisions.py'
+  - '.agentic-framework/agents/context/lib/safe-commands.sh'
+  - '.agentic-framework/agents/context/mcp-egress-post.sh'
+  - '.agentic-framework/agents/designer/designer.sh'
+  - '.agentic-framework/agents/fabric/lib/traverse.sh'
+  - '.agentic-framework/agents/git/lib/commit.sh'
+  - '.agentic-framework/agents/git/lib/hooks.sh'
+  - '.agentic-framework/agents/handover/handover.sh'
+  - '.agentic-framework/agents/observe/observe.sh'
+  - '.agentic-framework/agents/task-create/AGENT.md'
+  - '.agentic-framework/agents/task-create/create-batch.sh'
+  - '.agentic-framework/agents/task-create/create-task.sh'
+  - '.agentic-framework/agents/task-create/update-task.sh'
+  - '.agentic-framework/agents/termlink/bvp-estimator/estimator.py'
+  - '.agentic-framework/agents/termlink/termlink.sh'
+  - '.agentic-framework/bin/claude-fw'
+  - '.agentic-framework/bin/fw'
+  - '.agentic-framework/bin/watchtower.sh'
+  - '.agentic-framework/docs/consumer-project-setup.md'
+  - '.agentic-framework/docs/generated/components/agents-audit-audit.md'
+  - '.agentic-framework/docs/generated/components/agents-context-mcp-egress-post.md'
+  - '.agentic-framework/docs/generated/components/agents-docgen-generate-article.md'
+  - '.agentic-framework/docs/generated/components/agents-docgen-generate-component.md'
+  - '.agentic-framework/docs/generated/components/agents-fabric-fabric.md'
+  - '.agentic-framework/docs/generated/components/agents-git-git.md'
+  - '.agentic-framework/docs/generated/components/agents-healing-healing.md'
+  - '.agentic-framework/docs/generated/components/agents-mcp-manifest.md'
+  - '.agentic-framework/docs/generated/components/agents-observe-observe.md'
+  - '.agentic-framework/docs/generated/components/agents-resume-resume.md'
+  - '.agentic-framework/docs/generated/components/agents-task-create-create-batch.md'
+  - '.agentic-framework/docs/generated/components/agents-termlink-termlink.md'
+  - '.agentic-framework/docs/generated/components/bin-hook-enable.md'
+  - '.agentic-framework/docs/generated/components/context-dispatcher.md'
+  - '.agentic-framework/docs/generated/components/context-project-concerns.md'
+  - '.agentic-framework/docs/generated/components/context-project-metrics-history.md'
+  - '.agentic-framework/docs/generated/components/context-project-practices.md'
+  - '.agentic-framework/docs/generated/components/docs-reports-T-5846-peer-json-contracts.md'
+  - '.agentic-framework/docs/generated/components/hook-config.md'
+  - '.agentic-framework/docs/generated/components/learnings-data.md'
+  - '.agentic-framework/docs/generated/components/lib-access_grants.md'
+  - '.agentic-framework/docs/generated/components/lib-arc.md'
+  - '.agentic-framework/docs/generated/components/lib-assumption.md'
+  - '.agentic-framework/docs/generated/components/lib-build.md'
+  - '.agentic-framework/docs/generated/components/lib-bus.md'
+  - '.agentic-framework/docs/generated/components/lib-bvp.md'
+  - '.agentic-framework/docs/generated/components/lib-commit_records.md'
+  - '.agentic-framework/docs/generated/components/lib-config-file.md'
+  - '.agentic-framework/docs/generated/components/lib-consumer-recover.md'
+  - '.agentic-framework/docs/generated/components/lib-criterion_block.md'
+  - '.agentic-framework/docs/generated/components/lib-designer_store.md'
+  - '.agentic-framework/docs/generated/components/lib-doctor-trusted-read-scripts.md'
+  - '.agentic-framework/docs/generated/components/lib-harvest.md'
+  - '.agentic-framework/docs/generated/components/lib-human_ac_ticks.md'
+  - '.agentic-framework/docs/generated/components/lib-inception.md'
+  - '.agentic-framework/docs/generated/components/lib-integrate.md'
+  - '.agentic-framework/docs/generated/components/lib-message_router.md'
+  - '.agentic-framework/docs/generated/components/lib-outside_commits.md'
+  - '.agentic-framework/docs/generated/components/lib-pickup.md'
+  - '.agentic-framework/docs/generated/components/lib-preflight.md'
+  - '.agentic-framework/docs/generated/components/lib-promote.md'
+  - '.agentic-framework/docs/generated/components/lib-prompt.md'
+  - '.agentic-framework/docs/generated/components/lib-rail-identity.md'
+  - '.agentic-framework/docs/generated/components/lib-task_commits.md'
+  - '.agentic-framework/docs/generated/components/lib-tasks.md'
+  - '.agentic-framework/docs/generated/components/lib-tier0_request.md'
+  - '.agentic-framework/docs/generated/components/lib-update.md'
+  - '.agentic-framework/docs/generated/components/lib-validate-init.md'
+  - '.agentic-framework/docs/generated/components/lib-verify-acs.md'
+  - '.agentic-framework/docs/generated/components/lib-verify_queue.md'
+  - '.agentic-framework/docs/generated/components/lib-version.md'
+  - '.agentic-framework/docs/generated/components/lib-workflow_map_check.md'
+  - '.agentic-framework/docs/generated/components/lib-write_set.md'
+  - '.agentic-framework/docs/generated/components/patterns-data.md'
+  - '.agentic-framework/docs/generated/components/policy-capability-overlay-tool-set.md'
+  - '.agentic-framework/docs/generated/components/policy-designer-pin.md'
+  - '.agentic-framework/docs/generated/components/policy-proxy-policy.md'
+  - '.agentic-framework/docs/generated/components/policy-value-drivers.md'
+  - '.agentic-framework/docs/generated/components/tests-tier0_seed.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5850_throwaway_tmpfs.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5855_trusted_read_scripts.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-t5856_pinned_designer_reused_sparse_clone.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_sidecar_claude_fw_transition_t5849.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5732_risk_keyword_in_document_path.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5846_verdict_status.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5852_completion_and_apply_commit.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5879_run_end_and_operator_commits.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5885_mcp_egress_release.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5910_restatement_limit.md'
+  - '.agentic-framework/docs/generated/components/tests-unit-test_t5915_map_state_changes.md'
+  - '.agentic-framework/docs/generated/components/tools-corpus_conformance.md'
+  - '.agentic-framework/docs/generated/components/tools-corpus_lint.md'
+  - '.agentic-framework/docs/generated/components/tools-corpus_spec.md'
+  - '.agentic-framework/docs/generated/components/tools-field_catalog.md'
+  - '.agentic-framework/docs/generated/components/web-app.md'
+  - '.agentic-framework/docs/generated/components/web-templates-cockpit.md'
+  - '.agentic-framework/docs/releases/v1.8.16-notes.md'
+  - '.agentic-framework/docs/reports/T-2757-designer-consumer-vendoring.md'
+  - '.agentic-framework/docs/reports/T-4415-structured-io-attributes.md'
+  - '.agentic-framework/docs/reports/T-4940-release-readiness.md'
+  - '.agentic-framework/docs/reports/T-5732-build-report.md'
+  - '.agentic-framework/docs/reports/T-5788-build-report.md'
+  - '.agentic-framework/docs/reports/T-5846-peer-json-contracts.md'
+  - '.agentic-framework/docs/reports/T-5852-build-report.md'
+  - '.agentic-framework/docs/reports/T-5854-build-report.md'
+  - '.agentic-framework/docs/reports/T-5855-build-report.md'
+  - '.agentic-framework/docs/reports/T-5856-build-report.md'
+  - '.agentic-framework/docs/reports/T-5858-worker-profiles.md'
+  - '.agentic-framework/docs/reports/T-5879-build-report.md'
+  - '.agentic-framework/docs/reports/T-5881-build-report.md'
+  - '.agentic-framework/docs/reports/T-5883-build-report.md'
+  - '.agentic-framework/docs/reports/T-5884-build-report.md'
+  - '.agentic-framework/docs/reports/T-5885-build-report.md'
+  - '.agentic-framework/docs/reports/T-5886-build-report.md'
+  - '.agentic-framework/docs/reports/T-5887-build-report.md'
+  - '.agentic-framework/docs/reports/T-5889-build-report.md'
+  - '.agentic-framework/docs/reports/T-5892-build-report.md'
+  - '.agentic-framework/docs/reports/T-5893-build-report.md'
+  - '.agentic-framework/docs/reports/T-5896-build-report.md'
+  - '.agentic-framework/docs/reports/T-5904-build-report.md'
+  - '.agentic-framework/docs/reports/T-5908-build-report.md'
+  - '.agentic-framework/docs/reports/T-5909-build-report.md'
+  - '.agentic-framework/docs/reports/T-5910-build-report.md'
+  - '.agentic-framework/docs/reports/T-5912-workflow-map-data-and-checks.md'
+  - '.agentic-framework/docs/reports/T-5913-build-report.md'
+  - '.agentic-framework/docs/reports/T-5914-build-report.md'
+  - '.agentic-framework/docs/reports/T-5915-build-report.md'
+  - '.agentic-framework/docs/reports/T-5916-build-report.md'
+  - '.agentic-framework/docs/reports/T-5917-build-report.md'
+  - '.agentic-framework/docs/reports/T-5922-build-report.md'
+  - '.agentic-framework/docs/reports/T-5926-build-report.md'
+  - '.agentic-framework/docs/reports/T-5930-build-report.md'
+  - '.agentic-framework/docs/reports/T-5937-build-report.md'
+  - '.agentic-framework/docs/reports/T-5951-worker-identity.md'
+  - '.agentic-framework/docs/reports/T-5952-project-id-published.md'
+  - '.agentic-framework/docs/reports/T-5958-mark-seen-race.md'
+  - '.agentic-framework/docs/reports/T-5961-withheld-mail-triage.md'
+  - '.agentic-framework/docs/reports/T-5962-consumer-cron-schedule.md'
+  - '.agentic-framework/docs/reports/field-test-v1.8.16-results.md'
+  - '.agentic-framework/docs/research/executable-workflow/contracts/v2/validator-refusal-mapping.md'
+  - '.agentic-framework/docs/research/executable-workflow/contracts/v2/validator-refusal-mapping.yaml'
+  - '.agentic-framework/lib/access_grants.py'
+  - '.agentic-framework/lib/aef_project_root.py'
+  - '.agentic-framework/lib/approval_withdraw.py'
+  - '.agentic-framework/lib/arc.sh'
+  - '.agentic-framework/lib/arc_instantiate.py'
+  - '.agentic-framework/lib/be-throwaway-run.sh'
+  - '.agentic-framework/lib/bvp.sh'
+  - '.agentic-framework/lib/commit_records.py'
+  - '.agentic-framework/lib/config.sh'
+  - '.agentic-framework/lib/criterion_block.py'
+  - '.agentic-framework/lib/cron-seed.sh'
+  - '.agentic-framework/lib/cron_exec_bit.py'
+  - '.agentic-framework/lib/delegation.py'
+  - '.agentic-framework/lib/delegation_cli.py'
+  - '.agentic-framework/lib/designer_scope.py'
+  - '.agentic-framework/lib/designer_store.py'
+  - '.agentic-framework/lib/doctor-drift.sh'
+  - '.agentic-framework/lib/doctor-trusted-read-scripts.sh'
+  - '.agentic-framework/lib/doctor-upstream-leftovers.sh'
+  - '.agentic-framework/lib/hook_wiring.py'
+  - '.agentic-framework/lib/human_ac_ticks.py'
+  - '.agentic-framework/lib/inception-readiness.sh'
+  - '.agentic-framework/lib/inception.sh'
+  - '.agentic-framework/lib/inception_decisions.py'
+  - '.agentic-framework/lib/init.sh'
+  - '.agentic-framework/lib/mcp_egress.py'
+  - '.agentic-framework/lib/mention_mark.py'
+  - '.agentic-framework/lib/outside_commits.py'
+  - '.agentic-framework/lib/project_identity.sh'
+  - '.agentic-framework/lib/rail-identity.sh'
+  - '.agentic-framework/lib/release-tags.sh'
+  - '.agentic-framework/lib/render_surface.sh'
+  - '.agentic-framework/lib/render_task.py'
+  - '.agentic-framework/lib/review_cost.py'
+  - '.agentic-framework/lib/reviewer/judge_cli.py'
+  - '.agentic-framework/lib/reviewer/restatement_cli.py'
+  - '.agentic-framework/lib/shell_write_scan.py'
+  - '.agentic-framework/lib/sidecar/alerts.py'
+  - '.agentic-framework/lib/sidecar/identity.py'
+  - '.agentic-framework/lib/sidecar/inject.py'
+  - '.agentic-framework/lib/sidecar/lifecycle.py'
+  - '.agentic-framework/lib/sidecar/seen.py'
+  - '.agentic-framework/lib/sidecar_cli.py'
+  - '.agentic-framework/lib/spawn-env.sh'
+  - '.agentic-framework/lib/spawn.py'
+  - '.agentic-framework/lib/task-audit.sh'
+  - '.agentic-framework/lib/task_commits.py'
+  - '.agentic-framework/lib/task_link_fields.py'
+  - '.agentic-framework/lib/templates/resume-md.md'
+  - '.agentic-framework/lib/termlink_worker.py'
+  - '.agentic-framework/lib/tier0_action.py'
+  - '.agentic-framework/lib/tier0_request.py'
+  - '.agentic-framework/lib/ts/dist/loop-detect.js'
+  - '.agentic-framework/lib/upgrade.sh'
+  - '.agentic-framework/lib/verdict_format.py'
+  - '.agentic-framework/lib/verdict_ledger.py'
+  - '.agentic-framework/lib/verification-port.sh'
+  - '.agentic-framework/lib/vote_checker.py'
+  - '.agentic-framework/lib/workflow_map_check.py'
+  - '.agentic-framework/lib/write_set.py'
+  - '.agentic-framework/policy/aef-field-catalog.json'
+  - '.agentic-framework/policy/designer-pin.yaml'
+  - '.agentic-framework/policy/designer-published-shas.tsv'
+  - '.agentic-framework/policy/internal-identities.yaml'
+  - '.agentic-framework/policy/lan-address-allowlist.yaml'
+  - '.agentic-framework/policy/mcp-egress.yaml'
+  - '.agentic-framework/policy/review-worker-settings.json'
+  - '.agentic-framework/tools/check_termlink_tag_drift.py'
+  - '.agentic-framework/tools/corpus_conformance.py'
+  - '.agentic-framework/tools/corpus_lint.py'
+  - '.agentic-framework/tools/field_catalog.py'
+  - '.agentic-framework/vendor/designer/aef-workflow-designer-0.55.0.html'
+  - '.agentic-framework/vendor/designer/validate-workflow-0.55.0.py'
+  - '.agentic-framework/web/app.py'
+  - '.agentic-framework/web/blueprints/approvals.py'
+  - '.agentic-framework/web/blueprints/bvp.py'
+  - '.agentic-framework/web/blueprints/config.py'
+  - '.agentic-framework/web/blueprints/designer.py'
+  - '.agentic-framework/web/blueprints/designer_api.py'
+  - '.agentic-framework/web/blueprints/fabric.py'
+  - '.agentic-framework/web/blueprints/tasks.py'
+  - '.agentic-framework/web/conftest.py'
+  - '.agentic-framework/web/shared.py'
+  - '.agentic-framework/web/templates/_approvals_content.html'
+  - '.agentic-framework/web/templates/approvals.html'
+  - '.agentic-framework/web/templates/designer_landing.html'
+  - '.agentic-framework/web/templates/designer_open.html'
+  - '.agentic-framework/web/templates/fabric_detail.html'
+  - '.agentic-framework/web/templates/review.html'
+  - '.agentic-framework/web/test_app.py'
+  - '.agentic-framework/web/test_costs.py'
+  - '.context/runme/245-upgrade-aef-be122/dryrun.ok'
+  - '.context/runme/245-upgrade-aef-be122/job.sh'
+  - '.framework.yaml'
+  - '.tasks/active/T-1956-upgrade-aef-v1816-be121---v1816-be122-fi.md'
+  - '.tasks/active/T-1961-acknowledge-v-20261006-02031950-2026-10-.md'
+  - 'tests/test_session_start_alerts.py'
+  - 'tools/session-start-alerts.py'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-27T13:59:59'
+    action: 'T-1956: job 245 upgrades AEF be.121 -> be.122 (job 231''s code; dry-run green, sha bc00f7609b36)'
+  - time: '2026-12-27T14:13:26'
+    action: 'T-1956: pristine vendor commit — AEF v1.8.16-be.122 (8ca6dbf37) as fw upgrade wrote it (re-vendor protocol step 1, T-1000)'
+  - time: '2026-12-27T14:13:57'
+    action: 'T-1956: advance the divergence baseline to the pristine AEF v1.8.16-be.122 commit, and record the upgrade in .framework.yaml (re-vendor protocol step 2, T-1000)'
+  - time: '2026-12-27T14:16:17'
+    action: 'T-1956: re-apply 832''s 36 local fixes onto AEF be.122 (git diff ae009ce44..b5f7edac0 | git apply --3way, all clean; _t517 OK) (re-vendor protocol step 3, T-1000)'
+  - time: '2026-12-27T14:18:24'
+    action: 'T-1956: session-start-alerts --mark-seen names the listed ids (AEF be.122 T-5958: a bare --mark-seen marks nothing, exit 2); test legs 3/3b/3c fail on the old code'
+  - time: '2026-12-27T15:19:59'
+    action: 'T-1956: criteria met (job 245 done, 36 fixes re-applied, mark-seen caller fixed, both tiers green, report sent); the push moves to T-1961'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 6 commit(s), 98 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 98
+  commits: 7
+  files_changed: 274
+  lines_added: 28773
+  lines_removed: 5333
+  footprint_refreshed_at: '2026-12-27T14:20:48Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1956-upgrade-aef-v1816-be121---v1816-be122-fi.md
+generated_by: context-agent-hybrid

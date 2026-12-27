@@ -26837,3 +26837,21 @@ scan_id: R-679a7c00
 task_id: T-1950
 payload:
   task_file: .tasks/active/T-1950-stable-release-designer-0560.md
+---
+kind: scan_emitted
+timestamp: '2026-12-27T14:20:15Z'
+scan_id: R-5638d257
+task_id: T-1956
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-27T14:20:15Z'
+scan_id: R-5638d257
+task_id: T-1956
+payload:
+  task_file: .tasks/active/T-1956-upgrade-aef-v1816-be121---v1816-be122-fi.md
