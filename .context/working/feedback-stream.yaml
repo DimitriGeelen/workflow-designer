@@ -27017,3 +27017,29 @@ scan_id: R-4db3d43c
 task_id: T-1966
 payload:
   task_file: .tasks/active/T-1966-t1465-harness-a-chrome-that-dies-at-laun.md
+---
+kind: scan_emitted
+timestamp: '2026-12-27T19:32:44Z'
+scan_id: R-ce7229b7
+task_id: T-1946
+payload:
+  overall: CONCERN
+  finding_count: 3
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-27T19:32:44Z'
+scan_id: R-ce7229b7
+task_id: T-1946
+payload:
+  task_file: .tasks/active/T-1946-give-our-own-24-maps-v11-io-where-their-.md
+---
+kind: recommendation_claims_verdict
+timestamp: '2026-12-27T19:32:44Z'
+scan_id: RC-8732aad7
+task_id: T-1946
+payload:
+  overall: CONFIRMED
+  claim_count: 1

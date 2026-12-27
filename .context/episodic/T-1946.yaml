@@ -1,0 +1,97 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1946: Give our own 24 maps v1.1 io where their source supports it, so our dogfood exercises the io hierarchy
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T19:32:55Z
+# ============================================================================
+
+task_id: T-1946
+task_name: "Give our own 24 maps v1.1 io where their source supports it, so our dogfood exercises the io hierarchy"
+workflow_type: inception
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-26T19:03:24Z
+completed: 2026-12-27T19:32:41Z
+duration_days: 1
+updates_count: 3
+first_commit: 2026-12-26T20:04:28+01:00
+last_commit: 2026-12-27T20:08:13+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  inception (our own maps get v1.1 io where their source supports it; IW-1..IW-4, research artifact); T-1945: dogfood the io hierarchy on AEF's v1.1 maps (AEF asked, msg f9b6e574). the go/no-go criterion names its carve-out (direction). IW-1..IW-4 disposed (AEF's catalog names the objects of most maps; pilot measures the gates) and recommendation GO (pilot on task-lifecycle, inception-lifecycle, tier0-escalation). job 248 records the operator's GO on the pilot (step_operator; dry-run green, sha 64d999bbd70f). hypothesis with a checkable success clause (coverage io N/N on the three pilot maps, conditions on field paths, 0 errors with AEF's catalog, corpus legs green); job 248's decide refused without it. job 250 records the GO (hypothesis now written; dry-run green, sha 06c2d5218799); job 248 retired
+
+# Key outcomes
+outcomes:
+  - 'Problem statement validated'
+  - 'Assumptions tested'
+  - 'Recommendation written with rationale'
+  - '[REVIEW] Review exploration findings and approve go/no-go decision'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'hypothesis with a checkable success clause (coverage io N/N on the three pilot maps, conditions on field paths, 0 errors with AEF''s catalog, corpus legs green); job 248''s decide refused without it'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/248-decide-t1946-pilot-go/dryrun.ok'
+  - '.context/runme/248-decide-t1946-pilot-go/job.sh'
+  - '.context/runme/248-decide-t1946-pilot-go/retired'
+  - '.context/runme/250-decide-t1946-pilot-go-2/dryrun.ok'
+  - '.context/runme/250-decide-t1946-pilot-go-2/job.sh'
+  - '.tasks/active/T-1945-dogfood-the-io-hierarchy-t-1943-on-aefs-.md'
+  - '.tasks/active/T-1946-give-our-own-24-maps-v11-io-where-their-.md'
+  - 'docs/reports/T-1946-own-maps-v11-io.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-26T20:04:28'
+    action: 'T-1946: inception (our own maps get v1.1 io where their source supports it; IW-1..IW-4, research artifact); T-1945: dogfood the io hierarchy on AEF''s v1.1 maps (AEF asked, msg f9b6e574)'
+  - time: '2026-12-26T20:35:58'
+    action: 'T-1946: the go/no-go criterion names its carve-out (direction)'
+  - time: '2026-12-27T19:29:55'
+    action: 'T-1946: IW-1..IW-4 disposed (AEF''s catalog names the objects of most maps; pilot measures the gates) and recommendation GO (pilot on task-lifecycle, inception-lifecycle, tier0-escalation)'
+  - time: '2026-12-27T19:41:26'
+    action: 'T-1946: job 248 records the operator''s GO on the pilot (step_operator; dry-run green, sha 64d999bbd70f)'
+  - time: '2026-12-27T20:03:16'
+    action: 'T-1946: hypothesis with a checkable success clause (coverage io N/N on the three pilot maps, conditions on field paths, 0 errors with AEF''s catalog, corpus legs green); job 248''s decide refused without it'
+  - time: '2026-12-27T20:08:13'
+    action: 'T-1946: job 250 records the GO (hypothesis now written; dry-run green, sha 06c2d5218799); job 248 retired'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 6 commit(s), 1469 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 1469
+  commits: 7
+  files_changed: 12
+  lines_added: 885
+  lines_removed: 35
+  footprint_refreshed_at: '2026-12-27T19:32:58Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1946-give-our-own-24-maps-v11-io-where-their-.md
+generated_by: context-agent-hybrid
