@@ -1,0 +1,82 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1961: Acknowledge V-20261006-02031950 (2026-10 judge commit swept the operator's T-1054 tick; fixed by AEF T-5879 via be.122, T-1956) and push bleeding-edge
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T14:25:45Z
+# ============================================================================
+
+task_id: T-1961
+task_name: "Acknowledge V-20261006-02031950 (2026-10 judge commit swept the operator's T-1054 tick; fixed by AEF T-5879 via be.122, T-1956) and push bleeding-edge"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-27T14:19:23Z
+completed: 2026-12-27T14:25:36Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-27T15:21:37+01:00
+last_commit: 2026-12-27T15:25:35+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  acknowledge V-20261006-02031950 (2026-10 judge commit swept the operator's T-1054 tick; fixed by AEF T-5879 via be.122, T-1956). row acknowledged, audit 0 failures, push passed with no bypass; AEF told
+
+# Key outcomes
+outcomes:
+  - '`fw reviewer verdict acknowledge V-20261006-02031950 --fixed-by T-1956` recorded with a reason naming the sweep and AEF T-5879, and committed'
+  - 'The audit grades the row WARN (acknowledged) and shows no other FAIL (`fw reviewer verdict audit`: 470 rows, 0 failures, 4 acknowledged refusals)'
+  - '`git push origin bleeding-edge` passes with no bypass; AEF told (5d77ece57..f76dcde34, after T-1959''s missing Why-you line was added; AEF msg d811bd62)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  - description: 'acknowledge V-20261006-02031950 (2026-10 judge commit swept the operator''s T-1054 tick; fixed by AEF T-5879 via be.122, T-1956)'
+    source: git-mined
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/reviews/acknowledged-refusals.jsonl'
+  - '.tasks/active/T-1961-acknowledge-v-20261006-02031950-2026-10-.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-27T15:21:37'
+    action: 'T-1961: acknowledge V-20261006-02031950 (2026-10 judge commit swept the operator''s T-1054 tick; fixed by AEF T-5879 via be.122, T-1956)'
+  - time: '2026-12-27T15:25:35'
+    action: 'T-1961: row acknowledged, audit 0 failures, push passed with no bypass; AEF told'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 2 commit(s), 6 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 6
+  commits: 3
+  files_changed: 5
+  lines_added: 169
+  lines_removed: 21
+  footprint_refreshed_at: '2026-12-27T14:25:46Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1961-acknowledge-v-20261006-02031950-2026-10-.md
+generated_by: context-agent-hybrid
