@@ -2787,6 +2787,19 @@ else
 fi
 }
 leg browser "test_t1960_multiline_field" _leg_t1960
+_leg_t1965() {
+
+# ── T-1965: saving Settings > Fields shown by default keeps the profile's operator-approved fields (before, _fdTidy sent
+# {version, types} only and the server stored that, erasing them). Drives the real save. The code before fails. ~15 s.
+if node "$ROOT/tools/_t1965-profile-save-keeps-fields-cdp.mjs" > "$TMP/leg-_t1965.out" 2>&1; then
+  pass=$((pass + 1))
+else
+  report FAIL "Saving the field defaults erases approved fields from the profile again (_t1965-profile-save-keeps-fields-cdp.mjs; T-1965)"
+  show_output "$TMP/leg-_t1965.out" "_t1965-profile-save-keeps-fields-cdp.mjs"
+  fail=$((fail + 1))
+fi
+}
+leg browser "test_t1965_profile_keeps_fields" _leg_t1965
 _leg_t1518() {
 
 # ── T-1518 (AEF): in Focus mode "Fit whole diagram" can be clicked: a floating "⤢ Fit" beside "Exit focus" is the element

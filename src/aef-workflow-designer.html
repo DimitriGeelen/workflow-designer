@@ -8639,6 +8639,9 @@ function _fdTidy(profile) {   // drop empty lists and types, keep the file minim
     if ((spec.hide || []).length) s.hide = spec.hide.slice().sort();
     if (s.show || s.hide) out.types[t] = s;
   }
+  // T-1965: the operator-approved fields (T-1126) ride along unchanged. Before, a save of the show/hide defaults sent
+  // {version, types} only and the server stored exactly that, so every approved field of the scope was erased.
+  if (profile.fields && Object.keys(profile.fields).length) out.fields = JSON.parse(JSON.stringify(profile.fields));
   return out;
 }
 function renderFieldDefaultsUI() {
