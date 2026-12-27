@@ -13,11 +13,11 @@ description: >
   the exit code and stderr (a harness error, not a product verdict). Pool and local
   then agree, or the disagreement says why.
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_3_run
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: [bug, test-infra, pool]
 components: []
 related_tasks: []
@@ -48,8 +48,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T17:42:47Z
-last_update: 2026-12-27T18:36:04Z
-date_finished:
+last_update: 2026-12-27T18:36:06Z
+date_finished: 2026-12-27T18:36:06Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -397,3 +397,21 @@ bash tools/_t1211-cdp-ready-budget-guard.sh
 
 ### 2026-12-27T17:42:52Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-27T18:36:06Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-4db3d43c
+- **Timestamp:** 2026-12-27T18:36:18Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 1
+
+**Per-AC findings:**
+
+- **AC#3 (Agent)** — `_t1465` still passes normally; core and browser tiers green, pool and local agreeing (`bash tools/pool/round.sh`) (round at d44b95654: browser green on the pool and all 4 local shards)
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/pool/round.sh in: `_t1465` still passes normally; core and browser tiers green, pool and local agreeing (`bash tools/pool/round.sh`) (round at d44b95654: browser green `

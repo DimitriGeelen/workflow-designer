@@ -26999,3 +26999,21 @@ scan_id: R-e4fc87eb
 task_id: T-1965
 payload:
   task_file: .tasks/active/T-1965-saving-settings--fields-shown-by-default.md
+---
+kind: scan_emitted
+timestamp: '2026-12-27T18:36:18Z'
+scan_id: R-4db3d43c
+task_id: T-1966
+payload:
+  overall: CONCERN
+  finding_count: 1
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-27T18:36:18Z'
+scan_id: R-4db3d43c
+task_id: T-1966
+payload:
+  task_file: .tasks/active/T-1966-t1465-harness-a-chrome-that-dies-at-laun.md

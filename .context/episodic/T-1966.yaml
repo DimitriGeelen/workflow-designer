@@ -1,0 +1,85 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1966: _t1465 harness: a Chrome that dies at launch on a pool worker fails the leg as 'CDP ATTACH FAILED 127.0.0.1:undefined' (no retry, no stderr, waits out the budget)
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T18:36:26Z
+# ============================================================================
+
+task_id: T-1966
+task_name: "_t1465 harness: a Chrome that dies at launch on a pool worker fails the leg as 'CDP ATTACH FAILED 127.0.0.1:undefined' (no retry, no stderr, waits out the budget)"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-27T17:42:47Z
+completed: 2026-12-27T18:36:06Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-27T18:46:12+01:00
+last_commit: 2026-12-27T19:36:04+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  _t1465 keeps Chrome's stderr, stops waiting when Chrome exits, relaunches once, and names a launch failure (never 127.0.0.1:undefined); teeth with T1465_CHROME=/bin/false fail in 6 s. criteria met (round green at d44b95654, pushed f7725c462..bbd0bf6e6). closed. RCA
+
+# Key outcomes
+outcomes:
+  - '`startBrowser()` keeps Chrome''s stderr tail, stops waiting when Chrome exits, relaunches once with a fresh profile, and throws an error naming the exit code and stderr when both launches fail; never calls `pageWsUrl` with no port'
+  - 'Teeth: with a Chrome path that exits at once (`T1465_CHROME=/bin/false`) the harness fails fast (well under the budget) with a message naming the launch failure, not "127.0.0.1:undefined" (6 s: "CHROME LAUNCH FAILED twice at width 1024 ... Chrome exited (1)")'
+  - '`_t1465` still passes normally; core and browser tiers green, pool and local agreeing (`bash tools/pool/round.sh`) (round at d44b95654: browser green on the pool and all 4 local shards)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1966-t1465-harness-a-chrome-that-dies-at-laun.md'
+  - 'tools/_t1465-label-strip-cdp.mjs'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-27T18:46:12'
+    action: 'T-1966: _t1465 keeps Chrome''s stderr, stops waiting when Chrome exits, relaunches once, and names a launch failure (never 127.0.0.1:undefined); teeth with T1465_CHROME=/bin/false fail in 6 s'
+  - time: '2026-12-27T19:35:04'
+    action: 'T-1966: criteria met (round green at d44b95654, pushed f7725c462..bbd0bf6e6)'
+  - time: '2026-12-27T19:35:16'
+    action: 'T-1966: closed'
+  - time: '2026-12-27T19:36:04'
+    action: 'T-1966: RCA'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 4 commit(s), 53 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: [bug, test-infra, pool]
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 53
+  commits: 5
+  files_changed: 5
+  lines_added: 554
+  lines_removed: 16
+  footprint_refreshed_at: '2026-12-27T18:36:28Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1966-t1465-harness-a-chrome-that-dies-at-laun.md
+generated_by: context-agent-hybrid
