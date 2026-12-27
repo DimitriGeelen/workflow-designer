@@ -15790,7 +15790,7 @@ function ioBlockXml(inputs, outputs) {
 // source text itself. Each aef:io element's text is sliced from the file, matched to the DOM's aef:io elements in
 // document order; comments and CDATA are masked first so text inside them is never taken for an element. If the counts
 // differ, or an io uses another prefix (its text could not be written under the root's aef: declaration), there is no
-// slice and the serializer stands in, as before.
+// slice and the serializer stands in, as before; so too for one slice that does not stand on its own (below).
 let _ioSource = new WeakMap();
 function ioSourceTexts(text, doc) {
   const out = new WeakMap();
@@ -15810,7 +15810,16 @@ function ioSourceTexts(text, doc) {
     open.lastIndex = close + '</aef:io>'.length;
   }
   if (found.length !== els.length) return out;
-  els.forEach((e, i) => out.set(e, found[i]));
+  // A slice is trusted only if it stands on its own: parsed alone, under nothing but the aef: declaration, it must parse
+  // and be the same element the DOM holds. A prefix the file declares elsewhere (x:schema bound on the root, found by
+  // _t1243) leaves it unbound, so it fails to parse; a '>' inside an attribute value that cut the slice short makes a
+  // different element. Either way that io keeps the serializer's copy, never a guess.
+  const ser = new XMLSerializer();
+  els.forEach((e, i) => {
+    const d = new DOMParser().parseFromString(`<w xmlns:aef="http://anchorpoint.framework/aef/extensions">${found[i]}</w>`, 'application/xml');   // literal: T-044 checks every xmlns:aef value
+    const alone = d.getElementsByTagName('parsererror').length ? null : d.documentElement.firstElementChild;
+    if (alone && d.documentElement.childNodes.length === 1 && ser.serializeToString(alone) === ser.serializeToString(e)) out.set(e, found[i]);
+  });
   return out;
 }
 function ioKeptXml(ioEl, io) {
