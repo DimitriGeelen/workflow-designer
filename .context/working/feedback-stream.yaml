@@ -26801,3 +26801,39 @@ scan_id: R-9acba122
 task_id: T-1951
 payload:
   task_file: .tasks/active/T-1951-dogfood-pass-of-the-0560-stable-candidat.md
+---
+kind: scan_emitted
+timestamp: '2026-12-27T06:01:05Z'
+scan_id: R-f34990e5
+task_id: T-593
+payload:
+  overall: PASS
+  finding_count: 0
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-27T06:01:05Z'
+scan_id: R-f34990e5
+task_id: T-593
+payload:
+  task_file: .tasks/active/T-593-ewcr-handoff-envelope-records-an-operato.md
+---
+kind: scan_emitted
+timestamp: '2026-12-27T12:35:37Z'
+scan_id: R-679a7c00
+task_id: T-1950
+payload:
+  overall: CONCERN
+  finding_count: 2
+  suppressed_count: 0
+  auto_ticked_count: 0
+  catalogue_version: v1.3-seed
+---
+kind: verdict_recorded
+timestamp: '2026-12-27T12:35:37Z'
+scan_id: R-679a7c00
+task_id: T-1950
+payload:
+  task_file: .tasks/active/T-1950-stable-release-designer-0560.md

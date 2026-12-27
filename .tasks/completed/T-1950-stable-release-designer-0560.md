@@ -8,13 +8,13 @@ description: >
   in the field by that decision. Field evidence, release notes, release job (tools/release-job.py
   stable).
 
-status: started-work
+status: work-completed
 workflow_type: build
-current_node: frw_1_start
+current_node: frw_end_task
 owner: agent
-horizon: now
+horizon: null
 tags: []
-components: []
+components: [src/aef-workflow-designer.html]
 related_tasks: []
 # write_set:                      # T-3512: optional — globs (relative to PROJECT_ROOT)
 #                                 # naming the files this task intends to write. Declared
@@ -43,8 +43,8 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T00:20:50Z
-last_update: 2026-12-27T12:35:33Z
-date_finished:
+last_update: 2026-12-27T12:35:35Z
+date_finished: 2026-12-27T12:35:35Z
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
 # ── BVP scoring fields (T-1918, arc-006). See docs/reports/T-1915-bvp-inception.md for semantics. ──
@@ -390,3 +390,23 @@ test -f .context/runme/244-resume-release-designer-0.56.0/done
 
 ### 2026-12-27T00:20:58Z — status-update [task-update-agent]
 - **Change:** status: captured → started-work
+
+### 2026-12-27T12:35:35Z — status-update [task-update-agent]
+- **Change:** status: started-work → work-completed
+
+## Reviewer Verdict (v1.5)
+
+- **Scan ID:** R-679a7c00
+- **Timestamp:** 2026-12-27T12:35:37Z
+- **Catalogue:** v1.3-seed
+- **Overall:** CONCERN
+- **Scope:** static anti-pattern scan; PASS means no anti-pattern was found, not that the criteria hold
+- **Needs Human:** no
+- **Findings:** 2
+
+**Per-AC findings:**
+
+- **AC#3 (Agent)** — Dogfood record `docs/reports/dogfood/0.56.0.yaml` (T-1951) passes `tools/_t1565-dogfood-gate.py check --version 0.56.0` (OK before the bump; job 244's preflight re-checked the sha against the designer
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/_t1565-dogfood-gate.py in: Dogfood record `docs/reports/dogfood/0.56.0.yaml` (T-1951) passes `tools/_t1565-dogfood-gate.py check --version 0.56.0` (OK before the bump; job 244's`
+- **AC#4 (Agent)** — The release job written by `tools/release-job.py stable --version 0.56.0`, dry-run green, committed and handed to the operator (job 243; stopped at core on G-015 hygiene, T-1951's pinned count adopted
+  - **AC-verify-mismatch** (narrow, heuristic) — `path=tools/release-job.py in: The release job written by `tools/release-job.py stable --version 0.56.0`, dry-run green, committed and handed to the operator (job 243; stopped at co`

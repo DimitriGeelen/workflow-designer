@@ -1,0 +1,131 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1950: Stable release designer 0.56.0
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T12:35:45Z
+# ============================================================================
+
+task_id: T-1950
+task_name: "Stable release designer 0.56.0"
+workflow_type: build
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-27T00:20:50Z
+completed: 2026-12-27T12:35:35Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-27T01:22:26+01:00
+last_commit: 2026-12-27T13:35:34+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  field evidence for stable 0.56.0 (AEF's be.2 results; the operator's decision 'stable now, cut 0.56.0' for T-1943/47/48/49) and the stable's release notes; T-1951 opened for the dogfood pass. dogfood record for stable 0.56.0 (T-1951, reviewer green V-20261227-a0eb8e53; src sha256 f82c09ad). release job 243 for stable designer 0.56.0 (dry-run green, sha 7df1c15d1536). bump designer to 0.56.0 (stable). release designer 0.56.0 (stable). adopt T-1951's pinned shot count into the G-015 baseline (operator's option 1, as for T-1577 and T-1910); job 243 stopped at core on it. job 244 resumes the stable 0.56.0 release at core (dry-run green, sha 007d0d2ac717); job 243 retired. stable 0.56.0 out (job 244 done: origin, OneDev, master, GitHub Release); AEF and Greenfield told
+
+# Key outcomes
+outcomes:
+  - '`docs/releases/FIELD-EVIDENCE-0.56.0.md` committed: AEF''s be.2 field results and the operator''s decision (verbatim) for the untested changes (7414d23be)'
+  - '`docs/releases/RELEASE-NOTES-0.56.0.md` covers everything since 0.55.0 (be.1, be.2, and T-1943/T-1947/T-1948/T-1949) and reads as the stable''s notes (7414d23be; `_t1425 --check` ok)'
+  - 'Dogfood record `docs/reports/dogfood/0.56.0.yaml` (T-1951) passes `tools/_t1565-dogfood-gate.py check --version 0.56.0` (OK before the bump; job 244''s preflight re-checked the sha against the designer before the bump commit)'
+  - 'The release job written by `tools/release-job.py stable --version 0.56.0`, dry-run green, committed and handed to the operator (job 243; stopped at core on G-015 hygiene, T-1951''s pinned count adopted into the baseline by the operator''s option 1; job 244 resumed steps 9-13)'
+  - 'After the operator''s run: `designer-v0.56.0` on origin and OneDev, master at the tag, GitHub Release with 3 assets; AEF and Greenfield told the tag, sha256, bytes and kit hashes. **Evidence (2026-12-27 12:34Z):** job 244 done rc=0; `git ls-remote` origin master, origin tag and onedev tag all 451b1f374344; `gh release view` 3 assets (html, kit tar.gz, SHA256SUMS), downloaded HTML hashes to 5f6b1a8a…826340; artifact 1578871 bytes, kit SHA256SUMS c45ff4ca…; AEF told (msg 10146352, reply to cc0f9008), Greenfield told (msg e4159f4d)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.context/runme/243-release-designer-0.56.0/dryrun.ok'
+  - '.context/runme/243-release-designer-0.56.0/job.sh'
+  - '.context/runme/243-release-designer-0.56.0/retired'
+  - '.context/runme/244-resume-release-designer-0.56.0/done'
+  - '.context/runme/244-resume-release-designer-0.56.0/dryrun.ok'
+  - '.context/runme/244-resume-release-designer-0.56.0/job.sh'
+  - '.context/runme/244-resume-release-designer-0.56.0/run-20261227T123347.log'
+  - '.context/runme/244-resume-release-designer-0.56.0/run-20261227T123347.log.pid'
+  - '.tasks/active/T-1950-stable-release-designer-0560.md'
+  - '.tasks/active/T-1951-dogfood-pass-of-the-0560-stable-candidat.md'
+  - 'VERSION'
+  - 'dist/MANIFEST.yaml'
+  - 'dist/aef-authoring-kit-0.56.0/AUTHORING.md'
+  - 'dist/aef-authoring-kit-0.56.0/CONFORMANCE.md'
+  - 'dist/aef-authoring-kit-0.56.0/CORRECT.md'
+  - 'dist/aef-authoring-kit-0.56.0/GENERATE.md'
+  - 'dist/aef-authoring-kit-0.56.0/REVIEW.md'
+  - 'dist/aef-authoring-kit-0.56.0/RUBRIC.md'
+  - 'dist/aef-authoring-kit-0.56.0/SHA256SUMS'
+  - 'dist/aef-authoring-kit-0.56.0/SKILL.md'
+  - 'dist/aef-authoring-kit-0.56.0/calibration/SOURCE.md'
+  - 'dist/aef-authoring-kit-0.56.0/calibration/clean.bpmn'
+  - 'dist/aef-authoring-kit-0.56.0/calibration/expected.json'
+  - 'dist/aef-authoring-kit-0.56.0/calibration/planted.bpmn'
+  - 'dist/aef-authoring-kit-0.56.0/designer/SKILL.md'
+  - 'dist/aef-authoring-kit-0.56.0/designer/_cdp-profile.mjs'
+  - 'dist/aef-authoring-kit-0.56.0/designer/designer.mjs'
+  - 'dist/aef-authoring-kit-0.56.0/exemplar.bpmn'
+  - 'dist/aef-authoring-kit-0.56.0/loop.sh'
+  - 'dist/aef-authoring-kit-0.56.0/validate-workflow.py'
+  - 'dist/aef-authoring-kit-0.56.0/verify-findings.py'
+  - 'dist/aef-workflow-designer-0.56.0.html'
+  - 'docs/authoring-kit/calibration-records/0.56.0.yaml'
+  - 'docs/releases/FIELD-EVIDENCE-0.56.0.md'
+  - 'docs/releases/RELEASE-NOTES-0.56.0.md'
+  - 'docs/reports/dogfood/0.56.0.yaml'
+  - 'src/aef-workflow-designer.html'
+  - 'tools/verification-hygiene-baseline.json'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-27T01:22:26'
+    action: 'T-1950: field evidence for stable 0.56.0 (AEF''s be.2 results; the operator''s decision ''stable now, cut 0.56.0'' for T-1943/47/48/49) and the stable''s release notes; T-1951 opened for the dogfood pass'
+  - time: '2026-12-27T02:09:52'
+    action: 'T-1950: dogfood record for stable 0.56.0 (T-1951, reviewer green V-20261227-a0eb8e53; src sha256 f82c09ad)'
+  - time: '2026-12-27T02:12:01'
+    action: 'T-1950: release job 243 for stable designer 0.56.0 (dry-run green, sha 7df1c15d1536)'
+  - time: '2026-12-27T09:41:55'
+    action: 'T-1950: bump designer to 0.56.0 (stable)'
+  - time: '2026-12-27T10:14:29'
+    action: 'T-1950: release designer 0.56.0 (stable)'
+  - time: '2026-12-27T12:32:14'
+    action: 'T-1950: adopt T-1951''s pinned shot count into the G-015 baseline (operator''s option 1, as for T-1577 and T-1910); job 243 stopped at core on it'
+  - time: '2026-12-27T12:33:13'
+    action: 'T-1950: job 244 resumes the stable 0.56.0 release at core (dry-run green, sha 007d0d2ac717); job 243 retired'
+  - time: '2026-12-27T13:35:34'
+    action: 'T-1950: stable 0.56.0 out (job 244 done: origin, OneDev, master, GitHub Release); AEF and Greenfield told'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 8 commit(s), 734 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 734
+  commits: 9
+  files_changed: 41
+  lines_added: 27438
+  lines_removed: 45
+  footprint_refreshed_at: '2026-12-27T12:35:52Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1950-stable-release-designer-0560.md
+generated_by: context-agent-hybrid
