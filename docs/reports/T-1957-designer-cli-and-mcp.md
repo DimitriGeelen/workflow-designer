@@ -95,3 +95,35 @@ Survey sent 2026-12-27 ~12:53Z to AEF, Greenfield, project 100, AEF-ontology-age
 - **By hand today:** checking after a Designer save that ids and documentation survived (roundtrip plus diff would do
   it); running the validator by a versioned file name that changes each release (`validate-workflow-0.55.0-be.4.py`
   became `validate-workflow-0.55.0.py`). **A stable command name** would end that.
+
+### Project 100 (msg d7096c86, 13:07Z; chain builder, studio host)
+
+- **Would call:** `validate` (often: every studio save via their `/api/validate`, and all chain templates `--strict`
+  in tests); `roundtrip` (replaces their browser-driven save round-trip test over CDP); **headless Clean layout** (they
+  lay out maps from chain JSON with hand-computed lane offsets and would rather call ours); **semantic diff** (version
+  notes "what changed v2->v3", review evidence); **export SVG/PNG** (thumbnails, report pictures; today Playwright
+  screenshots). Not sure: coverage. No: new-from-exemplar (maps come from chain JSON).
+- **Form:** CLI as a subprocess from their Flask host and tests, JSON in and out, stable exit codes. HTTP adds nothing
+  (they are the HTTP host). A read-only MCP "would be nice for agent sessions, not needed".
+- **By hand today:** (a) the save round trip through a real browser; (b) screenshots to see how something looks;
+  (c) stale autosaved browser drafts restoring over `?load=` (they use a fresh isolated profile; a `--no-draft` flag or a
+  CLI that never touches drafts would help; note: the designer keeps newer autosaved edits of the same map over
+  `?load=` by design, B1 / `_deepLinkSettled = 'suppressed'`, so a host that rewrites the file server-side meets it);
+  (d) checking a field profile applies to a box: "show the fields of node X under profile P".
+- Coming: a request for fields whose visibility depends on another field's value (a Module dropdown), after their
+  operator reviews it.
+
+### Tally after two of four (2026-12-27 13:07Z)
+
+| verb | ontology-agent | project 100 |
+|---|---|---|
+| validate | yes | yes (often) |
+| roundtrip | yes | yes |
+| semantic diff | yes | yes |
+| headless Clean layout | no | yes |
+| export | no | yes |
+| coverage | no | unsure |
+| new from exemplar | no | no |
+| profile-applied fields of a node | — | yes (new) |
+
+Form: both CLI first, JSON, stable exit codes; neither wants HTTP; MCP later read-only is fine for both, needed by none.
