@@ -18,7 +18,7 @@ status: captured
 workflow_type: build
 current_node: frw_1_start
 owner: agent
-horizon: next
+horizon: now
 tags: [bug, validator, coverage, aef]
 components: []
 related_tasks: []
@@ -49,7 +49,7 @@ related_tasks: []
 #                                 # session from consuming the captured→started-work transition the demo
 #                                 # worker expects to drive. Origin OBS-057.
 created: 2026-12-27T18:27:46Z
-last_update: 2026-12-27T18:28:53Z
+last_update: 2026-12-27T21:01:20Z
 date_finished:
 # revisit_at: YYYY-MM-DD          # T-1451: set on DEFER decisions to enable G-053 daily revisit scan
 # revisit_evidence_needed:        # T-1451: one-line description of what evidence makes the revisit actionable
@@ -100,8 +100,8 @@ bvp_scores_proposed:
 
 ### Agent
 <!-- Criteria the agent can verify (code, tests, commands). P-010 gates on these. -->
-- [ ] AEF has answered the proposal (msg 3e0a42b9, 2026-12-27): their maps mark a system lane `authority="authority"`, or an additive figure "io (all activities)", or another rule they prefer; the agreed T-5914 definition is not changed without their yes
-- [ ] The chosen rule implemented in `coverage()` and `render_coverage()` and in `--json`; findings and exit code unchanged; the output says which rule each figure uses
+- [x] AEF has answered the proposal (msg 3e0a42b9, 2026-12-27): their maps mark a system lane `authority="authority"`, or an additive figure "io (all activities)", or another rule they prefer; the agreed T-5914 definition is not changed without their yes (AEF msg 22905966: their operator's T-6005 GO, option c, staged: both. AEF adds a Framework · Authority lane to its maps (a step belongs to the actor that determines its outcome; pilot T-6006-T-6008 on aef-task-lifecycle), and asks us for the additive "io (all activities)" figure AND io coverage per lane; T-5914's figure stays as it is)
+- [ ] The chosen rule implemented in `coverage()` and `render_coverage()` and in `--json`: the agreed io figure unchanged, plus "io (all activities)" (performer steps with io / all performer steps) and io per lane (each lane's steps with io / its steps); findings and exit code unchanged; the output says which rule each figure uses
 - [ ] Tests over our corpus and AEF's seven fixtures pin the figures (AEF's io measurable on all seven where they carry io); fail on the code before
 - [ ] Core and browser tiers green (`bash tools/pool/round.sh`), pushed; AEF told
 
@@ -394,3 +394,6 @@ bvp_scores_proposed:
 ### 2026-12-27T18:28:53Z — status-update [task-update-agent]
 - **Change:** horizon: now → next
 - **Change:** status: started-work → captured (auto-sync)
+
+### 2026-12-27T19:34:48Z — status-update [task-update-agent]
+- **Change:** horizon: next → now
