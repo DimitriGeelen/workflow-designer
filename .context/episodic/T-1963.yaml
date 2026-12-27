@@ -1,0 +1,78 @@
+# ============================================================================
+# EPISODIC MEMORY - T-1963: Second read-only run of AEF-ontology-agent's module on our records (their T-243), after be.123
+# ============================================================================
+# STATUS: AUTO-GENERATED
+# Hybrid episodic: git-mined timeline/metrics + task-file decisions/AC.
+# Generated: 2026-12-27T16:10:12Z
+# ============================================================================
+
+task_id: T-1963
+task_name: "Second read-only run of AEF-ontology-agent's module on our records (their T-243), after be.123"
+workflow_type: test
+enrichment_status: auto-complete  # Mechanical task — AC checked, no decisions to record
+
+# Timeline
+created: 2026-12-27T15:35:34Z
+completed: 2026-12-27T16:09:58Z
+duration_days: 0
+updates_count: 3
+first_commit: 2026-12-27T17:09:57+01:00
+last_commit: 2026-12-27T17:09:57+01:00
+
+# Summary (auto-generated from git commit messages)
+summary: |
+  ontology module run read-only on our records (cards 567/567, tasks 744/1473, current_node main failure); results sent
+
+# Key outcomes
+outcomes:
+  - 'Their module cloned at bc7cf60 into the scratch area (outside the project); what `check` and `validate` execute read before running, and nothing in it writes into the project (writes only in modes check does not use; rules.py calls our fw read-only: operator pending, task delegate --dry-run, reviewer verdict status; links.py skipped, absent here; no network, no deletes)'
+  - 'Run after the be.123 round is green: `ontology check .` and `ontology validate <module>/policy/ontology/generated . --summary` from the project root; the project''s tracked files unchanged by it (`git status` before and after) (check 20 s rc=1, validate 8 s rc=1 on findings; HEAD and status identical before and after)'
+  - 'Sent back as text: commit, self-check lines, the summary, the time, anything that failed or had to be guessed (msg 0d49b4ba: cards 567/567, tasks 744/1473, current_node 715 of 732 violations; drift not run, no gen-json-schema on PATH)'
+
+# Challenges (auto-detected from git: commits with fix/revert/bug/error)
+challenges:
+  # No challenges detected in commit messages
+
+# Decisions (task file Decisions section, joined with decisions.yaml by task id — T-4193)
+decisions:
+  # No decisions recorded (mechanical task or old template)
+
+# Artifacts (auto-mined from git --name-only)
+artifacts:
+  - '.tasks/active/T-1963-second-read-only-run-of-aef-ontology-age.md'
+
+# Timeline (auto-mined from git log)
+git_timeline:
+  - time: '2026-12-27T17:09:57'
+    action: 'T-1963: ontology module run read-only on our records (cards 567/567, tasks 744/1473, current_node main failure); results sent'
+
+# What worked well (requires judgment — [TODO] if enrichment_status is pending)
+successes:
+  # Completed successfully in 1 commit(s), 34 min
+
+# Related tasks
+related_tasks:
+  blocked: []
+  absorbed: []
+  spawned: []
+
+# Tags for retrieval
+tags: []
+
+# Passive metrics (derived automatically — do not edit)
+metrics:
+  # git_mining: ok = the four counters below are measurements.
+  #             skipped = git could not be reached from PROJECT_ROOT; the
+  #             counters are null (absent measurement), NOT zero (T-3129).
+  git_mining: ok
+  wall_clock_minutes: 34
+  commits: 2
+  files_changed: 4
+  lines_added: 504
+  lines_removed: 5
+  footprint_refreshed_at: '2026-12-27T16:10:14Z'
+  footprint_refreshed_by_commit: pre-commit
+
+# Metadata
+source_file: /opt/832-Workflow-designer/.tasks/completed/T-1963-second-read-only-run-of-aef-ontology-age.md
+generated_by: context-agent-hybrid
